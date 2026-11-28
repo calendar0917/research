@@ -1,0 +1,171 @@
+{
+  "A": {
+    "arms": {
+      "A-NULL": {
+        "best_epoch": 28,
+        "pair_accuracy_check_disjoint": 0.6129032258064516,
+        "pair_ci": [
+          0.4375,
+          0.7741935483870968
+        ],
+        "pair_loss_final": 0.08253236933981055,
+        "pair_n": 31,
+        "recipe": {
+          "batch_size": 128,
+          "checkpoint": "max Valid ROC-AUC",
+          "epochs": 30,
+          "null_partner": "random opposite-label Fit molecule",
+          "optimizer": "AdamW lr=0.001 wd=0.0001",
+          "pair_mode": "null",
+          "pair_pool": "single-cut MMP pairs inside Fit, discordant only",
+          "pair_weight": 0.25,
+          "pairs_per_step": 64,
+          "selection_reads_test": false
+        },
+        "seconds": 2005.5962351209018,
+        "test_auc": 0.7524015527530467,
+        "valid_auc": 0.8105281207133059
+      },
+      "A-POINT": {
+        "best_epoch": 30,
+        "pair_accuracy_check_disjoint": 0.5806451612903226,
+        "pair_ci": [
+          0.41935483870967744,
+          0.7419354838709677
+        ],
+        "pair_loss_final": 0.0,
+        "pair_n": 31,
+        "recipe": {
+          "batch_size": 128,
+          "checkpoint": "max Valid ROC-AUC",
+          "epochs": 30,
+          "null_partner": null,
+          "optimizer": "AdamW lr=0.001 wd=0.0001",
+          "pair_mode": "point",
+          "pair_pool": "single-cut MMP pairs inside Fit, discordant only",
+          "pair_weight": 0.25,
+          "pairs_per_step": 64,
+          "selection_reads_test": false
+        },
+        "seconds": 304.57645337004215,
+        "test_auc": 0.7491048494563433,
+        "valid_auc": 0.8247354497354498
+      },
+      "A-REAL": {
+        "best_epoch": 24,
+        "pair_accuracy_check_disjoint": 0.5161290322580645,
+        "pair_ci": [
+          0.3548387096774194,
+          0.7
+        ],
+        "pair_loss_final": 0.046137547883294036,
+        "pair_n": 31,
+        "recipe": {
+          "batch_size": 128,
+          "checkpoint": "max Valid ROC-AUC",
+          "epochs": 30,
+          "null_partner": null,
+          "optimizer": "AdamW lr=0.001 wd=0.0001",
+          "pair_mode": "real",
+          "pair_pool": "single-cut MMP pairs inside Fit, discordant only",
+          "pair_weight": 0.25,
+          "pairs_per_step": 64,
+          "selection_reads_test": false
+        },
+        "seconds": 1968.8540871690493,
+        "test_auc": 0.6975665810463701,
+        "valid_auc": 0.7972852978640016
+      }
+    },
+    "decision_rule": {
+      "auc": 0.01,
+      "direction_pp": 0.03,
+      "unit": "core cluster, paired bootstrap, 1000 draws"
+    },
+    "gate": {
+      "additive_direction_accuracy_check": 0.623015873015873,
+      "conditions": {
+        "additive_at_chance": true,
+        "cores_ge_10": true,
+        "pairs_ge_30": true
+      },
+      "n_discordant_check_pairs": 146,
+      "n_distinct_cores": 63,
+      "triggered": true
+    },
+    "launched": true,
+    "notes": [
+      "only 31 discordant molecule-disjoint D_check pairs survive, so the CI is wide by construction and a null result is not evidence of no effect",
+      "the NULL arm is a control for extra supervision, not for label noise"
+    ],
+    "primary_contrast": {
+      "acc_1": 0.5161290322580645,
+      "acc_2": 0.6129032258064516,
+      "ci": [
+        -0.29041745730550284,
+        0.1
+      ],
+      "mean_diff": -0.0967741935483871,
+      "n_clusters": 30,
+      "n_pairs": 31,
+      "name": "A-REAL vs A-NULL, D_check molecule-disjoint direction"
+    },
+    "secondary_contrast": {
+      "acc_1": 0.5161290322580645,
+      "acc_2": 0.5806451612903226,
+      "ci": [
+        -0.23338235294117646,
+        0.1
+      ],
+      "mean_diff": -0.06451612903225806,
+      "n_clusters": 30,
+      "n_pairs": 31,
+      "name": "A-REAL vs A-POINT, same pool"
+    },
+    "verdict": "REALPAIR_NOT_SEPARATED"
+  },
+  "B": {
+    "gate": {
+      "hiv": {
+        "R_better_than_Q_on_D_check": true,
+        "improvement_vs_Q": 0.014674082277380096,
+        "overall_not_worse_than_2pct": true,
+        "requires_2pct_gain": false,
+        "triggered": false
+      },
+      "lipo": {
+        "R_better_than_Q_on_D_check": false,
+        "improvement_vs_Q": -0.016442963396966048,
+        "overall_not_worse_than_2pct": false,
+        "requires_2pct_gain": false,
+        "triggered": false
+      }
+    },
+    "launched": false,
+    "reason": "the real-environment correction does not beat the matched-marginal correction by the frozen 2% relative bar in either dataset, and both corrections worsen D_check loss; launching B would test a mechanism whose premise is not supported",
+    "status": "CONTEXT_CONTROL_WEAK",
+    "what_would_open_it": "an event vocabulary with >= 20-molecule support per event and a D_check R-vs-Q gap of >= 2% relative with no overall loss increase; this needs more families or more molecules, not a different probe"
+  },
+  "report_fill": {
+    "best_epoch_null": 28,
+    "best_epoch_real": 24,
+    "pair_contrast": {
+      "acc_1": 0.5161290322580645,
+      "acc_2": 0.6129032258064516,
+      "ci": [
+        -0.29041745730550284,
+        0.1
+      ],
+      "mean_diff": -0.0967741935483871,
+      "n_clusters": 30,
+      "n_pairs": 31
+    },
+    "pair_null": 0.613,
+    "pair_real": 0.516,
+    "test_null": 0.7524,
+    "test_real": 0.6976,
+    "valid_null": 0.8105,
+    "valid_real": 0.7973
+  },
+  "round_id": "understandable-structural-knowledge-v0"
+}

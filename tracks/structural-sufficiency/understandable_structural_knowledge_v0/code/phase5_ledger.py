@@ -132,6 +132,16 @@ def main() -> None:
     K.write_json(K.ANALYSIS / "knowledge_cases_decomposed.json",
                  {"hiv": hiv_cases, "lipo": lipo_cases})
 
+    def _supported(ds: str) -> tuple[int, int, list[dict]]:
+        t = K.read_json(K.ANALYSIS / f"pair_transformations_{ds}.json")["fit"]
+        rows = [r for r in t["rows"]
+                if r.get("n_pairs", 0) >= 20 and r.get("n_cores", 0) >= 5
+                and r.get("n_pairs_independent_molecules", 0) >= 20
+                and r.get("n_distinct_molecules", 0) >= 10]
+        return len(rows), int(t["n_transformations"]), rows[:8]
+
+    lipo_supported, lipo_total, lipo_supported_rows = _supported("lipo")
+    hiv_supported, hiv_total, _ = _supported("hiv")
     add_train = pool_row(hiv["pair_rows"], "ADD-NN", "molecule_disjoint")
     xgb_train = pool_row(hiv["pair_rows"], "XGB-ALL", "molecule_disjoint")
     add_check = pool_row(hiv["pair_rows"], "ADD-NN", "check_molecule_disjoint")
@@ -250,10 +260,15 @@ def main() -> None:
             {"id": "Q8", "question": "Is there reusable transformation-level knowledge?",
              "route": ROUTE["hiv_only"],
              "answer": ("only a tiny set of transformations has enough independent support: on Lipo "
-                        f"{lipo['knowledge'].get('n_supported_transformations', 'NA')} of 1797 reach "
-                        "the support floor, so transformation-level claims are not made beyond those"),
-             "evidence": {"lipo_transformations": lipo["knowledge"].get("transformations", {}),
-                          "hiv_transformations": hiv["knowledge"].get("transformations", {})},
+                        f"{lipo_supported} of {lipo_total} Fit transformations reach the frozen floor "
+                        "(>=20 pairs, >=5 cores, >=10 independent molecules), so transformation-level "
+                        "claims are not made beyond those; HIV is reported with its own counts"),
+             "evidence": {"lipo": {"fit_transformations": lipo_total,
+                                   "fit_transformations_meeting_support": lipo_supported,
+                                   "meeting_support_rows": lipo_supported_rows},
+                          "hiv": {"train_transformations": hiv_total,
+                                  "note": "HIV pairs are abundant per transformation but each is "
+                                          "concentrated in few cores, so the same floor is applied"}},
              "files": ["analysis/pair_transformations_lipo.json"],
              "confidence": "high (support count, not a model claim)",
              "falsifier": "more molecules or a coarser fragmentation could lift support"},

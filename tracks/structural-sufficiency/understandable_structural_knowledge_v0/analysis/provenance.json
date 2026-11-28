@@ -1,5 +1,5 @@
 {
-  "a100_hours": 0.5281574723777723,
+  "a100_hours": 1.6321714507916476,
   "checkpoints": [
     "runs/diag/H-DIAG-FOLD0.pt",
     "runs/diag/H-DIAG-FOLD1.pt",
@@ -11,7 +11,9 @@
     "runs/diag/L-DIAG-FOLD2.pt",
     "runs/diag/L-DIAG-JOINT.pt",
     "runs/diag/L-FITVOCAB.pt",
+    "runs/interventions/A-NULL.pt",
     "runs/interventions/A-POINT.pt",
+    "runs/interventions/A-REAL.pt",
     "runs/models/L-ADD.pt",
     "runs/models/L-GINE.pt",
     "runs/models/L-JOINT.pt",
@@ -60,8 +62,11 @@
     "phase4_eval.py": {
       "sha256": "5e9e9a08989d47f4320ce6990694c2139cdb1882d6436008f1be27997cd4f50b"
     },
+    "phase5_decisions.py": {
+      "sha256": "0165a78a50f8e3fddc19ee61a0a6a1b3e9708d4acb96b217ad9e1a493eddaf64"
+    },
     "phase5_ledger.py": {
-      "sha256": "0d999d5850a71e0697c1497cb17b675c5d0395c7461f51fa63ac89bbb01cbd94"
+      "sha256": "2196207c94328d61685d575372072f87605fb308841c8d9c6b877e1b5b0f8885"
     },
     "phase6_verify.py": {
       "sha256": "26da9d9d405ae87ae16abb2a1e6039cf7ad63dcace1a97236d75115b9fc2592f"
@@ -193,26 +198,22 @@
   },
   "git": {
     "branch": "main",
-    "commit": "0f4e0ac25cfce89bbbf7471e2372b5bd640f9205",
+    "commit": "f0ada03b44d73a457f001efc867e2f8126c6c36d",
     "dirty_tracked": true,
     "status_short": [
-      "M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/main_metrics.csv",
+      "M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/compute.json",
+      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/contrasts_hiv.json",
+      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/main_metrics.csv",
+      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/main_metrics_hiv.csv",
       " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/pair_metrics_unified.csv",
-      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/verification.json",
-      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/phase4_eval.py",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/PROTOCOL.md",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/compute.json",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/errata.json",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/main_metrics_hiv.csv",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/main_metrics_lipo.csv",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/model_reports/A-POINT.json",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/model_reports/H-GINE.json",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/pair_metrics_unified_hiv.csv",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/pair_metrics_unified_lipo.csv",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/compute_accounting.py",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/phase6_verify.py",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/provenance.py",
-      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/configs/"
+      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/pair_metrics_unified_hiv.csv",
+      " M tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/phase5_ledger.py",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/NEXT_DIRECTION.md",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/REPORT.md",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/intervention_decisions.json",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/model_reports/A-NULL.json",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/model_reports/A-REAL.json",
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/phase5_decisions.py"
     ]
   },
   "predictions": [
@@ -226,7 +227,9 @@
     "runs/diag/L-DIAG-FOLD2_predictions.npz",
     "runs/diag/L-DIAG-JOINT_predictions.npz",
     "runs/diag/L-FITVOCAB_predictions.npz",
+    "runs/interventions/A-NULL_predictions.npz",
     "runs/interventions/A-POINT_predictions.npz",
+    "runs/interventions/A-REAL_predictions.npz",
     "runs/models/H-GINE_predictions.npz",
     "runs/models/L-ADD_predictions.npz",
     "runs/models/L-GINE_predictions.npz",
@@ -235,6 +238,51 @@
   ],
   "round_id": "understandable-structural-knowledge-v0",
   "runs": [
+    {
+      "commit": "f0ada03b44d7",
+      "completed_at": "2026-11-29T01:30:33+08:00",
+      "cuda_visible_devices": null,
+      "experiment": "usk-gpu3",
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "pool": "res-local",
+      "regime_trace": null,
+      "run_id": "usk-gpu3-20261129-013028-c5436c47",
+      "started_at": "2026-11-29T01:30:30+08:00",
+      "state": "completed"
+    },
+    {
+      "commit": "f0ada03b44d7",
+      "completed_at": "2026-11-29T01:28:26+08:00",
+      "cuda_visible_devices": null,
+      "experiment": "usk-clean7",
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "pool": "res-local",
+      "regime_trace": null,
+      "run_id": "usk-clean7-20261129-012820-91319912",
+      "started_at": "2026-11-29T01:28:23+08:00",
+      "state": "failed"
+    },
+    {
+      "commit": "f0ada03b44d7",
+      "completed_at": "2026-11-29T01:28:13+08:00",
+      "cuda_visible_devices": null,
+      "experiment": "usk-clean6",
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "pool": "res-local",
+      "regime_trace": null,
+      "run_id": "usk-clean6-20261129-012807-b2c4c301",
+      "started_at": "2026-11-29T01:28:10+08:00",
+      "state": "completed"
+    },
     {
       "commit": "0f4e0ac25cfc",
       "completed_at": "2026-11-29T01:17:16+08:00",
@@ -267,7 +315,7 @@
     },
     {
       "commit": "0f4e0ac25cfc",
-      "completed_at": null,
+      "completed_at": "2026-11-29T01:45:02+08:00",
       "cuda_visible_devices": "1",
       "experiment": "usk-a-null",
       "gpu_names": [
@@ -278,7 +326,7 @@
       "regime_trace": null,
       "run_id": "usk-a-null-20261129-011125-afa95573",
       "started_at": "2026-11-29T01:11:28+08:00",
-      "state": "running"
+      "state": "completed"
     },
     {
       "commit": "c7203add4c1e",
@@ -312,7 +360,7 @@
     },
     {
       "commit": "c7203add4c1e",
-      "completed_at": null,
+      "completed_at": "2026-11-29T01:40:14+08:00",
       "cuda_visible_devices": "0",
       "experiment": "usk-a-real",
       "gpu_names": [
@@ -323,7 +371,7 @@
       "regime_trace": null,
       "run_id": "usk-a-real-20261129-010711-686c682c",
       "started_at": "2026-11-29T01:07:13+08:00",
-      "state": "running"
+      "state": "completed"
     },
     {
       "commit": "cd4c5612f80c",
@@ -613,5 +661,5 @@
   ],
   "seed": 0,
   "t0_utc": "2026-11-28T15:57:00Z",
-  "written_utc": "2026-11-28T17:21:59Z"
+  "written_utc": "2026-11-28T17:50:48Z"
 }

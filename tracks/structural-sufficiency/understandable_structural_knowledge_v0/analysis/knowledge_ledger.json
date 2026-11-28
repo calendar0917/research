@@ -301,11 +301,103 @@
       "route": "STABLE_KNOWLEDGE"
     },
     {
-      "answer": "only a tiny set of transformations has enough independent support: on Lipo NA of 1797 reach the support floor, so transformation-level claims are not made beyond those",
+      "answer": "only a tiny set of transformations has enough independent support: on Lipo 4 of 1797 Fit transformations reach the frozen floor (>=20 pairs, >=5 cores, >=10 independent molecules), so transformation-level claims are not made beyond those; HIV is reported with its own counts",
       "confidence": "high (support count, not a model claim)",
       "evidence": {
-        "hiv_transformations": {},
-        "lipo_transformations": {}
+        "hiv": {
+          "note": "HIV pairs are abundant per transformation but each is concentrated in few cores, so the same floor is applied",
+          "train_transformations": 5626
+        },
+        "lipo": {
+          "fit_transformations": 1797,
+          "fit_transformations_meeting_support": 4,
+          "meeting_support_rows": [
+            {
+              "L-ADD_diff_mae": 0.4061065881341678,
+              "L-ADD_dir_acc": 0.92,
+              "L-ADD_dz_mean": 0.08656814842441023,
+              "L-GINE_diff_mae": 0.2872598327172769,
+              "L-GINE_dir_acc": 0.92,
+              "L-GINE_dz_mean": 0.07132917803687018,
+              "L-JOINT_diff_mae": 0.1262825559826198,
+              "L-JOINT_dir_acc": 0.96,
+              "L-JOINT_dz_mean": 0.13245147157665188,
+              "L-XGB_diff_mae": 0.3933004620268539,
+              "L-XGB_dir_acc": 0.96,
+              "L-XGB_dz_mean": 0.035215149054656156,
+              "dy_abs_mean": 0.5643243243243243,
+              "dy_mean": 0.12756756756756754,
+              "n_cores": 37,
+              "n_distinct_molecules": 72,
+              "n_pairs": 37,
+              "n_pairs_independent_molecules": 35,
+              "transformation": "[1*]Cl>>[1*]F"
+            },
+            {
+              "L-ADD_diff_mae": 0.3187952747745512,
+              "L-ADD_dir_acc": 0.4,
+              "L-ADD_dz_mean": -0.02136564875191551,
+              "L-GINE_diff_mae": 0.2292555793126424,
+              "L-GINE_dir_acc": 0.8,
+              "L-GINE_dz_mean": -0.00034343401590983074,
+              "L-JOINT_diff_mae": 0.10881815384672718,
+              "L-JOINT_dir_acc": 1.0,
+              "L-JOINT_dz_mean": 0.022635281576095793,
+              "L-XGB_diff_mae": 0.2808662066459656,
+              "L-XGB_dir_acc": 1.0,
+              "L-XGB_dz_mean": -0.0011886318524678549,
+              "dy_abs_mean": 0.29800000000000004,
+              "dy_mean": 0.02799999999999993,
+              "n_cores": 30,
+              "n_distinct_molecules": 60,
+              "n_pairs": 30,
+              "n_pairs_independent_molecules": 30,
+              "transformation": "[1*]C>>[1*]F"
+            },
+            {
+              "L-ADD_diff_mae": 0.27122583502545117,
+              "L-ADD_dir_acc": 1.0,
+              "L-ADD_dz_mean": 0.1609748393913459,
+              "L-GINE_diff_mae": 0.20482215608869278,
+              "L-GINE_dir_acc": 0.8571428571428571,
+              "L-GINE_dz_mean": 0.23935729265213013,
+              "L-JOINT_diff_mae": 0.12025134236137056,
+              "L-JOINT_dir_acc": 1.0,
+              "L-JOINT_dz_mean": 0.2700586662573547,
+              "L-XGB_diff_mae": 0.27327601313591005,
+              "L-XGB_dir_acc": 1.0,
+              "L-XGB_dz_mean": 0.12472284265926906,
+              "dy_abs_mean": 0.36607142857142855,
+              "dy_mean": 0.27535714285714286,
+              "n_cores": 28,
+              "n_distinct_molecules": 55,
+              "n_pairs": 28,
+              "n_pairs_independent_molecules": 27,
+              "transformation": "[1*]CC>>[1*]C"
+            },
+            {
+              "L-ADD_diff_mae": 0.2853888495110151,
+              "L-ADD_dir_acc": 0.8333333333333334,
+              "L-ADD_dz_mean": -0.07383852828977173,
+              "L-GINE_diff_mae": 0.25041375139485234,
+              "L-GINE_dir_acc": 0.8333333333333334,
+              "L-GINE_dz_mean": -0.09598100185394287,
+              "L-JOINT_diff_mae": 0.14485111581070176,
+              "L-JOINT_dir_acc": 1.0,
+              "L-JOINT_dz_mean": 0.025240364142667445,
+              "L-XGB_diff_mae": 0.270065689916196,
+              "L-XGB_dir_acc": 0.8333333333333334,
+              "L-XGB_dz_mean": -0.08574914932250977,
+              "dy_abs_mean": 0.3526086956521739,
+              "dy_mean": 0.01695652173913043,
+              "n_cores": 23,
+              "n_distinct_molecules": 46,
+              "n_pairs": 23,
+              "n_pairs_independent_molecules": 23,
+              "transformation": "[1*]C>>[1*]Cl"
+            }
+          ]
+        }
       },
       "falsifier": "more molecules or a coarser fragmentation could lift support",
       "files": [
@@ -402,6 +494,50 @@
       "confidence": "medium (single seed, short schedule)",
       "evidence": {
         "pair_contrasts": {
+          "A-REAL_vs_A-NULL_check_molecule_disjoint": {
+            "acc_1": 0.5161290322580645,
+            "acc_2": 0.6129032258064516,
+            "ci": [
+              -0.29041745730550284,
+              0.1
+            ],
+            "mean_diff": -0.0967741935483871,
+            "n_clusters": 30,
+            "n_pairs": 31
+          },
+          "A-REAL_vs_A-NULL_train_molecule_disjoint": {
+            "acc_1": 0.8968253968253969,
+            "acc_2": 0.8531746031746031,
+            "ci": [
+              0.0,
+              0.08802672064777325
+            ],
+            "mean_diff": 0.04365079365079365,
+            "n_clusters": 239,
+            "n_pairs": 252
+          },
+          "A-REAL_vs_A-POINT_check_molecule_disjoint": {
+            "acc_1": 0.5161290322580645,
+            "acc_2": 0.5806451612903226,
+            "ci": [
+              -0.23338235294117646,
+              0.1
+            ],
+            "mean_diff": -0.06451612903225806,
+            "n_clusters": 30,
+            "n_pairs": 31
+          },
+          "A-REAL_vs_A-POINT_train_molecule_disjoint": {
+            "acc_1": 0.8968253968253969,
+            "acc_2": 0.6626984126984127,
+            "ci": [
+              0.17186099352589643,
+              0.29601106719367587
+            ],
+            "mean_diff": 0.23412698412698413,
+            "n_clusters": 239,
+            "n_pairs": 252
+          },
           "ADD-NN_vs_XGB-ALL_check_molecule_disjoint": {
             "acc_1": 0.6129032258064516,
             "acc_2": 0.9032258064516129,
@@ -425,7 +561,116 @@
             "n_pairs": 252
           }
         },
-        "split_contrasts": {}
+        "split_contrasts": {
+          "A-NULL_vs_A-POINT_test": {
+            "arm_a": "A-NULL",
+            "arm_b": "A-POINT",
+            "ci": [
+              -0.03942382408154093,
+              0.04601469252064581
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": 0.003296703296703396,
+            "direction_favours": "A-NULL",
+            "effect_reference": 0.01,
+            "exceeds_reference": false,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "test",
+            "value_a": 0.7524015527530467,
+            "value_b": 0.7491048494563433
+          },
+          "A-NULL_vs_A-POINT_valid": {
+            "arm_a": "A-NULL",
+            "arm_b": "A-POINT",
+            "ci": [
+              -0.052538012426517115,
+              0.029016827559808202
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": -0.014207329022143833,
+            "direction_favours": "A-POINT",
+            "effect_reference": 0.01,
+            "exceeds_reference": true,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "valid",
+            "value_a": 0.8105281207133059,
+            "value_b": 0.8247354497354498
+          },
+          "A-REAL_vs_A-NULL_test": {
+            "arm_a": "A-REAL",
+            "arm_b": "A-NULL",
+            "ci": [
+              -0.10169543347172948,
+              -0.013398524237113286
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": -0.054834971706676505,
+            "direction_favours": "A-NULL",
+            "effect_reference": 0.01,
+            "exceeds_reference": true,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "test",
+            "value_a": 0.6975665810463701,
+            "value_b": 0.7524015527530467
+          },
+          "A-REAL_vs_A-NULL_valid": {
+            "arm_a": "A-REAL",
+            "arm_b": "A-NULL",
+            "ci": [
+              -0.0570642502002949,
+              0.03302438228592399
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": -0.013242822849304337,
+            "direction_favours": "A-NULL",
+            "effect_reference": 0.01,
+            "exceeds_reference": true,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "valid",
+            "value_a": 0.7972852978640016,
+            "value_b": 0.8105281207133059
+          },
+          "A-REAL_vs_A-POINT_test": {
+            "arm_a": "A-REAL",
+            "arm_b": "A-POINT",
+            "ci": [
+              -0.09494565622935702,
+              -0.010503218455817045
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": -0.05153826840997311,
+            "direction_favours": "A-POINT",
+            "effect_reference": 0.01,
+            "exceeds_reference": true,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "test",
+            "value_a": 0.6975665810463701,
+            "value_b": 0.7491048494563433
+          },
+          "A-REAL_vs_A-POINT_valid": {
+            "arm_a": "A-REAL",
+            "arm_b": "A-POINT",
+            "ci": [
+              -0.07425960599996363,
+              0.020569709499928635
+            ],
+            "ci_unit": "molecule",
+            "diff_a_minus_b": -0.02745015187144817,
+            "direction_favours": "A-POINT",
+            "effect_reference": 0.01,
+            "exceeds_reference": true,
+            "metric": "roc_auc",
+            "n_boot": 1000,
+            "split": "valid",
+            "value_a": 0.7972852978640016,
+            "value_b": 0.8247354497354498
+          }
+        }
       },
       "falsifier": "a second seed flipping the ordering would make the effect a schedule artefact",
       "files": [

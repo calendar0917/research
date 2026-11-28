@@ -11,6 +11,50 @@
     "unit": "core cluster (molecule-disjoint pool); endpoints never repeat a molecule, so the pool is also mutation-disjoint by construction"
   },
   "pair_contrasts": {
+    "A-REAL_vs_A-NULL_check_molecule_disjoint": {
+      "acc_1": 0.5161290322580645,
+      "acc_2": 0.6129032258064516,
+      "ci": [
+        -0.29041745730550284,
+        0.1
+      ],
+      "mean_diff": -0.0967741935483871,
+      "n_clusters": 30,
+      "n_pairs": 31
+    },
+    "A-REAL_vs_A-NULL_train_molecule_disjoint": {
+      "acc_1": 0.8968253968253969,
+      "acc_2": 0.8531746031746031,
+      "ci": [
+        0.0,
+        0.08802672064777325
+      ],
+      "mean_diff": 0.04365079365079365,
+      "n_clusters": 239,
+      "n_pairs": 252
+    },
+    "A-REAL_vs_A-POINT_check_molecule_disjoint": {
+      "acc_1": 0.5161290322580645,
+      "acc_2": 0.5806451612903226,
+      "ci": [
+        -0.23338235294117646,
+        0.1
+      ],
+      "mean_diff": -0.06451612903225806,
+      "n_clusters": 30,
+      "n_pairs": 31
+    },
+    "A-REAL_vs_A-POINT_train_molecule_disjoint": {
+      "acc_1": 0.8968253968253969,
+      "acc_2": 0.6626984126984127,
+      "ci": [
+        0.17186099352589643,
+        0.29601106719367587
+      ],
+      "mean_diff": 0.23412698412698413,
+      "n_clusters": 239,
+      "n_pairs": 252
+    },
     "ADD-NN_vs_XGB-ALL_check_molecule_disjoint": {
       "acc_1": 0.6129032258064516,
       "acc_2": 0.9032258064516129,
@@ -36,6 +80,114 @@
   },
   "round_id": "understandable-structural-knowledge-v0",
   "split_contrasts": {
+    "A-NULL_vs_A-POINT_test": {
+      "arm_a": "A-NULL",
+      "arm_b": "A-POINT",
+      "ci": [
+        -0.03942382408154093,
+        0.04601469252064581
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": 0.003296703296703396,
+      "direction_favours": "A-NULL",
+      "effect_reference": 0.01,
+      "exceeds_reference": false,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "test",
+      "value_a": 0.7524015527530467,
+      "value_b": 0.7491048494563433
+    },
+    "A-NULL_vs_A-POINT_valid": {
+      "arm_a": "A-NULL",
+      "arm_b": "A-POINT",
+      "ci": [
+        -0.052538012426517115,
+        0.029016827559808202
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": -0.014207329022143833,
+      "direction_favours": "A-POINT",
+      "effect_reference": 0.01,
+      "exceeds_reference": true,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "valid",
+      "value_a": 0.8105281207133059,
+      "value_b": 0.8247354497354498
+    },
+    "A-REAL_vs_A-NULL_test": {
+      "arm_a": "A-REAL",
+      "arm_b": "A-NULL",
+      "ci": [
+        -0.10169543347172948,
+        -0.013398524237113286
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": -0.054834971706676505,
+      "direction_favours": "A-NULL",
+      "effect_reference": 0.01,
+      "exceeds_reference": true,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "test",
+      "value_a": 0.6975665810463701,
+      "value_b": 0.7524015527530467
+    },
+    "A-REAL_vs_A-NULL_valid": {
+      "arm_a": "A-REAL",
+      "arm_b": "A-NULL",
+      "ci": [
+        -0.0570642502002949,
+        0.03302438228592399
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": -0.013242822849304337,
+      "direction_favours": "A-NULL",
+      "effect_reference": 0.01,
+      "exceeds_reference": true,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "valid",
+      "value_a": 0.7972852978640016,
+      "value_b": 0.8105281207133059
+    },
+    "A-REAL_vs_A-POINT_test": {
+      "arm_a": "A-REAL",
+      "arm_b": "A-POINT",
+      "ci": [
+        -0.09494565622935702,
+        -0.010503218455817045
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": -0.05153826840997311,
+      "direction_favours": "A-POINT",
+      "effect_reference": 0.01,
+      "exceeds_reference": true,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "test",
+      "value_a": 0.6975665810463701,
+      "value_b": 0.7491048494563433
+    },
+    "A-REAL_vs_A-POINT_valid": {
+      "arm_a": "A-REAL",
+      "arm_b": "A-POINT",
+      "ci": [
+        -0.07425960599996363,
+        0.020569709499928635
+      ],
+      "ci_unit": "molecule",
+      "diff_a_minus_b": -0.02745015187144817,
+      "direction_favours": "A-POINT",
+      "effect_reference": 0.01,
+      "exceeds_reference": true,
+      "metric": "roc_auc",
+      "n_boot": 1000,
+      "split": "valid",
+      "value_a": 0.7972852978640016,
+      "value_b": 0.8247354497354498
+    },
     "ADD-NN_vs_XGB-ALL_test": {
       "arm_a": "ADD-NN",
       "arm_b": "XGB-ALL",
