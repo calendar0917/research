@@ -1,0 +1,33 @@
+{
+  "round_id": "understandable-structural-knowledge-v0",
+  "A_pair_supervision": {
+    "launched": true,
+    "gate": {"n_discordant_check_pairs": 146, "n_distinct_cores": 63,
+             "additive_direction_accuracy_check": 0.623,
+             "all_conditions_met": true},
+    "arms": {
+      "A-POINT": {"pair_mode": "point", "pairs_per_step": 0, "epochs": 30,
+                  "script": "code/phase3_interventions.py --arm A-POINT --epochs 30",
+                  "run_id": "usk-a-point-20261129-010730-8a741e54"},
+      "A-REAL": {"pair_mode": "real", "pairs_per_step": 64, "pair_weight": 0.25, "epochs": 30,
+                 "script": "code/phase3_interventions.py --arm A-REAL --epochs 30",
+                 "run_id": "usk-a-real-20261129-010711-*"},
+      "A-NULL": {"pair_mode": "null", "pairs_per_step": 64, "pair_weight": 0.25, "epochs": 30,
+                 "null_partner": "random opposite-label Fit molecule",
+                 "script": "code/phase3_interventions.py --arm A-NULL --epochs 30",
+                 "run_id": "usk-a-null-20261129-011125-*",
+                 "cancelled_predecessor": "usk-a-null-20261129-010719-d868fc03 (label inversion bug, see analysis/errata.json)"}
+    },
+    "shared": {"backbone": "GINE identical to H-GINE", "batch_size": 128,
+               "optimizer": "AdamW lr=1e-3 wd=1e-4", "grad_clip": 5.0, "seed": 0,
+               "pair_pool": "Fit single-cut MMP pairs, discordant only (780 unique pairs)",
+               "checkpoint": "max official Valid ROC-AUC", "selection_reads_test": false}
+  },
+  "B_environment": {
+    "launched": false,
+    "gate": {"hiv": {"improvement_R_vs_Q": 0.0147, "bar": 0.02, "met": false},
+             "lipo": {"improvement_R_vs_Q": -0.0164, "bar": 0.02, "met": false}},
+    "status": "CONTEXT_CONTROL_WEAK",
+    "comment": "would require B-REAL vs B-MARGINAL with a zero-initialised linear head on R/Q"
+  }
+}
