@@ -35,7 +35,7 @@ from train_models import ogb_graphs
 
 PAIR_WEIGHT = 0.25
 PAIRS_PER_STEP = 64
-EPOCHS = 50
+EPOCHS = 30
 
 
 def pair_gate(dataset: str = "hiv") -> dict:
@@ -216,6 +216,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", choices=("A-POINT", "A-REAL", "A-NULL"), default="A-POINT")
     ap.add_argument("--dataset", default="hiv")
+    ap.add_argument("--epochs", type=int, default=EPOCHS)
     ap.add_argument("--gate-only", action="store_true")
     args = ap.parse_args()
     if args.gate_only:
@@ -223,4 +224,4 @@ if __name__ == "__main__":
         K.write_json(K.ANALYSIS / "intervention_gate.json", {"pair_gate_hiv": g})
         print(g)
     else:
-        run_arm(args.arm, args.dataset)
+        run_arm(args.arm, args.dataset, epochs=args.epochs)
