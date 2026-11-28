@@ -1,0 +1,116 @@
+{
+  "dataset": "lipo",
+  "files": {},
+  "n_cuts": 25496,
+  "n_cuts_bad_reconstruction": 782,
+  "pools": {
+    "check": {
+      "dy_mean": -0.14361643835616436,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_check.npz",
+      "n_abs_dy_ge_0.5": 173,
+      "n_cores": 138,
+      "n_excluded_endpoint": 4,
+      "n_molecules": 274,
+      "n_pairs": 365,
+      "seconds": 0.02043539797887206,
+      "sha256": "cc69b3762a5eb16c141e22afa6c851c48a0d56ddec48edff8a5f35a94cbf486f"
+    },
+    "fit": {
+      "dy_mean": -0.017816091954022988,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_fit.npz",
+      "n_abs_dy_ge_0.5": 1303,
+      "n_cores": 697,
+      "n_excluded_endpoint": 69,
+      "n_molecules": 1379,
+      "n_pairs": 2523,
+      "seconds": 0.10916440503206104,
+      "sha256": "3a9747cbe2d74242515f386f6acfe62606c3d1b126665f88629472fbf547b860"
+    },
+    "fold0": {
+      "dy_mean": 0.05538109756097561,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_fold0.npz",
+      "n_abs_dy_ge_0.5": 317,
+      "n_cores": 190,
+      "n_excluded_endpoint": 38,
+      "n_molecules": 398,
+      "n_pairs": 656,
+      "seconds": 0.02952036797069013,
+      "sha256": "67a403d725d38c68df520d09d4c04b82bdd4a6237f54087fb125d7e036b4caf7"
+    },
+    "fold1": {
+      "dy_mean": -0.03432584269662922,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_fold1.npz",
+      "n_abs_dy_ge_0.5": 361,
+      "n_cores": 216,
+      "n_excluded_endpoint": 4,
+      "n_molecules": 427,
+      "n_pairs": 712,
+      "seconds": 0.030787299969233572,
+      "sha256": "76b3dd003a27db45303c10399489e672b28371d974cfe3a03b4036f4521cffc5"
+    },
+    "fold2": {
+      "dy_mean": -0.15618287373004355,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_fold2.npz",
+      "n_abs_dy_ge_0.5": 354,
+      "n_cores": 229,
+      "n_excluded_endpoint": 17,
+      "n_molecules": 416,
+      "n_pairs": 689,
+      "seconds": 0.036314350087195635,
+      "sha256": "4936ab7af8e85b97011c90bb6a840f436bed0eb8ad171ccebe866f8c75e6c912"
+    },
+    "test": {
+      "dy_mean": -0.07290322580645163,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_test.npz",
+      "n_abs_dy_ge_0.5": 19,
+      "n_cores": 18,
+      "n_excluded_endpoint": 0,
+      "n_molecules": 38,
+      "n_pairs": 31,
+      "seconds": 0.006999346078373492,
+      "sha256": "872919660bf47edcb0cc6acbf1b2b107ee07ba54cab7b7d3149d75a37fe9f054"
+    },
+    "train": {
+      "dy_mean": -0.011493406930389444,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_train.npz",
+      "n_abs_dy_ge_0.5": 1695,
+      "n_cores": 874,
+      "n_excluded_endpoint": 76,
+      "n_molecules": 1742,
+      "n_pairs": 3261,
+      "seconds": 0.1489531680708751,
+      "sha256": "1eca1be901e4fe526484e3df62feb97a25394bacf65d0f668213572e6af22bc9"
+    },
+    "valid": {
+      "dy_mean": 0.248,
+      "file": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_valid.npz",
+      "n_abs_dy_ge_0.5": 6,
+      "n_cores": 10,
+      "n_excluded_endpoint": 0,
+      "n_molecules": 20,
+      "n_pairs": 10,
+      "seconds": 0.006501590949483216,
+      "sha256": "1793e360c0298736930af5adbdaa7a030717e40a9d73f157d45b4e71fdefcd60"
+    }
+  },
+  "round_id": "structural-knowledge-validity-representation-v1",
+  "rules": {
+    "core_share": ">= 2/3 heavy atoms of both endpoints",
+    "cuts": "non-ring single bonds, one attachment dummy per side",
+    "endpoint_fields": [
+      "graph_id",
+      "fragment_key",
+      "fragment_heavy",
+      "core_key",
+      "attachment_atom",
+      "cut_bond",
+      "fragment_attachment_atom",
+      "reconstructed"
+    ],
+    "max_frag_heavy": 8,
+    "max_pairs_per_core": 64,
+    "min_core_heavy": 6,
+    "min_molecule_heavy_prefilter": 12,
+    "orientation": "(fragment_heavy, fragment_key, graph_id) ascending"
+  }
+}

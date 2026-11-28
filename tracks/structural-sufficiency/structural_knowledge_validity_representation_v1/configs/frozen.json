@@ -1,0 +1,313 @@
+{
+  "arms": {
+    "ADD-NORM": {
+      "dropout": 0.1,
+      "f_j(0)=0": true,
+      "input": "NORM",
+      "knot_quantiles": [
+        0.25,
+        0.5,
+        0.75,
+        0.9
+      ],
+      "knot_weight_decay": 0.0,
+      "knots": 4,
+      "readout": "additive"
+    },
+    "ADD-RAW": {
+      "dropout": 0.1,
+      "f_j(0)=0": true,
+      "input": "RAW",
+      "knot_quantiles": [
+        0.25,
+        0.5,
+        0.75,
+        0.9
+      ],
+      "knot_weight_decay": 0.0,
+      "knots": 4,
+      "readout": "additive"
+    },
+    "MLP-NORM": {
+      "dropout": 0.1,
+      "hidden": [
+        128,
+        128
+      ],
+      "input": "NORM",
+      "readout": "mlp"
+    },
+    "MLP-RAW": {
+      "dropout": 0.1,
+      "hidden": [
+        128,
+        128
+      ],
+      "input": "RAW",
+      "readout": "mlp"
+    },
+    "SIZE-ONLY": {
+      "dropout": 0.1,
+      "input": "size terms only",
+      "knot_quantiles": [
+        0.25,
+        0.5,
+        0.75,
+        0.9
+      ],
+      "knots": 4,
+      "readout": "additive"
+    }
+  },
+  "code_commit": "recorded in analysis/provenance.json at execution time",
+  "conditional_raw_rms": {
+    "enabled_only_if": "HIV ADD-RAW shows >=0.01 AUC or >=3pp pair-direction gain",
+    "epsilon": 1e-08,
+    "formula": "c_s = RMS(x_norm_s)/max(RMS(x_raw_s),1e-8); x_new=c_s*x_raw",
+    "no_scan": true,
+    "one_scope_only": true
+  },
+  "datasets": {
+    "hiv": {
+      "ogb": "data/ogb/ogbg_molhiv",
+      "primary": "roc_auc",
+      "secondary": [
+        "average_precision",
+        "bce",
+        "brier"
+      ],
+      "split": "official scaffold",
+      "splits": [
+        32901,
+        4113,
+        4113
+      ]
+    },
+    "lipo": {
+      "ogb": "data/ogb/ogbg_mollipo",
+      "primary": "rmse_original_units",
+      "secondary": [
+        "mae"
+      ],
+      "split": "official scaffold",
+      "splits": [
+        3360,
+        420,
+        420
+      ]
+    }
+  },
+  "evidence_labels": [
+    "IN_SAMPLE_FIT",
+    "HELD_OUT_MOLECULE",
+    "INTERNAL_CHECK",
+    "VALID_SELECTED",
+    "EXPOSED_DEVELOPMENT_TEST"
+  ],
+  "frozen_paths": {
+    "sfl_add_nn_ckpt": {
+      "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/models/H-NN-ADD_best.pt",
+      "sha256": "a849ac3aa8593c0672aa0d0842af2c886bf1daf11bf5bd4ec61c61a6d6f72667"
+    },
+    "sfl_predictions": {
+      "note": "frozen official-split logits for XGB-ALL, COUNT-ALL, LINEAR, ADD-TREE, ADD-NN, MLP",
+      "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions"
+    }
+  },
+  "internal_splits": {
+    "hiv": {
+      "check": 7367,
+      "fit": 25534,
+      "folds": [
+        8376,
+        8782,
+        8376
+      ]
+    },
+    "lipo": {
+      "check": 701,
+      "fit": 2659
+    },
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "sha256": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6"
+  },
+  "mmp": {
+    "bootstrap": {
+      "cluster": "core",
+      "n": 1000,
+      "seed": 0
+    },
+    "core_share": ">=2/3 heavy atoms of both endpoints",
+    "endpoint_fields": [
+      "graph_id",
+      "fragment_key",
+      "fragment_heavy",
+      "core_key",
+      "attachment_atom",
+      "cut_bond",
+      "fragment_attachment_atom",
+      "reconstructed"
+    ],
+    "hiv_primary": "all discordant pairs",
+    "hiv_tie_score": 0.5,
+    "lipo_direction_threshold": 0.5,
+    "lipo_primary": "all-pair difference MAE/RMSE",
+    "max_fragment_heavy": 8,
+    "max_pairs_per_core": 64,
+    "min_core_heavy": 6,
+    "min_molecule_heavy_prefilter": 12,
+    "orientation": [
+      "fragment_heavy",
+      "fragment_key",
+      "graph_id"
+    ],
+    "pools": [
+      "train",
+      "valid",
+      "test",
+      "fit",
+      "check",
+      "fold0",
+      "fold1",
+      "fold2"
+    ]
+  },
+  "predecessor_commit": "e0e993e6",
+  "references": {
+    "hiv": [
+      "XGB-ALL",
+      "COUNT-ALL",
+      "LINEAR",
+      "ADD-TREE",
+      "LCRC-A",
+      "H-GINE"
+    ],
+    "lipo": [
+      "L-XGB",
+      "L-GINE"
+    ],
+    "new": {
+      "hiv_linear": {
+        "C": 0.0003,
+        "fit": "D_fit only",
+        "scan": false
+      },
+      "xgb_norm": {
+        "colsample_bytree": 0.8,
+        "eta": 0.03,
+        "lambda": 5,
+        "max_depth": 5,
+        "min_child_weight": 1,
+        "objective": {
+          "hiv": "binary:logistic",
+          "lipo": "reg:squarederror"
+        },
+        "rounds": 500,
+        "seed": 0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    }
+  },
+  "representations": {
+    "NORM": "x_s = n_s / sqrt(max(n_atoms,1))",
+    "RAW": "x_s = n_s / sqrt(N_ref); N_ref = median(n_atoms over actual fitting rows), fixed after training",
+    "same_columns": true,
+    "same_nonzero_pattern": true,
+    "size_standardisation": "mean/std over actual fitting rows; clip [-10,10]",
+    "size_terms": [
+      "log1p(n_atoms)",
+      "log1p(n_bonds)"
+    ]
+  },
+  "round_id": "structural-knowledge-validity-representation-v1",
+  "seed": 0,
+  "stability": {
+    "fixed_horizon": {
+      "hiv": 7,
+      "lipo": 120
+    },
+    "folds": [
+      0,
+      1,
+      2
+    ],
+    "normalisation": "compare F_s(n,N)=f_s(n/sqrt(N)) vs f_s(n/sqrt(N_ref)) at fixed N",
+    "size_reference": "D_fit 25/50/75 percentiles of n_atoms",
+    "support_primary": {
+      "hiv": {
+        "min_molecules": 100,
+        "min_scaffolds": 10
+      },
+      "lipo": {
+        "min_molecules": 40,
+        "min_scaffolds": 5
+      }
+    },
+    "vocab": "D_fit-only (transductive fold diagnostic)"
+  },
+  "training": {
+    "checkpoint": {
+      "hiv": "max official Valid ROC-AUC",
+      "lipo": "min official Valid RMSE",
+      "reads_dcheck": false,
+      "reads_test": false,
+      "ties": "earlier epoch"
+    },
+    "early_stopping": null,
+    "eval_every_epoch": [
+      "train",
+      "valid",
+      "test"
+    ],
+    "fold_fixed_horizon": {
+      "hiv": 7,
+      "lipo": 120
+    },
+    "grad_clip": 5.0,
+    "hiv": {
+      "batch": 256,
+      "epochs": 50,
+      "loss": "BCEWithLogits"
+    },
+    "lipo": {
+      "batch": 128,
+      "epochs": 240,
+      "loss": "MSE on Fit-standardised target"
+    },
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "scheduler": null,
+    "weight_decay": 0.0001
+  },
+  "vocabulary": {
+    "hiv": {
+      "check": {
+        "coarse": 727,
+        "full": 3433,
+        "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/hiv_fit_vocab_design.npz",
+        "sha256": "027afbddf22b1d90dcae17df8af5ede4a97f509f8d4a31e5e34c4aabdde0a9c7"
+      },
+      "main": {
+        "bundle_sha256": "6b19265ed31b11d7679269368f29e606a50fcfee0357760257127c306d2d7bff",
+        "coarse": 754,
+        "full": 3652,
+        "path": "SGA-v1 bundle + registry"
+      }
+    },
+    "lipo": {
+      "check": {
+        "coarse": 411,
+        "full": 1116,
+        "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+        "sha256": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707"
+      },
+      "main": {
+        "coarse": 423,
+        "full": 1209,
+        "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_v1.npz",
+        "sha256": "e36787eca2c0ade49ca90c50b96e892a6250f9983cd0a33b5da9e2def048b95e"
+      }
+    }
+  }
+}
