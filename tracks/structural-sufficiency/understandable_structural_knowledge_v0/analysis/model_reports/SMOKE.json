@@ -1,0 +1,115 @@
+{
+  "architecture": "b + sum_j f_j(x_j); f_j(x)=a_j x + sum_k v_jk(relu(x-t_jk)-relu(-t_jk)); 4 learnable knots; dropout(0.1) on single-feature outputs",
+  "arm": "SMOKE",
+  "best_epoch": 2,
+  "checkpoint": {
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/runs/probe/SMOKE.pt",
+    "sha256": "bc50224fd89ef42e1235b295702a9963dcd3d710a55f2651cc6ef21130896e79"
+  },
+  "cuda": "12.4",
+  "curve": [
+    {
+      "epoch": 1,
+      "fit_loss": 0.9945003628730774,
+      "test_mae": 0.885877318403322,
+      "test_rmse": 1.0837884684825485,
+      "train_mae": 0.9532520670580044,
+      "train_rmse": 1.1998584012781748,
+      "valid_mae": 1.0697713656645917,
+      "valid_rmse": 1.280480794308684
+    },
+    {
+      "epoch": 2,
+      "fit_loss": 0.9225675249099732,
+      "test_mae": 0.8740860790642713,
+      "test_rmse": 1.0657424133009001,
+      "train_mae": 0.9179637989232063,
+      "train_rmse": 1.1655741901240044,
+      "valid_mae": 1.0711420936296212,
+      "valid_rmse": 1.2752450533078459
+    }
+  ],
+  "device": "cpu",
+  "environment": {
+    "cpu_count": 16,
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "rdkit": "2026.09.1",
+    "scipy": "1.14.1",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cu124",
+    "xgboost": "2.1.3"
+  },
+  "evidence_label": {
+    "test": "EXPOSED_DEVELOPMENT_TEST",
+    "train": "TRAIN",
+    "valid": "VALID"
+  },
+  "git": {
+    "branch": "main",
+    "commit": "92a2c574e3dd236f882eabda6efb23487754d987",
+    "dirty_tracked": true,
+    "status_short": [
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/"
+    ]
+  },
+  "gpu_name": null,
+  "knots_init": {
+    "n_active": 1467,
+    "n_inactive": 167,
+    "quantiles": [
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ]
+  },
+  "metrics": {
+    "test": {
+      "bias": -0.08068210977334132,
+      "mae": 0.8740860790642713,
+      "n": 120,
+      "rmse": 1.0657424133009001
+    },
+    "train": {
+      "bias": 0.13269704871094168,
+      "mae": 0.9179637989232063,
+      "n": 400,
+      "rmse": 1.1655741901240044
+    },
+    "valid": {
+      "bias": 0.16786706540204277,
+      "mae": 1.0711420936296212,
+      "n": 120,
+      "rmse": 1.2752450533078459
+    }
+  },
+  "n_fit_rows": 400,
+  "parameters": 14707,
+  "recipe": {
+    "batch_size": 128,
+    "checkpoint": "min Valid RMSE, ties -> earlier epoch",
+    "dropout": 0.1,
+    "epochs_planned": 2,
+    "epochs_run": 2,
+    "grad_clip": 5.0,
+    "loss": "mean squared error on the Fit-standardised target",
+    "optimizer": "AdamW lr=0.001 wd=0.0001 (knots t: wd=0)",
+    "pair_aux": null,
+    "scheduler": null,
+    "selection_reads_test": false,
+    "target_standardisation": {
+      "fit_rows": 400,
+      "mean": 2.10625,
+      "std": 1.2420941741671603
+    }
+  },
+  "round_id": "understandable-structural-knowledge-v0",
+  "seconds": 0.062499879975803196,
+  "seed": 0,
+  "source": "",
+  "task": "lipo",
+  "torch": "2.5.1+cu124"
+}

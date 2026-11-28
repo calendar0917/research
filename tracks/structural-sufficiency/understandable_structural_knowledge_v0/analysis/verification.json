@@ -1,0 +1,470 @@
+{
+  "asset_identity": {
+    "add_nn_checkpoint": {
+      "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/models/H-NN-ADD_best.pt",
+      "sha256": "a849ac3aa8593c0672aa0d0842af2c886bf1daf11bf5bd4ec61c61a6d6f72667"
+    },
+    "frozen_predictions": {
+      "ADD-NN": {
+        "note": "historical additive NN (SFL-v0 H-NN-ADD)",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/H-NN-ADD.npz",
+        "sha256": "deb80f2d23b3bb2b08434afd539101eb8662c1133215cdf56f9b68405c991aea"
+      },
+      "ADD-TREE": {
+        "note": "historical additive tree ensemble",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/H-ADD-TREE.npz",
+        "sha256": "29f0d18286fd64e14ff846e92836c30237e1fb337f9dadbd245952823801befb"
+      },
+      "COUNT-ALL": {
+        "note": "size/count-only reference",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/COUNT-ALL.npz",
+        "sha256": "91c88ad33bb6b53d8edbcd93cbf04bc8b683679fd99242fbbb7f61be80147d86"
+      },
+      "LCRC-A": {
+        "note": "graph model (LCRC-A) on the same official split",
+        "path": "tracks/structural-sufficiency/lcrc_molnet_benchmark_pilot_v2/analysis/runs/ogbg-molhiv_s0/train_predictions.npz",
+        "sha256": "07ab12605a587a4a3b19615cfa1b3126dba1e4081111628e6c45fc6a0a827812"
+      },
+      "LINEAR": {
+        "note": "strong-regularised linear, C=3e-4",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/L-BAL-STD_C0.0003.npz",
+        "sha256": "f9ba26bae3e1210ae6a40b59ea739eb4e9018e92cbeb2abb7f705972c1aec046"
+      },
+      "MLP": {
+        "note": "plain MLP on the same 4408 columns",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/H-NN-JOINT.npz",
+        "sha256": "374cace4a3d8c912d0bc5954393b156918316bc3bd8c63c410a8d914f0c048d3"
+      },
+      "XGB-ALL": {
+        "note": "gradient boosting on the same columns",
+        "path": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/predictions/XGB-ALL.npz",
+        "sha256": "fe366dff111de22e74df0b76b98680632e262dae3f6b4dd78aed27b086b713e0"
+      }
+    },
+    "hiv_bundle": {
+      "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/bundle/sav1_inputs.npz",
+      "sha256": "6b19265ed31b11d7679269368f29e606a50fcfee0357760257127c306d2d7bff"
+    },
+    "hiv_registry_coarse": {
+      "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/analysis/registry_v1/structure_registry_coarse_v1.csv",
+      "sha256": "34955c4a7955fc2475f1db7d777a11dd6a10cb31ded9cf3ded712a2492efdfd0"
+    },
+    "hiv_registry_full": {
+      "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/analysis/registry_v1/structure_registry_full_v1.csv",
+      "sha256": "de1bcf8a7590e7b1b6cb9339b3428f7f8157d616d99578fc53cd82e0195146d6"
+    },
+    "hiv_scaffolds": {
+      "path": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/data/molhiv_scaffolds.npz",
+      "sha256": "00f87fb5021f39c598f7638fd93a50e5ecb1f73e40db799272ef432b65cd39ec"
+    },
+    "lipo_labels": {
+      "path": "tracks/structural-sufficiency/lcrc_lipo_context_small_s0_v1/data/labels_v1.npz",
+      "sha256": "2520189ada61ba086aaa8cbc13ed2f79e1d95e86767f2b0d67febb137db9df30"
+    },
+    "lipo_split": {
+      "path": "tracks/structural-sufficiency/lcrc_lipo_context_small_s0_v1/data/split_v1.json",
+      "sha256": "e8a6198e49884c259800d0f4f746624a4d64ab8153af6043f6d818c7eaa76007"
+    },
+    "xgb_all_model": {
+      "path": "tracks/structural-sufficiency/interpretable_structural_rule_discovery_v1/analysis/models/XGB-ALL.json",
+      "sha256": "79420788d98001eb79b51a882f0676736b30537f382eedd256e877f961afde57"
+    }
+  },
+  "blocked_scope": [],
+  "created_utc": "2026-11-28T16:01:30Z",
+  "environment": {
+    "cpu_count": 16,
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "rdkit": "2026.09.1",
+    "scipy": "1.14.1",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cu124",
+    "xgboost": "2.1.3"
+  },
+  "gates": [
+    {
+      "gate": "hiv_bundle_y_vs_ogb_mapping",
+      "note": "",
+      "ok": true,
+      "scope": "all HIV analyses",
+      "value": {
+        "n": 41127,
+        "positive": 1443
+      }
+    },
+    {
+      "gate": "hiv_bundle_y_vs_raw_graph_label",
+      "note": "",
+      "ok": true,
+      "scope": "all HIV analyses",
+      "value": 41127
+    },
+    {
+      "gate": "hiv_n_atoms_vs_ogb",
+      "note": "",
+      "ok": true,
+      "scope": "size terms / normalisation",
+      "value": 1049163
+    },
+    {
+      "gate": "hiv_raw_smiles_rows_match",
+      "note": "multi-component (salt) rows are excluded from the MMP task only",
+      "ok": true,
+      "scope": "MMP construction",
+      "value": {
+        "n": 41127,
+        "n_multi_component": 3087
+      }
+    },
+    {
+      "gate": "hiv_split_union_exact",
+      "note": "",
+      "ok": true,
+      "scope": "all HIV analyses",
+      "value": {
+        "test": 4113,
+        "train": 32901,
+        "valid": 4113
+      }
+    },
+    {
+      "gate": "hiv_split_pairwise_disjoint",
+      "note": "",
+      "ok": true,
+      "scope": "all HIV analyses",
+      "value": 0
+    },
+    {
+      "gate": "registry_shapes",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "C": [
+          754,
+          22
+        ],
+        "F": [
+          3652,
+          22
+        ]
+      }
+    },
+    {
+      "gate": "registry_C_column_index_is_identity",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": 753
+    },
+    {
+      "gate": "registry_C_family_caps",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "cycle-5": 69,
+        "cycle-6": 64,
+        "size-2": 109,
+        "size-3": 256,
+        "size-4": 256
+      }
+    },
+    {
+      "gate": "registry_C_support_rules",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "min_mol": 20,
+        "min_scaffold": 5
+      }
+    },
+    {
+      "gate": "registry_F_column_index_is_identity",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": 3651
+    },
+    {
+      "gate": "registry_F_family_caps",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "cycle-5": 438,
+        "cycle-6": 483,
+        "size-2": 683,
+        "size-3": 1024,
+        "size-4": 1024
+      }
+    },
+    {
+      "gate": "registry_F_support_rules",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "min_mol": 5,
+        "min_scaffold": 3
+      }
+    },
+    {
+      "gate": "full_parent_columns_resolve",
+      "note": "",
+      "ok": true,
+      "scope": "FULL->COARSE analyses",
+      "value": {
+        "fraction": 1.0,
+        "n_full": 3652,
+        "n_with_coarse_parent": 3652
+      }
+    },
+    {
+      "gate": "structure_values_are_count_over_sqrt_n",
+      "note": "stored cell * sqrt(n_atoms) is an integer count per stored cell",
+      "ok": true,
+      "scope": "all structure-function analyses",
+      "value": 6.886368112191121e-06
+    },
+    {
+      "gate": "nn_design_size_block_historical",
+      "note": "",
+      "ok": true,
+      "scope": "ADD-NN reproduction",
+      "value": {
+        "mean": [
+          3.1923911432541465,
+          3.252068186543211
+        ],
+        "std": [
+          0.37471270022744363,
+          0.3947630434512626
+        ]
+      }
+    },
+    {
+      "gate": "bundle_input_sha256_matches_meta",
+      "note": "",
+      "ok": true,
+      "scope": "all HIV analyses",
+      "value": "6b19265ed31b11d7"
+    },
+    {
+      "gate": "add_nn_sparse_reconstruction_matches_frozen_predictions",
+      "note": "f_j(0)=0 is exact by construction; closure is bias + sum_j f_j(x_j)",
+      "ok": true,
+      "scope": "all ADD-NN function analyses",
+      "value": 1.1125630123842711e-06
+    },
+    {
+      "gate": "add_nn_f_j_at_zero_zero",
+      "note": "",
+      "ok": true,
+      "scope": "contribution closure",
+      "value": 0.0
+    },
+    {
+      "gate": "add_nn_active_features",
+      "note": "",
+      "ok": true,
+      "scope": "structure knowledge",
+      "value": {
+        "n_active": 4408,
+        "n_features": 4408,
+        "n_struct_columns": 4406
+      }
+    },
+    {
+      "gate": "add_nn_metrics_reproduce_history",
+      "note": "",
+      "ok": true,
+      "scope": "ADD-NN analyses",
+      "value": {
+        "test": 0.7992,
+        "train": 0.9111,
+        "valid": 0.8191
+      }
+    },
+    {
+      "gate": "frozen_predictions_ADD-NN",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.3468,
+        "test_auc": 0.7992,
+        "valid_auc": 0.8191
+      }
+    },
+    {
+      "gate": "frozen_predictions_MLP",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.2833,
+        "test_auc": 0.7844,
+        "valid_auc": 0.8189
+      }
+    },
+    {
+      "gate": "frozen_predictions_ADD-TREE",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.3119,
+        "test_auc": 0.7696,
+        "valid_auc": 0.7871
+      }
+    },
+    {
+      "gate": "frozen_predictions_XGB-ALL",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.3603,
+        "test_auc": 0.8174,
+        "valid_auc": 0.8153
+      }
+    },
+    {
+      "gate": "frozen_predictions_LINEAR",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.2779,
+        "test_auc": 0.7922,
+        "valid_auc": 0.7973
+      }
+    },
+    {
+      "gate": "frozen_predictions_COUNT-ALL",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.1197,
+        "test_auc": 0.7495,
+        "valid_auc": 0.7463
+      }
+    },
+    {
+      "gate": "frozen_predictions_LCRC-A",
+      "note": "",
+      "ok": true,
+      "scope": "paired model comparison",
+      "value": {
+        "n_finite": 41127,
+        "test_ap": 0.2114,
+        "test_auc": 0.7524,
+        "valid_auc": 0.8365
+      }
+    },
+    {
+      "gate": "sfl_v0_linear_metrics_csv_config_level_status",
+      "note": "CONFIRMED: for every linear arm all three C rows in metrics.csv carry the metrics of the *selected* C; the six correct rows are exactly the selected configs. The authoritative per-config values are phaseA_linear.json all_configs and the frozen prediction .npz files. No historical linear experiment is re-run; nothing downstream in this round reads that CSV",
+      "ok": true,
+      "scope": "ERRATA only \u2014 no rerun of historical linear experiments",
+      "value": {
+        "csv_rows_present": 36,
+        "differing": 6,
+        "matching_json": 6,
+        "n_configs_in_json_all_configs": 9,
+        "rows_checked": 12
+      }
+    },
+    {
+      "gate": "linear_selected_config_identified",
+      "note": "",
+      "ok": true,
+      "scope": "linear reference in paired comparisons",
+      "value": {
+        "C": 0.0003,
+        "best_valid_over_all_configs": {
+          "C": 0.0003,
+          "valid": 0.7973
+        },
+        "test_auc": 0.7922,
+        "valid_auc": 0.7973
+      }
+    },
+    {
+      "gate": "lipo_official_split_sizes",
+      "note": "",
+      "ok": true,
+      "scope": "Lipo analyses",
+      "value": {
+        "test": 420,
+        "train": 3360,
+        "valid": 420
+      }
+    },
+    {
+      "gate": "lipo_split_pairwise_disjoint",
+      "note": "",
+      "ok": true,
+      "scope": "Lipo analyses",
+      "value": 0
+    },
+    {
+      "gate": "lipo_labels_finite",
+      "note": "",
+      "ok": true,
+      "scope": "Lipo analyses",
+      "value": {
+        "mean": 2.1863357142857143,
+        "std": 1.2028604901336188,
+        "train_mean": 2.1621607142857147,
+        "train_std": 1.2115398399123027
+      }
+    },
+    {
+      "gate": "lipo_scaffold_disjointness_observed",
+      "note": "the published split is used as published; overlap is reported, not repaired",
+      "ok": true,
+      "scope": "Lipo internal partitioning",
+      "value": {
+        "test_scaffolds": 419,
+        "train_scaffolds": 1581,
+        "train_test_overlap": 3,
+        "train_valid_overlap": 9,
+        "valid_scaffolds": 420
+      }
+    },
+    {
+      "gate": "lipo_physical_bonds",
+      "note": "",
+      "ok": true,
+      "scope": "Lipo structure enumeration",
+      "value": {
+        "n_atoms_total": 113568,
+        "n_bonds_total": 123899
+      }
+    }
+  ],
+  "git": {
+    "branch": "main",
+    "commit": "92a2c574e3dd236f882eabda6efb23487754d987",
+    "dirty_tracked": true,
+    "status_short": [
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/"
+    ]
+  },
+  "n_fail": 0,
+  "n_pass": 35,
+  "round_id": "understandable-structural-knowledge-v0"
+}
