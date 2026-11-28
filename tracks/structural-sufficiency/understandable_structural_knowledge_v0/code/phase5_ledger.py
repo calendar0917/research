@@ -54,8 +54,9 @@ def _add_model(ds: str):
 
 def case_decomposition(ds: str, cases: list[dict]) -> list[dict]:
     """Exact per-case decomposition of the additive Δz into size / count / norm parts."""
-    Xfull, _ = (M.hiv_design() if ds == "hiv" else M.lipo_design())
+    Xfull, fullmeta = (M.hiv_design() if ds == "hiv" else M.lipo_design())
     X, meta = A.structure_design(ds)
+    n_atoms = np.asarray(meta["n_atoms"], dtype=np.float64)
     model = _add_model(ds)
     n_feat = int(model.a.shape[0])
     offset = n_feat - X.shape[1]
@@ -71,20 +72,23 @@ def case_decomposition(ds: str, cases: list[dict]) -> list[dict]:
         delta = fb - fa
         size_part = float(delta[:offset].sum())
         struct = delta[offset:]
-        changed = np.abs(xb - xa) > 1e-9
-        changed = changed[offset:]
-        cnt = struct * changed
-        norm_only = struct * (~changed)
+        za, zb = xa[offset:].astype(np.float64), xb[offset:].astype(np.float64)
+        na, nb = np.sqrt(n_atoms[a]), np.sqrt(n_atoms[b])
+        dcount = zb * nb - za * na
+        count_mask = np.abs(dcount) > 0.5          # counts are integers by construction
+        norm_mask = (~count_mask) & (np.abs(zb - za) > 1e-12)
+        cnt = struct * count_mask
+        norm_only = struct * norm_mask
         rec = dict(c)
         rec["decomposition"] = {
             "dz_total": float(delta.sum()),
             "dz_size_terms": size_part,
             "dz_structure_count_change": float(cnt.sum()),
             "dz_structure_norm_only": float(norm_only.sum()),
-            "n_structures_count_change": int((np.abs(cnt) > 1e-6).sum()),
-            "n_structures_norm_only": int((np.abs(norm_only) > 1e-6).sum()),
-            "top_count_change": _top(struct * changed, meta, offset, 4),
-            "top_norm_only": _top(struct * (~changed), meta, offset, 4),
+            "n_structures_count_change": int(count_mask.sum()),
+            "n_structures_norm_only": int(norm_mask.sum()),
+            "top_count_change": _top(cnt, meta, offset, 4),
+            "top_norm_only": _top(norm_only, meta, offset, 4),
         }
         out.append(rec)
     return out
@@ -342,8 +346,10 @@ def _write_cases_md(hiv_cases, lipo_cases, hiv, lipo) -> None:
              "`dz` values are model predictions on the two molecules; `dy` is the label change. "
              "`additive decomposition` is exact: `dz = size-terms + count-change + norm-only`.", ""]
     for ds, cases, info in (("HIV", hiv_cases, hiv), ("Lipo", lipo_cases, lipo)):
+        add_name = "ADD-NN" if ds == "HIV" else "L-ADD"
+        strong_name = "XGB-ALL" if ds == "HIV" else "L-JOINT"
         lines += [f"## {ds} ({len(cases)} cases)", "",
-                  "| # | category | core | frag a -> b | dy | dz ADD-NN | dz XGB/L-JOINT | verdict |",
+                  f"| # | category | core | frag a -> b | dy | dz {add_name} | dz {strong_name} | verdict |",
                   "|---|----------|------|-------------|----|-----------|----------------|---------|"]
         for i, c in enumerate(cases, 1):
             other = c.get("dz_XGB-ALL", c.get("dz_L-JOINT"))
