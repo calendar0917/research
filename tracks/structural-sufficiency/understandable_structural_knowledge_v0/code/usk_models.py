@@ -433,7 +433,7 @@ def train_gine(task: str, arm: str, X: sp.csr_matrix, y: np.ndarray,
         curve.append(row)
         value = row["valid_roc_auc"] if task == "hiv" else row["valid_rmse"]
         better = value > best["value"] if task == "hiv" else value < best["value"]
-        if better or not select_best:
+        if better:
             best = {"epoch": epoch, "value": float(value)}
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             best_pred = {k: v.copy() for k, v in preds.items()}

@@ -92,6 +92,14 @@ def lipo_main(epochs_add: int = M.EPOCHS_LIPO, epochs_gine: int = 200) -> None:
                  out_dir=_out("models"), graphs=graphs)
 
 
+def lipo_gine(epochs_gine: int = 200) -> None:
+    lipo = K.Lipo()
+    X, meta = M.lipo_design()
+    graphs = ogb_graphs("lipo")
+    M.train_gine("lipo", "L-GINE", X, lipo.y, lipo.rows, epochs=epochs_gine,
+                 fit_rows=lipo.rows["train"], out_dir=_out("models"), graphs=graphs)
+
+
 def lipo_diag(epochs_add: int = 120) -> None:
     internal = _internal()
     lipo = K.Lipo()
@@ -261,7 +269,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True,
                     choices=("throughput", "hiv-diag", "hiv-fitvocab", "hiv-gine",
-                             "lipo-main", "lipo-diag", "lipo-xgb"))
+                             "lipo-main", "lipo-gine", "lipo-diag", "lipo-xgb"))
     ap.add_argument("--epochs", type=int, default=0)
     ap.add_argument("--epochs-gine", type=int, default=200)
     args = ap.parse_args()
@@ -275,6 +283,8 @@ def main() -> None:
         hiv_fitvocab()
     elif args.task == "hiv-gine":
         hiv_gine(args.epochs or 100)
+    elif args.task == "lipo-gine":
+        lipo_gine(args.epochs_gine)
     elif args.task == "lipo-main":
         lipo_main(args.epochs or M.EPOCHS_LIPO, args.epochs_gine)
     elif args.task == "lipo-diag":
