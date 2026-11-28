@@ -127,6 +127,7 @@ def pool_row(rows: list[dict], model: str, pool: str) -> dict:
 def main() -> None:
     hiv = build("hiv")
     lipo = build("lipo")
+    dec_a = K.read_json(K.ANALYSIS / "intervention_decisions.json")["A"]
     hiv_cases = case_decomposition("hiv", hiv["cases"])
     lipo_cases = case_decomposition("lipo", lipo["cases"])
     K.write_json(K.ANALYSIS / "knowledge_cases_decomposed.json",
@@ -290,9 +291,18 @@ def main() -> None:
              "falsifier": "a larger event vocabulary with higher support could flip the sign"},
             {"id": "Q10", "question": "Does pair supervision improve local judgement without hurting the point task?",
              "route": ROUTE["negative"],
-             "answer": ("see contrasts: the three short arms differ in pair accuracy but the paired "
-                        "bootstrap is reported with its CI; any gain that does not clear 3pp is not "
-                        "called knowledge"),
+             "answer": (f"no: real-pair supervision did not buy local accuracy "
+                        f"({dec_a['arms']['A-REAL']['pair_accuracy_check_disjoint']:.3f} vs "
+                        f"{dec_a['arms']['A-NULL']['pair_accuracy_check_disjoint']:.3f} for the null "
+                        f"control, paired CI {[round(x, 3) for x in dec_a['primary_contrast']['ci']]}) "
+                        f"and it produced the worst point-task arm "
+                        f"({dec_a['arms']['A-REAL']['valid_auc']:.4f} Valid / "
+                        f"{dec_a['arms']['A-REAL']['test_auc']:.4f} Test vs "
+                        f"{dec_a['arms']['A-POINT']['valid_auc']:.4f} / "
+                        f"{dec_a['arms']['A-POINT']['test_auc']:.4f} for the point-only control). "
+                        "The test deficit against the null arm is outside zero at 95%, but the "
+                        "schedule is short and the pair pool small, so this is a negative result for "
+                        "this recipe, not for pair supervision in general"),
              "evidence": {"pair_contrasts": hiv["contrasts"]["pair_contrasts"],
                           "split_contrasts": {k: v for k, v in hiv["contrasts"]["split_contrasts"].items()
                                               if k.startswith("A-")}},
