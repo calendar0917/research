@@ -56,6 +56,30 @@ def hiv_diag(replicate_of: str = "add") -> None:
                   "fold_rows": [int((folds == k).sum()) for k in range(3)]})
 
 
+def hiv_diag_mlp(epochs: int = 7) -> None:
+    """Plain MLP on the same frozen design, D_fit only, fixed epochs (out-of-sample check)."""
+    internal = _internal()
+    hiv = K.HIV()
+    X, meta = M.hiv_design(fit_vocab=False)
+    fit = np.asarray(internal["hiv_fit"])
+    check = np.asarray(internal["hiv_check"])
+    rows = {"train": fit, "valid": np.sort(check), "test": hiv.rows["test"]}
+    M.train_mlp("hiv", "H-DIAG-MLP", X, hiv.y, rows, epochs=epochs, fit_rows=fit,
+                out_dir=_out("diag"))
+
+
+def lipo_diag_joint(epochs: int = 120) -> None:
+    internal = _internal()
+    lipo = K.Lipo()
+    fit = np.asarray(internal["lipo_fit"])
+    check = np.asarray(internal["lipo_check"])
+    X, meta = M.lipo_design(fit_rows=fit)
+    rows = {"train": fit, "valid": np.sort(check), "test": lipo.rows["test"]}
+    M.train_additive  # keep import used
+    M.train_mlp("lipo", "L-DIAG-JOINT", X, lipo.y, rows, epochs=epochs, fit_rows=fit,
+                out_dir=_out("diag"))
+
+
 def hiv_fitvocab() -> None:
     internal = _internal()
     hiv = K.HIV()
@@ -269,7 +293,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True,
                     choices=("throughput", "hiv-diag", "hiv-fitvocab", "hiv-gine",
-                             "lipo-main", "lipo-gine", "lipo-diag", "lipo-xgb"))
+                             "lipo-main", "lipo-gine", "lipo-diag", "lipo-xgb",
+                             "hiv-diag-mlp", "lipo-diag-joint"))
     ap.add_argument("--epochs", type=int, default=0)
     ap.add_argument("--epochs-gine", type=int, default=200)
     args = ap.parse_args()
@@ -279,6 +304,10 @@ def main() -> None:
         throughput()
     elif args.task == "hiv-diag":
         hiv_diag()
+    elif args.task == "hiv-diag-mlp":
+        hiv_diag_mlp(args.epochs or 7)
+    elif args.task == "lipo-diag-joint":
+        lipo_diag_joint(args.epochs or 120)
     elif args.task == "hiv-fitvocab":
         hiv_fitvocab()
     elif args.task == "hiv-gine":

@@ -1,0 +1,90 @@
+{
+  "architecture": "OGB AtomEncoder/BondEncoder, 5 GINEConv layers hidden=128, 2-layer MLP + BatchNorm + ReLU per layer, dropout 0.1, graph mean pooling, 128->64->1 readout",
+  "arm": "T-HIV-GINE",
+  "best_epoch": 1,
+  "checkpoint": {
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/runs/probe/T-HIV-GINE.pt",
+    "sha256": "c88e9f68546dc874862a2fc38784a8543be19c03852524c36d9bbe657aeb6d16"
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "fit_loss": 0.15401027870119435,
+      "test_ap": 0.22573150013996712,
+      "test_roc_auc": 0.7474323567469437,
+      "train_ap": 0.14320574232619676,
+      "train_roc_auc": 0.709907380030371,
+      "valid_ap": 0.2569802448660813,
+      "valid_roc_auc": 0.7214965461493239
+    }
+  ],
+  "device": "cuda",
+  "environment": {
+    "cpu_count": 104,
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "rdkit": null,
+    "scipy": "1.14.1",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cu124",
+    "xgboost": "2.1.3"
+  },
+  "evidence_label": {
+    "test": "EXPOSED_DEVELOPMENT_TEST",
+    "train": "TRAIN",
+    "valid": "VALID"
+  },
+  "git": {
+    "branch": "main",
+    "commit": "3af938e25568e31cb2b4f43f0bd90722445a5766",
+    "dirty_tracked": true,
+    "status_short": [
+      "?? tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/model_reports/"
+    ]
+  },
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "metrics": {
+    "test": {
+      "average_precision": 0.22573150013996712,
+      "bce": 0.1227166108619977,
+      "brier": 0.027909689675959484,
+      "n": 4113,
+      "roc_auc": 0.7474323567469437
+    },
+    "train": {
+      "average_precision": 0.14320574232619676,
+      "bce": 0.15204262095743457,
+      "brier": 0.035817653823940906,
+      "n": 32901,
+      "roc_auc": 0.709907380030371
+    },
+    "valid": {
+      "average_precision": 0.2569802448660813,
+      "bce": 0.09558476741081395,
+      "brier": 0.018862870966517255,
+      "n": 4113,
+      "roc_auc": 0.7214965461493239
+    }
+  },
+  "n_fit_rows": 32901,
+  "parameters": 315009,
+  "recipe": {
+    "batch_size": 128,
+    "checkpoint": "max Valid ROC-AUC",
+    "epochs": 1,
+    "grad_clip": 5.0,
+    "loss": "BCE with logits",
+    "optimizer": "AdamW lr=0.001 wd=0.0001",
+    "selection_reads_test": false
+  },
+  "round_id": "understandable-structural-knowledge-v0",
+  "seconds": 12.82309871702455,
+  "seed": 0,
+  "target_standardisation": {
+    "mean": 0.0,
+    "std": 1.0
+  },
+  "task": "hiv"
+}
