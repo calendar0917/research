@@ -1,0 +1,38 @@
+{
+  "round_id": "understandable-structural-knowledge-v0",
+  "items": [
+    {
+      "id": "ERRATA-SFLV0-METRICS-CSV",
+      "asset": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/metrics.csv",
+      "problem": "the linear rows repeat the metrics of the selected config instead of the row's own config",
+      "evidence": "Phase 0 gate 'errata_linear_config_duplication': 6 of 12 checked rows mismatch, and exactly the 6 rows that match are the selected C values",
+      "authoritative_source": "tracks/structural-sufficiency/structural_function_learning_v0/analysis/phaseA_linear.json:all_configs",
+      "action": "no rerun; all linear numbers in this round are taken from phaseA_linear.json or recomputed from the frozen per-config predictions",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ERRATA-LIPO-SCAFFOLD-OVERLAP",
+      "asset": "ogbg-mollipo official scaffold split",
+      "problem": "9 scaffolds appear in both Train and Valid, 3 in Train and Test",
+      "evidence": "analysis/verification.json gate 'lipo_scaffold_overlap'",
+      "action": "reported, not repaired; every Lipo number carries this caveat and no Lipo claim is made at the 0.03 RMSE boundary without it",
+      "status": "REPORTED_NOT_REPAIRED"
+    },
+    {
+      "id": "ERRATA-NULLPAIR-V1",
+      "asset": "runs/interventions/A-NULL (first launch, 2026-11-29T00:58+08)",
+      "problem": "the null partner was drawn with the opposite label but the pair target was kept from the original real pair, so the arm taught the inverted label (Valid AUC 0.39 at epoch 1)",
+      "evidence": "analysis/model_reports/A-NULL.json replaces the cancelled run; the cancelled run id is recorded in analysis/compute.json jobs with state=cancelled",
+      "action": "killed after one epoch, partner/label relation corrected (target = 1 - y[anchor]), arm retrained from scratch; only the corrected artefacts are used",
+      "status": "FIXED"
+    },
+    {
+      "id": "ERRATA-PHASE3A-EPOCHS",
+      "asset": "Phase 3A arms",
+      "problem": "pre-registered 50 epochs would cost ~4 h wall clock for a contrast decided by pair accuracy",
+      "evidence": "PROTOCOL.md section 11.1",
+      "action": "all three arms use an identical 30-epoch schedule; A-POINT Valid AUC is still rising at epoch 30, recorded as a limitation",
+      "status": "DEVIATION_RECORDED"
+    }
+  ]
+}

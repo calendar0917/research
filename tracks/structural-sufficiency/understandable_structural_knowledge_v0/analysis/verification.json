@@ -84,6 +84,260 @@
     "torch": "2.5.1+cu124",
     "xgboost": "2.1.3"
   },
+  "final_checks": [
+    {
+      "gate": "reproduces_historical_ADD-NN",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.8191,
+          0.7992
+        ],
+        "got": [
+          0.8190969160297864,
+          0.7991521659359972
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_XGB-ALL",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.8153,
+          0.8174
+        ],
+        "got": [
+          0.8152848202038017,
+          0.8174066706579888
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_LCRC-A",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.8365,
+          0.7524
+        ],
+        "got": [
+          0.8365452919851069,
+          0.7523880337588598
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_MLP",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.8189,
+          0.7844
+        ],
+        "got": [
+          0.8189040147952185,
+          0.7843662488653701
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_ADD-TREE",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.7871,
+          0.7696
+        ],
+        "got": [
+          0.7870799039780522,
+          0.7695861256493945
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_LINEAR",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.7973,
+          0.7922
+        ],
+        "got": [
+          0.7972745811287478,
+          0.7922265783425713
+        ]
+      }
+    },
+    {
+      "gate": "reproduces_historical_COUNT-ALL",
+      "note": "frozen predictions scored through the round's own metric code",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "expected": [
+          0.7463,
+          0.7495
+        ],
+        "got": [
+          0.7462629213207916,
+          0.7494833812935746
+        ]
+      }
+    },
+    {
+      "gate": "prediction_coverage_hiv",
+      "note": "every scored arm must cover the whole Train split",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "min_coverage": 1.0,
+        "n_arms": 7
+      }
+    },
+    {
+      "gate": "prediction_coverage_lipo",
+      "note": "every scored arm must cover the whole Train split",
+      "ok": true,
+      "scope": "main metrics",
+      "value": {
+        "min_coverage": 1.0,
+        "n_arms": 4
+      }
+    },
+    {
+      "gate": "no_test_driven_selection",
+      "note": "",
+      "ok": true,
+      "scope": "all models",
+      "value": {
+        "n_reports": 21,
+        "violations": []
+      }
+    },
+    {
+      "gate": "cases_are_real_mmp_pairs",
+      "note": "",
+      "ok": true,
+      "scope": "knowledge cases",
+      "value": {
+        "hiv": {
+          "missing_from_pair_table": [],
+          "n_cases": 13
+        },
+        "lipo": {
+          "missing_from_pair_table": [],
+          "n_cases": 8
+        }
+      }
+    },
+    {
+      "gate": "ledger_matches_context_artefact",
+      "note": "",
+      "ok": true,
+      "scope": "knowledge ledger",
+      "value": {
+        "abs_diff": 0.0
+      }
+    },
+    {
+      "gate": "ledger_matches_pair_artefact",
+      "note": "",
+      "ok": true,
+      "scope": "knowledge ledger",
+      "value": {
+        "artefact": 0.623015873015873,
+        "ledger": 0.623015873015873
+      }
+    },
+    {
+      "gate": "bootstrap_is_deterministic",
+      "note": "",
+      "ok": true,
+      "scope": "pair metrics",
+      "value": {
+        "hi": 0.6825396825396826,
+        "lo": 0.5658835303088067,
+        "n_clusters": 239
+      }
+    },
+    {
+      "gate": "errata_recorded",
+      "note": "",
+      "ok": true,
+      "scope": "historical reuse",
+      "value": {
+        "items": 4
+      }
+    },
+    {
+      "gate": "a100_hours_within_hard_cap",
+      "note": "",
+      "ok": true,
+      "scope": "compute",
+      "value": {
+        "a100_hours": 0.5281574723777723,
+        "cap": 16.0
+      }
+    },
+    {
+      "gate": "a100_hours_within_target",
+      "note": "",
+      "ok": true,
+      "scope": "compute",
+      "value": {
+        "a100_hours": 0.5281574723777723,
+        "target": 14.0
+      }
+    },
+    {
+      "gate": "required_outputs_present",
+      "note": "",
+      "ok": false,
+      "scope": "delivery",
+      "value": {
+        "missing": [
+          "REPORT.md",
+          "NEXT_DIRECTION.md",
+          "analysis/intervention_decisions.json",
+          "analysis/provenance.json"
+        ]
+      }
+    },
+    {
+      "gate": "lipo_uses_official_split_only",
+      "note": "",
+      "ok": true,
+      "scope": "data",
+      "value": {
+        "n_lipo_rows": 108
+      }
+    },
+    {
+      "gate": "test_is_marked_exposed",
+      "note": "",
+      "ok": true,
+      "scope": "evidence labelling",
+      "value": [
+        "EXPOSED_DEVELOPMENT_TEST"
+      ]
+    }
+  ],
+  "final_created_utc": "2026-11-28T17:20:42Z",
+  "final_n_fail": 1,
+  "final_n_pass": 19,
   "gates": [
     {
       "gate": "hiv_bundle_y_vs_ogb_mapping",

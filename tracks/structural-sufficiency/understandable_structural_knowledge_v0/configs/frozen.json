@@ -1,0 +1,77 @@
+{
+  "round_id": "understandable-structural-knowledge-v0",
+  "seed": 0,
+  "reuse": {
+    "hiv_bundle": "tracks/structural-sufficiency/structural_function_learning_v0/data/sav1_inputs.npz",
+    "registries": {
+      "coarse": "tracks/structural-sufficiency/structural_function_learning_v0/data/structure_registry_coarse_v1.csv",
+      "full": "tracks/structural-sufficiency/structural_function_learning_v0/data/structure_registry_full_v1.csv",
+      "coarse_columns": 754,
+      "full_columns": 3652
+    },
+    "msds_enum": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/code/msds_enum.py",
+    "historical_add_nn": "tracks/structural-sufficiency/structural_function_learning_v0/runs/models/H-NN-ADD_best.pt",
+    "historical_frozen_arms": ["MLP", "ADD-TREE", "XGB-ALL", "LINEAR", "COUNT-ALL", "LCRC-A"],
+    "retrained_historical_models": false
+  },
+  "data": {
+    "main": {"name": "ogbg-molhiv", "n": 41127, "split": "official scaffold",
+             "rows": {"train": 32901, "valid": 4113, "test": 4113},
+             "metric": "ROC-AUC"},
+    "aux": {"name": "ogbg-mollipo", "n": 4200, "split": "official scaffold",
+            "rows": {"train": 3360, "valid": 420, "test": 420}, "metric": "RMSE",
+            "scaffold_overlap_train_valid": 9, "scaffold_overlap_train_test": 3,
+            "note": "overlap reported, not repaired; never mixed with a random-split Lipo run"},
+    "no_new_zinc_training": true
+  },
+  "internal_splits": {
+    "unit": "Murcko scaffold group (blake2b hash of the scaffold SMILES, seed 0)",
+    "hiv": {"fit": 25534, "check": 7367, "folds": [8376, 8782, 8376]},
+    "lipo": {"fit": 2659, "check": 701}
+  },
+  "vocabularies": {
+    "hiv": {"source": "frozen MSDS registry (Train vocabulary, transductive)",
+            "coarse": 754, "full": 3652, "fit_only": {"coarse": 727, "full": 3433}},
+    "lipo": {"rules": "frozen MSDS COARSE 20/5/256, FULL 5/3/1024 (unchanged code)",
+             "coarse": 423, "full": 1209, "fit_only": {"coarse": 411, "full": 1116}}
+  },
+  "mmp": {
+    "construction": "label-blind single-cut FragmentOnBonds with dummy labels; real atom mapping kept for attachment",
+    "hiv": {"pairs": 21622, "fit": 14660, "check": 4376, "molecule_disjoint": 6064,
+            "discordant": 1093, "excluded_multi_component_rows": 3087},
+    "lipo": {"pairs": 3337, "fit": 2581, "check": 363, "molecule_disjoint": 769},
+    "limits": {"core_min_heavy": 6, "frag_max_heavy": 8, "frag_min_core_fraction": "2/3",
+               "max_pairs_per_core": 64}
+  },
+  "models": {
+    "HIV": {"L-": ["ADD", "JOINT", "XGB", "GINE"], "ADD": "additive NN, frozen knot recipe",
+            "JOINT": "MLP on counts + normalised structures", "GINE": "plain OGB GINE, no extra features"},
+    "Lipo": {"L-ADD": "same additive recipe", "L-JOINT": "same joint MLP",
+             "L-XGB": "XGBoost on the structural design", "L-GINE": "plain GINE"},
+    "selection": "official Valid primary metric only; Test never used for branch selection",
+    "evidence_label_test": "EXPOSED_DEVELOPMENT_TEST"
+  },
+  "thresholds": {
+    "mmp_support_for_transformation": {"pairs": 20, "cores": 5, "independent_molecules": 10},
+    "attachment_events": {"min_molecule_support": 20, "max_per_family": 64, "max_total": 768,
+                          "families": 12, "ridge_l2": 0.01},
+    "stability": {"direction_agreement": 0.66, "shape_distance_demote": 0.25,
+                  "amplitude_pool_median": true},
+    "intervention_A_gate": {"discordant_check_pairs": 30, "check_cores": 10,
+                            "additive_direction_accuracy_max": 0.85},
+    "intervention_B_gate": {"R_beats_Q_relative_loss": 0.02, "overall_loss_not_worse": 0.02,
+                            "degenerate_frac_R_ne_Q": 0.02},
+    "effect_references": {"auc": 0.01, "rmse": 0.03, "direction_pp": 0.03, "diff_mae_rel": 0.05},
+    "bootstrap": {"n_boot": 1000, "unit": "core cluster", "secondary_unit": "scaffold cluster"}
+  },
+  "interventions": {
+    "A": {"arms": ["A-POINT", "A-REAL", "A-NULL"], "pair_weight": 0.25, "pairs_per_step": 64,
+          "epochs": 30, "batch_size": 128, "backbone": "GINE identical to H-GINE",
+          "pair_pool": "Fit single-cut MMP pairs, discordant only",
+          "null_partner": "random opposite-label Fit molecule, same target distribution"},
+    "B": {"arms": ["B-REAL", "B-MARGINAL"], "launched": false,
+          "reason": "R-vs-Q gate closed in both datasets (see analysis/context_*.json)"}
+  },
+  "budget": {"wall_clock_hours_hard": 8, "a100_hours_target": 14, "a100_hours_hard": 16,
+             "launch_cutoff_after_hours": 6.5, "gpus": "0/1 on res via rr", "seed": 0}
+}

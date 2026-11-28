@@ -20,6 +20,9 @@ import numpy as np
 import phase2_pairs as P
 import usk_common as K
 
+ALLOW = {"hiv": ("ADD-NN", "MLP", "ADD-TREE", "XGB-ALL", "LINEAR", "COUNT-ALL", "LCRC-A",
+                "H-", "A-"),
+         "lipo": ("L-",)}
 EFFECT = {"auc": 0.01, "rmse": 0.03, "direction_pp": 0.03, "diff_mae_rel": 0.05}
 
 
@@ -99,11 +102,12 @@ def main() -> None:
     split_rows: dict[str, dict[str, np.ndarray]] = {
         a: {s: np.asarray(rows[s]) for s in K.SPLITS} for a in preds}
     # every arm that saved a prediction file, whatever its directory
+    allow = ALLOW[dataset]
     for d in ("models", "diag", "interventions", "probe"):
         for f in sorted((K.RUNS / d).glob("*_predictions.npz")):
             z = dict(np.load(f, allow_pickle=True))
             arm = str(z.get("arm", f.name.replace("_predictions.npz", "")))
-            if arm in preds:
+            if arm in preds or not any(arm.startswith(p) for p in allow):
                 continue
             v = np.full(data.n, np.nan)
             ok = True
@@ -163,15 +167,25 @@ def main() -> None:
             pair_rows.append(row)
     import csv
 
-    with (K.ANALYSIS / "main_metrics.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(metrics_rows[0].keys()))
-        w.writeheader()
-        w.writerows(metrics_rows)
-    with (K.ANALYSIS / "pair_metrics_unified.csv").open("w", newline="") as fh:
-        keys = sorted({k for r in pair_rows for k in r})
-        w = csv.DictWriter(fh, fieldnames=keys)
-        w.writeheader()
-        w.writerows(pair_rows)
+    def _write(path: Path, rows: list[dict]) -> None:
+        keys = sorted({k for r in rows for k in r})
+        with path.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+
+    _write(K.ANALYSIS / f"main_metrics_{dataset}.csv", metrics_rows)
+    _write(K.ANALYSIS / f"pair_metrics_unified_{dataset}.csv", pair_rows)
+    merged_m, merged_p = [], []
+    for ds in ("hiv", "lipo"):
+        for name, sink in ((f"main_metrics_{ds}.csv", merged_m),
+                           (f"pair_metrics_unified_{ds}.csv", merged_p)):
+            f = K.ANALYSIS / name
+            if f.exists():
+                with f.open() as fh:
+                    sink.extend(list(csv.DictReader(fh)))
+    _write(K.ANALYSIS / "main_metrics.csv", merged_m)
+    _write(K.ANALYSIS / "pair_metrics_unified.csv", merged_p)
 
     contrasts: dict[str, dict] = {}
     arms_have = set(preds)
