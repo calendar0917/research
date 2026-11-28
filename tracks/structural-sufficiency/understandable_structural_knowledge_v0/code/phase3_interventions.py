@@ -75,12 +75,16 @@ def sample_pairs(dataset: str, mode: str, rng: np.random.Generator, n: int) -> n
     A_, B_ = a[take], b[take]
     t = (dy[take] > 0).astype(np.float32)
     if mode == "null":
+        # keep the class balance and the "b is the active member" semantics, but replace the
+        # MMP partner by a random opposite-label molecule: the extra supervision survives,
+        # the structural alignment does not.
         pos = fit[y[fit] > 0.5]
         neg = fit[y[fit] <= 0.5]
-        out_b = np.where(t > 0.5, rng.choice(neg, size=n), rng.choice(pos, size=n))
-        out_a = np.where(t > 0.5, A_, B_)
-        B_ = out_b
-        A_ = out_a
+        anchor = A_
+        a_is_active = y[anchor] > 0.5
+        partner = np.where(a_is_active, rng.choice(neg, size=n), rng.choice(pos, size=n))
+        t = (~a_is_active).astype(np.float32)
+        A_, B_ = anchor, partner
     return np.stack([A_, B_], axis=1), t
 
 

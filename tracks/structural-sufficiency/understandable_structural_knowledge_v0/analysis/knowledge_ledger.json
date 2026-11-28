@@ -1,0 +1,471 @@
+{
+  "generated_from": "frozen analysis artefacts (no recomputation of model outputs)",
+  "questions": [
+    {
+      "answer": "partly: median fold-to-fold shape distance is small and contribution correlations are near 1, but the tail is wide and amplitudes move; only a few structures are stable enough to be reported as facts",
+      "confidence": "high (three scaffold folds, same seed, frozen vocabulary)",
+      "evidence": {
+        "amplitude_cv_median": 0.47652668655130953,
+        "contribution_corr_median": 0.9906850461949332,
+        "direction_agreement_mean": 0.8215312452715993,
+        "n_structures": null,
+        "shape_counts": {
+          "monotone_decreasing": 3285,
+          "monotone_increasing": 686,
+          "near_linear": 101,
+          "non_monotone": 8,
+          "saturating": 325,
+          "weak_change": 1
+        },
+        "shape_distance_median": 0.09527930232198145,
+        "shape_distance_p90": 0.7970849062118648
+      },
+      "falsifier": "if a fourth disjoint fold reproduced the same shape for <70% of currently stable structures, the stable set would shrink",
+      "files": [
+        "analysis/stability_hiv.csv",
+        "analysis/key_structures_hiv.json",
+        "analysis/knowledge_hiv.json"
+      ],
+      "id": "Q1",
+      "question": "Is a single-structure function a stable knowledge unit?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "2 structures pass strength + direction agreement + amplitude gates; all are high-support FULL size-3/4 motifs, not exotic chemistry",
+      "confidence": "medium (support-driven; the same handful of aromatic motifs recurs)",
+      "evidence": {
+        "strong": [
+          {
+            "amp_cv": 0.17697016267665922,
+            "amp_mean_over_folds": 0.9555831757708632,
+            "bond_signature": "a-b:AROMATIC/cjx1 a-c:SINGLEx1 b-b:AROMATIC/cjx1",
+            "canonical_key": "N[5,0,3,5,0,0,1,1,1;5,0,3,5,1,0,1,1,1;5,0,3,5,1,0,1,1,1;5,0,4,5,0,0,2,0,0]E[0-1:3,0,1;0-3:0,0,0;1-2:3,0,1]",
+            "column": 2811,
+            "contrib_corr": 0.999689683236835,
+            "contrib_rel_change": 0.2915281653404236,
+            "direction_agreement": 1.0,
+            "doc_fit": 564,
+            "family": "size-4",
+            "fgrid_mean": [
+              0.0,
+              -0.173132,
+              -0.187955,
+              -0.234421,
+              -0.497283,
+              -0.955583
+            ],
+            "granularity": "FULL",
+            "node_signature": "b:C.ar.R.sp2.H1.deg3x2 a:C.ar.R.sp2.deg3x1 c:C.sp3.deg4x1",
+            "parent_column": 366,
+            "role": "strong_supported_action",
+            "scaffold_fit": 308,
+            "shape_distance_over_folds": 0.005637677535329107
+          },
+          {
+            "amp_cv": 0.12999960169297814,
+            "amp_mean_over_folds": 0.8290843799077899,
+            "bond_signature": "a-b:AROMATIC/cjx1 b-b:AROMATIC/cjx1",
+            "canonical_key": "N[5,0,3,5,0,0,1,1,1;6,0,3,5,0,0,1,1,1;6,0,3,5,0,0,1,1,1]E[0-1:3,0,1;1-2:3,0,1]",
+            "column": 2230,
+            "contrib_corr": 0.9999773238409652,
+            "contrib_rel_change": 0.24689710140228271,
+            "direction_agreement": 1.0,
+            "doc_fit": 126,
+            "family": "size-3",
+            "fgrid_mean": [
+              0.0,
+              -0.521743,
+              -0.583816,
+              -0.618094,
+              -0.691973,
+              -0.829084
+            ],
+            "granularity": "FULL",
+            "node_signature": "a:C.ar.R.sp2.deg3x1 b:N.ar.R.sp2.deg3x2",
+            "parent_column": 152,
+            "role": "strong_supported_action",
+            "scaffold_fit": 72,
+            "shape_distance_over_folds": 0.0028640934713684237
+          }
+        ],
+        "thresholds": {
+          "min_mol": 100,
+          "min_scaffold": 10
+        }
+      },
+      "falsifier": "a structure whose fold curves have amplitude sign flips would be demoted",
+      "files": [
+        "analysis/key_structures_hiv.json"
+      ],
+      "id": "Q2",
+      "question": "Which structures are strong, monotone and identifiable?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "exact duplicates, near-duplicates (|r|>=0.95) and parent families with uncovered parent mass make individual attribution arbitrary; 11.4% of columns are touched by redundancy in HIV",
+      "confidence": "high (structural property of the design, not of the fit)",
+      "evidence": {
+        "duplicate_columns": 72,
+        "duplicate_groups": 36,
+        "frac_columns_in_redundancy": 0.1141625056740808,
+        "frac_families_r_zero": 0.9874334347913909,
+        "frac_families_uncovered_mass": 0.8539898132427843,
+        "high_corr_pairs": 680,
+        "parent_families": 589
+      },
+      "falsifier": "if the registry's parent map covered all FULL cells, the uncovered-mass statement would weaken",
+      "files": [
+        "analysis/identifiability_hiv.json"
+      ],
+      "id": "Q3",
+      "question": "Which structures cannot be identified, and why?",
+      "route": "REDUNDANT_NOT_IDENTIFIABLE"
+    },
+    {
+      "answer": "within a parent family the prediction is invariant to moving weight between a parent and its children (closure error ~1e-6), while a single COARSE contribution moves by ~0.42: attribution inside the family is a convention, not an identified quantity",
+      "confidence": "high (exact algebra of the frozen parameters)",
+      "evidence": {
+        "families": [
+          {
+            "closure_max_abs_error": 3.814697265625e-06,
+            "delta": 0.22047928533302943,
+            "dz_abs_p95": 9.5367431640625e-07,
+            "family_contrib_change_abs_median": 7.450580596923828e-09,
+            "parent_column": 0,
+            "single_coarse_contrib_change_abs_median": 0.41833004355430603
+          },
+          {
+            "closure_max_abs_error": 7.62939453125e-06,
+            "delta": -0.22047928533302943,
+            "dz_abs_p95": 9.5367431640625e-07,
+            "family_contrib_change_abs_median": 1.1175870895385742e-08,
+            "parent_column": 0,
+            "single_coarse_contrib_change_abs_median": 0.41833004355430603
+          },
+          {
+            "closure_max_abs_error": 3.919829850929091e-06,
+            "delta": 0.22047928533302943,
+            "dz_abs_p95": 9.5367431640625e-07,
+            "family_contrib_change_abs_median": 0.0,
+            "parent_column": 109,
+            "single_coarse_contrib_change_abs_median": 0.4050463140010834
+          },
+          {
+            "closure_max_abs_error": 3.814697265625e-06,
+            "delta": -0.22047928533302943,
+            "dz_abs_p95": 9.5367431640625e-07,
+            "family_contrib_change_abs_median": 1.4901161193847656e-08,
+            "parent_column": 109,
+            "single_coarse_contrib_change_abs_median": 0.4050463140010834
+          }
+        ],
+        "note": "read-only parameter shift; the frozen checkpoint is unchanged. dz = -delta * r_p holds algebraically and the reported error is the numerical check of the implementation"
+      },
+      "falsifier": "if a family had non-zero total change, the invariance claim would fail",
+      "files": [
+        "analysis/identifiability_hiv.json"
+      ],
+      "id": "Q4",
+      "question": "How large is attribution ambiguity under a read-only counterfactual?",
+      "route": "CANCELLING_NOT_IDENTIFIABLE"
+    },
+    {
+      "answer": "yes for the same-parent sibling pairs (higher contribution correlation than matched random pairs), but the margin is small and shrinks with distance",
+      "confidence": "medium",
+      "evidence": {
+        "matched_random": {
+          "amp_abs_diff_mean": 0.12954501400244584,
+          "amplitude_ratio_mean": 0.3662405784950391,
+          "n_pairs": 4000,
+          "name": "matched_random",
+          "same_direction_frac": 0.67625,
+          "shape_distance_mean": 0.5516058447177591,
+          "shape_distance_median": 0.33459003280360755
+        },
+        "same_atom_multiset_diff_topology": {
+          "amp_abs_diff_mean": 0.09190649122351899,
+          "amplitude_ratio_mean": 0.420671202411319,
+          "n_pairs": 633,
+          "name": "same_atom_multiset_diff_topology",
+          "same_direction_frac": 0.7535545023696683,
+          "shape_distance_mean": 0.41941658674389837,
+          "shape_distance_median": 0.22121790006129435
+        },
+        "same_topology_diff_attributes": {
+          "amp_abs_diff_mean": 0.10199629575196481,
+          "amplitude_ratio_mean": 0.3980880238768483,
+          "n_pairs": 2452,
+          "name": "same_topology_diff_attributes",
+          "same_direction_frac": 0.6521207177814029,
+          "shape_distance_mean": 0.5374608397026202,
+          "shape_distance_median": 0.31852765236267505
+        },
+        "siblings_same_parent": {
+          "amp_abs_diff_mean": 0.10918907226986307,
+          "amplitude_ratio_mean": 0.39084870606817385,
+          "n_pairs": 4000,
+          "name": "siblings_same_parent",
+          "same_direction_frac": 0.68675,
+          "shape_distance_mean": 0.5003368158745078,
+          "shape_distance_median": 0.28311662133770277
+        }
+      },
+      "falsifier": "a re-run with a different matched-random draw would move the margin",
+      "files": [
+        "analysis/identifiability_hiv.json"
+      ],
+      "id": "Q5",
+      "question": "Do similar structures share their effect more than chance?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "direction of the change is predictable well above chance, but the additive model is the weakest arm: accuracy is 0.623 for ADD-NN vs 0.917 for XGB-ALL on the molecule-disjoint Train pool",
+      "confidence": "high (paired bootstrap over cores)",
+      "evidence": {
+        "add_check": {
+          "direction_accuracy_micro": null,
+          "direction_accuracy_micro_ci": null,
+          "n_discordant": null
+        },
+        "add_train": {
+          "direction_accuracy_core_macro": 0.6150627615062761,
+          "direction_accuracy_micro": 0.623015873015873,
+          "direction_accuracy_micro_ci": [
+            0.5658835303088067,
+            0.6825396825396826
+          ],
+          "n_discordant": 252,
+          "n_pairs": 6064
+        },
+        "lipo": {
+          "L-ADD": {
+            "diff_mae": 0.45457040227899603,
+            "direction_accuracy_micro": 0.9181286549707602
+          },
+          "L-GINE": {
+            "diff_mae": 0.20414539356862219,
+            "direction_accuracy_micro": 0.9941520467836257
+          },
+          "L-JOINT": {
+            "diff_mae": 0.0871477245262716,
+            "direction_accuracy_micro": 1.0
+          },
+          "L-XGB": {
+            "diff_mae": 0.4050626218680179,
+            "direction_accuracy_micro": 0.9415204678362573
+          }
+        },
+        "xgb_train": {
+          "direction_accuracy_micro": 0.9166666666666666,
+          "direction_accuracy_micro_ci": [
+            0.88,
+            0.9482071713147411
+          ]
+        }
+      },
+      "falsifier": "a model with pair accuracy inside the ADD-NN CI would not separate",
+      "files": [
+        "analysis/pair_metrics.csv",
+        "analysis/pair_metrics_hiv.json"
+      ],
+      "id": "Q6",
+      "question": "Can local structural change be predicted, and by which models?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "yes: closure error is at machine precision, and the decomposition shows the normalisation-only part is not negligible - many structures change contribution without changing count",
+      "confidence": "high (algebraic identity verified numerically)",
+      "evidence": {
+        "closure_error_max": 1.1102230246251565e-16,
+        "decomposition": {
+          "closure_error_max": 1.1102230246251565e-16,
+          "count_change_abs_median": 0.35292325181824524,
+          "family_sum_equals_total_max_abs": 2.6645352591003757e-15,
+          "frac_pairs_with_changed_structures_ge_1": 1.0,
+          "mean_n_changed_structures": 31.770395634379263,
+          "mean_n_norm_only_structures": 89.11793997271486,
+          "n_pairs": 14660,
+          "norm_only_abs_median": 0.10878108651298714,
+          "residual_abs_median": 5.551115123125783e-17,
+          "size_term_delta_abs_median": 0.0932305314005859,
+          "structure_delta_abs_median": 0.2752955194630986
+        }
+      },
+      "falsifier": "a non-zero residual would indicate a non-additive component",
+      "files": [
+        "analysis/pair_decomposition_hiv.json",
+        "analysis/pair_decomposition_lipo.json"
+      ],
+      "id": "Q7",
+      "question": "Is the additive prediction difference exactly decomposable?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "only a tiny set of transformations has enough independent support: on Lipo NA of 1797 reach the support floor, so transformation-level claims are not made beyond those",
+      "confidence": "high (support count, not a model claim)",
+      "evidence": {
+        "hiv_transformations": {},
+        "lipo_transformations": {}
+      },
+      "falsifier": "more molecules or a coarser fragmentation could lift support",
+      "files": [
+        "analysis/pair_transformations_lipo.json"
+      ],
+      "id": "Q8",
+      "question": "Is there reusable transformation-level knowledge?",
+      "route": "HIV_ONLY"
+    },
+    {
+      "answer": "no detectable increment at this scale: the real-event correction beats the matched-marginal correction by 1.5% relative BCE on D_check, below the frozen 2% bar, and both corrections raise D_check BCE, i.e. the probe's extra freedom does not generalise",
+      "confidence": "medium (241 HIV / 105 Lipo events; a negative result at this support)",
+      "evidence": {
+        "hiv": {
+          "contrast": {
+            "check": {
+              "R_better_than_Q": true,
+              "rel_change_Q": 0.024403022874354363,
+              "rel_change_R": 0.009728940596974267
+            },
+            "fit": {
+              "R_better_than_Q": true,
+              "rel_change_Q": -0.0410287996565637,
+              "rel_change_R": -0.045865751654925124
+            }
+          },
+          "coverage": {
+            "mean_r_nonzero_per_molecule": 6.212439516619253,
+            "n_event_instances_scanned": 180284,
+            "n_events_total": 726463,
+            "n_molecules_with_events": 26128,
+            "uncovered_event_mass_frac": 0.0027545167409899246,
+            "uncovered_event_mass_mean": 0.009291557921022639
+          },
+          "gate": {
+            "R_better_than_Q_on_D_check": true,
+            "improvement_vs_Q": 0.014674082277380096,
+            "overall_not_worse_than_2pct": true,
+            "requires_2pct_gain": false,
+            "triggered": false
+          },
+          "nondegeneracy": {
+            "corr_R_Q": 0.9990142844970079,
+            "frac_molecules_R_ne_Q": 0.5246674933741824,
+            "mean_abs_R_minus_Q": 0.004545822208444644
+          }
+        },
+        "lipo": {
+          "contrast": {
+            "check": {
+              "R_better_than_Q": false,
+              "rel_change_Q": 0.0244926150110234,
+              "rel_change_R": 0.04093557840798945
+            },
+            "fit": {
+              "R_better_than_Q": false,
+              "rel_change_Q": -0.05288935347922874,
+              "rel_change_R": -0.04977180771778833
+            }
+          },
+          "coverage": {
+            "mean_r_nonzero_per_molecule": 5.895,
+            "n_event_instances_scanned": 19046,
+            "n_events_total": 60311,
+            "n_molecules_with_events": 3040,
+            "uncovered_event_mass_frac": 0.0146526948134653,
+            "uncovered_event_mass_mean": 0.038819112364709675
+          },
+          "gate": {
+            "R_better_than_Q_on_D_check": false,
+            "improvement_vs_Q": -0.016442963396966048,
+            "overall_not_worse_than_2pct": false,
+            "requires_2pct_gain": false,
+            "triggered": false
+          },
+          "nondegeneracy": {
+            "corr_R_Q": 0.9989254879756743,
+            "frac_molecules_R_ne_Q": 0.5588095238095238,
+            "mean_abs_R_minus_Q": 0.007735048789400501
+          }
+        }
+      },
+      "falsifier": "a larger event vocabulary with higher support could flip the sign",
+      "files": [
+        "analysis/context_hiv.json",
+        "analysis/context_lipo.json"
+      ],
+      "id": "Q9",
+      "question": "Do real attachment environments add anything beyond marginals?",
+      "route": "CONTEXT_CONTROL_WEAK"
+    },
+    {
+      "answer": "see contrasts: the three short arms differ in pair accuracy but the paired bootstrap is reported with its CI; any gain that does not clear 3pp is not called knowledge",
+      "confidence": "medium (single seed, short schedule)",
+      "evidence": {
+        "pair_contrasts": {
+          "ADD-NN_vs_XGB-ALL_check_molecule_disjoint": {
+            "acc_1": 0.6129032258064516,
+            "acc_2": 0.9032258064516129,
+            "ci": [
+              -0.4666666666666667,
+              -0.125
+            ],
+            "mean_diff": -0.2903225806451613,
+            "n_clusters": 30,
+            "n_pairs": 31
+          },
+          "ADD-NN_vs_XGB-ALL_train_molecule_disjoint": {
+            "acc_1": 0.623015873015873,
+            "acc_2": 0.9166666666666666,
+            "ci": [
+              -0.3571500286861733,
+              -0.23226069167824612
+            ],
+            "mean_diff": -0.29365079365079366,
+            "n_clusters": 239,
+            "n_pairs": 252
+          }
+        },
+        "split_contrasts": {}
+      },
+      "falsifier": "a second seed flipping the ordering would make the effect a schedule artefact",
+      "files": [
+        "analysis/contrasts_hiv.json",
+        "analysis/model_reports/A-REAL.json",
+        "analysis/model_reports/A-NULL.json",
+        "analysis/model_reports/A-POINT.json"
+      ],
+      "id": "Q10",
+      "question": "Does pair supervision improve local judgement without hurting the point task?",
+      "route": "NEGATIVE_INTERVENTION"
+    },
+    {
+      "answer": "an additive structural model is a readable *global* summary; it should not be used to justify per-structure causal claims inside a redundant family, and it should not be trusted for local edit ranking where XGB/MPNN-style models clearly separate",
+      "confidence": "high",
+      "evidence": {
+        "add_vs_xgb_gap_pp": 29.36507936507936,
+        "stable_fraction": null
+      },
+      "falsifier": "a task where the additive model beats the tree on local edits",
+      "files": [
+        "REPORT.md",
+        "analysis/knowledge_ledger.json"
+      ],
+      "id": "Q11",
+      "question": "What does this imply for design decisions?",
+      "route": "STABLE_KNOWLEDGE"
+    },
+    {
+      "answer": "see NEXT_DIRECTION.md",
+      "confidence": "n/a",
+      "evidence": {},
+      "falsifier": "n/a",
+      "files": [
+        "NEXT_DIRECTION.md"
+      ],
+      "id": "Q12",
+      "question": "What is the single next direction?",
+      "route": "STABLE_KNOWLEDGE"
+    }
+  ],
+  "round_id": "understandable-structural-knowledge-v0"
+}
