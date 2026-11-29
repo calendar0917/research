@@ -25,7 +25,7 @@ Four observations, each with a negative control already in hand:
    = 0.9988`.
 2. **Erasure improves the role reader.** `B-ROLE-C-ERASE` 0.8811 vs `B-ROLE-C` 0.9156
    (CI on the MSE difference excludes zero), while predictions move by 0.23 RMSE. Erasure
-   strength is 0.2785 relative Frobenius over 874 non-trivial groups — this is a strong
+   strength is 0.2794 relative Frobenius over 874 non-trivial groups — this is a strong
    manipulation whose direction is wrong for the hypothesis.
 3. **The reference-similarity ordering that does look better is beaten by counts anyway.**
    Static coherent Top-3 is the best of four rankings (0.146 RMSE better than Morgan, 0.025

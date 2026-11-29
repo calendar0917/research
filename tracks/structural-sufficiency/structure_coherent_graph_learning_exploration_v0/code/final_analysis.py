@@ -215,14 +215,18 @@ def main() -> None:
 
     layout = R.landmark_layout(lm)
     cache = K.load(C.CACHE / "landmark_pairs.npz")
-    Xr = np.load(C.CACHE / "role_C.npy", mmap_mode="r") if (C.CACHE / "role_C.npy").exists() else None
-    if Xr is not None:
-        sub = np.asarray(Xr[np.arange(0, 4200, 7)])
-        er, info = R.erase_roles(sub, layout)
-        role_audit["erasure"] = info
-        role_audit["n_repeated_type_groups"] = int(info["n_groups"])
-        role_audit["role_erasure_weak"] = bool(
-            info["n_groups"] == 0 or info.get("relative_frobenius", 0) < 0.05)
+    # Rebuild the role matrix from the committed pair cache (the .npy intermediates are
+    # git-ignored), so the erasure audit is reproducible from frozen artefacts alone.
+    t_role = time.perf_counter()
+    Xr = R.role_matrix(cache, np.arange(C.lipo().n, dtype=np.int64), lm, "C", layout)
+    er, info = R.erase_roles(Xr, layout)
+    role_audit["erasure"] = info
+    role_audit["n_repeated_type_groups"] = int(info["n_groups"])
+    role_audit["role_erasure_weak"] = bool(
+        info["n_groups"] == 0 or info.get("relative_frobenius", 0) < 0.05)
+    role_audit["role_matrix_shape"] = list(Xr.shape)
+    role_audit["role_matrix_nonzero_frac"] = float(np.count_nonzero(Xr) / Xr.size)
+    role_audit["role_matrix_seconds"] = time.perf_counter() - t_role
     if "B-ROLE-C" in arms and "B-ROLE-C-ERASE" in arms:
         delta = arms["B-ROLE-C"]["pred"] - arms["B-ROLE-C-ERASE"]["pred"]
         role_audit["prediction_change"] = {

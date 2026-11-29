@@ -212,7 +212,7 @@ What changes and what does not:
 fields addressed by canonical atom/bond/occurrence slots), consumed by a per-landmark
 projection reader (`Linear(d_l,64)-ReLU → concat → 128/128/1`, 1 244 481 parameters for all
 arms). Erasure strength is real, not nominal: 874 within-(landmark, FULL type) groups,
-relative Frobenius change 0.2785, 35.2 % of groups contain repeats, and 31/32 landmarks
+relative Frobenius change 0.2794, 35.2 % of groups contain repeats, and 31/32 landmarks
 carry at least one repeated type (mean 20.5 % of occurrences in a repeated type).
 
 | arm | D_check RMSE | Official Valid RMSE |
@@ -341,7 +341,9 @@ SCG_WORKERS=14 uv run python phase2_cache.py     # landmark bank + 4200x32 pair 
 uv run python phase3_routeA.py       # ridge diagnostics (frozen grid + extended grid)
 uv run python phase5_routeC.py       # reference-experience arms (local, 12 workers)
 uv run python phase6_cases.py        # qualitative cases
+uv run python seed_spread.py         # post-hoc 3-seed replicas (needs runs/lipo_seed{1,2})
 uv run python final_analysis.py      # tables, contrasts, gates, provenance, manifest
+uv run python verify_artefacts.py    # 16 checks: hashes, recomputed metrics, gates, no test use
 ```
 GPU arms run through `rr` (two A100-40GB, process backend, pools `res-gpu0`/`res-gpu1`):
 `code/run_gpu_a.sh` (Route A + COUNT), `code/run_gpu_b.sh` (Route B),
