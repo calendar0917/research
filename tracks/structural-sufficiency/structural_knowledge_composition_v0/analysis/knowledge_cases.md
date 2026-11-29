@@ -15,7 +15,7 @@ Cases only illustrate comparisons already made in `conditional_associations.json
 * E instances: []
 * F instances (physical edge): []
 * B state: `[{'nodes': [3, 4, 5], 'extended_by': [], 'F_inside': []}]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
+* competitor evidence: same-scaffold peers mean y = 2.66 (n=9); size-matched (±2 atoms, ±2 bonds) mean y = 2.28 (n=716); true label at percentile 84 of 4200; |y−ADD| = 0.762, |y−MLP| = 0.093
 
 ## B_present_E_present — graph 3535
 
@@ -28,7 +28,7 @@ Cases only illustrate comparisons already made in `conditional_associations.json
 * E instances: [[5, 6, 7, 8]]
 * F instances (physical edge): []
 * B state: `[{'nodes': [5, 6, 7], 'extended_by': [[5, 6, 7, 8]], 'F_inside': []}]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
+* competitor evidence: same-scaffold peers mean y = 2.73 (n=1); size-matched (±2 atoms, ±2 bonds) mean y = 2.34 (n=905); true label at percentile 64 of 4200; |y−ADD| = 0.920, |y−MLP| = 0.508
 
 ## distinct_H_state — graph 918
 
@@ -41,33 +41,7 @@ Cases only illustrate comparisons already made in `conditional_associations.json
 * E instances: [[2, 3, 4, 5]]
 * F instances (physical edge): []
 * B state: `[{'nodes': [2, 3, 4], 'extended_by': [[2, 3, 4, 5]], 'F_inside': []}]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
-
-## largest_MLP_gain_clear_composition — graph 1666
-
-* SMILES: `C[C@@](Cc1ccc(O)c(O)c1)(NN)C(=O)O`
-* mol_id `CHEMBL1201236`, split D_check, scaffold `c1ccccc1`, 16 atoms / 16 bonds
-* true logD **-0.700**; CHECK ADD-NORM -1.052; CHECK MLP-NORM 0.887; MLP−ADD +1.939
-* surrogate P-ADD -1.5342477088652458; P-CONTAIN -1.6839591716133469; P-COOCCUR -1.4831004422608194  (DISTILL, λ=0.02, support_rms)
-* ADD-NORM B/E/F contributions: -0.101 / -0.110 / -0.126
-* B instances (heavy-atom node ids): [[13, 14, 15]]
-* E instances: [[1, 13, 14, 15]]
-* F instances (physical edge): [[13, 15]]
-* B state: `[{'nodes': [13, 14, 15], 'extended_by': [[1, 13, 14, 15]], 'F_inside': [[13, 15]]}]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
-
-## fidelity_gain_without_y_gain — graph 4150
-
-* SMILES: `Nc1ccc2cn[nH]c2c1`
-* mol_id `CHEMBL594707`, split D_check, scaffold `c1ccc2[nH]ncc2c1`, 10 atoms / 11 bonds
-* true logD **0.520**; CHECK ADD-NORM 1.641; CHECK MLP-NORM 1.364; MLP−ADD -0.277
-* surrogate P-ADD 1.1032439462787473; P-CONTAIN 1.184626027340282; P-COOCCUR 1.1511209084185243  (DISTILL, λ=0.02, support_rms)
-* ADD-NORM B/E/F contributions: +0.000 / +0.000 / +0.000
-* B instances (heavy-atom node ids): []
-* E instances: []
-* F instances (physical edge): []
-* B state: `[]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
+* competitor evidence: same-scaffold peers mean y = 2.59 (n=9); size-matched (±2 atoms, ±2 bonds) mean y = 2.12 (n=618); true label at percentile 97 of 4200; |y−ADD| = 2.471, |y−MLP| = 0.709
 
 ## all_methods_fail — graph 3592
 
@@ -80,5 +54,31 @@ Cases only illustrate comparisons already made in `conditional_associations.json
 * E instances: [[35, 36, 37, 38], [45, 46, 47, 48], [77, 78, 79, 80], [90, 91, 92, 93], [111, 112, 113, 114]]
 * F instances (physical edge): [[36, 38], [78, 80], [91, 93], [112, 114]]
 * B state: `[{'nodes': [36, 37, 38], 'extended_by': [[35, 36, 37, 38]], 'F_inside': [[36, 38]]}, {'nodes': [45, 46, 47], 'extended_by': [[45, 46, 47, 48]], 'F_inside': []}, {'nodes': [78, 79, 80], 'extended_by': [[77, 78, 79, 80]], 'F_inside': [[78, 80]]}, {'nodes': [91, 92, 93], 'extended_by': [[90, 91, 92, 93]], 'F_inside': [[91, 93]]}, {'nodes': [112, 113, 114], 'extended_by': [[111, 112, 113, 114]], 'F_inside': [[112, 114]]}]`
-* competitor explanations: size / scaffold class / co-occurring structures / label noise
+* competitor evidence: same-scaffold peers mean y = n/a (n=0); size-matched (±2 atoms, ±2 bonds) mean y = n/a (n=0); true label at percentile 1 of 4200; |y−ADD| = 3.002, |y−MLP| = 1.195
+
+## largest_MLP_gain_clear_composition — graph 3148
+
+* SMILES: `C1CCC(CC1)NC2CCCCC2`
+* mol_id `CHEMBL1451838`, split D_check, scaffold `C1CCC(NC2CCCCC2)CC1`, 13 atoms / 14 bonds
+* true logD **-0.380**; CHECK ADD-NORM 2.790; CHECK MLP-NORM 1.282; MLP−ADD -1.508
+* surrogate P-ADD 2.068345373529922; P-CONTAIN 2.0769434200443033; P-COOCCUR 2.185264452811876  (DISTILL, λ=0.02, support_rms)
+* ADD-NORM B/E/F contributions: +0.000 / +0.000 / +0.000
+* B instances (heavy-atom node ids): []
+* E instances: []
+* F instances (physical edge): []
+* B state: `[]`
+* competitor evidence: same-scaffold peers mean y = n/a (n=0); size-matched (±2 atoms, ±2 bonds) mean y = 1.25 (n=168); true label at percentile 4 of 4200; |y−ADD| = 3.170, |y−MLP| = 1.662
+
+## fidelity_gain_without_y_gain — graph 4150
+
+* SMILES: `Nc1ccc2cn[nH]c2c1`
+* mol_id `CHEMBL594707`, split D_check, scaffold `c1ccc2[nH]ncc2c1`, 10 atoms / 11 bonds
+* true logD **0.520**; CHECK ADD-NORM 1.641; CHECK MLP-NORM 1.364; MLP−ADD -0.277
+* surrogate P-ADD 1.1032439462787473; P-CONTAIN 1.184626027340282; P-COOCCUR 1.1511209084185243  (DISTILL, λ=0.02, support_rms)
+* ADD-NORM B/E/F contributions: +0.000 / +0.000 / +0.000
+* B instances (heavy-atom node ids): []
+* E instances: []
+* F instances (physical edge): []
+* B state: `[]`
+* competitor evidence: same-scaffold peers mean y = 2.18 (n=8); size-matched (±2 atoms, ±2 bonds) mean y = 1.24 (n=85); true label at percentile 10 of 4200; |y−ADD| = 1.121, |y−MLP| = 0.844
 

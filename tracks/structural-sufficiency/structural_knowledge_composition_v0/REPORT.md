@@ -303,21 +303,35 @@ the level of *which* instances are nested; it did **not** translate into predict
 So `INSTANCE_ORGANISATION_SIGNAL` is reported as a structural (descriptive) fact, not a modelling
 signal.
 
-Cases (frozen categories, deterministic pick, all in D_check, illustrative only):
+Cases (frozen categories, deterministic pick, all in D_check, illustrative only). Each carries
+quantitative competitor evidence — same-scaffold peer mean, size-matched (±2 atoms/±2 bonds) peer
+mean, the label's percentile among all 4200, and |y−ADD| / |y−MLP|:
 
-* `B_present_E_absent` g2848 — ester without the E extension; ADD 2.64, MLP 3.31, y 3.40.
-* `B_present_E_present` g3535 — extended ester; ADD 1.88, MLP 2.29, y 2.80.
-* `distinct_H_state` g918 — H10, the worst additive failure with E present; y 4.03 vs ADD 1.56,
-  MLP 3.32. The surrogate (1.65) tracks ADD, i.e. it inherits the additive failure.
-* `largest_MLP_gain_clear_composition` g1666 — carboxyl acid with B+E+F; y −0.70, ADD −1.05,
-  MLP **+0.89** (d = +1.94). Surrogate −1.53/−1.68. This is the clearest single molecule where the
-  MLP departs from the additive form, and it is *not* captured by any count-level product item.
-* `fidelity_gain_without_y_gain` g4150 — P-CONTAIN moves 0.08 closer to the MLP than P-ADD but
-  0.08 further from the label (y 0.52; ADD 1.64, MLP 1.36, P-ADD 1.10, P-CONTAIN 1.18). The
-  category exists to show that distillation fidelity ≠ chemical accuracy; on D_check 53 molecules
-  (7.6 %) satisfy it.
-* `all_methods_fail` g3592 — 115-atom peptide, 5 B instances (4 with F): y −0.94, ADD −3.94,
-  MLP −2.14, surrogate +0.85. Extrapolation failure of every count-level model.
+* `B_present_E_absent` g2848 (carbamate, B only): y 3.40, ADD 2.64, MLP 3.31. Same-scaffold peers
+  mean 2.66 (n=9), size-matched 2.28 (n=716): the compound is *above* both competitor groups, and
+  the MLP recovers it (|y−MLP| 0.09 vs |y−ADD| 0.76). This is a within-scaffold effect the ADD
+  form misses — but no B/E/F state distinguishes it.
+* `B_present_E_present` g3535 (extended ester): y 2.80, ADD 1.88, MLP 2.29, |y−MLP| 0.51.
+  Same-scaffold support is a single molecule (2.73), size-matched 2.34.
+* `distinct_H_state` g918 (H10, extended ester): y 4.03 at the 97th percentile, ADD 1.56,
+  MLP 3.32. The surrogate P-ADD (1.65) tracks ADD, i.e. it inherits the additive failure — the
+  distillation target is reached, the chemistry is not.
+* `all_methods_fail` g3592 (115-atom peptide, 5 B instances, 4 with F): y −0.94, ADD −3.94,
+  MLP −2.14, surrogate +0.85. It has *no* same-scaffold or size-matched peer in the dataset at
+  all — a pure extrapolation point, and the largest MLP gain in D_check (1.81) is still a failure.
+* `largest_MLP_gain_clear_composition` g3148: y −0.38, ADD 2.79, MLP 1.28, and the containment
+  item contributes 0.216 here (the largest |item| of the six). MLP gain 1.51 — the MLP moves in
+  the right direction, but the additive surrogate (2.07) does not follow it.
+* `fidelity_gain_without_y_gain` g4150: y 0.52, P-ADD 1.10, P-CONTAIN 1.18 — the item moves
+  0.08 toward the MLP and 0.08 away from the label. This category has 53 D_check members (7.6 %),
+  which is the quantitative version of "distillation fidelity ≠ chemical accuracy".
+
+One asymmetry is worth stating explicitly, because it corrects a natural but wrong reading of `d`:
+the largest **positive** MLP−ADD displacement in D_check is g1666 (d = +1.94, a carboxylic acid),
+and it is a **loss** of 1.24 log units (y −0.70, ADD −1.05, MLP +0.89). `d` is not improvement;
+only 13 D_check molecules have d > 1.0, and the largest *gains* (g3592, g918, g3148) point the
+other way. Any future use of `d` as a target must be checked against the error-change identity in
+§6, not against the sign of `d`.
 
 ## 10. The ten mandatory questions
 

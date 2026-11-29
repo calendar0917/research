@@ -132,9 +132,9 @@ def assemble_cases(org_rel: list[dict], surro: dict) -> list[dict]:
         "B_present_E_absent": [],
         "B_present_E_present": [],
         "distinct_H_state": [],
+        "all_methods_fail": [],
         "largest_MLP_gain_clear_composition": [],
         "fidelity_gain_without_y_gain": [],
-        "all_methods_fail": [],
     }
     H10_set = set(np.flatnonzero(Hm[:, 2] > 0).tolist())
     err_add = np.abs(lp.y - A)
@@ -146,7 +146,9 @@ def assemble_cases(org_rel: list[dict], surro: dict) -> list[dict]:
             cats["B_present_E_present"].append(int(g))
         if g in H10_set and abs(d[g]) > 0.5:
             cats["distinct_H_state"].append(int(g))
-        if d[g] > 0.5 and item is not None and abs(item[g]) > 0:
+        # "gain" is error reduction, not the signed displacement d: the largest positive d in
+        # D_check (g1666) is in fact a loss, so d alone would mis-select.
+        if (err_add[g] - err_mlp[g] > 0.30) and item is not None and abs(item[g]) > 0:
             cats["largest_MLP_gain_clear_composition"].append(int(g))
         if p_add is not None and p_contain is not None:
             # a genuine fidelity-only case; requires the surrogate to stay inside the
@@ -163,8 +165,12 @@ def assemble_cases(org_rel: list[dict], surro: dict) -> list[dict]:
     for cat, pool in cats.items():
         # deterministic: by MLP-minus-ADD magnitude desc then graph id
         cand = [g for g in pool if g not in used]
-        cand.sort(key=lambda g: (-abs(d[g]) if cat.startswith("largest") or
-                                 cat.startswith("all") else K.gid_hash(g), g))
+        if cat.startswith("largest"):
+            cand.sort(key=lambda g: (-(err_add[g] - err_mlp[g]), g))
+        elif cat.startswith("all"):
+            cand.sort(key=lambda g: (-abs(d[g]), g))
+        else:
+            cand.sort(key=lambda g: (K.gid_hash(g), g))
         if not cand:
             cases.append({"category": cat, "graph_id": None,
                           "status": "NO_CANDIDATE_IN_D_CHECK"})
@@ -197,8 +203,29 @@ def build_case(g: int, cat: str, org_rel: list[dict], A, T, contrib, p_add, p_co
              for i in range(int(lp.n_atoms[g]))]
     bonds = [{"u": int(u), "v": int(v), "feat": [int(x) for x in f]}
              for u, v, f in zip(lp.uc.bond_u[lo:hi], lp.uc.bond_v[lo:hi], lp.uc.bond_attr[lo:hi])]
+    # ---- quantitative competitor evidence (no new estimation: descriptive peer means) ----
+    others = np.array([i for i in range(lp.n) if i != g], dtype=np.int64)
+    scaf = str(lp.scaffold[g])
+    peers = others[np.array([str(lp.scaffold[i]) == scaf for i in others])]
+    nat = np.abs(lp.n_atoms[others] - lp.n_atoms[g])
+    nbo = np.abs(lp.n_bonds[others] - lp.n_bonds[g])
+    size_peers = others[(nat <= 2) & (nbo <= 2)]
+    pct = float((lp.y < lp.y[g]).mean())
+    competitor = {
+        "same_scaffold_peers": {"n": int(peers.size),
+                                "mean_y": float(lp.y[peers].mean()) if peers.size else None,
+                                "mean_ADD_NORM": float(A[peers].mean()) if peers.size else None,
+                                "mean_MLP_NORM": float(T[peers].mean()) if peers.size else None},
+        "size_peers_2atoms_2bonds": {"n": int(size_peers.size),
+                                     "mean_y": float(lp.y[size_peers].mean())
+                                     if size_peers.size else None},
+        "label_percentile_in_4200": pct,
+        "abs_err_ADD_NORM": float(abs(lp.y[g] - A[g])),
+        "abs_err_MLP_NORM": float(abs(lp.y[g] - T[g])),
+    }
     rec = {
         "category": cat, "graph_id": int(g), "smiles": lp.smiles[g],
+        "competitor_evidence": competitor,
         "mol_id": lp.mol_id[g], "split": ("D_fit" if g in set(lp.d_fit.tolist())
                                           else "D_check" if g in set(lp.d_check.tolist())
                                           else "official_valid" if g in set(lp.split["valid"].tolist())
@@ -231,6 +258,10 @@ def build_case(g: int, cat: str, org_rel: list[dict], A, T, contrib, p_add, p_co
             "covered": int(r["per_molecule"]["covered"][g]),
         }
     return rec
+
+
+def f2(x) -> str:
+    return "n/a" if x is None else f"{x:.2f}"
 
 
 def main() -> None:
@@ -290,8 +321,14 @@ def main() -> None:
             f"* E instances: {c['E_instances']}",
             f"* F instances (physical edge): {c['F_instances']}",
             f"* B state: `{c['B_state']}`",
-            f"* competitor explanations: size / scaffold class / co-occurring structures / "
-            f"label noise",
+            f"* competitor evidence: same-scaffold peers mean y = "
+            f"{f2(c['competitor_evidence']['same_scaffold_peers']['mean_y'])} "
+            f"(n={c['competitor_evidence']['same_scaffold_peers']['n']}); size-matched (±2 atoms, "
+            f"±2 bonds) mean y = {f2(c['competitor_evidence']['size_peers_2atoms_2bonds']['mean_y'])} "
+            f"(n={c['competitor_evidence']['size_peers_2atoms_2bonds']['n']}); true label at "
+            f"percentile {100*c['competitor_evidence']['label_percentile_in_4200']:.0f} of 4200; "
+            f"|y−ADD| = {c['competitor_evidence']['abs_err_ADD_NORM']:.3f}, "
+            f"|y−MLP| = {c['competitor_evidence']['abs_err_MLP_NORM']:.3f}",
             "",
         ]
     (K.ANALYSIS / "knowledge_cases.md").write_text("\n".join(lines) + "\n")

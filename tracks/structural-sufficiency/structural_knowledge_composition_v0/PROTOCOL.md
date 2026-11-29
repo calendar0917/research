@@ -176,3 +176,7 @@ Recorded at execution time (full machine-readable list in `analysis/provenance.j
   interval; such rows are reported as `UNDERPOWERED` and are never interpreted directionally.
 * **Status vs verdict.** `status` in `conditional_associations.json` is a *support* label only
   (≥ 20 pairs); `verdict` additionally requires the 95 % interval to exclude zero.
+* **D7 — case-category definition.** "Largest MLP gain with a clear composition contribution" is
+  operationalised as error reduction `|y−ADD| − |y−MLP| > 0.30`, not as the signed displacement
+  `d = MLP−ADD`. The largest positive `d` in D_check (graph 1666, `d = +1.94`) is a *loss* of 1.24
+  log units; selecting on `d` would have labelled a counterexample as a gain.
