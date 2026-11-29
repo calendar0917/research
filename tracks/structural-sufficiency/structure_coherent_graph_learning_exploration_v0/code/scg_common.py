@@ -178,7 +178,31 @@ def environment() -> dict[str, Any]:
             "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
 
 
+def _install_frozen_instance_cache() -> dict[str, Any]:
+    """Point the frozen enumerator at the committed copy of its instance cache.
+
+    ``instances_v1.npz`` lives in the predecessor round's ``data/`` directory, which this
+    repository's ``.gitignore`` excludes; the byte-identical copy in ``cache/`` makes the
+    GPU host able to re-enumerate exactly the same occurrences.  The SHA-256 of both files
+    is recorded and compared whenever the origin is present.
+    """
+    here = Path(__file__).resolve().parent.parent / "cache" / "instances_v1.npz"
+    if not here.exists():
+        return {"installed": False, "reason": "cache copy missing"}
+    origin = SRS / "data" / "instances_v1.npz"
+    sha = sha256_file(here)
+    match = None
+    if origin.exists():
+        match = sha256_file(origin) == sha
+        if not match:
+            return {"installed": False, "reason": "committed copy differs from the origin"}
+    S.INSTANCE_CACHE = here
+    return {"installed": True, "sha256": sha, "origin_checked": match,
+            "path": rel(here), "origin": rel(origin)}
+
+
 SCAFFOLD_INSTALL = _install_frozen_scaffolds()
+INSTANCE_INSTALL = _install_frozen_instance_cache()
 
 
 # ---------------------------------------------------------------------------
