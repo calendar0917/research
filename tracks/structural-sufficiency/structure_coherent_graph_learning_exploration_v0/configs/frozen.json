@@ -1,0 +1,150 @@
+{
+  "attribute_columns": {
+    "atom_coarse": [
+      0,
+      3,
+      7
+    ],
+    "atom_full": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "bond_coarse": [
+      0
+    ],
+    "bond_full": [
+      0,
+      1,
+      2
+    ]
+  },
+  "candidates_phase1b": {
+    "exclude": [
+      "query itself",
+      "identical attributed graph",
+      "same Murcko scaffold"
+    ],
+    "n_bag_ranked": 6,
+    "n_morgan_ranked": 6,
+    "n_query_d_check": 128,
+    "n_query_valid": 128,
+    "n_references": 12,
+    "sampling": "label-free, stratified by atom count, seed 0"
+  },
+  "fingerprint": {
+    "bits": 2048,
+    "chirality": false,
+    "kind": "Morgan",
+    "radius": 2
+  },
+  "frozen_at": "2026-11-29T16:35:00Z",
+  "history": {
+    "ASKC ADD-4": {
+      "d_check": 0.8276,
+      "valid": 0.8668
+    },
+    "SKTV INDEPENDENT": {
+      "d_check": 0.8314,
+      "valid": 0.8422
+    },
+    "TDSS ADD-CONT": {
+      "d_check": 0.8079,
+      "valid": 0.8609
+    },
+    "TDSS GINE-CONT": {
+      "d_check": 0.6332,
+      "valid": 0.6874
+    },
+    "TDSS MLP-CONT": {
+      "d_check": 0.7176,
+      "valid": 0.7504
+    }
+  },
+  "landmark_bank": {
+    "distance": "0.5 * normalised count-distance + 0.5 * normalised Morgan Tanimoto distance",
+    "label_free": true,
+    "n_landmarks_default": 32,
+    "n_landmarks_fallback": 16,
+    "n_landmarks_minimum": 8,
+    "selection": "deterministic farthest-first from the approximate medoid; prefer different scaffolds"
+  },
+  "objective": {
+    "A": {
+      "a_coarse": 0.5,
+      "a_full": 0.5
+    },
+    "C": {
+      "A": 0.5,
+      "m_matched_full": 0.5
+    },
+    "C_COVER": {
+      "A": 0.5,
+      "U_unique_physical": 0.5
+    },
+    "note": "weights are fixed a priori; no property label enters any matching objective"
+  },
+  "protocol_frozen_before_formal_training": true,
+  "reader": {
+    "dropout": 0.1,
+    "hidden": 128,
+    "layers": 2,
+    "recipe": {
+      "batch_size": 128,
+      "checkpoint": "minimum Official Valid RMSE over all epochs (ties: earliest epoch)",
+      "grad_clip": 5.0,
+      "lr": 0.001,
+      "max_epochs": 240,
+      "optimizer": "AdamW",
+      "scheduler": null,
+      "target_standardisation": "D_fit mean/std, logD reported",
+      "weight_decay": 0.0001
+    }
+  },
+  "ridge": {
+    "folds": "frozen lipo_fold (3 scaffolds folds)",
+    "intercept_penalty": 0.0,
+    "lambdas": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "penalty": "mean squared error + lambda * ||w||^2"
+  },
+  "round_id": "structure-coherent-graph-learning-exploration-v0",
+  "route_c_recipe": {
+    "k_top3": 3,
+    "no_temperature_scan": true,
+    "scorer": "Linear(d,32)-ReLU-Linear(32,32)-ReLU-Linear(32,1)"
+  },
+  "search": {
+    "attempts_fallback": 1024,
+    "attempts_primary": 4096,
+    "beam_width": 8,
+    "direction_rule": "expand the graph with the lexicographically smaller canonical certificate (ties: smaller n, then row id), so the solved set is symmetric under G<->H",
+    "keep_maps": 8,
+    "max_candidates_per_state_step": 32,
+    "motif_correspondence_cap": 8,
+    "pair_watchdog_seconds": 180.0,
+    "seeds_A_atom": 32,
+    "seeds_C_atom": 16,
+    "seeds_C_motif": 16,
+    "state_cap_note": "per-state candidate evaluation cap per beam step (ranked by exact bond-attribute agreement on the mapped attachment, then canonical index); identical for SEARCH-A and SEARCH-C, never tuned on labels"
+  },
+  "seed": 0,
+  "splits": {
+    "d_check": "understandable_structural_knowledge_v0/data/internal_splits.npz:lipo_check",
+    "d_fit": "understandable_structural_knowledge_v0/data/internal_splits.npz:lipo_fit",
+    "official_test": "NEVER READ - no new test metric is produced in this round",
+    "official_train": "official scaffold split (3360)",
+    "official_valid": "official scaffold split (420)"
+  },
+  "target": "ogbg-mollipo"
+}
