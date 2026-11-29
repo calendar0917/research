@@ -71,8 +71,11 @@ def build_features(arm: str, which: str | None = None) -> tuple[np.ndarray, dict
     lm = landmarks()
     if which is None:
         base = arm.split("+")[0] if "+" in arm else arm
-        if arm.startswith("COUNT+") or arm in ("A-COUNT-RIDGE", "COUNT-MLP"):
+        if arm in ("A-COUNT-RIDGE", "COUNT-MLP"):
             which = "count"
+        elif arm.startswith("COUNT+"):
+            which = {"BAG": "bag", "ATOM": "atom", "AMOTIF": "amotif",
+                     "CMOTIF": "cmotif"}[arm.split("+")[1].split("-")[0]]
         elif arm in ("A-BAG-MLP",):
             which = "bag"
         elif arm in ("A-ATOM-MLP",):
