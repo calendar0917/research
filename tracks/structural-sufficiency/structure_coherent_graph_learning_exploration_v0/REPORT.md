@@ -322,6 +322,14 @@ pair evidence (D_fit queries only, 240 epochs, checkpoint on Official Valid).
 * The landmark bank is label-free but arbitrary (32 references); reference-based features are
   a similarity summary, not a graph kernel. A different bank size or distance could move
   Route A by a few hundredths of RMSE — but not by the 0.14–0.24 required to beat counts.
+* **The null is a whole-population statement.** Every D_check molecule contributes to every
+  RMSE, and at n = 701 the paired bootstrap half-width is 0.05–0.06 RMSE, so differences of
+  0.14–0.21 are resolved. But if an organisation-specific effect existed *only* on the 5 % of
+  molecules whose organisation actually differs from their reference, the effective sample
+  would be ~35 molecules, where the same bootstrap gives a half-width of 0.22–0.27 RMSE
+  (`analysis/subgroup_power.json`). A subpopulation effect smaller than ~0.25 RMSE would not
+  have been detectable; what this round excludes is a *population-level* gain, and the
+  population-level statement is the one the branch rules were written against.
 * The bounded search is not exact; on small audited graphs the mean gap is 1 %, but large
   molecules rely on the beam. `C_COVER` was carried through as the coverage-corrected control
   and did not change any conclusion.
@@ -341,7 +349,8 @@ SCG_WORKERS=14 uv run python phase2_cache.py     # landmark bank + 4200x32 pair 
 uv run python phase3_routeA.py       # ridge diagnostics (frozen grid + extended grid)
 uv run python phase5_routeC.py       # reference-experience arms (local, 12 workers)
 uv run python phase6_cases.py        # qualitative cases
-uv run python seed_spread.py         # post-hoc 3-seed replicas (needs runs/lipo_seed{1,2})
+uv run python seed_spread.py         # post-hoc 3-seed replicas (runs/lipo_seed{1,2})
+uv run python subgroup_power.py      # minimum detectable effect at 5 % stratum size
 uv run python final_analysis.py      # tables, contrasts, gates, provenance, manifest
 uv run python verify_artefacts.py    # 16 checks: hashes, recomputed metrics, gates, no test use
 ```

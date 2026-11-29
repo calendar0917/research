@@ -45,7 +45,9 @@ Register these as *preconditions*, not as hopes:
   and the size of that same-bag/different-label stratum is large enough to measure. In this
   round: 32 same-bag pairs among 134 400, **0** of them non-identical, 5 % of pairs with any
   non-trivial organisation difference. With 701 D_check molecules that stratum is ~35
-  molecules — the hypothesis is not testable here at any seed count.
+  molecules, where the paired bootstrap half-width is 0.22–0.27 RMSE
+  (`analysis/subgroup_power.json`): only a subpopulation effect larger than ~0.25 RMSE would
+  have been visible. The hypothesis is not testable here at any seed count.
 * **P2 — the organisation signal must be separable from the count similarity before training.**
   A label-free pre-check: on the same-bag stratum, does the coherent rule order references
   better than the bag rule? Here it orders them 0.9 pp *worse*. Run this check first; it costs

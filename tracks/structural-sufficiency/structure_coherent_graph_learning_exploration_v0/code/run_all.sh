@@ -13,4 +13,6 @@ SCG_WORKERS="$SCG_WORKERS" uv run python phase5_routeC.py   # reference-experien
 uv run python phase6_cases.py          # qualitative cases
 uv run python seed_spread.py           # post-hoc 3-seed replicas (runs/lipo_seed{1,2})
 uv run python final_analysis.py        # tables, paired contrasts, gates, provenance, manifest
+uv run python subgroup_power.py        # minimum detectable effect at 5 % stratum size
+uv run python final_analysis.py        # (re-run so the manifest covers the last two outputs)
 uv run python verify_artefacts.py      # hashes, recomputed metrics, gates, no Official-Test use
