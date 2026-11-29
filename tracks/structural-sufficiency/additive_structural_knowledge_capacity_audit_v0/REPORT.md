@@ -8,8 +8,8 @@ hard 120) · predecessor
 Everything below is computed by `code/phase0_verify.py`, `code/phaseA_fixed_knots.py`,
 `code/phaseB_saturated.py`, `code/phaseC_ridge.py`, `code/phaseD_joint.py`,
 `code/phaseE_decompose.py`, `code/phaseE_mlp_fine.py`, `code/sensitivity_scaling.py`,
-`code/aggregate.py`, `code/provenance.py`, `code/final_verify.py`. All 18 delivery gates
-and all 14 Phase-0 plus 19 delivery gates pass (`analysis/verification.json`). Units are original logD
+`code/aggregate.py`, `code/provenance.py`, `code/final_verify.py`. All 14 Phase-0 gates
+and all 19 delivery gates pass (`analysis/verification.json`, `all_pass = true`). Units are original logD
 (or the arm's native target, stated explicitly). D_check is the primary held-out
 diagnostic but is not an independent blind test.
 
