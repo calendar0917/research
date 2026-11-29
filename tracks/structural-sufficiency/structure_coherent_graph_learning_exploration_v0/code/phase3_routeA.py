@@ -69,11 +69,11 @@ def predict_ridge(model: dict, X: np.ndarray) -> np.ndarray:
     return Z @ model["w"] + model["ymu"]
 
 
-def ridge_cv(X: np.ndarray, y: np.ndarray, fit: np.ndarray) -> dict:
+def ridge_cv(X: np.ndarray, y: np.ndarray, fit: np.ndarray, lambdas=None) -> dict:
     folds_list = C.cv_splits_fit()
     best = None
     table = []
-    for lam in LAMBDAS:
+    for lam in (LAMBDAS if lambdas is None else lambdas):
         oof = np.zeros(fit.size, dtype=np.float64)
         for tr, va in folds_list:
             model = fit_ridge(X, y, tr, lam)
@@ -189,11 +189,40 @@ def main() -> None:
         w.writeheader()
         w.writerows(csv_rows)
     # feature diagnostics: which blocks carry the signal
-    diag = {"n_landmarks": L, "arms": {k: {kk: v[kk] for kk in
-                                           ("lambda", "cv_rmse", "dim", "seconds")} for k, v in
-                                       results.items()},
+    diag = {"n_landmarks": L, "arms": {k: {"lambda": v.get("lambda"),
+                                           "cv_rmse": v["fit"].get("cv_rmse_oof"),
+                                           "dim": v["dim"], "seconds": v["seconds"]}
+                                       for k, v in results.items()},
             "enhancement": enh, "best_motif_for_enhancement": best_motif}
+    # documented diagnostic: the frozen lambda grid {1e-4..1e-1} is far below the
+    # regularisation needed after fit-only standardisation, so the registered ridge
+    # numbers are dominated by an under-regularised regime.  This secondary grid is
+    # reported separately and is NOT used to select or rank any arm.
+    extended = {}
+    for name, (X, names) in arms.items():
+        cv = ridge_cv(X, y, fit, lambdas=[1.0, 10.0, 100.0, 300.0, 1000.0])
+        pred = predict_ridge(cv["model"], X)
+        m = {}
+        for split in ("fit", "check", "valid"):
+            r = np.asarray(sp[split], dtype=np.int64)
+            m[split] = {"rmse": C.reg_metrics(y[r], pred[r], ref_mean=float(y[fit].mean()))["rmse"]}
+        m["lambda"] = cv["lambda"]
+        m["cv_rmse"] = cv["cv_rmse"]
+        m["cv_table"] = cv["table"]
+        extended[name] = m
+        preds[name + "|EXT"] = pred
+        print(f"[routeA-ext] {name} lambda={cv['lambda']} cv={cv['cv_rmse']:.4f} "
+              f"check={m['check']['rmse']:.4f} valid={m['valid']['rmse']:.4f}", flush=True)
+    C.write_json(C.ANALYSIS / "routeA_ridge_extended.json",
+                 {"round_id": C.ROUND_ID, "note": ("SECONDARY DIAGNOSTIC: extended ridge "
+                                                   "penalty grid; the frozen grid "
+                                                   "{1e-4,1e-3,1e-2,1e-1} is the "
+                                                   "registered primary and these numbers do "
+                                                   "not select any arm"),
+                  "lambdas": [1.0, 10.0, 100.0, 300.0, 1000.0], "results": extended})
+
     out = {"round_id": C.ROUND_ID, "environment": C.environment(), "results": results,
+           "results_extended_grid_secondary": extended,
            "enhancement": enh, "contrasts": contrasts, "diagnostics": diag,
            "wall_clock_seconds": time.perf_counter() - T0}
     C.write_json(C.ANALYSIS / "routeA_ridge.json", out)
