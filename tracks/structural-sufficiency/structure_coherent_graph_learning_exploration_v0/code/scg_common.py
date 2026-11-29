@@ -672,7 +672,19 @@ def structural_identity_key(row: int) -> str:
 
 
 def morgan_matrix(rows: Iterable[int] | None = None, rebuild: bool = False) -> tuple[np.ndarray, list[int]]:
-    """Exact binary Morgan(r=2, 2048) for ``rows`` (cached per-row in one npz)."""
+    """Exact binary Morgan(r=2, 2048) for ``rows``.
+
+    Lookup order: the committed frozen asset (``cache/morgan_r2_2048_packed.npz``, present
+    on the GPU host that has no RDKit) -> a local RDKit recomputation cache.
+    """
+    lp_ = lipo()
+    frozen = Path(__file__).resolve().parent.parent / "cache" / "morgan_r2_2048_packed.npz"
+    rows_in = np.arange(lp_.n, dtype=np.int64) if rows is None else np.asarray(list(rows),
+                                                                               dtype=np.int64)
+    if frozen.exists() and not rebuild:
+        z = np.load(frozen)
+        bits = np.unpackbits(z["packed"], axis=1)[:, : int(z["n_bits"])]
+        return bits[rows_in], rows_in.tolist()
     cache = DATA / "morgan_r2_2048.npz"
     lp = lipo()
     rows = np.arange(lp.n, dtype=np.int64) if rows is None else np.asarray(list(rows), dtype=np.int64)
