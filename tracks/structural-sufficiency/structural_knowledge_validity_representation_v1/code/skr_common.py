@@ -495,6 +495,10 @@ def train_arm(dataset: str, scope: str, arm: str, fit_rows: np.ndarray,
                   f"{time.perf_counter() - t0:.0f}s", flush=True)
     model.load_state_dict(best_state)
     pred_best = best_pred if best_pred is not None else predict_tensor(model, xt)
+    # stored predictions are always in the evaluation units: logits for HIV,
+    # original target units for Lipo (never the internal standardised target).
+    if dataset != "hiv":
+        pred_best = pred_best * sd + mu
     seconds = time.perf_counter() - t0
     out_dir.mkdir(parents=True, exist_ok=True)
     tag = out_dir.name
@@ -523,6 +527,7 @@ def train_arm(dataset: str, scope: str, arm: str, fit_rows: np.ndarray,
         "seed": SEED, "parameters": n_par, "init_hash_non_knot": ih,
         "knot_info": minfo, "design": dmeta,
         "n_fit_rows": int(fit_rows.size),
+        "target_standardisation": {"mean": mu, "std": sd, "fit_rows": int(fit_rows.size)},
         "fit_rows_sha256": U.sha256_array(fit_rows),
         "fit_rows": fit_rows.tolist() if fit_rows.size < 5000 else None,
         "eval_rows": {k: {"n": int(v.size), "sha256": U.sha256_array(v)}

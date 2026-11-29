@@ -1,0 +1,828 @@
+{
+  "cases": {
+    "cases": [
+      {
+        "attachment_a": 4,
+        "attachment_b": 12,
+        "canonical_core": "[1*]c1cccc2c1c(Sc1ccc(Cl)cc1)c(C)n2CC(=O)O",
+        "category": "NORM_wrong_RAW_right",
+        "competing_explanations": [
+          "multiple co-occurring structures change; single-column attribution is ambiguous",
+          "label noise or unobserved experimental condition remains possible"
+        ],
+        "correct": {
+          "ADD-NORM": 0.0,
+          "ADD-RAW": 1.0,
+          "MLP-NORM": 0.0,
+          "MLP-RAW": 0.0,
+          "SIZE-ONLY": 0.5,
+          "XGB-NORM": 0.0
+        },
+        "cut_bond_a": 3,
+        "cut_bond_b": 21,
+        "decomposition": {
+          "ADD-NORM": {
+            "d_count_sum": -0.09120351527822296,
+            "d_norm_sum": 0.0,
+            "d_size": 0.0,
+            "dz_without_norm": -0.09120351527822296
+          },
+          "ADD-RAW": {
+            "d_count_sum": 0.06030859403291777,
+            "d_norm_sum": 0.0,
+            "d_size": 0.0
+          }
+        },
+        "dy": 1.47,
+        "dz": {
+          "ADD-NORM": -0.09120357036590576,
+          "ADD-RAW": 0.06030845642089844,
+          "MLP-NORM": -0.3040528893470764,
+          "MLP-RAW": -0.32752278447151184,
+          "SIZE-ONLY": 0.0,
+          "XGB-NORM": -0.9783272743225098
+        },
+        "frag_a": "[1*]C(=O)NC",
+        "frag_b": "[1*]S(C)(=O)=O",
+        "frag_heavy_a": 4,
+        "frag_heavy_b": 4,
+        "g_a": 3414,
+        "g_b": 3373,
+        "n_atoms_a": 26,
+        "n_atoms_b": 26,
+        "pair_index": 288,
+        "predictions": {
+          "z_ADD-NORM": [
+            1.2964421510696411,
+            1.2052385807037354
+          ],
+          "z_ADD-RAW": [
+            1.6088954210281372,
+            1.6692038774490356
+          ],
+          "z_MLP-NORM": [
+            0.46621301770210266,
+            0.16216012835502625
+          ],
+          "z_MLP-RAW": [
+            0.5049719214439392,
+            0.17744913697242737
+          ],
+          "z_SIZE-ONLY": [
+            2.228222131729126,
+            2.228222131729126
+          ],
+          "z_XGB-NORM": [
+            0.8229987025260925,
+            -0.15532860159873962
+          ]
+        },
+        "reading": "At least one of the four main readouts recovers the direction on this held-out pair; the model-level split, not a single structure, is the readable object.",
+        "smiles_a": "CNC(=O)c1cccc2c1c(Sc3ccc(Cl)cc3)c(C)n2CC(=O)O",
+        "smiles_b": "Cc1c(Sc2ccc(Cl)cc2)c3c(cccc3n1CC(=O)O)S(=O)(=O)C",
+        "top_changed_structures": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 1, 5, 0, 0, 1, 0, 0)), ((0, 1, (1, 0, 1)),))",
+            "column": 613,
+            "count_a": 2,
+            "count_b": 1,
+            "delta_count": 0.14253640391222122,
+            "delta_norm_contribution": 0.14253640391222122,
+            "delta_norm_only": 0.0,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (15, 5, 0)), ((0, 1, (3,)), (1, 2, (0,))))",
+            "column": 344,
+            "count_a": 4,
+            "count_b": 6,
+            "delta_count": 0.11398688439337812,
+            "delta_norm_contribution": 0.11398688439337812,
+            "delta_norm_only": 0.0,
+            "family": "size-3"
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (7, 5, 0)), ((0, 1, (1,)),))",
+            "column": 206,
+            "count_a": 2,
+            "count_b": 1,
+            "delta_count": 0.11121710177281897,
+            "delta_norm_contribution": 0.11121710177281897,
+            "delta_norm_only": 0.0,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 0, 4, 5, 3, 0, 2, 0, 0), (6, 0, 3, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 1427,
+            "count_a": 1,
+            "count_b": 0,
+            "delta_count": 0.1102077594120313,
+            "delta_norm_contribution": 0.1102077594120313,
+            "delta_norm_only": 0.0,
+            "family": "size-2"
+          }
+        ],
+        "y_a": -0.89,
+        "y_b": 0.58
+      },
+      {
+        "attachment_a": 13,
+        "attachment_b": 5,
+        "canonical_core": "[1*]S(=O)(=O)c1ccc(NC(=O)[C@@](C)(O)C(F)(F)F)c(Cl)c1",
+        "category": "both_ADD_fail_MLP_succeeds",
+        "competing_explanations": [
+          "size/size-correlated signal alone gets the direction",
+          "joint readout recovers a direction the additive sum misses (interaction or capacity)",
+          "multiple co-occurring structures change; single-column attribution is ambiguous",
+          "label noise or unobserved experimental condition remains possible"
+        ],
+        "correct": {
+          "ADD-NORM": 0.0,
+          "ADD-RAW": 0.0,
+          "MLP-NORM": 1.0,
+          "MLP-RAW": 1.0,
+          "SIZE-ONLY": 1.0,
+          "XGB-NORM": 0.0
+        },
+        "cut_bond_a": 15,
+        "cut_bond_b": 4,
+        "decomposition": {
+          "ADD-NORM": {
+            "d_count_sum": -0.7734176188165733,
+            "d_norm_sum": 0.009113213821360615,
+            "d_size": 0.046489783403100636,
+            "dz_without_norm": -0.7269278354134727
+          },
+          "ADD-RAW": {
+            "d_count_sum": -0.3897094390434094,
+            "d_norm_sum": 0.0,
+            "d_size": 0.05020952362682186
+          }
+        },
+        "dy": 0.5900000000000003,
+        "dz": {
+          "ADD-NORM": -0.7178144454956055,
+          "ADD-RAW": -0.33949971199035645,
+          "MLP-NORM": 0.18437457084655762,
+          "MLP-RAW": 0.29497265815734863,
+          "SIZE-ONLY": 0.034458160400390625,
+          "XGB-NORM": -0.037314414978027344
+        },
+        "frag_a": "[1*]NCC=C",
+        "frag_b": "[1*]N(CC)CC",
+        "frag_heavy_a": 4,
+        "frag_heavy_b": 5,
+        "g_a": 298,
+        "g_b": 3745,
+        "n_atoms_a": 24,
+        "n_atoms_b": 25,
+        "pair_index": 9,
+        "predictions": {
+          "z_ADD-NORM": [
+            2.95462965965271,
+            2.2368152141571045
+          ],
+          "z_ADD-RAW": [
+            2.815596342086792,
+            2.4760966300964355
+          ],
+          "z_MLP-NORM": [
+            2.5031347274780273,
+            2.687509298324585
+          ],
+          "z_MLP-RAW": [
+            2.449307918548584,
+            2.7442805767059326
+          ],
+          "z_SIZE-ONLY": [
+            2.108931303024292,
+            2.1433894634246826
+          ],
+          "z_XGB-NORM": [
+            1.7063958644866943,
+            1.669081449508667
+          ]
+        },
+        "reading": "At least one of the four main readouts recovers the direction on this held-out pair; the model-level split, not a single structure, is the readable object.",
+        "smiles_a": "C[C@@](O)(C(=O)Nc1ccc(cc1Cl)S(=O)(=O)NCC=C)C(F)(F)F",
+        "smiles_b": "CCN(CC)S(=O)(=O)c1ccc(NC(=O)[C@@](C)(O)C(F)(F)F)c(Cl)c1",
+        "top_changed_structures": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 1, 0, 1, 0, 0), (5, 0, 3, 5, 2, 0, 1, 0, 0)), ((0, 1, (1, 0, 0)),))",
+            "column": 1036,
+            "count_a": 1,
+            "count_b": 0,
+            "delta_count": -0.3071603679878902,
+            "delta_norm_contribution": -0.31029498387764004,
+            "delta_norm_only": -0.00313461588974986,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 0, 4, 5, 2, 0, 2, 0, 0), (5, 0, 4, 5, 3, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 1231,
+            "count_a": 0,
+            "count_b": 2,
+            "delta_count": 0.2977100328986819,
+            "delta_norm_contribution": 0.2943612638684232,
+            "delta_norm_only": -0.003348769030258694,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 0, 4, 5, 2, 0, 2, 0, 0), (6, 0, 3, 5, 1, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 1274,
+            "count_a": 1,
+            "count_b": 0,
+            "delta_count": 0.16749269391495597,
+            "delta_norm_contribution": 0.16948770887903455,
+            "delta_norm_only": 0.001995014964078594,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 0, 4, 5, 2, 0, 2, 0, 0), (6, 0, 3, 5, 1, 0, 2, 0, 0), (7, 0, 1, 5, 0, 0, 1, 0, 0), (15, 0, 4, 5, 0, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)), (1, 3, (0, 0, 0)), (2, 3, (1, 0, 0))))",
+            "column": 1275,
+            "count_a": 2,
+            "count_b": 0,
+            "delta_count": -0.14940369814007484,
+            "delta_norm_contribution": -0.15155394638813083,
+            "delta_norm_only": -0.0021502482480559837,
+            "family": "size-4"
+          }
+        ],
+        "y_a": 3.07,
+        "y_b": 3.66
+      },
+      {
+        "attachment_a": 6,
+        "attachment_b": 12,
+        "canonical_core": "[1*]CCNCCCSCCNC[C@H](O)c1ccc(O)c2[nH]c(=O)sc12",
+        "category": "same_size_pair",
+        "competing_explanations": [
+          "multiple co-occurring structures change; single-column attribution is ambiguous",
+          "label noise or unobserved experimental condition remains possible"
+        ],
+        "correct": {
+          "ADD-NORM": 1.0,
+          "ADD-RAW": 1.0,
+          "MLP-NORM": 1.0,
+          "MLP-RAW": 1.0,
+          "SIZE-ONLY": 0.5,
+          "XGB-NORM": 1.0
+        },
+        "cut_bond_a": 5,
+        "cut_bond_b": 12,
+        "decomposition": {
+          "ADD-NORM": {
+            "d_count_sum": 0.7637472262269609,
+            "d_norm_sum": 0.0,
+            "d_size": 0.0,
+            "dz_without_norm": 0.7637472262269609
+          },
+          "ADD-RAW": {
+            "d_count_sum": 0.8353776998257296,
+            "d_norm_sum": 0.0,
+            "d_size": 0.0
+          }
+        },
+        "dy": 1.3400000000000003,
+        "dz": {
+          "ADD-NORM": 0.7637472748756409,
+          "ADD-RAW": 0.8353776931762695,
+          "MLP-NORM": 1.1903784275054932,
+          "MLP-RAW": 0.9162456393241882,
+          "SIZE-ONLY": 0.0,
+          "XGB-NORM": 0.7151899337768555
+        },
+        "frag_a": "[1*]c1ccc(CC)cc1",
+        "frag_b": "[1*]c1cccc(Cl)c1Cl",
+        "frag_heavy_a": 8,
+        "frag_heavy_b": 8,
+        "g_a": 2220,
+        "g_b": 1665,
+        "n_atoms_a": 32,
+        "n_atoms_b": 32,
+        "pair_index": 179,
+        "predictions": {
+          "z_ADD-NORM": [
+            0.8071820139884949,
+            1.5709292888641357
+          ],
+          "z_ADD-RAW": [
+            0.7864159345626831,
+            1.6217936277389526
+          ],
+          "z_MLP-NORM": [
+            0.7796927094459534,
+            1.9700710773468018
+          ],
+          "z_MLP-RAW": [
+            0.9072068333625793,
+            1.8234524726867676
+          ],
+          "z_SIZE-ONLY": [
+            2.273120880126953,
+            2.273120880126953
+          ],
+          "z_XGB-NORM": [
+            1.0380626916885376,
+            1.753252625465393
+          ]
+        },
+        "reading": "At least one of the four main readouts recovers the direction on this held-out pair; the model-level split, not a single structure, is the readable object.",
+        "smiles_a": "CCc1ccc(CCNCCCSCCNC[C@H](O)c2ccc(O)c3NC(=O)Sc23)cc1",
+        "smiles_b": "O[C@@H](CNCCSCCCNCCc1cccc(Cl)c1Cl)c2ccc(O)c3NC(=O)Sc23",
+        "top_changed_structures": [
+          {
+            "canonical_key": "(((5, 2, 4, 5, 1, 0, 2, 0, 0), (7, 0, 2, 5, 1, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 1473,
+            "count_a": 1,
+            "count_b": 0,
+            "delta_count": 0.2167850006797609,
+            "delta_norm_contribution": 0.2167850006797609,
+            "delta_norm_only": 0.0,
+            "family": "size-2"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (5, 5, 1), (16, 5, 0)), ((0, 1, (3,)), (1, 2, (3,)), (2, 3, (0,))))",
+            "column": 276,
+            "count_a": 0,
+            "count_b": 4,
+            "delta_count": 0.21398419154233578,
+            "delta_norm_contribution": 0.21398419154233578,
+            "delta_norm_only": 0.0,
+            "family": "size-4"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (16, 5, 0)), ((0, 1, (3,)), (1, 2, (0,))))",
+            "column": 349,
+            "count_a": 0,
+            "count_b": 4,
+            "delta_count": 0.18838358839022265,
+            "delta_norm_contribution": 0.18838358839022265,
+            "delta_norm_only": 0.0,
+            "family": "size-3"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (5, 5, 1), (16, 5, 0)), ((0, 2, (3,)), (1, 2, (3,)), (2, 3, (0,))))",
+            "column": 277,
+            "count_a": 0,
+            "count_b": 2,
+            "delta_count": 0.1542442612743755,
+            "delta_norm_contribution": 0.1542442612743755,
+            "delta_norm_only": 0.0,
+            "family": "size-4"
+          }
+        ],
+        "y_a": 0.86,
+        "y_b": 2.2
+      },
+      {
+        "attachment_a": 12,
+        "attachment_b": 12,
+        "canonical_core": "[1*]c1cccc2c1c(Sc1ccc(Cl)cc1)c(C)n2CC(=O)O",
+        "category": "different_size_pair",
+        "competing_explanations": [
+          "multiple co-occurring structures change; single-column attribution is ambiguous",
+          "label noise or unobserved experimental condition remains possible"
+        ],
+        "correct": {
+          "ADD-NORM": 1.0,
+          "ADD-RAW": 1.0,
+          "MLP-NORM": 1.0,
+          "MLP-RAW": 1.0,
+          "SIZE-ONLY": 0.0,
+          "XGB-NORM": 1.0
+        },
+        "cut_bond_a": 12,
+        "cut_bond_b": 21,
+        "decomposition": {
+          "ADD-NORM": {
+            "d_count_sum": -0.9019086717809717,
+            "d_norm_sum": -0.007670043149537686,
+            "d_size": 0.1343356716299345,
+            "dz_without_norm": -0.7675730001510371
+          },
+          "ADD-RAW": {
+            "d_count_sum": -0.7028149160787608,
+            "d_norm_sum": 0.0,
+            "d_size": 0.1453681737101851
+          }
+        },
+        "dy": -1.5699999999999998,
+        "dz": {
+          "ADD-NORM": -0.7752431631088257,
+          "ADD-RAW": -0.5574465990066528,
+          "MLP-NORM": -0.9785971641540527,
+          "MLP-RAW": -1.4291667938232422,
+          "SIZE-ONLY": 0.09727358818054199,
+          "XGB-NORM": -0.8121744394302368
+        },
+        "frag_a": "[1*]Cl",
+        "frag_b": "[1*]S(C)(=O)=O",
+        "frag_heavy_a": 1,
+        "frag_heavy_b": 4,
+        "g_a": 3194,
+        "g_b": 3373,
+        "n_atoms_a": 23,
+        "n_atoms_b": 26,
+        "pair_index": 250,
+        "predictions": {
+          "z_ADD-NORM": [
+            1.980481743812561,
+            1.2052385807037354
+          ],
+          "z_ADD-RAW": [
+            2.2266504764556885,
+            1.6692038774490356
+          ],
+          "z_MLP-NORM": [
+            1.1407573223114014,
+            0.16216012835502625
+          ],
+          "z_MLP-RAW": [
+            1.6066159009933472,
+            0.17744913697242737
+          ],
+          "z_SIZE-ONLY": [
+            2.130948543548584,
+            2.228222131729126
+          ],
+          "z_XGB-NORM": [
+            0.6568458676338196,
+            -0.15532860159873962
+          ]
+        },
+        "reading": "At least one of the four main readouts recovers the direction on this held-out pair; the model-level split, not a single structure, is the readable object.",
+        "smiles_a": "Cc1c(Sc2ccc(Cl)cc2)c3c(Cl)cccc3n1CC(=O)O",
+        "smiles_b": "Cc1c(Sc2ccc(Cl)cc2)c3c(cccc3n1CC(=O)O)S(=O)(=O)C",
+        "top_changed_structures": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 1, 1), (5, 0, 3, 5, 0, 0, 1, 1, 1), (5, 0, 3, 5, 0, 0, 1, 1, 1), (16, 0, 1, 5, 0, 0, 2, 0, 0)), ((0, 1, (3, 0, 1)), (1, 2, (3, 0, 1)), (2, 3, (0, 0, 0))))",
+            "column": 783,
+            "count_a": 2,
+            "count_b": 0,
+            "delta_count": 0.2289561636333234,
+            "delta_norm_contribution": 0.2406602382443073,
+            "delta_norm_only": 0.011704074610983895,
+            "family": "size-4"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (5, 5, 1), (16, 5, 0)), ((0, 1, (3,)), (1, 2, (3,)), (2, 3, (0,))))",
+            "column": 276,
+            "count_a": 5,
+            "count_b": 2,
+            "delta_count": -0.1396094372304132,
+            "delta_norm_contribution": -0.14738199858976397,
+            "delta_norm_only": -0.007772561359350775,
+            "family": "size-4"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (16, 5, 0)), ((0, 1, (3,)), (1, 2, (0,))))",
+            "column": 349,
+            "count_a": 4,
+            "count_b": 2,
+            "delta_count": -0.1073599340186595,
+            "delta_norm_contribution": -0.11494268608853535,
+            "delta_norm_only": -0.007582752069875859,
+            "family": "size-3"
+          },
+          {
+            "canonical_key": "(((5, 5, 1), (5, 5, 1), (15, 5, 0)), ((0, 1, (3,)), (1, 2, (0,))))",
+            "column": 344,
+            "count_a": 4,
+            "count_b": 6,
+            "delta_count": 0.11758995658529309,
+            "delta_norm_contribution": 0.09957459562571828,
+            "delta_norm_only": -0.018015360959574806,
+            "family": "size-3"
+          }
+        ],
+        "y_a": 2.15,
+        "y_b": 0.58
+      }
+    ],
+    "n_available": 173
+  },
+  "dataset": "lipo",
+  "known_columns": {},
+  "new_candidates": [
+    {
+      "amp": 0.3555912643337784,
+      "column": 95,
+      "contrib_rms_fit": 0.35700329521929425,
+      "doc": 259,
+      "family": "size-4",
+      "key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+      "local_dir": 1.0,
+      "profile_check_norm": {
+        "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+        "column": 95,
+        "cooccurrence": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 615,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.7418988347053528,
+            "support_doc": 330
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+            "column": 208,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.7154496908187866,
+            "support_doc": 463
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (1,))))",
+            "column": 91,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.46040934324264526,
+            "support_doc": 897
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (5, 0, 4, 5, 2, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 544,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.4198821783065796,
+            "support_doc": 417
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (5, 0, 4, 5, 2, 0, 2, 0, 0), (7, 0, 2, 5, 0, 0, 1, 0, 0)), ((0, 1, (0, 0, 0)), (1, 2, (0, 0, 0))))",
+            "column": 554,
+            "family": "size-3",
+            "granularity": "FULL",
+            "presence_corr": 0.3902100920677185,
+            "support_doc": 61
+          }
+        ],
+        "corr_count_y": -0.22231658587592928,
+        "family": "size-4",
+        "granularity": "COARSE",
+        "groups": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1371815286624205,
+            "n": 628
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.35929679562058375,
+            "mean_y": 1.2752112676056335,
+            "n": 71
+          },
+          "2+": {
+            "count_median": 3,
+            "mean_contribution": -0.7151848500118492,
+            "mean_y": 0.865,
+            "n": 2
+          }
+        },
+        "parent_column": null,
+        "parent_key": null,
+        "scope": "check",
+        "support_eval_rows": 73
+      },
+      "profile_check_raw": {
+        "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+        "column": 95,
+        "cooccurrence": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 615,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.7418988347053528,
+            "support_doc": 330
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+            "column": 208,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.7154496908187866,
+            "support_doc": 463
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (1,))))",
+            "column": 91,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.46040934324264526,
+            "support_doc": 897
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (5, 0, 4, 5, 2, 0, 2, 0, 0)), ((0, 1, (0, 0, 0)),))",
+            "column": 544,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.4198821783065796,
+            "support_doc": 417
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (5, 0, 4, 5, 2, 0, 2, 0, 0), (7, 0, 2, 5, 0, 0, 1, 0, 0)), ((0, 1, (0, 0, 0)), (1, 2, (0, 0, 0))))",
+            "column": 554,
+            "family": "size-3",
+            "granularity": "FULL",
+            "presence_corr": 0.3902100920677185,
+            "support_doc": 61
+          }
+        ],
+        "corr_count_y": -0.22231658587592928,
+        "family": "size-4",
+        "granularity": "COARSE",
+        "groups": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1371815286624205,
+            "n": 628
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.5027322238821698,
+            "mean_y": 1.2752112676056335,
+            "n": 71
+          },
+          "2+": {
+            "count_median": 3,
+            "mean_contribution": -1.6837472612115238,
+            "mean_y": 0.865,
+            "n": 2
+          }
+        },
+        "parent_column": null,
+        "parent_key": null,
+        "scope": "check",
+        "support_eval_rows": 73
+      },
+      "recurrence": 39,
+      "scaffold": 113,
+      "why": "primary support, <=50% D_fit presence, >=20 real D_fit pair changes; ranked by actual D_fit contribution RMS; one per family",
+      "xstd": 0.097801735071173
+    },
+    {
+      "amp": 0.3019994626287376,
+      "column": 208,
+      "contrib_rms_fit": 0.3233625744432225,
+      "doc": 463,
+      "family": "size-3",
+      "key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+      "local_dir": 1.0,
+      "profile_check_norm": {
+        "canonical_key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+        "column": 208,
+        "cooccurrence": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 615,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.8197696805000305,
+            "support_doc": 330
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+            "column": 95,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.7154505848884583,
+            "support_doc": 259
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 1), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (0,)), (0, 3, (1,))))",
+            "column": 178,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.4997417628765106,
+            "support_doc": 133
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 2, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+            "column": 96,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.49973955750465393,
+            "support_doc": 133
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 0, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 614,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.4707784950733185,
+            "support_doc": 121
+          }
+        ],
+        "corr_count_y": -0.2668396585692602,
+        "family": "size-3",
+        "granularity": "COARSE",
+        "groups": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1913698630136986,
+            "n": 584
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.32612747678195125,
+            "mean_y": 1.3472727272727272,
+            "n": 110
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.6822562871510841,
+            "mean_y": 0.9228571428571429,
+            "n": 7
+          }
+        },
+        "parent_column": null,
+        "parent_key": null,
+        "scope": "check",
+        "support_eval_rows": 117
+      },
+      "profile_check_raw": {
+        "canonical_key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+        "column": 208,
+        "cooccurrence": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 615,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.8197696805000305,
+            "support_doc": 330
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+            "column": 95,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.7154505848884583,
+            "support_doc": 259
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 1), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (0,)), (0, 3, (1,))))",
+            "column": 178,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.4997417628765106,
+            "support_doc": 133
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 2, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+            "column": 96,
+            "family": "size-4",
+            "granularity": "COARSE",
+            "presence_corr": 0.49973955750465393,
+            "support_doc": 133
+          },
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 0, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 614,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.4707784950733185,
+            "support_doc": 121
+          }
+        ],
+        "corr_count_y": -0.2668396585692602,
+        "family": "size-3",
+        "granularity": "COARSE",
+        "groups": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1913698630136986,
+            "n": 584
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.26448867371936535,
+            "mean_y": 1.3472727272727272,
+            "n": 110
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.5642663448064341,
+            "mean_y": 0.9228571428571429,
+            "n": 7
+          }
+        },
+        "parent_column": null,
+        "parent_key": null,
+        "scope": "check",
+        "support_eval_rows": 117
+      },
+      "recurrence": 94,
+      "scaffold": 217,
+      "why": "primary support, <=50% D_fit presence, >=20 real D_fit pair changes; ranked by actual D_fit contribution RMS; one per family",
+      "xstd": 0.0724663067618716
+    }
+  ],
+  "round_id": "structural-knowledge-validity-representation-v1"
+}

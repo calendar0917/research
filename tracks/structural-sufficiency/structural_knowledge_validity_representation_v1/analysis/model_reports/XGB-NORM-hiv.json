@@ -1,0 +1,96 @@
+{
+  "architecture": "XGBoost hist, 500 rounds, no search",
+  "arm": "XGB-NORM",
+  "dataset": "hiv",
+  "design": {
+    "n_coarse": 727,
+    "n_columns": 4162,
+    "n_full": 3433,
+    "n_ref": 23.0,
+    "n_size_clipped": 0,
+    "rep": "NORM",
+    "size_clip": 10.0,
+    "size_mean": [
+      3.198330138679418,
+      3.2603765079058475
+    ],
+    "size_std": [
+      0.37791753367232334,
+      0.3981276587755729
+    ],
+    "structure_scale": "count/sqrt(max(N,1))",
+    "vocabulary": "USK-v0 frozen D_fit-only vocabulary (MSDS rules)"
+  },
+  "environment": {
+    "cpu_count": 16,
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "rdkit": "2026.09.1",
+    "scipy": "1.14.1",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cu124",
+    "xgboost": "2.1.3"
+  },
+  "evidence_label": {
+    "test": "EXPOSED_DEVELOPMENT_TEST",
+    "train": "TRAIN",
+    "valid": "VALID_SELECTED"
+  },
+  "fit_rows_sha256": "5790d5bd2efec916d5257fe1df96776e94464267d8539e86f4843c07b24f2aea",
+  "git": {
+    "branch": "main",
+    "commit": "66bb0f9dfc5fcd9060a635d977ad7964be02cbfc",
+    "dirty_tracked": true,
+    "status_short": [
+      "?? tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/code/phase1c_reference.py",
+      "?? tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/"
+    ]
+  },
+  "metrics": {
+    "test": {
+      "average_precision": 0.3593648678047446,
+      "bce": 0.10789498702521429,
+      "brier": 0.024925244912471233,
+      "n": 4113,
+      "roc_auc": 0.8080631143900037
+    },
+    "train": {
+      "average_precision": 0.6856064327054349,
+      "bce": 0.0824807601888628,
+      "brier": 0.020054327658821418,
+      "n": 32901,
+      "roc_auc": 0.9394209068190328
+    },
+    "valid": {
+      "average_precision": 0.39194241269075475,
+      "bce": 0.07210161951166591,
+      "brier": 0.014858028241743634,
+      "n": 4113,
+      "roc_auc": 0.8052861062120321
+    }
+  },
+  "model_file": {
+    "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/hiv/check/XGB-NORM/XGB-NORM.json",
+    "sha256": "c1af1159776c10828866a7adf6ab8308bd43706acbf0d71d322ac7364b30c230"
+  },
+  "n_fit_rows": 25534,
+  "params": {
+    "colsample_bytree": 0.8,
+    "eta": 0.03,
+    "lambda": 5.0,
+    "max_depth": 5,
+    "min_child_weight": 1,
+    "nthread": 8,
+    "objective": "binary:logistic",
+    "seed": 0,
+    "subsample": 0.8,
+    "tree_method": "hist",
+    "verbosity": 0
+  },
+  "round_id": "structural-knowledge-validity-representation-v1",
+  "rounds": 500,
+  "scope": "check",
+  "seconds": 13.820211625075899
+}

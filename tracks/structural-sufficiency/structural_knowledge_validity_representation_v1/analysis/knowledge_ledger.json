@@ -1,0 +1,1572 @@
+{
+  "round_id": "structural-knowledge-validity-representation-v1",
+  "overall_route": "E",
+  "overall_route_name": "REPRESENTATION_OR_DATA_LIMIT_UNRESOLVED \u2014 the 2x2 does not isolate one bottleneck",
+  "secondary_routes": [
+    "B",
+    "C",
+    "F",
+    "G"
+  ],
+  "route_definitions": {
+    "A": "REPRESENTATION_GLOBAL_EFFECT \u2014 representation changes global performance materially",
+    "B": "READOUT_LIMITATION_SIGNAL \u2014 joint readout improves local structural change beyond additive",
+    "C": "NORMALISATION_INTERPRETATION_ONLY \u2014 normalisation changes calibration/interpretation, not the main local mechanism",
+    "D": "DATA_OR_SUPPORT_LIMITATION \u2014 support, confounding or pool construction limits the contrast",
+    "E": "REPRESENTATION_OR_DATA_LIMIT_UNRESOLVED \u2014 the 2x2 does not isolate one bottleneck",
+    "F": "STABILITY_NOT_BOTTLENECK \u2014 cross-fold function instability is not the limiting factor",
+    "G": "KNOWLEDGE_ONLY_PARTLY_READABLE \u2014 functions are readable, but single-structure rules are not identified"
+  },
+  "route_rationale": "The 2x2 separates global representation effects (NORM > RAW) from an in-sample readout-capacity signal (MLP > ADD on D_check when D_check is in-sample), but the held-out local-change contrast is too imprecise and inconsistent to assign the failure to additivity, representation or data alone. Normalisation is an interpretation/calibration term, stability is not improved by RAW, and the strongest single-structure functions are readable but not identified.",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Did NORM beat RAW on global performance?",
+      "route": "A",
+      "answer": "Yes in the Test intervals on both datasets (and marginally on HIV Valid), but the margin is dataset-specific. HIV AUC fell from 0.819 to 0.797 Valid (delta -0.022, CI -0.045 to +0.0003) and from 0.799 to 0.765 Test (delta -0.035, CI -0.057 to -0.014). Lipo RMSE rose (worse) from 0.847 to 0.852 Valid (delta +0.005, CI -0.032 to +0.037) and from 0.761 to 0.789 Test (delta +0.028, CI +0.003 to +0.053). NORM is the retained representation; RAW is not a free improvement.",
+      "evidence": {
+        "hiv_valid_auc": {
+          "NORM": 0.8190969160297864,
+          "RAW": 0.7973143861454046
+        },
+        "hiv_test_auc": {
+          "NORM": 0.7991521659359972,
+          "RAW": 0.7646092045037564
+        },
+        "lipo_valid_rmse": {
+          "NORM": 0.8470063779718865,
+          "RAW": 0.852379794014434
+        },
+        "lipo_test_rmse": {
+          "NORM": 0.7611429443000246,
+          "RAW": 0.7893655960929916
+        },
+        "contrasts": {
+          "ADD-RAW - ADD-NORM": {
+            "hi": 0.00025773850056014485,
+            "lo": -0.045376793012719956,
+            "n_boot": 1000,
+            "n_clusters": 4112,
+            "point": -0.021782529884381785
+          }
+        }
+      },
+      "confidence": "high for the direction on each dataset; medium for the size of the effect",
+      "falsifier": "a rerun where RAW has a higher HIV AUC or lower Lipo RMSE with a CI excluding zero",
+      "files": [
+        "analysis/main_metrics.csv",
+        "analysis/representation_contrasts.json"
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "Did RAW improve held-out local pair direction?",
+      "route": "C",
+      "answer": "No. On the genuinely held-out D_check pool (D_fit-only models), HIV direction was 0.524 for RAW vs 0.577 for NORM (delta -0.054, CI -0.114 to +0.008); Lipo was 0.856 vs 0.873 (delta -0.017, CI -0.051 to +0.006). The normalisation term changes global calibration more than it changes local direction.",
+      "evidence": {
+        "hiv": {
+          "n": 149,
+          "NORM": 0.5771812080536913,
+          "RAW": 0.5234899328859061,
+          "contrast": {
+            "hi": 0.007815600198412695,
+            "lo": -0.1139282983603772,
+            "n_clusters": 63,
+            "n_eval": 149,
+            "point": -0.05369127516778527
+          }
+        },
+        "lipo": {
+          "n": 365,
+          "NORM": 0.8728323699421965,
+          "RAW": 0.8554913294797688,
+          "contrast": {
+            "hi": 0.006134969325153341,
+            "lo": -0.05085364344921449,
+            "n_clusters": 80,
+            "n_eval": 173,
+            "point": -0.01734104046242768
+          }
+        }
+      },
+      "confidence": "high (both point estimates negative; HIV CI excludes a 3pp gain)",
+      "falsifier": "a held-out pool where RAW beats NORM by >=3pp with a CI excluding zero",
+      "files": [
+        "analysis/pair_metrics.csv",
+        "analysis/representation_contrasts.json"
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "Did the MLP readout beat the additive readout on local structural change?",
+      "route": "B",
+      "answer": "Only in-sample. On D_check with MAIN models (D_check is in their training set), MLP-NORM beat ADD-NORM by +6.7pp on HIV (0.671 vs 0.604, CI -0.007 to +0.142) and +8.1pp on Lipo (1.000 vs 0.919, CI +0.047 to +0.120). With genuinely held-out CHECK models the advantage vanishes: HIV 0.544 vs 0.577 (-3.4pp, CI -0.113 to +0.049); Lipo 0.890 vs 0.873 (+1.7pp, CI -0.020 to +0.064). The readout signal is fit capacity, not a demonstrated held-out mechanism.",
+      "evidence": {
+        "hiv": {
+          "heldout": {
+            "ADD": 0.5771812080536913,
+            "MLP": 0.5436241610738255,
+            "contrast": {
+              "hi": 0.04854537486515639,
+              "lo": -0.11249999999999993,
+              "n_clusters": 63,
+              "n_eval": 149,
+              "point": -0.033557046979865834
+            }
+          },
+          "in_sample": {
+            "ADD": 0.6040268456375839,
+            "MLP": 0.6711409395973155,
+            "contrast": {
+              "hi": 0.14189397731064396,
+              "lo": -0.007354302832243984,
+              "n_clusters": 63,
+              "n_eval": 149,
+              "point": 0.06711409395973156
+            }
+          }
+        },
+        "lipo": {
+          "heldout": {
+            "ADD": 0.8728323699421965,
+            "MLP": 0.8901734104046243,
+            "contrast": {
+              "hi": 0.06370447493058956,
+              "lo": -0.020312418232246537,
+              "n_clusters": 80,
+              "n_eval": 173,
+              "point": 0.017341040462427793
+            }
+          },
+          "in_sample": {
+            "ADD": 0.9190751445086706,
+            "MLP": 1.0,
+            "contrast": {
+              "hi": 0.1200054644808743,
+              "lo": 0.046780701754385964,
+              "n_clusters": 80,
+              "n_eval": 173,
+              "point": 0.08092485549132944
+            }
+          }
+        }
+      },
+      "confidence": "high that the held-out difference is small; medium on the in-sample interpretation",
+      "falsifier": "a held-out pool with >=5pp MLP advantage and a CI excluding zero on both datasets",
+      "files": [
+        "analysis/pair_metrics.csv",
+        "analysis/representation_contrasts.json"
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "How much of the previous structure ranking was normalisation, and does removing it change the answer?",
+      "route": "C",
+      "answer": "Normalisation is a real but secondary term. Per HIV D_check pair the mean absolute count change is 1.37 and the mean absolute norm-only change is 0.226; on average 62 of 149 pairs have norm-only changes. The frozen arithmetic removal changes HIV held-out direction from 0.577 to 0.537, while on in-sample MAIN pairs it changes 0.604 to 0.638. Lipo held-out changes 0.873 to 0.861; in-sample it is unchanged. It does not rescue or destroy the local signal, so normalisation is not the main explanation.",
+      "evidence": {
+        "hiv": {
+          "d_count_abs_mean": 1.3664123385796976,
+          "d_norm_abs_mean": 0.22582034918446348,
+          "n_norm_only_mean": 62.45920217588395,
+          "direction_original": 0.5771812080536913,
+          "direction_without_norm": 0.5369127516778524,
+          "corrected": 9,
+          "broken": 15
+        },
+        "lipo": {
+          "d_count_abs_mean": 1.0188417318428018,
+          "d_norm_abs_mean": 0.20075043578967813,
+          "n_norm_only_mean": 64.27397260273973,
+          "direction_original": 0.8728323699421965,
+          "direction_without_norm": 0.861271676300578,
+          "corrected": 0,
+          "broken": 2
+        }
+      },
+      "confidence": "high (exact decomposition, closure <=1e-6)",
+      "falsifier": "a pair set where removing the norm term flips >20% of directions",
+      "files": [
+        "analysis/normalisation_diagnostics.json",
+        "analysis/real_structural_change.json"
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "Is additive computation a clear bottleneck?",
+      "route": "E",
+      "answer": "No single bottleneck is identified. Additive decomposition is exact and its held-out direction is above chance on Lipo (0.873) but near chance on HIV (0.577). The MLP advantage is large in-sample and absent/negative held-out on HIV; on Lipo it shrinks to +1.7pp. A joint readout helps fit the seen pairs, but the 2x2 cannot attribute the held-out failure to additivity rather than support, label noise or distribution shift.",
+      "evidence": {
+        "hiv_heldout": {
+          "ADD": 0.5771812080536913,
+          "MLP": 0.5436241610738255
+        },
+        "lipo_heldout": {
+          "ADD": 0.8728323699421965,
+          "MLP": 0.8901734104046243
+        },
+        "hiv_in_sample": {
+          "ADD": 0.6040268456375839,
+          "MLP": 0.6711409395973155
+        },
+        "lipo_in_sample": {
+          "ADD": 0.9190751445086706,
+          "MLP": 1.0
+        }
+      },
+      "confidence": "medium (held-out CIs are wide; HIV direction is near chance)",
+      "falsifier": "a held-out pool with a stable >=5pp MLP advantage and an additive model at chance",
+      "files": [
+        "analysis/pair_metrics.csv",
+        "analysis/representation_contrasts.json"
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "Is RAW more stable across folds than NORM?",
+      "route": "F",
+      "answer": "No. HIV cross-fold value std is 0.277 for NORM vs 0.321 for RAW (ratio 1.136); NORM wins for 1,472 structures vs 1,092 for RAW. Lipo is 0.326 vs 0.340 (ratio 1.047); NORM wins 304 vs 271. RAW does not fix function instability, so stability is not the reason to keep it.",
+      "evidence": {
+        "hiv": {
+          "NORM_xfold_std": 0.2768094851176432,
+          "RAW_xfold_std": 0.32098777884944507,
+          "ratio": 1.1357007097325214,
+          "wins": {
+            "NORM_more_stable_xfold": 1472,
+            "RAW_more_stable_xfold": 1092,
+            "ties": 0
+          }
+        },
+        "lipo": {
+          "NORM_xfold_std": 0.325783172856157,
+          "RAW_xfold_std": 0.3398871108523217,
+          "ratio": 1.0466993416664179,
+          "wins": {
+            "NORM_more_stable_xfold": 304,
+            "RAW_more_stable_xfold": 271,
+            "ties": 0
+          }
+        }
+      },
+      "confidence": "high (three folds, same seed, matched rows)",
+      "falsifier": "a fourth fold where RAW has a lower cross-fold std for most primary structures",
+      "files": [
+        "analysis/function_stability.csv",
+        "analysis/function_stability_summary.json"
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "Are single-structure functions readable in physical-count coordinates?",
+      "route": "G",
+      "answer": "Readable, but not identified. Historical HIV col 2811 is exactly the same molecule set as CHECK col 1900 (150 D_check molecules); its contribution is -0.238 at count 1 and -0.831 at count 2+, and every supporting molecule has y=0. Historical col 2230 maps to CHECK col 3718 (25 D_check molecules); contribution -0.948 at count 2+, again all y=0. Lipo col 95 falls from -0.36 at count 1 to -0.72 at count 2+ while mean logD falls 2.14 -> 1.28 -> 0.87. The functions are monotone and readable, but the top columns co-occur at r=0.72-0.82, so a single-column rule is not identified.",
+      "evidence": {
+        "hiv_2811_to_1900": {
+          "support": 150,
+          "groups": {
+            "0": {
+              "count_median": 0,
+              "mean_contribution": 0.0,
+              "mean_y": 0.028405154496328112,
+              "n": 7217
+            },
+            "1": {
+              "count_median": 1,
+              "mean_contribution": -0.23778436778357656,
+              "mean_y": 0.0,
+              "n": 85
+            },
+            "2+": {
+              "count_median": 2,
+              "mean_contribution": -0.8309748284272636,
+              "mean_y": 0.0,
+              "n": 65
+            }
+          }
+        },
+        "hiv_2230_to_3718": {
+          "support": 25,
+          "groups": {
+            "0": {
+              "count_median": 0,
+              "mean_contribution": 0.0,
+              "mean_y": 0.027921547262326343,
+              "n": 7342
+            },
+            "1": {
+              "n": 0
+            },
+            "2+": {
+              "count_median": 2,
+              "mean_contribution": -0.9476291070045059,
+              "mean_y": 0.0,
+              "n": 25
+            }
+          }
+        },
+        "hiv_alignment_method": "exact binary support identity over all 7,367 D_check molecules; canonical keys are serialised differently in MAIN and CHECK, so direct key lookup returned no hits",
+        "lipo_col95": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1371815286624205,
+            "n": 628
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.35929679562058375,
+            "mean_y": 1.2752112676056335,
+            "n": 71
+          },
+          "2+": {
+            "count_median": 3,
+            "mean_contribution": -0.7151848500118492,
+            "mean_y": 0.865,
+            "n": 2
+          }
+        }
+      },
+      "confidence": "high for the profiles; low for causal single-column attribution",
+      "falsifier": "a molecule set where the same structure changes sign after controlling for co-occurring columns",
+      "files": [
+        "analysis/knowledge_candidates.json",
+        "analysis/knowledge_cases.md",
+        "analysis/function_stability.csv"
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "Do repeated transformations confirm the local rules on held-out molecules?",
+      "route": "D",
+      "answer": "No transformation reaches the frozen 10-direction held-out support. HIV Cl>>OC has 130 D_check pairs but only 7 discordant directions (ADD-NORM 0.571, MLP-NORM 0.714, XGB-ALL 1.000, SIZE-ONLY 0.429); C>>Cl has 93 pairs and 5 directions (ADD 0.800, MLP-RAW 1.000, SIZE-ONLY 0.000). Lipo transformations have at most 4 directions. All are TRANSFORMATION_SUPPORT_INSUFFICIENT under the pre-registered rule; the point estimates are illustrative, not confirmatory.",
+      "evidence": {
+        "hiv": [
+          {
+            "transformation": "[1*]O>>[1*]OC",
+            "eval_n_pairs": 79,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "XGB-ALL": null,
+            "SIZE-ONLY": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]Cl>>[1*]OC",
+            "eval_n_pairs": 130,
+            "eval_n_direction": 7,
+            "ADD-NORM": 0.5714285714285714,
+            "MLP-NORM": 0.7142857142857143,
+            "XGB-ALL": 1.0,
+            "SIZE-ONLY": 0.42857142857142855,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]Cl",
+            "eval_n_pairs": 93,
+            "eval_n_direction": 5,
+            "ADD-NORM": 0.8,
+            "MLP-NORM": 0.8,
+            "XGB-ALL": 0.8,
+            "SIZE-ONLY": 0.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]c1ccccc1",
+            "eval_n_pairs": 12,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "XGB-ALL": null,
+            "SIZE-ONLY": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]O>>[1*]OC",
+            "eval_n_pairs": 79,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "XGB-ALL": null,
+            "SIZE-ONLY": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]Cl>>[1*]OC",
+            "eval_n_pairs": 130,
+            "eval_n_direction": 7,
+            "ADD-NORM": 0.5714285714285714,
+            "MLP-NORM": 0.5714285714285714,
+            "XGB-ALL": null,
+            "SIZE-ONLY": 0.42857142857142855,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]Cl",
+            "eval_n_pairs": 93,
+            "eval_n_direction": 5,
+            "ADD-NORM": 0.8,
+            "MLP-NORM": 0.6,
+            "XGB-ALL": null,
+            "SIZE-ONLY": 0.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]c1ccccc1",
+            "eval_n_pairs": 12,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "XGB-ALL": null,
+            "SIZE-ONLY": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          }
+        ],
+        "lipo": [
+          {
+            "transformation": "[1*]C>>[1*]CC",
+            "eval_n_pairs": 7,
+            "eval_n_direction": 2,
+            "ADD-NORM": 0.5,
+            "MLP-NORM": 1.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]Cl>>[1*]F",
+            "eval_n_pairs": 6,
+            "eval_n_direction": 4,
+            "ADD-NORM": 1.0,
+            "MLP-NORM": 1.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]F",
+            "eval_n_pairs": 3,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]OC",
+            "eval_n_pairs": 3,
+            "eval_n_direction": 1,
+            "ADD-NORM": 1.0,
+            "MLP-NORM": 1.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]CC",
+            "eval_n_pairs": 7,
+            "eval_n_direction": 2,
+            "ADD-NORM": 1.0,
+            "MLP-NORM": 0.5,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]Cl>>[1*]F",
+            "eval_n_pairs": 6,
+            "eval_n_direction": 4,
+            "ADD-NORM": 1.0,
+            "MLP-NORM": 1.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]F",
+            "eval_n_pairs": 3,
+            "eval_n_direction": 0,
+            "ADD-NORM": null,
+            "MLP-NORM": null,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          },
+          {
+            "transformation": "[1*]C>>[1*]OC",
+            "eval_n_pairs": 3,
+            "eval_n_direction": 1,
+            "ADD-NORM": 0.0,
+            "MLP-NORM": 1.0,
+            "status": "TRANSFORMATION_SUPPORT_INSUFFICIENT"
+          }
+        ]
+      },
+      "confidence": "high that support is insufficient; low for any transformation-specific effect",
+      "falsifier": "a transformation with >=10 discordant held-out directions and a CI excluding 0.5",
+      "files": [
+        "analysis/transformations.json"
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "Is there at least one real, readable, held-out-supported structural prediction rule?",
+      "route": "G",
+      "answer": "One weak Lipo association; no positive HIV activity rule. Lipo columns 95 and 208 show a monotone negative association with logD on D_check (mean y 2.14/2.19 at count 0, 1.28/1.35 at count 1, 0.87/0.92 at count 2+; corr -0.22/-0.27) and stable negative contributions, but they co-occur at r=0.72 and are common size-correlated motifs, so this is a background association, not a causal rule. On HIV the strongest stable structures (1900/3718) occur only in inactive molecules, so their readable function is a negative/background marker, not a positive prediction rule.",
+      "evidence": {
+        "lipo_col95": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1371815286624205,
+            "n": 628
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.35929679562058375,
+            "mean_y": 1.2752112676056335,
+            "n": 71
+          },
+          "2+": {
+            "count_median": 3,
+            "mean_contribution": -0.7151848500118492,
+            "mean_y": 0.865,
+            "n": 2
+          }
+        },
+        "lipo_col208": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 2.1913698630136986,
+            "n": 584
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.32612747678195125,
+            "mean_y": 1.3472727272727272,
+            "n": 110
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.6822562871510841,
+            "mean_y": 0.9228571428571429,
+            "n": 7
+          }
+        },
+        "lipo_cooccurrence": [
+          {
+            "canonical_key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+            "column": 615,
+            "family": "size-2",
+            "granularity": "FULL",
+            "presence_corr": 0.7418988347053528,
+            "support_doc": 330
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+            "column": 208,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.7154496908187866,
+            "support_doc": 463
+          },
+          {
+            "canonical_key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (1,))))",
+            "column": 91,
+            "family": "size-3",
+            "granularity": "COARSE",
+            "presence_corr": 0.46040934324264526,
+            "support_doc": 897
+          }
+        ],
+        "hiv_1900": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 0.028405154496328112,
+            "n": 7217
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.23778436778357656,
+            "mean_y": 0.0,
+            "n": 85
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.8309748284272636,
+            "mean_y": 0.0,
+            "n": 65
+          }
+        },
+        "hiv_3718": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 0.027921547262326343,
+            "n": 7342
+          },
+          "1": {
+            "n": 0
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.9476291070045059,
+            "mean_y": 0.0,
+            "n": 25
+          }
+        }
+      },
+      "confidence": "medium for the Lipo negative association; high that no positive HIV rule was validated",
+      "falsifier": "a molecule-disjoint held-out set where the Lipo association reverses after matching on size and co-occurrence",
+      "files": [
+        "analysis/knowledge_candidates.json"
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "Which prior conclusions no longer hold after the corrections?",
+      "route": "C",
+      "answer": "Three. (i) Normalisation is not the main reason the structure ranking looked informative: removing it changes held-out direction by only 1-7pp. (ii) The two historical HIV columns are real, strong and stable, but they are inactivity/background markers (all supporting D_check molecules have y=0), not positive 'supported actions'. (iii) The previous family-failure ranking is not stable: corrected error rates are slightly higher and the mean absolute rank change is about 94 positions, so it is not a priority list. The broad claim that additive functions are stable survives; RAW does not improve it.",
+      "evidence": {
+        "hiv_intervention": {
+          "original": 0.5771812080536913,
+          "without_norm": 0.5369127516778524,
+          "corrected": 9,
+          "broken": 15
+        },
+        "family_rank": {
+          "available": true,
+          "mean_abs_rank_change_new_vs_old_rule": 92.73913043478261,
+          "mean_abs_rank_change_vs_previous": 93.76086956521739,
+          "merged": [
+            {
+              "coarse_column": 36,
+              "corrected_error_rate": 0.6785714285714286,
+              "corrected_n": 28,
+              "previous_error_rate": 0.6363636363636364,
+              "previous_n": 33
+            },
+            {
+              "coarse_column": 188,
+              "corrected_error_rate": 0.6785714285714286,
+              "corrected_n": 28,
+              "previous_error_rate": 0.6363636363636364,
+              "previous_n": 33
+            },
+            {
+              "coarse_column": 543,
+              "corrected_error_rate": 0.6538461538461539,
+              "corrected_n": 26,
+              "previous_error_rate": 0.625,
+              "previous_n": 32
+            },
+            {
+              "coarse_column": 553,
+              "corrected_error_rate": 0.75,
+              "corrected_n": 24,
+              "previous_error_rate": 0.6206896551724138,
+              "previous_n": 29
+            },
+            {
+              "coarse_column": 35,
+              "corrected_error_rate": 0.6538461538461539,
+              "corrected_n": 26,
+              "previous_error_rate": 0.5789473684210527,
+              "previous_n": 38
+            },
+            {
+              "coarse_column": 186,
+              "corrected_error_rate": 0.6538461538461539,
+              "corrected_n": 26,
+              "previous_error_rate": 0.5789473684210527,
+              "previous_n": 38
+            },
+            {
+              "coarse_column": 546,
+              "corrected_error_rate": 0.6538461538461539,
+              "corrected_n": 26,
+              "previous_error_rate": 0.5789473684210527,
+              "previous_n": 38
+            },
+            {
+              "coarse_column": 548,
+              "corrected_error_rate": 0.6521739130434783,
+              "corrected_n": 23,
+              "previous_error_rate": 0.5714285714285714,
+              "previous_n": 35
+            },
+            {
+              "coarse_column": 442,
+              "corrected_error_rate": 0.5263157894736842,
+              "corrected_n": 19,
+              "previous_error_rate": 0.5,
+              "previous_n": 34
+            },
+            {
+              "coarse_column": 385,
+              "corrected_error_rate": 0.5,
+              "corrected_n": 24,
+              "previous_error_rate": 0.5,
+              "previous_n": 66
+            },
+            {
+              "coarse_column": 377,
+              "corrected_error_rate": 0.5851063829787234,
+              "corrected_n": 94,
+              "previous_error_rate": 0.49537037037037035,
+              "previous_n": 216
+            },
+            {
+              "coarse_column": 118,
+              "corrected_error_rate": 0.5,
+              "corrected_n": 28,
+              "previous_error_rate": 0.49074074074074076,
+              "previous_n": 108
+            },
+            {
+              "coarse_column": 373,
+              "corrected_error_rate": 0.5,
+              "corrected_n": 24,
+              "previous_error_rate": 0.49019607843137253,
+              "previous_n": 102
+            },
+            {
+              "coarse_column": 121,
+              "corrected_error_rate": 0.5666666666666667,
+              "corrected_n": 90,
+              "previous_error_rate": 0.4858490566037736,
+              "previous_n": 212
+            },
+            {
+              "coarse_column": 488,
+              "corrected_error_rate": 0.6,
+              "corrected_n": 20,
+              "previous_error_rate": 0.4838709677419355,
+              "previous_n": 31
+            },
+            {
+              "coarse_column": 431,
+              "corrected_error_rate": 0.3333333333333333,
+              "corrected_n": 30,
+              "previous_error_rate": 0.4827586206896552,
+              "previous_n": 29
+            },
+            {
+              "coarse_column": 380,
+              "corrected_error_rate": 0.5875,
+              "corrected_n": 80,
+              "previous_error_rate": 0.48223350253807107,
+              "previous_n": 197
+            },
+            {
+              "coarse_column": 389,
+              "corrected_error_rate": 0.6,
+              "corrected_n": 65,
+              "previous_error_rate": 0.480225988700565,
+              "previous_n": 177
+            },
+            {
+              "coarse_column": 8,
+              "corrected_error_rate": 0.5444444444444444,
+              "corrected_n": 90,
+              "previous_error_rate": 0.4788732394366197,
+              "previous_n": 213
+            },
+            {
+              "coarse_column": 489,
+              "corrected_error_rate": 0.5483870967741935,
+              "corrected_n": 31,
+              "previous_error_rate": 0.4782608695652174,
+              "previous_n": 46
+            },
+            {
+              "coarse_column": 139,
+              "corrected_error_rate": 0.4166666666666667,
+              "corrected_n": 36,
+              "previous_error_rate": 0.47560975609756095,
+              "previous_n": 82
+            },
+            {
+              "coarse_column": 127,
+              "corrected_error_rate": 0.578125,
+              "corrected_n": 64,
+              "previous_error_rate": 0.4745762711864407,
+              "previous_n": 177
+            },
+            {
+              "coarse_column": 369,
+              "corrected_error_rate": 0.35714285714285715,
+              "corrected_n": 70,
+              "previous_error_rate": 0.4744525547445255,
+              "previous_n": 137
+            },
+            {
+              "coarse_column": 7,
+              "corrected_error_rate": 0.39655172413793105,
+              "corrected_n": 58,
+              "previous_error_rate": 0.47337278106508873,
+              "previous_n": 169
+            },
+            {
+              "coarse_column": 430,
+              "corrected_error_rate": 0.46875,
+              "corrected_n": 32,
+              "previous_error_rate": 0.46774193548387094,
+              "previous_n": 62
+            },
+            {
+              "coarse_column": 120,
+              "corrected_error_rate": 0.38333333333333336,
+              "corrected_n": 60,
+              "previous_error_rate": 0.46153846153846156,
+              "previous_n": 156
+            },
+            {
+              "coarse_column": 460,
+              "corrected_error_rate": 0.4827586206896552,
+              "corrected_n": 29,
+              "previous_error_rate": 0.46,
+              "previous_n": 50
+            },
+            {
+              "coarse_column": 375,
+              "corrected_error_rate": 0.40625,
+              "corrected_n": 64,
+              "previous_error_rate": 0.45695364238410596,
+              "previous_n": 151
+            },
+            {
+              "coarse_column": 112,
+              "corrected_error_rate": 0.3942307692307692,
+              "corrected_n": 104,
+              "previous_error_rate": 0.4567307692307692,
+              "previous_n": 208
+            },
+            {
+              "coarse_column": 119,
+              "corrected_error_rate": 0.41379310344827586,
+              "corrected_n": 58,
+              "previous_error_rate": 0.45384615384615384,
+              "previous_n": 130
+            }
+          ],
+          "n_common_new_old_rule": 138,
+          "n_common_previous": 138,
+          "n_corrected_families": 138,
+          "n_previous_families": 311,
+          "note": "previous table used the normalised input value to call a family changed; corrected uses integer counts",
+          "previous_top10_rank_in_corrected": [],
+          "top10_corrected_columns": [
+            553,
+            36,
+            188,
+            35,
+            186,
+            543,
+            546,
+            548,
+            389,
+            488
+          ],
+          "top10_old_rule_columns": [
+            479,
+            163,
+            436,
+            463,
+            567,
+            424,
+            18,
+            138,
+            491,
+            428
+          ],
+          "top10_overlap_old_corrected": 0,
+          "top10_overlap_previous_corrected": 0,
+          "top10_previous_columns": [
+            479,
+            163,
+            463,
+            424,
+            18,
+            138,
+            491,
+            428,
+            435,
+            436
+          ]
+        },
+        "historical_2811": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 0.028405154496328112,
+            "n": 7217
+          },
+          "1": {
+            "count_median": 1,
+            "mean_contribution": -0.23778436778357656,
+            "mean_y": 0.0,
+            "n": 85
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.8309748284272636,
+            "mean_y": 0.0,
+            "n": 65
+          }
+        },
+        "historical_2230": {
+          "0": {
+            "count_median": 0,
+            "mean_contribution": 0.0,
+            "mean_y": 0.027921547262326343,
+            "n": 7342
+          },
+          "1": {
+            "n": 0
+          },
+          "2+": {
+            "count_median": 2,
+            "mean_contribution": -0.9476291070045059,
+            "mean_y": 0.0,
+            "n": 25
+          }
+        }
+      },
+      "confidence": "high for (i) and (ii); medium for the exact rank-change interpretation",
+      "falsifier": "a label-blind replication where historical 2811/2230 support contains active molecules at the same rate as matched controls",
+      "files": [
+        "analysis/normalisation_diagnostics.json",
+        "analysis/real_structural_change.json",
+        "analysis/knowledge_candidates.json"
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "Does size alone explain global and pair performance?",
+      "route": "D",
+      "answer": "No globally, but it is a strong confound locally. SIZE-ONLY HIV AUC is 0.688 Valid / 0.708 Test; Lipo RMSE 1.171 / 1.074, far worse than the structure arms. On same-size D_check pairs direction is 0.50 by construction; on different-size HIV pairs SIZE-ONLY reaches 0.74, and ADD-RAW reaches 0.76. Size is not the global explanation, but cross-size pair comparisons are partly a size test and must be reported separately.",
+      "evidence": {
+        "hiv_size_only_auc": {
+          "valid": 0.6877204585537919,
+          "test": 0.7083624635469978
+        },
+        "lipo_size_only_rmse": {
+          "valid": 1.1704505907687752,
+          "test": 1.073652813390368
+        },
+        "size_groups": "analysis/size_group_metrics.csv"
+      },
+      "confidence": "high",
+      "falsifier": "a size-stratified analysis where size-only matches the structure arms",
+      "files": [
+        "analysis/main_metrics.csv",
+        "analysis/size_group_metrics.csv"
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "What is the single next priority?",
+      "route": "E",
+      "answer": "Stop looking for a representation/readout winner on this endpoint. The 2x2 is under-powered for held-out local change (149 HIV and 173 Lipo discordant directions, wide CIs). The next round should first build a larger molecule-disjoint local-change evaluation with a pre-registered power target, separating same-size from cross-size pairs; only then retest the additive-vs-joint readout. B is the fallback only as an in-sample readout-capacity probe. C/F/G are interpretation constraints, not next experiments.",
+      "evidence": {
+        "heldout_n": {
+          "hiv": 149,
+          "lipo": 365
+        },
+        "hiv_ci_width": {
+          "hi": 0.04854537486515639,
+          "lo": -0.11249999999999993,
+          "n_clusters": 63,
+          "n_eval": 149,
+          "point": -0.033557046979865834
+        },
+        "lipo_ci_width": {
+          "hi": 0.06370447493058956,
+          "lo": -0.020312418232246537,
+          "n_clusters": 80,
+          "n_eval": 173,
+          "point": 0.017341040462427793
+        }
+      },
+      "confidence": "high on the support limitation; medium on the exact next design",
+      "falsifier": "a cheap external pool with >=500 molecule-disjoint local changes that resolves the HIV readout contrast",
+      "files": [
+        "analysis/pair_metrics.csv",
+        "analysis/representation_contrasts.json"
+      ]
+    }
+  ],
+  "source_verification": {
+    "all_pass": true,
+    "gates": [
+      {
+        "detail": {
+          "n": 41127,
+          "pos": 1443
+        },
+        "gate": "hiv_labels_match_ogb_raw",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 32901
+        },
+        "gate": "hiv_split_train_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 4113
+        },
+        "gate": "hiv_split_valid_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 4113
+        },
+        "gate": "hiv_split_test_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs": 0
+        },
+        "gate": "hiv_atom_count_identity",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs": 0
+        },
+        "gate": "hiv_physical_bond_count_identity",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_smiles": 41127
+        },
+        "gate": "hiv_smiles_identity_n",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 4200
+        },
+        "gate": "lipo_labels_match_ogb_raw",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs": 0
+        },
+        "gate": "lipo_atom_count_identity",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs": 0
+        },
+        "gate": "lipo_bond_count_identity",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 3360
+        },
+        "gate": "lipo_split_train_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 420
+        },
+        "gate": "lipo_split_valid_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 420
+        },
+        "gate": "lipo_split_test_match",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 154,
+          "min": 1,
+          "recovery_max_abs_err": 6.886368112191121e-06
+        },
+        "gate": "hiv_main_C_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 1649530
+        },
+        "gate": "hiv_main_C_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 1649530,
+          "shape": [
+            41127,
+            754
+          ]
+        },
+        "gate": "hiv_main_C_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 92,
+          "min": 1,
+          "recovery_max_abs_err": 6.886368112191121e-06
+        },
+        "gate": "hiv_main_F_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 2320086
+        },
+        "gate": "hiv_main_F_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 2320086,
+          "shape": [
+            41127,
+            3652
+          ]
+        },
+        "gate": "hiv_main_F_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 2.842170943040401e-14,
+          "n_ref": 23.0
+        },
+        "gate": "hiv_main_norm_times_sqrtN_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 1.4210854715202004e-14
+        },
+        "gate": "hiv_main_raw_times_sqrtNref_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 3969616
+        },
+        "gate": "hiv_main_same_nonzero_pattern",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_full": 3652,
+          "n_mapped": 3652
+        },
+        "gate": "hiv_main_parent_index_valid",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_violation": 0.0
+        },
+        "gate": "hiv_main_full_count_le_parent_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 154,
+          "min": 1,
+          "recovery_max_abs_err": 1.4210854715202004e-14
+        },
+        "gate": "hiv_check_C_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 1648321
+        },
+        "gate": "hiv_check_C_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 1648321,
+          "shape": [
+            41127,
+            727
+          ]
+        },
+        "gate": "hiv_check_C_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 92,
+          "min": 1,
+          "recovery_max_abs_err": 1.4210854715202004e-14
+        },
+        "gate": "hiv_check_F_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 2308819
+        },
+        "gate": "hiv_check_F_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 2308819,
+          "shape": [
+            41127,
+            3433
+          ]
+        },
+        "gate": "hiv_check_F_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 2.842170943040401e-14,
+          "n_ref": 23.0
+        },
+        "gate": "hiv_check_norm_times_sqrtN_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 1.4210854715202004e-14
+        },
+        "gate": "hiv_check_raw_times_sqrtNref_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 3957140
+        },
+        "gate": "hiv_check_same_nonzero_pattern",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_full": 3433,
+          "n_mapped": 3433
+        },
+        "gate": "hiv_check_parent_index_valid",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_violation": 0.0
+        },
+        "gate": "hiv_check_full_count_le_parent_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 58,
+          "min": 1,
+          "recovery_max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_main_C_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 216154
+        },
+        "gate": "lipo_main_C_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 216154,
+          "shape": [
+            4200,
+            423
+          ]
+        },
+        "gate": "lipo_main_C_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 22,
+          "min": 1,
+          "recovery_max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_main_F_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 172011
+        },
+        "gate": "lipo_main_F_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 172011,
+          "shape": [
+            4200,
+            1209
+          ]
+        },
+        "gate": "lipo_main_F_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 7.105427357601002e-15,
+          "n_ref": 27.0
+        },
+        "gate": "lipo_main_norm_times_sqrtN_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_main_raw_times_sqrtNref_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 388165
+        },
+        "gate": "lipo_main_same_nonzero_pattern",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_full": 1209,
+          "n_mapped": 1209
+        },
+        "gate": "lipo_main_parent_index_valid",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_violation": 0.0
+        },
+        "gate": "lipo_main_full_count_le_parent_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 58,
+          "min": 1,
+          "recovery_max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_check_C_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 215715
+        },
+        "gate": "lipo_check_C_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 215715,
+          "shape": [
+            4200,
+            411
+          ]
+        },
+        "gate": "lipo_check_C_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 22,
+          "min": 1,
+          "recovery_max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_check_F_integer_counts",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n": 170810
+        },
+        "gate": "lipo_check_F_no_explicit_zero",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 170810,
+          "shape": [
+            4200,
+            1116
+          ]
+        },
+        "gate": "lipo_check_F_canonical_csr",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 7.105427357601002e-15,
+          "n_ref": 28.0
+        },
+        "gate": "lipo_check_norm_times_sqrtN_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_err": 7.105427357601002e-15
+        },
+        "gate": "lipo_check_raw_times_sqrtNref_is_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "nnz": 386525
+        },
+        "gate": "lipo_check_same_nonzero_pattern",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_full": 1116,
+          "n_mapped": 1116
+        },
+        "gate": "lipo_check_parent_index_valid",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_violation": 0.0
+        },
+        "gate": "lipo_check_full_count_le_parent_count",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max_abs_by_split": {
+            "test": 1.430511474609375e-06,
+            "train": 1.9073486328125e-06,
+            "valid": 9.5367431640625e-07
+          },
+          "valid_auc": 0.8190969160297864
+        },
+        "gate": "frozen_add_nn_reproduced",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 4.559442520141602,
+          "min": -12.758597373962402
+        },
+        "gate": "frozen_pred_ADD-NN_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 3.1805419921875,
+          "min": -16.7127742767334
+        },
+        "gate": "frozen_pred_MLP_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 2.4267570972442627,
+          "min": -4.529979228973389
+        },
+        "gate": "frozen_pred_ADD-TREE_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 4.526528358459473,
+          "min": -6.59410285949707
+        },
+        "gate": "frozen_pred_XGB-ALL_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 8.470275577273162,
+          "min": -5.153811224455864
+        },
+        "gate": "frozen_pred_LINEAR_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 18.487796941534263,
+          "min": -35.99202691047624
+        },
+        "gate": "frozen_pred_COUNT-ALL_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "max": 18.581295013427734,
+          "min": -41.29863739013672
+        },
+        "gate": "frozen_pred_LCRC-A_finite",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_check": 7367,
+          "n_fit": 25534
+        },
+        "gate": "hiv_d_fit_disjoint_from_check",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_train": 32901
+        },
+        "gate": "hiv_d_fit_check_partition_train",
+        "ok": true
+      },
+      {
+        "detail": {
+          "counts": [
+            8376,
+            8782,
+            8376
+          ]
+        },
+        "gate": "hiv_fold_partition_fit",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_check": 701,
+          "n_fit": 2659
+        },
+        "gate": "lipo_d_fit_disjoint_from_check",
+        "ok": true
+      },
+      {
+        "detail": {
+          "n_train": 3360
+        },
+        "gate": "lipo_d_fit_check_partition_train",
+        "ok": true
+      },
+      {
+        "detail": {
+          "counts": [
+            886,
+            886,
+            887
+          ]
+        },
+        "gate": "lipo_fold_partition_fit",
+        "ok": true
+      }
+    ],
+    "n_gates": 71,
+    "n_pass": 71,
+    "round_id": "structural-knowledge-validity-representation-v1"
+  }
+}
