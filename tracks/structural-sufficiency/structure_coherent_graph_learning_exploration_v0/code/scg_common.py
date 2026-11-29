@@ -72,13 +72,15 @@ def _install_frozen_scaffolds() -> dict[str, Any]:
     try:
         import usk_common as U  # type: ignore
 
+        data = np.asarray(np.load(path)["scaffold"].tolist(), dtype=str)
+
         def _frozen(self) -> np.ndarray:
             if getattr(self, "_scaffold", None) is None:
-                self._scaffold = np.asarray(z["scaffold"].tolist(), dtype=str)
+                self._scaffold = data
             return self._scaffold
 
         U.Lipo.scaffold = property(_frozen)
-        return {"installed": True, "n": int(z["scaffold"].size),
+        return {"installed": True, "n": int(data.size),
                 "sha256": sha256_file(path),
                 "note": "frozen Murcko scaffolds installed over usk_common.Lipo.scaffold"}
     except Exception as exc:  # pragma: no cover - defensive
