@@ -263,9 +263,9 @@ pair evidence (D_fit queries only, 240 epochs, checkpoint on Official Valid).
   genuinely better *similarity* than a fingerprint similarity.
 * In the **learned** regime the ordering flips: the atom-agreement evidence generalises best,
   the coherent evidence worst (+0.041 vs atom). Learned weighting beats the corresponding
-  static top-3 in every family (0.06–0.25 RMSE), so the loss is in the evidence, not the
-  architecture.
-* Every Route C arm is 0.19–0.25 RMSE worse than the count bag. Reference-label transfer on
+  static top-3 in every family (0.061 for coherent, 0.110 for BAG, 0.115 for ATOM), so the
+  loss is in the evidence, not the architecture.
+* Every learned Route C arm is 0.19–0.23 RMSE worse than the count bag. Reference-label transfer on
   this dataset is simply much weaker than a linear/MLP read-out of the count design.
 * Convex-hull limits: only 47–49 % of D_check queries have their target inside the top-3
   reference range (chance for a 3-point bracket), and the mean hull excess is 0.34–0.40, so
