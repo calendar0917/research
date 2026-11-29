@@ -65,7 +65,7 @@ predictive_probe_contrasts,provenance}.json`, `analysis/predictive_probe_metrics
 
 | item | value |
 |---|---|
-| wall clock (T0 → delivery) | **≈ 25 min measured** (T0 14:02 → delivery 14:27 local); all phases ran far inside the 150-min target |
+| wall clock (T0 → delivery) | **19 min measured** (T0 `14:02:24` → delivery `14:21:30` local); far inside the 150-min target |
 | compute | local CPU (16 cores, < 4 GB peak RSS); torch present, CUDA absent |
 | A100·h | **0.0** (cap 0.5) |
 | new network training | none (Phase 3 gate failed before training) |
@@ -491,7 +491,7 @@ uv run python code/final_verify.py         # 19/19 delivery gates
 Total compute ≈ 64 s of phase scripts (plus 34 s for the full re-enumeration inside phase 0).
 
 Actual wall clock, measured: T0 = `2026-11-29T14:02:24+08:00` (first asset inspection),
-delivery = `2026-11-29T14:27+08:00` → **≈ 25 min**, far inside the 150-min target and the 180-min
+delivery = `2026-11-29T14:21:30+08:00` → **19 min**, far inside the 150-min target and the 180-min
 hard cap. This is an execution deviation from the *planned* 2–3 h budget in the direction of
 spending less: the round ended early because Phases 0/1A/1B/2 answered their questions and the
 Phase-3 gate was closed by the data, exactly as §11 of the brief allows. No new task was started
