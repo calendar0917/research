@@ -9,7 +9,7 @@ Everything below is computed by `code/phase0_verify.py`, `code/phaseA_fixed_knot
 `code/phaseB_saturated.py`, `code/phaseC_ridge.py`, `code/phaseD_joint.py`,
 `code/phaseE_decompose.py`, `code/phaseE_mlp_fine.py`, `code/sensitivity_scaling.py`,
 `code/aggregate.py`, `code/provenance.py`, `code/final_verify.py`. All 18 delivery gates
-and all 14 Phase-0 gates pass (`analysis/verification.json`). Units are original logD
+and all 14 Phase-0 plus 19 delivery gates pass (`analysis/verification.json`). Units are original logD
 (or the arm's native target, stated explicitly). D_check is the primary held-out
 diagnostic but is not an independent blind test.
 
@@ -442,6 +442,7 @@ bash code/run_all.sh          # runs the eleven steps below in order (~3.5 min t
 | Phase E3 | `code/phaseE_mlp_fine.py` | 9 s |
 | scaling sensitivity | `code/sensitivity_scaling.py` | 5 s |
 | aggregation | `code/aggregate.py` | 12 s |
+| CV fold IDs + per-fold basis identities | `code/cv_folds.py` | 2 s |
 | provenance | `code/provenance.py` | <1 s |
 | delivery gates | `code/final_verify.py` | 1 s |
 

@@ -14,6 +14,7 @@ $PY code/phaseD_joint.py
 $PY code/phaseE_decompose.py
 $PY code/phaseE_mlp_fine.py
 $PY code/sensitivity_scaling.py
+$PY code/cv_folds.py
 $PY code/aggregate.py
 $PY code/provenance.py
 $PY code/final_verify.py

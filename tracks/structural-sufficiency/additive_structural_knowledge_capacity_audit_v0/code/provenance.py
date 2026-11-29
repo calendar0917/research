@@ -28,6 +28,7 @@ def main() -> None:
         ("phaseE_decompose", art / "fine_residual_decomposition.json"),
         ("phaseE_mlp_fine", A.RUNS / "M-FINE" / "M-FINE.json"),
         ("sensitivity_scaling", art / "scaling_sensitivity.json"),
+        ("cv_folds", art / "cv_folds.json"),
         ("aggregate", art / "main_metrics.csv"),
     ]
     report: dict = {

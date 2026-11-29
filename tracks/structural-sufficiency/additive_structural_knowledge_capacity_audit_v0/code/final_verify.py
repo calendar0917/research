@@ -47,6 +47,7 @@ def main() -> None:
                 "analysis/ridge_selection.json", "analysis/joint_kernel.json",
                 "analysis/phaseC_metrics.csv", "analysis/phaseD_metrics.csv",
                 "analysis/scaling_sensitivity.json", "analysis/value_support.csv",
+                "analysis/cv_folds.json",
                 "runs/fixed_knots/predictions.npz", "runs/ridge/phaseC_predictions.npz",
                 "runs/joint/phaseD_predictions.npz", "runs/M-FINE/M-FINE.json",
                 "runs/ridge/ADD-4_basis.npz", "runs/ridge/ADD-16_basis.npz",
@@ -209,6 +210,18 @@ def main() -> None:
                       int(curve[idx]["epoch"]) == int(mf["best_epoch"]),
                       {"best_epoch": mf["best_epoch"], "argmin_epoch": int(curve[idx]["epoch"]),
                        "n_epochs": len(curve), "best_valid_rmse": mf["best_valid_rmse"]}))
+
+    # ---- saved CV fold identities -------------------------------------------
+    cvd = json.loads((A.ANALYSIS / "cv_folds.json").read_text())
+    ok_cv = all(v["n_val_rows"] + v["n_train_rows"] == fit.size for v in cvd["folds"].values())
+    union = np.sort(np.concatenate([np.asarray(v["val_rows"], dtype=np.int64)
+                                    for v in cvd["folds"].values()]))
+    ok_cv &= bool(np.array_equal(union, np.sort(fit)))
+    ok_cv &= sum(v["n_val_rows"] for v in cvd["folds"].values()) == fit.size * 3 // 3
+    gates.append(gate("cv_fold_ids_saved_and_partition_d_fit", ok_cv,
+                      {"fold_sizes": {k: v["n_val_rows"] for k, v in cvd["folds"].items()},
+                       "val_rows_union_is_d_fit": bool(np.array_equal(union, np.sort(fit))),
+                       "basis_hashes_recorded": len(cvd["basis_per_fold"])}))
 
     # ---- provenance ----------------------------------------------------------
     prov = json.loads((A.ANALYSIS / "provenance.json").read_text())
