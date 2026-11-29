@@ -1,0 +1,257 @@
+{
+  "round_id": "structural-representation-sufficiency-reconstruction-v0",
+  "seed": 0,
+  "dataset": "ogbg-mollipo",
+  "predecessor": {
+    "round": "structural-knowledge-composition-v0",
+    "commit": "a5ec1c16",
+    "dir": "tracks/structural-sufficiency/structural_knowledge_composition_v0"
+  },
+  "frozen_assets": {
+    "check_design": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "main_design": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_v1.npz",
+    "internal_splits": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "ogb_lipo_raw": "data/ogb/ogbg_mollipo",
+    "enum_code": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/code/msds_enum.py",
+    "usk_code": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/usk_common.py",
+    "skc_code": "tracks/structural-sufficiency/structural_knowledge_composition_v0/code/skc_common.py",
+    "skr_code": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/code/skr_common.py",
+    "skc_instance_relations": "tracks/structural-sufficiency/structural_knowledge_composition_v0/analysis/instance_relations.json",
+    "skc_instance_relations_phase3": "tracks/structural-sufficiency/structural_knowledge_composition_v0/analysis/instance_relations_phase3.json",
+    "skc_composition_candidates": "tracks/structural-sufficiency/structural_knowledge_composition_v0/analysis/composition_candidates.json",
+    "skc_teacher_gap": "tracks/structural-sufficiency/structural_knowledge_composition_v0/analysis/teacher_gap.json",
+    "check_predictions": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check"
+  },
+  "splits": {
+    "D_fit": 2659,
+    "D_check": 701,
+    "official_train": 3360,
+    "official_valid": 420,
+    "official_test": 420
+  },
+  "vocabulary": {
+    "scope": "CHECK (fitvocab, fitted on D_fit only)",
+    "expected": {
+      "COARSE": 411,
+      "FULL": 1116,
+      "structure_columns": 1527,
+      "design_width": 1529
+    },
+    "family_sizes": {
+      "size-2": 2,
+      "size-3": 3,
+      "size-4": 4,
+      "cycle-5": 5,
+      "cycle-6": 6
+    },
+    "full_atom_columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "full_bond_columns": [
+      0,
+      1,
+      2
+    ],
+    "coarse_atom_columns": [
+      0,
+      3,
+      7
+    ],
+    "coarse_bond_columns": [
+      0
+    ]
+  },
+  "relations": [
+    {
+      "name": "B208-E95",
+      "role": "deterministic_anchor",
+      "S_col": 208,
+      "L_col": 95,
+      "granularity": "COARSE"
+    },
+    {
+      "name": "R1_104-145",
+      "role": "core_generic",
+      "S_col": 104,
+      "L_col": 145,
+      "granularity": "COARSE"
+    },
+    {
+      "name": "R2_690-818",
+      "role": "core_generic",
+      "S_col": 690,
+      "L_col": 818,
+      "granularity": "FULL"
+    },
+    {
+      "name": "R3_0-90",
+      "role": "core_generic",
+      "S_col": 0,
+      "L_col": 90,
+      "granularity": "COARSE"
+    },
+    {
+      "name": "R4_925-786",
+      "role": "extra_by_D_fit_support",
+      "S_col": 925,
+      "L_col": 786,
+      "granularity": "FULL"
+    },
+    {
+      "name": "R5_1042-1043",
+      "role": "extra_by_D_fit_support",
+      "S_col": 1042,
+      "L_col": 1043,
+      "granularity": "FULL"
+    },
+    {
+      "name": "R6_216-280",
+      "role": "extra_by_D_fit_support",
+      "S_col": 216,
+      "L_col": 280,
+      "granularity": "COARSE"
+    }
+  ],
+  "relation_extension_rule": {
+    "max_total_relations": 7,
+    "source": "SKC-v0 composition_candidates.json chosen_relations",
+    "order": "descending D_fit joint support (label-blind), skip relations already covered",
+    "allowed_extra": 3,
+    "note": "extras added because Phase 1B is cheap (about 1 s per relation) and the core four finished well inside its budget; ordering is D_fit joint support only (label-blind), skipping relations already covered",
+    "selected": [
+      "925->786 (D_fit both 1513)",
+      "1042->1043 (1515)",
+      "216->280 (1289)"
+    ]
+  },
+  "phase1a": {
+    "count_identity": "full frozen integer count vector over all 1527 structure columns (COARSE 411 + FULL 1116)",
+    "model_identity": "(n_atoms, n_bonds, full integer count vector)",
+    "float_input_identity": "frozen CHECK NORM design row, bit-exact float64, rounded to 12 decimals",
+    "graph_identity": "attributed-graph isomorphism (node 9-tuple, bond 3-tuple); WL hash only for bucketing; VF2 decides",
+    "approx_collision": {
+      "size_gate": "identical n_atoms",
+      "distance": "||xi-xj||_2 / sqrt(||xi||_2^2+||xj||_2^2+eps) on the structure block only (count/sqrt(N), 1527 columns)",
+      "eps": 1e-12,
+      "max_pairs_per_pool": 20,
+      "no_molecule_reuse": true,
+      "labels_never_used_for_selection": true
+    }
+  },
+  "phase1b": {
+    "multiplicity": "m(s) = #{L instances l : node_set(s) subset node_set(l)}",
+    "Kj": "sum_s binom(m(s), j)",
+    "covered": "sum_s 1[m(s)>0]",
+    "containment_rule": "strict node-set containment of real induced instance node sets in the same molecule",
+    "union_type_rule": "canonical key of the induced attributed subgraph on the union of the j L node sets at the relation granularity",
+    "coefficient_rule": "c_(S,L,j,U) = number of (s, {l_1..l_j}) combos inside the canonical U graph with s an S-embedding, each l_i an L-embedding, all l_i containing s, union = all of U; counted once per U type, multiplied by the molecule count n_U",
+    "max_j": 4,
+    "union_source_classes": [
+      "IN_FROZEN_VOCAB",
+      "OUTSIDE_ENUM_FAMILY",
+      "IN_FAMILY_NOT_IN_VOCAB"
+    ],
+    "count_only_recovery": {
+      "input": "full frozen CHECK NORM input X (1529 columns)",
+      "model": "ridge, D_fit-only per-column standardisation, intercept unpenalised",
+      "lambda": 1.0,
+      "cv": "scaffold-grouped 5 folds inside D_fit; fold = blake2b(scaffold) mod 5",
+      "report": [
+        "D_fit OOF RMSE",
+        "D_check RMSE"
+      ]
+    }
+  },
+  "phase2": {
+    "dictionary": "frozen CHECK FULL vocabulary (1116 types), templates = canonical attributed keys",
+    "instance_families": [
+      "size-2",
+      "size-3",
+      "size-4",
+      "cycle-5",
+      "cycle-6"
+    ],
+    "codec": "unsigned varint field stream, explicit field boundaries; tag byte per record",
+    "code_atom": "N, 9 atom fields per atom, n_bonds, (i,j,3 bond fields) per bond; implicit consecutive addresses",
+    "code_all": "all real instances whose FULL key is in the frozen FULL vocabulary",
+    "code_cover": {
+      "rule": "deterministic greedy on net byte benefit only",
+      "benefit": "bytes of currently-uncovered vertex records + currently-uncovered internal edge records removed - (varint motif id + slot mapping bytes)",
+      "tie_break": "(net benefit desc, structure canonical key asc, sorted node tuple asc)",
+      "stop": "no positive net benefit",
+      "no_threshold_scan": true
+    },
+    "decode_requirement": "Decode(D,C(G)) exactly equals the original attributed graph (node slots, all physical bonds, bond attributes)",
+    "permutation": {
+      "n_molecules": 50,
+      "n_relabels": 3,
+      "identity": "decode isomorphism; composition equality; byte cost equality"
+    },
+    "cost_units": "serialized varint bytes; dictionary cost reported separately (incremental per graph and amortised)"
+  },
+  "phase3": {
+    "entry_gates": {
+      "min_D_fit_nonzero": 30,
+      "min_D_fit_scaffolds": 10,
+      "max_features": 6
+    },
+    "feature_order": "D_fit nonzero support desc, then scaffold support desc, then relation name",
+    "inputs": [
+      "COUNT-BASE",
+      "COUNT-PROXY",
+      "INSTANCE-REAL"
+    ],
+    "proxy": "ridge (lambda 1.0) from full CHECK NORM X to each R_missing column, D_fit fit only",
+    "model": "Linear(d_in,128)->ReLU->Dropout(0.1)->Linear(128,128)->ReLU->Dropout(0.1)->Linear(128,1)",
+    "recipe": {
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 128,
+      "grad_clip": 5.0,
+      "epochs": 240,
+      "scheduler": null,
+      "early_stop": false,
+      "seed": 0
+    },
+    "checkpoint": "minimum official Valid RMSE, ties -> earlier epoch",
+    "bootstrap": {
+      "n": 1000,
+      "cluster": "scaffold",
+      "seed": 0
+    },
+    "value_reference_rmse": 0.02,
+    "fallback": "LIGHTWEIGHT_LINEAR_PROBE_ONLY with fixed ridge if torch/GPU unavailable"
+  },
+  "test_policy": "official Test = EXPOSED_DEVELOPMENT_TEST, reported only, never used for selection",
+  "budget": {
+    "wall_minutes_target": 150,
+    "wall_minutes_hard": 180,
+    "a100_hours_hard": 0.5,
+    "stop_new_tasks_minute": 150
+  },
+  "forbidden": [
+    "graph BPE re-learning",
+    "PSCD port reader re-run",
+    "new GNN/Transformer",
+    "new attention/relation message passing",
+    "FAMILY-FUNCTION",
+    "knot-localisation",
+    "RAW normalisation experiment",
+    "MMP expansion",
+    "MMP pair supervision",
+    "large structural relation search",
+    "higher-order interaction grid",
+    "multi-seed",
+    "extra dataset",
+    "Test-based selection"
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "all_pass": true,
+  "artefact_hashes": {
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/collision_error_floor.json": "d59ddc9fbf91244a18f75c6f2c6bc843cdd6be6599c2f4bd09ef66ed86bbd1c3",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/count_collisions.json": "dc9b442a0a86bfb5571008ee2fcaa48209ed1d30b2d474c8800cc0bf3fe1593a",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/organisation_recovery.json": "e711d52ef06ad934c69fc6f248be3eb598081cdd6969bfcf73a312918268dd20",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/predictive_probe_contrasts.json": "cfdc1e38fcdc11e3001f7e5808b5c26984d620b8a185d2bb84b9a39e7641c397",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/predictive_probe_metrics.csv": "8c6867484622241b9d8491e854a0c7b22dbf082c1cda4bee076da42f1fad12ea",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/provenance.json": "8635bc9570d947dd0fd8856a1619fca73987abc288f6899a07cd494524668e3f",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/reconstruction_verification.json": "fd1bf3c87af43377c9a1878c60a84fe9ac4858e23215c2b8450a846d364115d1",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/representation_costs.json": "a4c0c62dcda66b2323c2a39a2d481a20777fbf0be4bd9dccfa963993feae9a02",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/structural_cases.md": "658faeee6a400f3e677c7212699f1a810a51bae9e7f2c322e370c6e17fcc369f",
+    "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/analysis/verification.json": "6f7297fb2f252ffb57b531d17d4897fc792a9b46e62dad01589cc71d8148fb7c"
+  },
+  "asset_hashes": {
+    "check_design": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707",
+    "enum_code": "810431eff988fa4b25986d7aec43e66cd9d4596c5efc1c30d67b91c6f13024a8",
+    "instance_cache": "fd43b4d1ce0555913b4561e701a85e0fa47d32fb422c8d9c09ec1300415dff33",
+    "internal_splits": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+    "skc_instance_relations": "595f24c61256163eee59dcef9d227927cc1375e3995284871f5cfdaeb63dabc5",
+    "skc_instance_relations_phase3": "3a6b819ae7e6d821d3f2111a0951f6ff770017c6ff95a987ccbeb8286f3e3d26",
+    "skc_teacher_gap": "527e54e45b2bb7201bedcc8ccd8dcc9952c41a9c0af1cd411104d995964b10e1"
+  },
+  "budget": {
+    "a100_hours_used": 0.0,
+    "compute": "local CPU only (torch available, CUDA not)",
+    "new_network_training": false,
+    "test_labels_used_for_selection": false
+  },
+  "deviations": [
+    {
+      "affects_headline": true,
+      "id": "D1",
+      "what": "Phase 3 not executed",
+      "why": "frozen entry gates (>=30 D_fit molecules with non-zero residual, >=10 D_fit scaffolds) are not met by any of the 7 residuals; the protocol mandates NO_SUPPORTED_MISSING_INFORMATION_FEATURE and no training"
+    },
+    {
+      "affects_headline": true,
+      "id": "D2",
+      "what": "three extra relations added (925->786, 1042->1043, 216->280)",
+      "why": "allowed by the frozen extension rule (<=3, ordered by D_fit joint support, label-blind) and Phase 1B costs about 1 s per relation"
+    },
+    {
+      "affects_headline": false,
+      "id": "D3",
+      "what": "graph identity uses the WL hash as a *bucket* and the invariant argument (distinct hash => non-isomorphic)",
+      "why": "all 4200 buckets are singletons, so no VF2 comparison exists to make; hash equality is never used as an isomorphism claim"
+    },
+    {
+      "affects_headline": false,
+      "id": "D4",
+      "what": "greedy CODE-COVER scores fixed per-record byte costs and ignores the varint width of residual count headers",
+      "why": "disclosed approximation; final cost is measured on the actual encoded stream"
+    },
+    {
+      "affects_headline": false,
+      "id": "D5",
+      "what": "approximate-collision pairs restricted to identical n_atoms",
+      "why": "frozen rule; n_bonds is reported per pair, not used as a gate"
+    },
+    {
+      "affects_headline": false,
+      "id": "D6",
+      "what": "R_missing is a signed count expression",
+      "why": "partial union-type recovery makes the inclusion-exclusion truncation signed; the report always shows covered_by_one/covered_by_multiple alongside it"
+    },
+    {
+      "affects_headline": true,
+      "id": "D7",
+      "what": "no GPU run",
+      "why": "Phase 3 gate failed; 0.0 of the 0.5 A100-hour cap used"
+    }
+  ],
+  "environment": {
+    "cuda_available": false,
+    "git_commit": "a5ec1c16c02c1011ce6d21bd84518eabcf13e8dc",
+    "git_dirty": true,
+    "numpy": "2.1.3",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "round_id": "structural-representation-sufficiency-reconstruction-v0",
+    "seed": 0,
+    "time": "2026-11-29T14:20:27+0800",
+    "torch": "2.5.1+cu124"
+  },
+  "gates": [
+    {
+      "detail": {
+        "n_gates": 25,
+        "n_pass": 25
+      },
+      "gate": "phase0_all_gates_pass",
+      "ok": true
+    },
+    {
+      "detail": {
+        "sha256": "fd43b4d1ce0555913b4561e701a85e0fa47d32fb422c8d9c09ec1300415dff33"
+      },
+      "gate": "instance_cache_hash_matches",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_groups": 32,
+        "size_hist": {
+          "2": 32
+        }
+      },
+      "gate": "collision_groups_recomputed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_groups": 32
+      },
+      "gate": "collision_group_inputs_identical_and_graphs_distinct",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_group_molecules": 34,
+        "rmse_floor": 0.01391358382905113,
+        "sse": 0.51475
+      },
+      "gate": "error_floor_D_fit_recomputed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_group_molecules": 10,
+        "rmse_floor": 0.013001700755640774,
+        "sse": 0.1185
+      },
+      "gate": "error_floor_D_check_recomputed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_distinct": 4200,
+        "wl_buckets_with_collision": 0
+      },
+      "gate": "no_duplicate_attribute_graphs",
+      "ok": true
+    },
+    {
+      "detail": {
+        "size_clip_hit": 0
+      },
+      "gate": "float_input_adds_no_collisions",
+      "ok": true
+    },
+    {
+      "detail": {
+        "per_relation": [
+          {
+            "K1_minus_K2_plus_K3": 400,
+            "K2": 0,
+            "K2_known": 0,
+            "covered": 400,
+            "relation": "B208-E95"
+          },
+          {
+            "K1_minus_K2_plus_K3": 2165,
+            "K2": 9,
+            "K2_known": 0,
+            "covered": 2165,
+            "relation": "R1_104-145"
+          },
+          {
+            "K1_minus_K2_plus_K3": 2373,
+            "K2": 344,
+            "K2_known": 344,
+            "covered": 2373,
+            "relation": "R2_690-818"
+          },
+          {
+            "K1_minus_K2_plus_K3": 3599,
+            "K2": 355,
+            "K2_known": 341,
+            "covered": 3599,
+            "relation": "R3_0-90"
+          },
+          {
+            "K1_minus_K2_plus_K3": 7084,
+            "K2": 0,
+            "K2_known": 0,
+            "covered": 7084,
+            "relation": "R4_925-786"
+          },
+          {
+            "K1_minus_K2_plus_K3": 9252,
+            "K2": 3082,
+            "K2_known": 3082,
+            "covered": 9252,
+            "relation": "R5_1042-1043"
+          },
+          {
+            "K1_minus_K2_plus_K3": 5016,
+            "K2": 78,
+            "K2_known": 0,
+            "covered": 5016,
+            "relation": "R6_216-280"
+          }
+        ]
+      },
+      "gate": "inclusion_exclusion_identity_holds",
+      "ok": true
+    },
+    {
+      "detail": {
+        "note": "K_j^known + K_j^unknown == K_j molecule by molecule"
+      },
+      "gate": "kj_known_plus_unknown_identity_holds",
+      "ok": true
+    },
+    {
+      "detail": {
+        "K2": 3082,
+        "coefficient_j2": 1,
+        "n_U_total": 3082,
+        "union_column": 1044,
+        "union_n_nodes": 4
+      },
+      "gate": "union_coefficient_recomputed_R5",
+      "ok": true
+    },
+    {
+      "detail": {
+        "note": "target is R_missing (a count expression); no logD enters the fit"
+      },
+      "gate": "count_only_ridge_is_label_free_target",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_exact": 4200,
+        "n_failures": 0
+      },
+      "gate": "all_codes_reconstruct_exactly",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ratios": {
+          "CODE-ALL": 0.8444027863501968,
+          "CODE-COVER": 0.20351564223824467
+        }
+      },
+      "gate": "cost_ratio_recomputed_from_per_graph",
+      "ok": true
+    },
+    {
+      "detail": {
+        "edge_cov": 0.9536037361121701,
+        "node_cov": 0.9846306806888299
+      },
+      "gate": "cover_keeps_the_same_coverage_as_all",
+      "ok": true
+    },
+    {
+      "detail": {
+        "byte_identical_graphs": 49,
+        "composition_equal": 149,
+        "decode_ok": 150,
+        "inverse_ok": 150,
+        "n_checks": 150,
+        "n_graphs": 50
+      },
+      "gate": "permutation_decode_invariance",
+      "ok": true
+    },
+    {
+      "detail": {
+        "bytes": 34,
+        "graph": 3872,
+        "stored": 34
+      },
+      "gate": "case_reencoded_and_decoded",
+      "ok": true
+    },
+    {
+      "detail": {
+        "best_D_fit_nonzero": 0,
+        "best_candidate": "R_missing[R6_216-280]",
+        "status": "NOT_TESTED__NO_SUPPORTED_MISSING_INFORMATION_FEATURE"
+      },
+      "gate": "phase3_gate_failed_and_no_training_started",
+      "ok": true
+    },
+    {
+      "detail": {
+        "csv_note": "all metric columns empty with an explicit NOT_TESTED status",
+        "csv_rows": 2
+      },
+      "gate": "no_fabricated_probe_metrics",
+      "ok": true
+    }
+  ],
+  "n_gates": 19,
+  "n_pass": 19,
+  "phase_seconds": {
+    "count_collisions.json": 2.7,
+    "organisation_recovery.json": 7.7,
+    "reconstruction_verification.json": 10.1,
+    "representation_costs.json": 10.0,
+    "verification.json": 37.6
+  },
+  "round_id": "structural-representation-sufficiency-reconstruction-v0",
+  "seconds": 2.3,
+  "seed": 0
+}
