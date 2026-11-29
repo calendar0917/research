@@ -1,0 +1,166 @@
+{
+  "round_id": "additive-structural-knowledge-capacity-audit-v0",
+  "seed": 0,
+  "parent_track": "structural-sufficiency",
+  "predecessor": "task_dependent_structural_sufficiency_v0",
+  "predecessor_commit": "46d2e353",
+  "execution_regime": {
+    "planned": "local CPU, 8 BLAS/torch threads; GPU optional (<=0.5 A100 h) only if CPU insufficient",
+    "device": "cpu",
+    "blas_threads": 8,
+    "gpu_hours_used": 0.0,
+    "target_wall_clock_minutes": [60, 90],
+    "hard_wall_clock_minutes": 120
+  },
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n": 4200,
+    "official_split_sizes": {"train": 3360, "valid": 420, "test": 420},
+    "internal_splits": {
+      "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+      "sha256": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+      "d_fit": 2659,
+      "d_check": 701,
+      "folds": "frozen lipo_fold field, 3 scaffold-grouped folds, sizes 886/886/887"
+    },
+    "metric_units": "original logD for every reported prediction metric",
+    "never_uses_for_new_fitting": ["D_check", "official Valid (except MLP-FINE checkpoint selection)", "official Test"]
+  },
+  "structures": {
+    "scope": "CHECK (USK D_fit-only Lipo vocabulary)",
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "sha256": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707",
+    "coarse": 411,
+    "full": 1116,
+    "n_structure_columns": 1527,
+    "n_size_columns": 2,
+    "n_input_columns": 1529,
+    "structure_scaling": "count / sqrt(max(n_atoms,1))  (NORM)",
+    "size_terms": ["log1p(n_atoms)", "log1p(n_bonds)", "D_fit mean/std, clip [-10,10]"],
+    "count_recovery": "round(value*sqrt(n_atoms)); exact integers required"
+  },
+  "targets": {
+    "CONT": "T(y) = y",
+    "Q2": "T(y) = D_fit per-bin mean; bins split at q50 = 2.38 (y > q50 is high)",
+    "Q4": "T(y) = D_fit per-bin mean; bins split at q25=1.435, q50=2.38, q75=3.1",
+    "frozen_thresholds": {"q25": 1.435, "q50": 2.38, "q75": 3.1},
+    "frozen_representatives": {
+      "Q2": [1.2277986476333582, 3.1598192771084337],
+      "Q4": [0.5191428571428571, 1.9353903903903904, 2.7522122571001497, 3.5736115326251894]
+    },
+    "fine_residual": "R_FINE = y - T_Q2(y)  (interval deviation of the frozen Q2 target; not a physical fine-structure term)",
+    "calibration_target_std": {"CONT": 1.2083770287783986, "Q2": 0.9660096999037286, "Q4": 1.126238994434717}
+  },
+  "phase_a": {
+    "frozen_add_checkpoints": {
+      "A-Q2": {
+        "path": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/A-Q2/A-Q2.pt",
+        "sha256": "238c7f4d70731fe88f02f7dfa332c533abd8f4390df427e3111584b184ff3ec2",
+        "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/A-Q2/A-Q2_predictions.npz",
+        "predictions_sha256": "00230e789ecef2ff254d09442b74c3af208f173d2090e0b74822bbd978d0c722"
+      },
+      "A-CONT": {
+        "path": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/A-CONT/A-CONT.pt",
+        "sha256": "db7410bda95444eaa8313ea44c8a96278b20f0d43fcc287f38352a76fa0da49b",
+        "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/A-CONT/A-CONT_predictions.npz",
+        "predictions_sha256": "ab6231913d30431c5a17b2d7b9f31a28dabb7997f2529035e143333e1ae93284"
+      }
+    },
+    "contribution_dropout_p": 0.1,
+    "dropout_rule": "independent inverted dropout on the per-column contribution f_s = B_s w_s (float32, torch Fn.dropout default 1/(1-p) scaling), bias never dropped",
+    "fixed_drop_opt_lambda": "p/(1-p) on sum-of-squares scale, unpenalized intercept, applied to each column contribution's squared norm",
+    "solver": "per-column SVD whitening -> projection kernel K_Q = B G^-1 B^T -> symmetric eigendecomposition -> truncated pseudo-inverse (rtol) or ridge(1/9)",
+    "rank_rtol": [1e-10, 1e-8]
+  },
+  "phase_b": {
+    "designs": ["INIT4", "SAT-NORM", "SAT-RAWCOUNT", "SAT-SIZE"],
+    "baseline_value_rule": "0 when the column has a zero value on D_fit, else the smallest observed value",
+    "value_identity": {
+      "structure_columns": ["float32 stored input identity (primary, matches the trained model)", "float64 c/sqrt(N) identity", "exact rational identity c^2/N reduced (n_s^2/N)"],
+      "size_columns": "standardised clipped float64 value identity"
+    },
+    "rank_tolerances_relative_to_max_eig": [1e-10, 1e-8, 1e-6],
+    "note": "eigenvalue tolerance t corresponds to design singular-value tolerance sqrt(t); both readings reported",
+    "projection_targets": ["Q2", "CONT", "R_FINE"],
+    "held_out_reported": false
+  },
+  "phase_c": {
+    "models": ["ADD-4", "ADD-16"],
+    "knots": {
+      "ADD-4": "quantiles 0.25/0.50/0.75/0.90 of nonzero training values, per column",
+      "ADD-16": "quantiles j/17, j=1..16 of nonzero training values, per column; duplicates removed; identically-zero hinges dropped"
+    },
+    "basis": "per input column: x plus hinge_k(x) = relu(x - t_k) - relu(-t_k); f_s(0)=0; no cross-column terms",
+    "scaling": "each nonzero basis function divided by its RMS over the fold-training fit rows",
+    "dedup": "exact duplicates removed inside a column only",
+    "solver": "kernel ridge, K_A = B B^T, centred kernel, unpenalised intercept",
+    "df_grid": [100, 300, 600, 1000, 1500],
+    "df_definition": "sum_i eig_i/(eig_i+lambda) on the centred training kernel, intercept excluded",
+    "cv": {
+      "folds": "frozen lipo_fold (3-fold scaffold-grouped, seed 0)",
+      "vocabulary": "fixed D_fit CHECK vocabulary (label-free transductive preprocessing, disclosed)",
+      "per_fold_refit": ["size scaler", "knots", "basis scales", "ridge lambda"],
+      "q2_per_fold": "q50 threshold and bin representatives recomputed on fold-train; final full-D_fit model uses frozen TDSS thresholds/representatives",
+      "selection": "mean over folds of fold-val native MSE / fold-train target variance; per model and per target; no D_check/Valid used",
+      "common_df_range_only": true
+    },
+    "practical_rmse_reference_logD": [0.02, 0.03]
+  },
+  "phase_d": {
+    "kernel": "K_J = normalize(K_A16) + normalize(K_cross), K_cross = 0.5*[(ZZ^T)^o2 - (Z^o2)(Z^o2)^T]",
+    "normalisation": "each centred kernel divided by its training trace",
+    "joint_weight": 1.0,
+    "no_weight_scan": true,
+    "psd_report": "minimum eigenvalue of each normalised centred kernel; negative mass is reported, not clipped silently"
+  },
+  "phase_e": {
+    "decomposition": "y = C + R with C = T_Q2(y); verify sum-of-squares closure including the cross term",
+    "smoother": "the CONT-selected ridge operator (same df/lambda) applied separately to y, C, R",
+    "mlp_fine": {
+      "model": "TDSS MLP 1529-128-128-1, dropout 0.1",
+      "target": "R_FINE (frozen Q2 residual)",
+      "recipe": {"epochs": 240, "batch": 128, "optimizer": "AdamW", "lr": 0.001, "weight_decay": 0.0001, "grad_clip": 5.0, "seed": 0},
+      "selection": "minimum official Valid R-RMSE, ties earlier epoch",
+      "evaluation": "all official splits every epoch; Test reported only, never used for selection",
+      "inputs": "frozen CHECK NORM design only; no label or Q2 class as input"
+    }
+  },
+  "statistics": {
+    "primary_split": "D_check",
+    "support_split": "official Valid",
+    "bootstrap": {"n": 1000, "seed": 0, "cluster": "RDKit Murcko scaffold", "ci": "95% percentile", "same_draw_all_arms": true},
+    "skill": "1 - MSE(model)/MSE(constant D_fit target mean)"
+  },
+  "frozen_references": {
+    "M-CONT": {
+      "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/M-CONT/M-CONT_predictions.npz",
+      "sha256": "f051a8526ae70e35a4f0a5e20b9fed0e57657e424d7686773cda0cc5f420acb0"
+    },
+    "M-Q2": {
+      "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/M-Q2/M-Q2_predictions.npz",
+      "sha256": "d9fe4f6016de048f2cc304b031a0888e326b2487fc02af6116e90597cf9b7d5e"
+    },
+    "G-CONT": {
+      "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/G-CONT/G-CONT_predictions.npz",
+      "sha256": "dc02488edbe107954ed8840c7b751e55b56aa496bc49f7e1a10a7995c234a4e7"
+    },
+    "G-Q2": {
+      "predictions": "tracks/structural-sufficiency/task_dependent_structural_sufficiency_v0/runs/G-Q2/G-Q2_predictions.npz",
+      "sha256": "2945b8e20f287c5822153fa1f44e5367a4848e0853dc0e3c84d05fc2b19691db"
+    },
+    "note": "G arms are MAIN-scope checkpoints (fitted on official Train); their D_check values are in-sample and are NOT comparable to D_fit-only arms"
+  },
+  "tdss_quoted_targets_for_recomputation": {
+    "d_check_native_mse": {"A-Q2": 0.661723277306049, "M-Q2": 0.608268, "A-CONT": 0.652652, "M-CONT": 0.514978, "G-CONT": 0.400963},
+    "d_check_cont_rmse": {"ADD": 0.8079, "MLP": 0.7176, "GINE": 0.6332},
+    "skill_gap_mlp_minus_add": {"d_check": {"Q2": 0.057, "Q4": 0.059, "CONT": 0.092},
+                                 "valid": {"Q2": 0.049, "Q4": 0.116, "CONT": 0.120}},
+    "parameters": {"ADD": 13762, "MLP": 212481, "GINE": 315009}
+  },
+  "stop_rules": [
+    "No new GINE, no new structure representation, no new structure/relation/context features, no HIV/ZINC work, no SRSR collision work",
+    "No capacity ladder and no hyper-parameter search beyond the fixed ADD-4/ADD-16 pair and the fixed df grid",
+    "Drop order if time runs short: (1) extra case plots, (2) MLP-FINE, (3) joint-kernel arm",
+    "Null or inverted results are reported as results; they are not a reason to add thresholds, classes, losses or scans"
+  ]
+}
