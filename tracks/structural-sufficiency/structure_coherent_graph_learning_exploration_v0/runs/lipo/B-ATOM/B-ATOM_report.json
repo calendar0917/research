@@ -1,0 +1,144 @@
+{
+  "architecture": "per-landmark Linear(d_l,64)-ReLU -> concat -> Linear(64L,128)-ReLU-Dropout-Linear(128,128)-ReLU-Dropout-Linear(128,1)",
+  "arm": "B-ATOM",
+  "best_epoch": 2,
+  "checkpoint": {
+    "path": "tracks/structural-sufficiency/structure_coherent_graph_learning_exploration_v0/runs/lipo/B-ATOM/B-ATOM.pt",
+    "sha256": "de506387163be2b30fdbc46f92b7f8431b0486b7c078350d824c1fb810c0ffcd"
+  },
+  "device": "cuda",
+  "environment": {
+    "cpu_count": 104,
+    "cuda_available": true,
+    "device": "NVIDIA A100-SXM4-40GB",
+    "git_commit": "a5b38cd38e0cbe5005c7102ed1c9ad46c132a12d",
+    "git_dirty": false,
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "round_id": "structure-coherent-graph-learning-exploration-v0",
+    "seed": 0,
+    "time": "2026-11-30T01:17:13+0800",
+    "torch": "2.5.1+cu124"
+  },
+  "epochs_ran": 240,
+  "feature_meta": {
+    "arm": "B-ATOM",
+    "atom_fields": 9,
+    "bond_fields": 5,
+    "dim": 15055,
+    "erasure": {
+      "kind": "occurrence-block-zeroed",
+      "n_groups": 0
+    },
+    "family": "role",
+    "layout_dim": 15055,
+    "n_landmarks": 32,
+    "occ_fields": 4,
+    "rows": 4200,
+    "slices": [
+      701,
+      162,
+      206,
+      240,
+      330,
+      187,
+      497,
+      397,
+      176,
+      452,
+      496,
+      277,
+      438,
+      512,
+      1055,
+      492,
+      234,
+      480,
+      624,
+      508,
+      623,
+      692,
+      411,
+      725,
+      797,
+      529,
+      463,
+      587,
+      391,
+      342,
+      608,
+      423
+    ],
+    "which": "role"
+  },
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "init_hash": "e0f7651efdc424153e1d7d70a32306e4901afec106dda77707813d2a32651246",
+  "metrics": {
+    "check": {
+      "mae": 0.7178802232143068,
+      "mse": 0.8379570837328194,
+      "mse_skill": 0.44185924602386184,
+      "n": 701,
+      "q50_auc": 0.8169952974177048,
+      "rmse": 0.9153999583421552,
+      "rmse_final_epoch": 0.8814742051117784,
+      "same_q4_direction": 0.5820687848876229,
+      "spearman": 0.6394460285310144
+    },
+    "fit": {
+      "mae": 0.43314280680997747,
+      "mse": 0.3188618580261201,
+      "mse_skill": 0.7816276484066866,
+      "n": 2659,
+      "rmse": 0.564678543975349,
+      "rmse_final_epoch": 0.14769551821557475,
+      "spearman": 0.8788071265662886
+    },
+    "train": {
+      "mae": 0.4925478451729044,
+      "mse": 0.4271611893417142,
+      "mse_skill": 0.7091693440993012,
+      "n": 3360,
+      "rmse": 0.6535756951889461,
+      "rmse_final_epoch": 0.4235191549299124,
+      "spearman": 0.8339541241404705
+    },
+    "valid": {
+      "mae": 0.7515478609715064,
+      "mse": 0.8739553537315292,
+      "mse_skill": 0.41037928432592774,
+      "n": 420,
+      "q50_auc": 0.7957289397240378,
+      "rmse": 0.9348557930138366,
+      "rmse_final_epoch": 0.9604984609617151,
+      "same_q4_direction": 0.5805447109128091,
+      "spearman": 0.6023742539718479
+    }
+  },
+  "n_dropped_constant_columns": 6625,
+  "parameters": 1244481,
+  "recipe": {
+    "dropout": 0.1,
+    "hidden": 128,
+    "layers": 2,
+    "recipe": {
+      "batch_size": 128,
+      "checkpoint": "minimum Official Valid RMSE over all epochs (ties: earliest epoch)",
+      "grad_clip": 5.0,
+      "lr": 0.001,
+      "max_epochs": 240,
+      "optimizer": "AdamW",
+      "scheduler": null,
+      "target_standardisation": "D_fit mean/std, logD reported",
+      "weight_decay": 0.0001
+    }
+  },
+  "round_id": "structure-coherent-graph-learning-exploration-v0",
+  "seconds": 108.87447144719772,
+  "seed": 0,
+  "target_standardisation": {
+    "mean": 2.192719067318541,
+    "std": 1.2083770287783986
+  }
+}

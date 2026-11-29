@@ -1,0 +1,106 @@
+{
+  "architecture": "Linear(d,128)-ReLU-Dropout-Linear(128,128)-ReLU-Dropout-Linear(128,1)",
+  "arm": "COUNT+CMOTIF-MLP",
+  "best_epoch": 225,
+  "checkpoint": {
+    "path": "tracks/structural-sufficiency/structure_coherent_graph_learning_exploration_v0/runs/lipo/COUNT+CMOTIF-MLP/COUNT+CMOTIF-MLP.pt",
+    "sha256": "92c358184cd8a5fc5b634eab1d8b46bba00c37de6bd34093d3d22154c0d365e3"
+  },
+  "device": "cuda",
+  "environment": {
+    "cpu_count": 104,
+    "cuda_available": true,
+    "device": "NVIDIA A100-SXM4-40GB",
+    "git_commit": "da24ec4d73e993f52e230aa5675ec21dc726dead",
+    "git_dirty": false,
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "round_id": "structure-coherent-graph-learning-exploration-v0",
+    "seed": 0,
+    "time": "2026-11-30T01:35:46+0800",
+    "torch": "2.5.1+cu124"
+  },
+  "epochs_ran": 240,
+  "feature_meta": {
+    "arm": "COUNT+CMOTIF-MLP",
+    "concatenated": [
+      "cmotif",
+      "count"
+    ],
+    "dim": 2265,
+    "family": "dense",
+    "rows": 4200,
+    "slices": null,
+    "which": "cmotif"
+  },
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "init_hash": "633c046685975d8c94bd0b498b41aaac571df1c65760001c1dc4febb7774a395",
+  "metrics": {
+    "check": {
+      "mae": 0.5620525263810354,
+      "mse": 0.5491152034697587,
+      "mse_skill": 0.6342490807296604,
+      "n": 701,
+      "q50_auc": 0.8924923686164508,
+      "rmse": 0.7410230789049412,
+      "rmse_final_epoch": 0.7561625038961022,
+      "same_q4_direction": 0.6085219925027419,
+      "spearman": 0.7843719532188235
+    },
+    "fit": {
+      "mae": 0.07800288686791633,
+      "mse": 0.01047367628183346,
+      "mse_skill": 0.9928271091009457,
+      "n": 2659,
+      "rmse": 0.10234098046156027,
+      "rmse_final_epoch": 0.11799507454807764,
+      "spearman": 0.996936804033779
+    },
+    "train": {
+      "mae": 0.17899062415919506,
+      "mse": 0.12285097109098096,
+      "mse_skill": 0.9163575029943885,
+      "n": 3360,
+      "rmse": 0.3505010286589484,
+      "rmse_final_epoch": 0.3609840302687233,
+      "spearman": 0.9557833286382581
+    },
+    "valid": {
+      "mae": 0.6031579127076367,
+      "mse": 0.613638980446221,
+      "mse_skill": 0.5860037320311962,
+      "n": 420,
+      "q50_auc": 0.8870960421205519,
+      "rmse": 0.7833511220686551,
+      "rmse_final_epoch": 0.7974602856114069,
+      "same_q4_direction": 0.6211656441717791,
+      "spearman": 0.7538296719870715
+    }
+  },
+  "n_dropped_constant_columns": 89,
+  "parameters": 306689,
+  "recipe": {
+    "dropout": 0.1,
+    "hidden": 128,
+    "layers": 2,
+    "recipe": {
+      "batch_size": 128,
+      "checkpoint": "minimum Official Valid RMSE over all epochs (ties: earliest epoch)",
+      "grad_clip": 5.0,
+      "lr": 0.001,
+      "max_epochs": 240,
+      "optimizer": "AdamW",
+      "scheduler": null,
+      "target_standardisation": "D_fit mean/std, logD reported",
+      "weight_decay": 0.0001
+    }
+  },
+  "round_id": "structure-coherent-graph-learning-exploration-v0",
+  "seconds": 21.56783333211206,
+  "seed": 0,
+  "target_standardisation": {
+    "mean": 2.192719067318541,
+    "std": 1.2083770287783986
+  }
+}

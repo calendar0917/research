@@ -163,3 +163,28 @@ exploratory.
   diagnostic, never as a timing filler.
 * Anything not started is reported as *not started* with its blocker, never as a failed
   model.
+
+## 11. Post-hoc notes (do not modify the frozen rules above)
+
+Written after the results were known; none of these changed a run, an arm or a branch
+decision. They are recorded so a reader can distinguish "the protocol was wrong" from "the
+protocol was followed and the answer is negative".
+
+* **Unregistered diagnostic arms.** `COUNT+BAG-MLP`, `COUNT+ATOM-MLP`, `COUNT+CMOTIF-MLP`
+  (count design concatenated with one landmark family) were run *after* the registered Route A
+  arms and are labelled `secondary-diagnostic` in `analysis/main_metrics.csv`. Their spreads
+  (0.728–0.741 vs 0.749 for the plain count reader) are inside the single-seed spread
+  (0.031 RMSE between two identical-recipe count runs) and are not evidence of an effect.
+* **Extended ridge grid.** `analysis/routeA_ridge_extended.json` exists because the frozen
+  λ ∈ {1e-4 … 1e-1} grid is 3–4 orders of magnitude too small for 1529 standardised columns
+  and 2659 rows. The registered grid remains the primary diagnostic; the extended grid never
+  selects an arm. `REPORT.md` §4 states this explicitly.
+* **Canonicalisation.** The round began with `pynauty`, whose `canon_label` semantics turned
+  out not to be permutation-invariant in this attributed setting. A custom
+  individualisation–refinement routine replaced it before any cache was built; the substitution
+  is recorded in `analysis/verification.json` (`canonicalisation`) and in `REPORT.md` §2.
+* **Instance cache location.** `instances_v1.npz` lives in the predecessor round's `data/`
+  directory, which this repository's `.gitignore` excludes. A byte-identical copy is committed
+  under `cache/` and used when the origin is absent (GPU host has no RDKit and no data files);
+  the SHA-256 of both is compared whenever the origin exists
+  (`analysis/provenance.json`, `scg_common.INSTANCE_INSTALL`).

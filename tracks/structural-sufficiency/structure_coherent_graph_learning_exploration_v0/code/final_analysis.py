@@ -46,6 +46,21 @@ def load_hist(arm: str) -> np.ndarray | None:
     return np.asarray(z["pred_all_best"], dtype=np.float64)
 
 
+def expand(pred: np.ndarray) -> np.ndarray | None:
+    """Map a Route-C prediction vector (D_fit+D_check+Valid only) to all 4200 rows."""
+    n = C.lipo().n
+    if pred.size == n:
+        return pred
+    sp = C.splits()
+    order = np.concatenate([np.asarray(sp[k], dtype=np.int64)
+                            for k in ("fit", "check", "valid")])
+    if pred.size != order.size:
+        return None
+    out = np.full(n, np.nan)
+    out[order] = pred
+    return out
+
+
 def main() -> None:
     sp = C.splits()
     y = C.targets()
@@ -53,7 +68,8 @@ def main() -> None:
     fit = np.asarray(sp["fit"], dtype=np.int64)
     arms: dict[str, dict] = {}
     for arm in ("COUNT-MLP", "A-BAG-MLP", "A-ATOM-MLP", "A-A-MOTIF-MLP", "A-C-MOTIF-MLP",
-                "B-ATOM", "B-ROLE-A", "B-ROLE-C", "B-ROLE-C-ERASE"):
+                "B-ATOM", "B-ROLE-A", "B-ROLE-C", "B-ROLE-C-ERASE",
+                "COUNT+BAG-MLP", "COUNT+ATOM-MLP", "COUNT+CMOTIF-MLP"):
         got = load_arm(arm)
         if got:
             arms[arm] = got
@@ -97,6 +113,13 @@ def main() -> None:
                               "pred": np.load(pf), "historical": False}
 
     # ---- unified table ----------------------------------------------------
+    for name, d in list(arms.items()):
+        e = expand(d["pred"])
+        if e is None:
+            print(f"[final] dropping {name}: unexpected prediction length")
+            arms.pop(name)
+        else:
+            d["pred"] = e
     rows = []
     for name, d in arms.items():
         pred = d["pred"]
@@ -283,7 +306,7 @@ def main() -> None:
                                "seconds": v["report"].get("seconds")} for k, v in arms.items()},
                   "wall_clock_seconds": time.perf_counter() - T0}
     C.write_json(C.ANALYSIS / "provenance.json", provenance)
-    C.write_json(C.ANALYSIS / "verification.json", verification)
+    C.write_json(C.ANALYSIS / "final_gates.json", verification)
     C.write_json(C.ANALYSIS / "paired_contrasts.json",
                  {"round_id": C.ROUND_ID, "n_boot": 1000, "seed": C.SEED,
                   "clusters": "Murcko scaffold of the evaluation molecule",

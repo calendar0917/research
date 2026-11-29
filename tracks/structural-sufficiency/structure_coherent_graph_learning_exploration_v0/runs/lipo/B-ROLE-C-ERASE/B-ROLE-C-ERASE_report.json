@@ -1,0 +1,154 @@
+{
+  "architecture": "per-landmark Linear(d_l,64)-ReLU -> concat -> Linear(64L,128)-ReLU-Dropout-Linear(128,128)-ReLU-Dropout-Linear(128,1)",
+  "arm": "B-ROLE-C-ERASE",
+  "best_epoch": 88,
+  "checkpoint": {
+    "path": "tracks/structural-sufficiency/structure_coherent_graph_learning_exploration_v0/runs/lipo/B-ROLE-C-ERASE/B-ROLE-C-ERASE.pt",
+    "sha256": "2d41bb08d9117fae9708ee4908442ecfa7afc7dbf3d50436bc52db6aba2f1fed"
+  },
+  "device": "cuda",
+  "environment": {
+    "cpu_count": 104,
+    "cuda_available": true,
+    "device": "NVIDIA A100-SXM4-40GB",
+    "git_commit": "a5b38cd38e0cbe5005c7102ed1c9ad46c132a12d",
+    "git_dirty": false,
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "round_id": "structure-coherent-graph-learning-exploration-v0",
+    "seed": 0,
+    "time": "2026-11-30T01:23:27+0800",
+    "torch": "2.5.1+cu124"
+  },
+  "epochs_ran": 240,
+  "feature_meta": {
+    "arm": "B-ROLE-C-ERASE",
+    "atom_fields": 9,
+    "bond_fields": 5,
+    "dim": 15055,
+    "erasure": {
+      "frac_groups_with_repeats": 0.3524027459954233,
+      "frac_occurrence_fields_in_repeated_groups": 0.6133879781420765,
+      "frobenius_difference": 1072.0272216796875,
+      "group_size_summary": {
+        "max": 22,
+        "median": 1.0,
+        "n": 874
+      },
+      "n_changed_values": 20275368,
+      "n_groups": 874,
+      "n_occurrence_columns": 5856,
+      "relative_frobenius": 0.27940084841703816
+    },
+    "family": "role",
+    "layout_dim": 15055,
+    "n_landmarks": 32,
+    "occ_fields": 4,
+    "rows": 4200,
+    "slices": [
+      701,
+      162,
+      206,
+      240,
+      330,
+      187,
+      497,
+      397,
+      176,
+      452,
+      496,
+      277,
+      438,
+      512,
+      1055,
+      492,
+      234,
+      480,
+      624,
+      508,
+      623,
+      692,
+      411,
+      725,
+      797,
+      529,
+      463,
+      587,
+      391,
+      342,
+      608,
+      423
+    ],
+    "which": "role"
+  },
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "init_hash": "e0f7651efdc424153e1d7d70a32306e4901afec106dda77707813d2a32651246",
+  "metrics": {
+    "check": {
+      "mae": 0.7002610498824708,
+      "mse": 0.7763061550559734,
+      "mse_skill": 0.48292327720519546,
+      "n": 701,
+      "q50_auc": 0.837364903885818,
+      "rmse": 0.881082376997732,
+      "rmse_final_epoch": 0.8893675463327843,
+      "same_q4_direction": 0.5968013881386174,
+      "spearman": 0.6781133723629886
+    },
+    "fit": {
+      "mae": 0.11934087425883474,
+      "mse": 0.02316495380224309,
+      "mse_skill": 0.9841354953280994,
+      "n": 2659,
+      "rmse": 0.15220037385710683,
+      "rmse_final_epoch": 0.13932829848804815,
+      "spearman": 0.997296112184764
+    },
+    "train": {
+      "mae": 0.24053880375650405,
+      "mse": 0.18029351989714337,
+      "mse_skill": 0.8772480179504656,
+      "n": 3360,
+      "rmse": 0.4246098443243437,
+      "rmse_final_epoch": 0.42471654477651083,
+      "spearman": 0.9360313609425416
+    },
+    "valid": {
+      "mae": 0.7277680216891754,
+      "mse": 0.8472294659454498,
+      "mse_skill": 0.4284101105187882,
+      "n": 420,
+      "q50_auc": 0.8196713870733479,
+      "rmse": 0.9204506863191801,
+      "rmse_final_epoch": 0.9307033151465802,
+      "same_q4_direction": 0.5786856292991263,
+      "spearman": 0.6394713946586358
+    }
+  },
+  "n_dropped_constant_columns": 772,
+  "parameters": 1244481,
+  "recipe": {
+    "dropout": 0.1,
+    "hidden": 128,
+    "layers": 2,
+    "recipe": {
+      "batch_size": 128,
+      "checkpoint": "minimum Official Valid RMSE over all epochs (ties: earliest epoch)",
+      "grad_clip": 5.0,
+      "lr": 0.001,
+      "max_epochs": 240,
+      "optimizer": "AdamW",
+      "scheduler": null,
+      "target_standardisation": "D_fit mean/std, logD reported",
+      "weight_decay": 0.0001
+    }
+  },
+  "round_id": "structure-coherent-graph-learning-exploration-v0",
+  "seconds": 108.58728540199809,
+  "seed": 0,
+  "target_standardisation": {
+    "mean": 2.192719067318541,
+    "std": 1.2083770287783986
+  }
+}
