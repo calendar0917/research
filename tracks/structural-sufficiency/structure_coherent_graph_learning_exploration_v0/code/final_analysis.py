@@ -302,7 +302,7 @@ def main() -> None:
                   "contrasts": contrasts, "gap_closure": gap})
     artefacts = {}
     for p in sorted(C.ANALYSIS.glob("*.json")) + sorted(C.ANALYSIS.glob("*.csv")):
-        if p.name in ("provenance.json", "artefact_hashes.json"):
+        if p.name in ("provenance.json", "artefact_hashes.json", "final_verify.json"):
             continue
         artefacts[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
     for p in sorted(C.CACHE.glob("*.npz")):
@@ -322,7 +322,7 @@ def main() -> None:
     C.write_json(C.ANALYSIS / "provenance.json", provenance)
     final_hashes = {}
     for p in sorted(C.ANALYSIS.glob("*.json")) + sorted(C.ANALYSIS.glob("*.csv")):
-        if p.name in ("artefact_hashes.json", "run_manifest.json"):
+        if p.name in ("artefact_hashes.json", "run_manifest.json", "final_verify.json"):
             continue
         final_hashes[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
     for p in sorted(C.CACHE.glob("*.npz")):
