@@ -121,14 +121,14 @@ Valid RMSE (lower is better); the count bag is the reference coordinate.
 
 | arm | input | ridge (frozen λ) | MLP (240 ep) |
 |---|---|---|---|
-| COUNT-MLP | NORM count design (1529) | 1.3260 / 1.5955 | **0.7485 / 0.7871** |
+| COUNT-MLP | NORM count design (1529) | (ridge: A-COUNT-RIDGE 1.3260 / 1.5955) | **0.7485 / 0.7871** |
 | COUNT-MLP (TDSS M-CONT, reused) | same design, historical file | — | 0.7176 / 0.7504 |
 | COUNT-MLP (3-seed mean, §4a) | same design, seeds 0/1/2 | — | 0.7450 ± 0.0033 / 0.7856 ± 0.0029 |
 | A-BAG-MLP | count Dice to 32 landmarks (352) | 1.0846 / 1.0128 | **0.8865 / 0.8941** |
 | A-ATOM-MLP | `π_A` alignment statistics (448) | 1.1992 / 1.0754 | 0.9847 / 0.9514 |
 | A-A-MOTIF-MLP | motif family on `π_A` (736) | 1.1224 / 1.0138 | 0.9479 / 0.9449 |
 | A-C-MOTIF-MLP | **same fields** on `π_C` (736) | 1.1433 / 1.0239 | 0.9472 / 0.9363 |
-| C-ridge diagnostic | NORM count, λ = 300 | 0.768 / 0.838 | — |
+| A-COUNT-RIDGE, extended λ = 300 (secondary) | NORM count | 0.768 / 0.838 | — |
 
 Paired scaffold-cluster bootstrap (1000 draws, seed 0) on MSE differences, D_check:
 
