@@ -123,6 +123,7 @@ Valid RMSE (lower is better); the count bag is the reference coordinate.
 |---|---|---|---|
 | COUNT-MLP | NORM count design (1529) | 1.3260 / 1.5955 | **0.7485 / 0.7871** |
 | COUNT-MLP (TDSS M-CONT, reused) | same design, historical file | — | 0.7176 / 0.7504 |
+| COUNT-MLP (3-seed mean, §4a) | same design, seeds 0/1/2 | — | 0.7450 ± 0.0033 / 0.7856 ± 0.0029 |
 | A-BAG-MLP | count Dice to 32 landmarks (352) | 1.0846 / 1.0128 | **0.8865 / 0.8941** |
 | A-ATOM-MLP | `π_A` alignment statistics (448) | 1.1992 / 1.0754 | 0.9847 / 0.9514 |
 | A-A-MOTIF-MLP | motif family on `π_A` (736) | 1.1224 / 1.0138 | 0.9479 / 0.9449 |
@@ -145,11 +146,13 @@ Four readings, in order of confidence:
    The CI excludes zero by a wide margin.
 2. **Count similarity is the best landmark feature.** `Z_BAG` (bag-level Dice to landmarks)
    beats every alignment-based family, including the motif families, by 0.06–0.10 D_check
-   RMSE (`A-BAG` vs `A-C-MOTIF` CI excludes zero).
+   RMSE (`A-BAG` vs `A-C-MOTIF` CI excludes zero, and the seed-matched Δ is negative in all
+   three seeds, −0.058…−0.075).
 3. **The A-vs-C contrast is null.** Identical field lists on the max-`A` map and on the
    max-`C` map give 0.9479 vs 0.9472 (D_check) with a CI straddling zero: the two
-   organisation objectives produce features the reader cannot distinguish. This is consistent
-   with `π_A ≈ π_C` in 95 % of pairs and `corr(C, C-on-A) = 0.9988`.
+   organisation objectives produce features the reader cannot distinguish; across three seeds
+   the sign flips (+0.0007, +0.0148, −0.0147). This is consistent with `π_A ≈ π_C` in 95 % of
+   pairs and `corr(C, C-on-A) = 0.9988`.
 4. **Ridge on the frozen λ grid is not an informative comparator.** With 1529 standardised
    columns and 2659 rows, λ ≤ 0.1 is 3–4 orders of magnitude too small: the count design
    overfits to a D_check RMSE of 1.33. The registered numbers are reported as such; the
@@ -159,11 +162,49 @@ Four readings, in order of confidence:
 Enhancement arms (`COUNT+` = count design concatenated with one family) were run as a
 **diagnostic only** — they are not registered arms. D_check / Valid: `COUNT+BAG`
 0.7281 / 0.7727, `COUNT+ATOM` 0.7400 / 0.7852, `COUNT+CMOTIF` 0.7410 / 0.7834 versus
-`COUNT-MLP` 0.7485 / 0.7871. The differences are 0.01–0.02 RMSE on a single seed, i.e. inside
-the seed-to-seed spread observed for two identical-recipe count runs (0.7176 vs 0.7485), and
-must not be read as an effect.
+`COUNT-MLP` 0.7485 / 0.7871. The differences are 0.007–0.020 RMSE, i.e. of the same order as
+the seed spread of the reference families measured in §4a (sd 0.011–0.022), and must not be
+read as an effect.
 
 ---
+
+### 4a. Seed variability (post-hoc diagnostic, not a registered arm)
+
+Four to six arms were repeated at seeds 1 and 2 with the identical recipe and feature
+matrices (`code/run_gpu_seeds.sh`, `analysis/seed_spread.json`), so that the single-seed
+contrasts above can be read against the training-seed spread of the same code.
+
+| arm | seeds | D_check RMSE (mean ± sd) | range | Official Valid (mean ± sd) |
+|---|---|---|---|---|
+| COUNT-MLP | 0,1,2 | 0.7450 ± 0.0033 | 0.0065 | 0.7856 ± 0.0029 |
+| B-ROLE-C-ERASE | 0,1,2 | 0.8785 ± 0.0030 | 0.0058 | 0.9201 ± 0.0043 |
+| A-BAG-MLP | 0,1,2 | 0.8934 ± 0.0152 | 0.0280 | 0.8842 ± 0.0120 |
+| B-ROLE-C | 0,1,2 | 0.9059 ± 0.0136 | 0.0253 | 0.9271 ± 0.0018 |
+| A-C-MOTIF-MLP | 0,1,2 | 0.9579 ± 0.0106 | 0.0212 | 0.9355 ± 0.0092 |
+| A-A-MOTIF-MLP | 0,1,2 | 0.9582 ± 0.0217 | 0.0396 | 0.9408 ± 0.0060 |
+
+Seed-matched Δ RMSE (positive = first arm worse), per seed:
+
+| contrast | seed 0 | seed 1 | seed 2 | mean |
+|---|---|---|---|---|
+| COUNT-MLP − A-BAG-MLP | −0.1380 | −0.1665 | −0.1408 | −0.1484 |
+| COUNT-MLP − A-C-MOTIF-MLP | −0.1986 | −0.2240 | −0.2162 | −0.2130 |
+| A-BAG-MLP − A-C-MOTIF-MLP | −0.0607 | −0.0575 | −0.0754 | −0.0645 |
+| **A-A-MOTIF-MLP − A-C-MOTIF-MLP** | **+0.0007** | **+0.0148** | **−0.0147** | **+0.0003** |
+| B-ROLE-C-ERASE − B-ROLE-C | −0.0345 | −0.0326 | −0.0150 | −0.0274 |
+
+What changes and what does not:
+
+* The count reader is **very stable** (sd 0.003): the 0.031 D_check difference to the
+  historical TDSS `M-CONT` file is a cross-implementation difference (design/training code),
+  not seed noise. Contrasts of 0.06+ are outside seed variability for this recipe.
+* The **A-vs-C null is confirmed at the seed level**: the difference changes sign
+  (+0.0007, +0.0148, −0.0147) and averages +0.0003. This is the round's cleanest negative.
+* **BAG over MOTIF is robust**: all three seeds are negative (−0.058…−0.075).
+* **Erasure still helps in every seed** (−0.0345, −0.0326, −0.0150), but the effect size is
+  comparable to the role reader's own seed sd (0.014), so the correct statement is "the
+  direction is stable, the magnitude is at the noise scale", not "erasure improves the reader
+  by 0.03".
 
 ## 5. Route B — role fields
 
@@ -270,9 +311,11 @@ pair evidence (D_fit queries only, 240 epochs, checkpoint on Official Valid).
 
 ## 9. Limitations and threats to validity
 
-* Single seed (0). Every interval reported is evaluation-sample uncertainty from a paired
-  scaffold bootstrap, **not** training-seed variability; the two identical-recipe count runs
-  differ by 0.031 D_check RMSE, which is the scale below which no arm contrast should be read.
+* The registered arms are single-seed (0). The intervals in §4–§6 are therefore
+  evaluation-sample uncertainty from a paired scaffold bootstrap, **not** training-seed
+  variability. §4a supplies seed spread for six arms post hoc: sd 0.003–0.022 D_check, so
+  contrasts below ~0.03 are not interpretable even though several are listed with CIs. Arms
+  without a seed replicate (A-ATOM, Route C, `COUNT+*`) have no seed-noise estimate at all.
 * One task, one dataset (`ogbg-mollipo`), 4200 molecules, 1529 count columns. A negative
   result here does not generalise to tasks where fragment identity is less informative
   (e.g. tasks driven by long-range or 3-D structure, or datasets with far larger molecules).

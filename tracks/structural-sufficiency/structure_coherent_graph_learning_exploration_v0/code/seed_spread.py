@@ -16,7 +16,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scg_common as C
 
-ARMS = ("COUNT-MLP", "A-BAG-MLP", "A-C-MOTIF-MLP", "B-ROLE-C-ERASE")
+ARMS = ("COUNT-MLP", "A-BAG-MLP", "A-A-MOTIF-MLP", "A-C-MOTIF-MLP", "B-ROLE-C",
+        "B-ROLE-C-ERASE")
 
 
 def load(arm: str, seed: int) -> dict | None:
@@ -73,7 +74,8 @@ def main() -> None:
     # paired, seed-matched contrasts where both arms have the same seeds
     contrasts = {}
     for a, b in (("COUNT-MLP", "A-BAG-MLP"), ("COUNT-MLP", "A-C-MOTIF-MLP"),
-                 ("A-BAG-MLP", "A-C-MOTIF-MLP")):
+                 ("A-BAG-MLP", "A-C-MOTIF-MLP"), ("A-A-MOTIF-MLP", "A-C-MOTIF-MLP"),
+                 ("B-ROLE-C-ERASE", "B-ROLE-C")):
         if a not in summary or b not in summary:
             continue
         r = np.asarray(sp["check"], dtype=np.int64)

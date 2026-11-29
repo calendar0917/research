@@ -3,14 +3,14 @@
     "cpu_count": 16,
     "cuda_available": false,
     "device": "cpu",
-    "git_commit": "49305e495037d60fb40d7a79225d33c6b3428ac9",
+    "git_commit": "4532f5e48d3a63c58498dd85a8b7d1ed917d485c",
     "git_dirty": true,
     "numpy": "2.1.3",
     "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
     "python": "3.12.15",
     "round_id": "structure-coherent-graph-learning-exploration-v0",
     "seed": 0,
-    "time": "2026-11-30T01:54:44+0800",
+    "time": "2026-11-30T02:01:09+0800",
     "torch": "2.5.1+cu124"
   },
   "note": "POST-HOC diagnostic: seeds 1 and 2 for four arms; no registered decision uses these numbers",
@@ -77,6 +77,36 @@
       "valid_rmse": 0.8876570226611395
     },
     {
+      "arm": "A-A-MOTIF-MLP",
+      "best_epoch": 216,
+      "check_rmse": 0.9479006418031288,
+      "fit_rmse": 0.17719524786303487,
+      "seconds": 20.50024869502522,
+      "seed": 0,
+      "train_rmse": 0.4607664263356033,
+      "valid_rmse": 0.9449133199129865
+    },
+    {
+      "arm": "A-A-MOTIF-MLP",
+      "best_epoch": 11,
+      "check_rmse": 0.9831589906469684,
+      "fit_rmse": 0.5483213902793365,
+      "seconds": 20.315259490860626,
+      "seed": 1,
+      "train_rmse": 0.6630182045634972,
+      "valid_rmse": 0.9434868522387616
+    },
+    {
+      "arm": "A-A-MOTIF-MLP",
+      "best_epoch": 239,
+      "check_rmse": 0.943589246795235,
+      "fit_rmse": 0.15747456105120233,
+      "seconds": 20.678725199075416,
+      "seed": 2,
+      "train_rmse": 0.4531901933472,
+      "valid_rmse": 0.9339471739085368
+    },
+    {
       "arm": "A-C-MOTIF-MLP",
       "best_epoch": 142,
       "check_rmse": 0.9471765380475091,
@@ -105,6 +135,36 @@
       "seed": 2,
       "train_rmse": 0.45708757425896535,
       "valid_rmse": 0.9442709087505337
+    },
+    {
+      "arm": "B-ROLE-C",
+      "best_epoch": 9,
+      "check_rmse": 0.9156225285128587,
+      "fit_rmse": 0.19235873121610017,
+      "seconds": 107.99034346197732,
+      "seed": 0,
+      "train_rmse": 0.4518749292831145,
+      "valid_rmse": 0.9287826733733306
+    },
+    {
+      "arm": "B-ROLE-C",
+      "best_epoch": 179,
+      "check_rmse": 0.9117739567499378,
+      "fit_rmse": 0.14418447338540322,
+      "seconds": 107.95508458395489,
+      "seed": 1,
+      "train_rmse": 0.4357676376177615,
+      "valid_rmse": 0.927412688038768
+    },
+    {
+      "arm": "B-ROLE-C",
+      "best_epoch": 78,
+      "check_rmse": 0.8903040325663603,
+      "fit_rmse": 0.09795388543272406,
+      "seconds": 110.10163988894783,
+      "seed": 2,
+      "train_rmse": 0.4158877978534206,
+      "valid_rmse": 0.9252246200756227
     },
     {
       "arm": "B-ROLE-C-ERASE",
@@ -138,6 +198,15 @@
     }
   ],
   "seed_matched_contrasts": {
+    "A-A-MOTIF-MLP|vs|A-C-MOTIF-MLP": {
+      "mean_delta_rmse": 0.00027595639677879813,
+      "n_seed_pairs": 3,
+      "per_seed_delta_rmse": [
+        0.0007241037556197094,
+        0.014802804798512814,
+        -0.01469903936379613
+      ]
+    },
     "A-BAG-MLP|vs|A-C-MOTIF-MLP": {
       "mean_delta_rmse": -0.06453743476476763,
       "n_seed_pairs": 3,
@@ -145,6 +214,15 @@
         -0.06068685079351688,
         -0.057492567046332765,
         -0.07543288645445323
+      ]
+    },
+    "B-ROLE-C-ERASE|vs|B-ROLE-C": {
+      "mean_delta_rmse": -0.027381500922217434,
+      "n_seed_pairs": 3,
+      "per_seed_delta_rmse": [
+        -0.034540151515126793,
+        -0.032567669062932736,
+        -0.015036682188592776
       ]
     },
     "COUNT-MLP|vs|A-BAG-MLP": {
@@ -167,6 +245,30 @@
     }
   },
   "summary": {
+    "A-A-MOTIF-MLP": {
+      "check_mean": 0.9582162930817774,
+      "check_range": 0.0395697438517334,
+      "check_rmse": [
+        0.9479006418031288,
+        0.9831589906469684,
+        0.943589246795235
+      ],
+      "check_sd": 0.02170830838872439,
+      "prediction_spearman_min": 0.8805664565662389,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "valid_mean": 0.9407824486867616,
+      "valid_range": 0.010966146004449784,
+      "valid_rmse": [
+        0.9449133199129865,
+        0.9434868522387616,
+        0.9339471739085368
+      ],
+      "valid_sd": 0.005962334985287226
+    },
     "A-BAG-MLP": {
       "check_mean": 0.893402901920231,
       "check_range": 0.028008219097544917,
@@ -214,6 +316,30 @@
         0.9442709087505337
       ],
       "valid_sd": 0.009153465253522595
+    },
+    "B-ROLE-C": {
+      "check_mean": 0.9059001726097189,
+      "check_range": 0.025318495946498487,
+      "check_rmse": [
+        0.9156225285128587,
+        0.9117739567499378,
+        0.8903040325663603
+      ],
+      "check_sd": 0.013643040875942208,
+      "prediction_spearman_min": 0.9765867623534575,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "valid_mean": 0.9271399938292403,
+      "valid_range": 0.003558053297707975,
+      "valid_rmse": [
+        0.9287826733733306,
+        0.927412688038768,
+        0.9252246200756227
+      ],
+      "valid_sd": 0.0017946329475034824
     },
     "B-ROLE-C-ERASE": {
       "check_mean": 0.8785186716875014,

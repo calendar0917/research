@@ -71,8 +71,9 @@ organisation in a way that pairwise fragment preservation does not capture*:
    no training, only inference on ~500 D_check molecules.
 3. Only if the GNN is sensitive and the count model is not, ask what local object carries the
    sensitivity (2-hop neighbourhood counts, ring-membership patterns, …) and register *that*
-   object — with an erasure positive control and ≥ 3 seeds, since the effect must exceed the
-   0.031 RMSE seed spread measured here.
+   object — with an erasure positive control and ≥ 3 seeds; the measured 3-seed spread is
+   0.003 RMSE for the count reader and 0.011–0.022 for the reference families, so effects
+   below ~0.03 need a paired within-seed design.
 
 ## 5. Protocol lessons for this track (apply to the next round's freeze)
 
@@ -87,9 +88,14 @@ organisation in a way that pairwise fragment preservation does not capture*:
 3. **Put the label-free separability check before the branch.** `π_A` vs `π_C` agreement, the
    same-bag stratum size and the same-bag ranking accuracy took 8 s to compute and predicted
    every downstream null.
-4. **Report seed spread for the reference coordinate.** Two identical-recipe count runs
-   differed by 0.031 D_check RMSE; any arm contrast below ~0.03 needs ≥ 3 seeds or a paired
-   within-seed design, neither of which single-seed rounds can supply.
+4. **Report seed spread for every family, not just the champion.** The post-hoc 3-seed
+   replicas (0.003 for the count reader, 0.011–0.022 for the reference families) changed the
+   interpretation of two results in this round — the A-vs-C null survived, the erasure effect
+   shrank to the noise scale. A single-seed round cannot make either statement, so a 3-seed
+   replicate of 3–4 sentinel arms (≈ 10 GPU-minutes) should be part of the protocol, not an
+   afterthought. Note also that a 0.031 difference between *different implementations* of the
+   same design is not seed noise; cross-implementation differences must be measured
+   separately.
 5. **Keep the deliverables that worked.** The frozen occurrence/traceability audits, the
    exhaustive small-graph optimality audit, the shared candidate pool, and the
    permutation-invariance suite are reusable and cheap; carry them forward unchanged.
