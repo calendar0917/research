@@ -192,12 +192,12 @@ def param_hash(model: nn.Module) -> str:
 
 
 def train_arm(arm: str, epochs: int, device: str, out_root: Path, threads: int = 8,
-              save: bool = True) -> dict:
+              save: bool = True, which: str | None = None, seed: int = C.SEED) -> dict:
     torch.set_num_threads(int(threads))
     sp = C.splits()
     y = C.targets().astype(np.float64)
     fit = np.asarray(sp["fit"], dtype=np.int64)
-    X, meta = build_features(arm)
+    X, meta = build_features(arm, which)
     d = X.shape[1]
     mu = X[fit].mean(axis=0)
     sd = X[fit].std(axis=0)
@@ -208,8 +208,9 @@ def train_arm(arm: str, epochs: int, device: str, out_root: Path, threads: int =
     ymu, ysd = float(y[fit].mean()), float(y[fit].std())
     t = torch.from_numpy((y - ymu) / ysd).float()
     Xt = torch.from_numpy(Z)
-    torch.manual_seed(C.SEED)
-    np.random.seed(C.SEED)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    torch.cuda.manual_seed_all(seed)
     if meta["family"] == "role":
         model = RoleReader(meta["slices"])
     else:
@@ -222,7 +223,7 @@ def train_arm(arm: str, epochs: int, device: str, out_root: Path, threads: int =
     Xt_dev = Xt.to(device)
     t_dev = t.to(device)
     fit_dev = idx["fit"].to(device)
-    rng = np.random.default_rng(C.SEED)
+    rng = np.random.default_rng(seed)
     curve = []
     best = {"valid_rmse": float("inf"), "epoch": -1, "state": None, "pred": None}
     t0 = time.perf_counter()
@@ -281,7 +282,7 @@ def train_arm(arm: str, epochs: int, device: str, out_root: Path, threads: int =
                                 "per-landmark Linear(d_l,64)-ReLU -> concat -> "
                                 "Linear(64L,128)-ReLU-Dropout-Linear(128,128)-ReLU-Dropout-"
                                 "Linear(128,1)"),
-               "recipe": C.FROZEN["reader"], "seed": C.SEED, "parameters": n_par,
+               "recipe": C.FROZEN["reader"], "seed": seed, "parameters": n_par,
                "init_hash": init_hash, "device": device,
                "gpu_name": (torch.cuda.get_device_name(0) if torch.cuda.is_available() else None),
                "best_epoch": int(best["epoch"]), "seconds": float(seconds),
@@ -318,9 +319,11 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--out", default=str(C.RUNS / "lipo"))
     ap.add_argument("--which", default=None)
+    ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args()
     dev = a.device if (a.device != "cuda" or torch.cuda.is_available()) else "cpu"
-    out = train_arm(a.arm, a.epochs, dev, Path(a.out), threads=a.threads)
+    out = train_arm(a.arm, a.epochs, dev, Path(a.out), threads=a.threads,
+                    which=a.which, seed=C.SEED if a.seed is None else a.seed)
     m = out["metrics"]
     print(json.dumps({"arm": a.arm, "params": out["parameters"], "device": dev,
                       "fit": round(m["fit"]["rmse"], 4), "check": round(m["check"]["rmse"], 4),
