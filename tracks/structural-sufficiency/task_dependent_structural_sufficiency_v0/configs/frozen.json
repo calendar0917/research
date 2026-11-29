@@ -1,0 +1,406 @@
+{
+  "round_id": "task-dependent-structural-sufficiency-v0",
+  "seed": 0,
+  "parent_track": "structural-sufficiency",
+  "execution_regime": {
+    "planned": [
+      "res gpu0/gpu1 (process backend)",
+      "res-2 (slurm)"
+    ],
+    "actual": "local CPU host, torch 2.5.1+cu124, cuda.is_available()=false, torch.set_num_threads(8)",
+    "deviation_reason": "both SSH entry points unreachable at round start; pve-old DNS failure, direct res port timeout",
+    "remote_jobs_launched": 0,
+    "gpu_hours": 0.0,
+    "cpu_core_hours_reported_in_provenance": true
+  },
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n": 4200,
+    "official_split_sizes": {
+      "train": 3360,
+      "valid": 420,
+      "test": 420
+    },
+    "labels": "original logD from OGB graph-label.csv.gz; no stored-prediction restandardisation",
+    "raw_files": {
+      "graph_label": {
+        "path": "data/ogb/ogbg_mollipo/raw/graph-label.csv.gz",
+        "sha256": "cc286bcb360831c2cdf059d15c6fde099ddc57d0400cff8f7513a1d0e75727da"
+      },
+      "node_feat": {
+        "path": "data/ogb/ogbg_mollipo/raw/node-feat.csv.gz",
+        "sha256": "ff1b85d13f36da9f16c2c3038e302b4b7cb6145f56f1760153397f4a492fb800"
+      },
+      "edge_feat": {
+        "path": "data/ogb/ogbg_mollipo/raw/edge-feat.csv.gz",
+        "sha256": "385ea7ee94dfffd416b4af7ff27e4b37c6795ed1dd8a02a292c7ad9a40e11829"
+      },
+      "num_node_list": {
+        "path": "data/ogb/ogbg_mollipo/raw/num-node-list.csv.gz",
+        "sha256": "2028531fa0111855f1d4b6106fdf07fb8e0ea7761c99866c0635bf3d29b5c5cb"
+      }
+    },
+    "n_atom_fields": 9,
+    "n_bond_fields": 3,
+    "atom_field_cardinalities": [
+      12,
+      3,
+      4,
+      3,
+      4,
+      1,
+      3,
+      2,
+      2
+    ],
+    "bond_field_cardinalities": [
+      4,
+      3,
+      2
+    ]
+  },
+  "splits": {
+    "official_rows_path": "tracks/structural-sufficiency/lcrc_lipo_context_small_s0_v1/data/split_v1.json",
+    "official_rows_sha256": "e8a6198e49884c259800d0f4f746624a4d64ab8153af6043f6d818c7eaa76007",
+    "internal_path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "internal_sha256": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+    "d_fit": 2659,
+    "d_check": 701,
+    "d_fit_dcheck_union_is_official_train": true,
+    "d_fit_dcheck_disjoint": true,
+    "d_fit_scaffolds": 1262,
+    "d_check_scaffolds": 319,
+    "d_check_max_scaffold_cluster": 76,
+    "official_valid_scaffolds": 420,
+    "historical_scaffold_overlap": {
+      "train_valid": 9,
+      "train_test": 3,
+      "reported_not_repaired": true
+    }
+  },
+  "structures": {
+    "scope": "CHECK (USK D_fit-only Lipo vocabulary)",
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "sha256": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707",
+    "coarse": 411,
+    "full": 1116,
+    "n_structure_columns": 1527,
+    "n_input_columns": 1529,
+    "size_terms": [
+      "log1p(n_atoms)",
+      "log1p(n_bonds)"
+    ],
+    "structure_scaling": "count / sqrt(max(n_atoms,1))",
+    "size_standardisation": "D_fit mean/std, clip [-10,10]",
+    "count_recovery": "round(value*sqrt(n_atoms)); exact integers required",
+    "never_uses": [
+      "D_check",
+      "official Valid",
+      "official Test",
+      "labels outside D_fit"
+    ]
+  },
+  "target_quantisation": {
+    "source": "D_fit raw logD only",
+    "quantile_method": "numpy.quantile linear interpolation",
+    "q25": 1.435,
+    "q50": 2.38,
+    "q75": 3.1,
+    "tie_handling": {
+      "q2": "low if y <= q50 else high",
+      "q4": "y<=q25 | q25<y<=q50 | q50<y<=q75 | y>q75",
+      "row_id_splitting": false,
+      "n_fit_labels_exactly_at_q50": 5,
+      "n_fit_labels_exactly_at_q75": 43,
+      "n_fit_labels_exactly_at_q25": 0
+    },
+    "bin_sizes": {
+      "q2": [
+        1331,
+        1328
+      ],
+      "q4": [
+        665,
+        666,
+        669,
+        659
+      ]
+    },
+    "representatives": {
+      "Q2": [
+        1.2277986476333582,
+        3.1598192771084337
+      ],
+      "Q4": [
+        0.5191428571428571,
+        1.9353903903903904,
+        2.7522122571001497,
+        3.5736115326251894
+      ]
+    },
+    "target_mean_std_on_d_fit": {
+      "CONT": [
+        2.192719067318541,
+        1.2083770287783986
+      ],
+      "Q2": [
+        2.1927190673185404,
+        0.9660096999037286
+      ],
+      "Q4": [
+        2.192719067318541,
+        1.126238994434717
+      ]
+    }
+  },
+  "phase_a": {
+    "frozen_models": {
+      "MAIN": [
+        "ADD-NORM",
+        "MLP-NORM",
+        "L-GINE"
+      ],
+      "MAIN_optional": [
+        "L-XGB"
+      ],
+      "CHECK": [
+        "ADD-NORM",
+        "MLP-NORM",
+        "XGB-NORM"
+      ],
+      "CHECK_gine": null,
+      "CHECK_gine_reason": "no D_fit-only GINE asset exists; MAIN L-GINE D_check predictions are in-sample"
+    },
+    "thresholds_for_binary_auc": {
+      "q25": "positive class y > q25, score = prediction",
+      "q50": "positive class y > q50, score = prediction",
+      "q75": "positive class y > q75, score = prediction",
+      "macro": "unweighted mean of the three ROC-AUC values"
+    },
+    "delta_groups": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.25
+      ],
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        2.0,
+        null
+      ]
+    ],
+    "pair_categories": [
+      "cross_Q2",
+      "same_Q2_diff_Q4",
+      "same_Q4"
+    ],
+    "bootstrap": {
+      "n": 1000,
+      "seed": 0,
+      "cluster": "RDKit Murcko scaffold",
+      "pair_weighting": "ordered molecule pairs weighted by product of cluster multiplicities; self-pairs excluded",
+      "same_draw_all_arms": true,
+      "ci": "95% percentile"
+    },
+    "local_pairs": {
+      "mmp_check_pool": {
+        "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_check.npz",
+        "sha256": "cc69b3762a5eb16c141e22afa6c851c48a0d56ddec48edff8a5f35a94cbf486f",
+        "pairs": 365
+      },
+      "mmp_valid_pool": {
+        "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_valid.npz",
+        "sha256": "1793e360c0298736930af5adbdaa7a030717e40a9d73f157d45b4e71fdefcd60",
+        "pairs": 10
+      },
+      "mmp_test_pool": {
+        "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_test.npz",
+        "sha256": "872919660bf47edcb0cc6acbf1b2b107ee07ba54cab7b7d3149d75a37fe9f054",
+        "pairs": 31
+      },
+      "nn_rule": "same n_atoms, different molecule, L2 over 1527 NORM structure coordinates, ascending (distance, sha256(row_id pair)), greedy no molecule reuse",
+      "nn_sets": [
+        "D_check",
+        "official_Valid"
+      ],
+      "uses_labels_for_selection": false
+    }
+  },
+  "phase_b": {
+    "arms": [
+      "A-Q2",
+      "A-Q4",
+      "A-CONT",
+      "M-Q2",
+      "M-Q4",
+      "M-CONT",
+      "G-Q2",
+      "G-Q4",
+      "G-CONT"
+    ],
+    "priority": [
+      "Q2",
+      "CONT",
+      "Q4"
+    ],
+    "targets": {
+      "CONT": "T(y)=y",
+      "Q2": "T(y)=Q2 interval D_fit mean",
+      "Q4": "T(y)=Q4 interval D_fit mean"
+    },
+    "standardisation": "per-target D_fit mean/std before MSE; predictions stored in original target units",
+    "recipe": {
+      "seed": 0,
+      "batch": 128,
+      "epochs": 240,
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "grad_clip": 5.0,
+      "dropout": 0.1,
+      "scheduler": null,
+      "early_stopping": null,
+      "loss": "MSE on standardised target",
+      "add_knot_weight_decay": 0.0
+    },
+    "checkpoint_selection": "minimum official Valid RMSE on the arm's own native target; ties earlier epoch; D_check/Test never select",
+    "models": {
+      "ADD": {
+        "form": "b + sum_s f_s(x_s); f_s(x)=a_s*x + sum_k v_sk*(relu(x-t_sk)-relu(-t_sk))",
+        "knots": 4,
+        "knot_init": "25/50/75/90 quantiles of D_fit non-zero inputs",
+        "contribution_dropout": 0.1,
+        "f_s(0)=0": true,
+        "joint_terms": false
+      },
+      "MLP": {
+        "hidden": [
+          128,
+          128
+        ],
+        "dropout": 0.1
+      },
+      "GINE": {
+        "factory": "understandable_structural_knowledge_v0/code/usk_models.py::GINE",
+        "atom_embedding_fields": 9,
+        "bond_embedding_fields": 3,
+        "hidden": 128,
+        "layers": 5,
+        "graph_pool": "global_mean_pool",
+        "head": "128->64->1",
+        "extra_features": []
+      }
+    },
+    "historical_gine_deviation": "USK L-GINE used 200 epochs; this round uses 240 epochs for all families",
+    "init_identity_within_family": true,
+    "batch_order_identity_within_family": true
+  },
+  "phase_c": {
+    "skill": "1 - MSE_r(model)/MSE_r(D_fit target mean)",
+    "gaps": {
+      "compute": "MLP - ADD",
+      "graph": "GINE - MLP"
+    },
+    "interactions": {
+      "compute": "Gap_compute(CONT) - Gap_compute(Q2)",
+      "graph": "Gap_graph(CONT) - Gap_graph(Q2)"
+    },
+    "primary_split": "D_check",
+    "support_split": "official Valid (used for checkpoint selection, not independent confirmation)"
+  },
+  "phase_d": {
+    "n_cases": 6,
+    "composition": "2 NN small |dy|, 2 NN large |dy|, 2 D_check MMP",
+    "selection_uses_new_model_errors": false,
+    "tie_break": "sha256 of stable row-id pair"
+  },
+  "historical_frozen_metrics": {
+    "MAIN_official_train_fit": {
+      "ADD-NORM": {
+        "valid_rmse": 0.8470063779718865,
+        "test_rmse": 0.7611429443000246,
+        "parameters": 14707
+      },
+      "MLP-NORM": {
+        "valid_rmse": 0.7155968273694413,
+        "test_rmse": 0.6702213876109161,
+        "parameters": 225921
+      },
+      "L-GINE": {
+        "valid_rmse": 0.6448983781948331,
+        "test_rmse": 0.6876185043211452,
+        "parameters": 317584
+      }
+    },
+    "CHECK_d_fit_fit": {
+      "ADD-NORM": {
+        "d_check_rmse": 0.8068816296261042,
+        "valid_rmse": 0.861528192807763,
+        "parameters": 13762
+      },
+      "MLP-NORM": {
+        "d_check_rmse": 0.7427245165406184,
+        "valid_rmse": 0.748953011784013,
+        "parameters": 212481
+      },
+      "XGB-NORM": {
+        "d_check_rmse": 0.831343143995881,
+        "valid_rmse": 0.8526057625007718
+      }
+    },
+    "note": "CHECK ADD/MLP parameter counts here are trainable parameters counted from the actual state_dict; historical CSV lists total tensors including buffers",
+    "parameter_count_note": "recounted from actual state_dicts. The historical structural_knowledge_validity_representation_v1/analysis/main_metrics_lipo.csv repeats HIV parameter counts (37459 ADD, 549505 MLP) for Lipo; those values are wrong for Lipo and are NOT used."
+  },
+  "frozen_assets": {
+    "check_add": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check/ADD-NORM/ADD-NORM.pt",
+      "sha256": "707dcdfde81f7f43d3d0059fd650a390efb71fb930c39d992d2063736498f0c5"
+    },
+    "check_mlp": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check/MLP-NORM/MLP-NORM.pt",
+      "sha256": "8f5c4d47d644ab8b7222787b111a5816c5e5a317cbf95763dc2807949dde10d4"
+    },
+    "check_xgb": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check/XGB-NORM/XGB-NORM.json",
+      "sha256": "61357aa87f4c1348bcd6cc0c981d1929de89c18af9e02d7cc031388f2249bc00"
+    },
+    "check_add_pred": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check/ADD-NORM/ADD-NORM_predictions.npz",
+      "sha256": "dd7b229a3e4a66cda94102173def9da37358788bda7ffb548c3ee3469c23d3ea"
+    },
+    "main_add": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/main/ADD-NORM/ADD-NORM.pt",
+      "sha256": "213a9910ce4f588a69439a1f35923081588c718b9899389b14f064beea328a0e"
+    },
+    "main_mlp": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/main/MLP-NORM/MLP-NORM.pt",
+      "sha256": "689e3b281bd9d019c0d809fc1445944be4742a62a497fe18e4ff88043bcd7049"
+    },
+    "main_gine": {
+      "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/runs/models/L-GINE.pt",
+      "sha256": "760c654a8be77da21996b777f9733da826d3933d5c53ca19d90a235181b71367"
+    },
+    "mmp_check": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_check.npz",
+      "sha256": "cc69b3762a5eb16c141e22afa6c851c48a0d56ddec48edff8a5f35a94cbf486f"
+    },
+    "mmp_valid": {
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_valid.npz",
+      "sha256": "1793e360c0298736930af5adbdaa7a030717e40a9d73f157d45b4e71fdefcd60"
+    }
+  }
+}
