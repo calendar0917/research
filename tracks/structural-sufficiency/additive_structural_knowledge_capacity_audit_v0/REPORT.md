@@ -79,17 +79,17 @@ usable model (`stability = NUMERICALLY_UNSTABLE` in `analysis/main_metrics.csv`)
 drives each column's contribution norm up by three orders of magnitude. Solving the
 dropout-expected objective exactly lowers its own objective from 0.321 to 0.118 but
 still over-fits massively out of sample (skill −1.4). The frozen checkpoint is not close
-to the minimiser of the objective it was trained on — it stopped far away, at an
-effective complexity roughly comparable to a 600-df ridge (§4), and that is the place
-where it generalises.
+to the minimiser of the objective it was trained on — it stopped far away, at a
+complexity whose D_fit error (0.2807 CONT) sits between the ADD-4 ridge at df 300
+(0.430) and df 600 (0.2546, §4), and that is the place where it generalises.
 
 **Interpretation.** The neural optimisation leaves a large amount of *in-sample* head
 room that is not a mapping to better prediction; early stopping and the stochastic
 objective act as the real complexity control. `OPTIMISATION_HEADROOM` as defined
 ("improves the training objective **and** gives some held-out gain") is **not
 supported**; `CONTRIBUTION_REGULARISATION_LIMIT` **is** supported empirically — the
-dropout penalty (λ = 1/9 on the sum of squared contributions) accounts for a factor 36
-in attainable D_fit error — and that restriction is *beneficial*, not harmful.
+dropout penalty (λ = 1/9 on the sum of squared contributions) accounts for a factor of
+8 (Q2) to 36 (CONT) in attainable D_fit error — and that restriction is *beneficial*, not harmful.
 
 **Competing explanations not excluded.** The fixed knots were themselves selected with
 D_fit labels and Valid-selected checkpoints, so the frozen space is a
