@@ -182,6 +182,7 @@ contrasts above can be read against the training-seed spread of the same code.
 | B-ROLE-C | 0,1,2 | 0.9059 ± 0.0136 | 0.0253 | 0.9271 ± 0.0018 |
 | A-C-MOTIF-MLP | 0,1,2 | 0.9579 ± 0.0106 | 0.0212 | 0.9355 ± 0.0092 |
 | A-A-MOTIF-MLP | 0,1,2 | 0.9582 ± 0.0217 | 0.0396 | 0.9408 ± 0.0060 |
+| A-ATOM-MLP | 0,1,2 | 0.9864 ± 0.0040 | 0.0074 | 0.9585 ± 0.0061 |
 
 Seed-matched Δ RMSE (positive = first arm worse), per seed:
 
@@ -191,6 +192,7 @@ Seed-matched Δ RMSE (positive = first arm worse), per seed:
 | COUNT-MLP − A-C-MOTIF-MLP | −0.1986 | −0.2240 | −0.2162 | −0.2130 |
 | A-BAG-MLP − A-C-MOTIF-MLP | −0.0607 | −0.0575 | −0.0754 | −0.0645 |
 | **A-A-MOTIF-MLP − A-C-MOTIF-MLP** | **+0.0007** | **+0.0148** | **−0.0147** | **+0.0003** |
+| A-ATOM-MLP − A-C-MOTIF-MLP | +0.0375 | +0.0226 | +0.0253 | +0.0284 |
 | B-ROLE-C-ERASE − B-ROLE-C | −0.0345 | −0.0326 | −0.0150 | −0.0274 |
 
 What changes and what does not:
@@ -201,6 +203,11 @@ What changes and what does not:
 * The **A-vs-C null is confirmed at the seed level**: the difference changes sign
   (+0.0007, +0.0148, −0.0147) and averages +0.0003. This is the round's cleanest negative.
 * **BAG over MOTIF is robust**: all three seeds are negative (−0.058…−0.075).
+* **The atom-agreement family is the weakest, and stably so**: 0.9864 ± 0.0040 despite the
+  checkpoint landing at epoch 10 / 239 / 40 in the three seeds, and it is 0.023–0.038 worse
+  than the motif family in every seed. The family ordering
+  `BAG (0.893) < MOTIF-A (0.958) ≈ MOTIF-C (0.958) < ATOM (0.986)` is therefore not a
+  checkpoint accident.
 * **Erasure still helps in every seed** (−0.0345, −0.0326, −0.0150), but the effect size is
   comparable to the role reader's own seed sd (0.014), so the correct statement is "the
   direction is stable, the magnitude is at the noise scale", not "erasure improves the reader
