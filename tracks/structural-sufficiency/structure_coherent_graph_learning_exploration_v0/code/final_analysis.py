@@ -288,10 +288,20 @@ def main() -> None:
                                "branch_decisions": br, "landmark_cache": lmc}}
 
     # ---- provenance / manifest -------------------------------------------
+    # Written in two passes so that every hash refers to final bytes: the first pass
+    # covers the inputs of this script, the second (artefact_hashes.json) also covers
+    # provenance.json / final_gates.json, which only exist because this script wrote them.
+    C.write_json(C.ANALYSIS / "final_gates.json", verification)
+    C.write_json(C.ANALYSIS / "paired_contrasts.json",
+                 {"round_id": C.ROUND_ID, "n_boot": 1000, "seed": C.SEED,
+                  "clusters": "Murcko scaffold of the evaluation molecule",
+                  "contrasts": contrasts, "gap_closure": gap})
     artefacts = {}
     for p in sorted(C.ANALYSIS.glob("*.json")) + sorted(C.ANALYSIS.glob("*.csv")):
+        if p.name in ("provenance.json", "artefact_hashes.json"):
+            continue
         artefacts[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
-    for p in sorted((C.CACHE).glob("*.npz")):
+    for p in sorted(C.CACHE.glob("*.npz")):
         artefacts[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
     provenance = {"round_id": C.ROUND_ID, "environment": C.environment(),
                   "protocol_sha256": C.sha256_file(C.ROUND / "PROTOCOL.md"),
@@ -306,15 +316,26 @@ def main() -> None:
                                "seconds": v["report"].get("seconds")} for k, v in arms.items()},
                   "wall_clock_seconds": time.perf_counter() - T0}
     C.write_json(C.ANALYSIS / "provenance.json", provenance)
-    C.write_json(C.ANALYSIS / "final_gates.json", verification)
-    C.write_json(C.ANALYSIS / "paired_contrasts.json",
-                 {"round_id": C.ROUND_ID, "n_boot": 1000, "seed": C.SEED,
-                  "clusters": "Murcko scaffold of the evaluation molecule",
-                  "contrasts": contrasts, "gap_closure": gap})
+    final_hashes = {}
+    for p in sorted(C.ANALYSIS.glob("*.json")) + sorted(C.ANALYSIS.glob("*.csv")):
+        if p.name in ("artefact_hashes.json", "run_manifest.json"):
+            continue
+        final_hashes[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
+    for p in sorted(C.CACHE.glob("*.npz")):
+        final_hashes[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
+    for p in (C.ROUND / "PROTOCOL.md", C.ROUND / "REPORT.md",
+              C.ROUND / "NEXT_DIRECTION.md"):
+        if p.exists():
+            final_hashes[C.rel(p)] = {"sha256": C.sha256_file(p), "bytes": p.stat().st_size}
+    C.write_json(C.ANALYSIS / "artefact_hashes.json",
+                 {"round_id": C.ROUND_ID, "n_files": len(final_hashes),
+                  "note": ("sha256 of every frozen artefact; run_manifest.json and this file "
+                           "are excluded from their own listing"),
+                  "files": final_hashes})
     manifest = {"round_id": C.ROUND_ID, "seed": C.SEED, "git_commit": C.git_commit(),
                 "git_dirty": C.git_dirty(), "arms": rows,
                 "wall_clock_seconds": time.perf_counter() - T0,
-                "artefacts": {k: v["sha256"] for k, v in artefacts.items()},
+                "artefacts": {k: v["sha256"] for k, v in final_hashes.items()},
                 "environment": C.environment()}
     C.write_json(C.ROUND / "run_manifest.json", manifest)
     print(f"[final] {len(rows)} arms, {len(contrasts)} contrasts, gates "
