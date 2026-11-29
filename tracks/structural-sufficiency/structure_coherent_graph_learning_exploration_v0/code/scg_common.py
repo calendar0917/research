@@ -56,6 +56,37 @@ USK = SS / "understandable_structural_knowledge_v0"
 sys.path.insert(0, str(SRS / "code"))
 import srs_common as S  # noqa: E402
 
+
+def _install_frozen_scaffolds() -> dict[str, Any]:
+    """Use the committed Murcko scaffolds instead of recomputing them with RDKit.
+
+    RDKit is a local-only dependency of this repository (``lipo`` extra), while the GPU
+    host has no RDKit and no internet.  The scaffold strings are therefore computed once
+    locally, committed as ``cache/scaffolds_v1.npz`` and installed as the frozen
+    ``usk_common.Lipo.scaffold`` property, so D_fit/D_check partitioning, candidate
+    exclusion and bootstrap clustering use byte-identical scaffolds everywhere.
+    """
+    path = Path(__file__).resolve().parent.parent / "cache" / "scaffolds_v1.npz"
+    if not path.exists():
+        return {"installed": False, "reason": "asset missing"}
+    try:
+        import usk_common as U  # type: ignore
+
+        def _frozen(self) -> np.ndarray:
+            if getattr(self, "_scaffold", None) is None:
+                self._scaffold = np.asarray(z["scaffold"].tolist(), dtype=str)
+            return self._scaffold
+
+        U.Lipo.scaffold = property(_frozen)
+        return {"installed": True, "n": int(z["scaffold"].size),
+                "sha256": sha256_file(path),
+                "note": "frozen Murcko scaffolds installed over usk_common.Lipo.scaffold"}
+    except Exception as exc:  # pragma: no cover - defensive
+        return {"installed": False, "reason": f"{type(exc).__name__}: {exc}"}
+
+
+
+
 FROZEN = json.loads((CONFIGS / "frozen.json").read_text())
 ATOM_COLS_FULL = tuple(FROZEN["attribute_columns"]["atom_full"])
 ATOM_COLS_COARSE = tuple(FROZEN["attribute_columns"]["atom_coarse"])
@@ -143,6 +174,9 @@ def environment() -> dict[str, Any]:
             "cuda_available": cuda, "device": dev, "cpu_count": __import__("os").cpu_count(),
             "git_commit": git_commit(), "git_dirty": git_dirty(),
             "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+
+
+SCAFFOLD_INSTALL = _install_frozen_scaffolds()
 
 
 # ---------------------------------------------------------------------------
