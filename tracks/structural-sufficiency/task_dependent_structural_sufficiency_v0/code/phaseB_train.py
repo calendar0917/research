@@ -230,6 +230,7 @@ def train(arm: str, epochs: int, threads: int, out_dir: Path) -> dict:
                   f"check_raw={m['check_raw_rmse']:.4f} valid_raw={m['valid_raw_rmse']:.4f} "
                   f"{epoch_seconds[-1]:.2f}s", flush=True)
 
+    final_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best["state"])
     best_pred = best["pred"]
     final_metrics = metrics_for(final_pred, target, y, rows)
@@ -243,6 +244,11 @@ def train(arm: str, epochs: int, threads: int, out_dir: Path) -> dict:
                     "best_epoch": best["epoch"], "best_valid_native_rmse": best["value"],
                     "target_mean": mu, "target_std": sd, "fit_rows": fit,
                     "recipe": C.FROZEN["phase_b"]["recipe"]}}, ckpt)
+    final_ckpt = out_dir / f"{arm}_final.pt"
+    torch.save({"arm": arm, "family": family, "target": kind,
+                "state_dict": final_state, "meta": {
+                    "epoch": epochs, "target_mean": mu, "target_std": sd,
+                    "fit_rows": fit, "recipe": C.FROZEN["phase_b"]["recipe"]}}, final_ckpt)
     all_rows = np.arange(C.lipo().n, dtype=np.int64)
     np.savez_compressed(out_dir / f"{arm}_predictions.npz",
                         pred_all_best=best_pred.astype(np.float32),
@@ -282,6 +288,7 @@ def train(arm: str, epochs: int, threads: int, out_dir: Path) -> dict:
                                           "total": float(np.sum(epoch_seconds))},
         "wall_clock_seconds": wall,
         "checkpoint": {"path": C.rel(ckpt), "sha256": C.sha256_file(ckpt)},
+        "final_checkpoint": {"path": C.rel(final_ckpt), "sha256": C.sha256_file(final_ckpt)},
         "predictions": {"path": C.rel(out_dir / f"{arm}_predictions.npz"),
                         "sha256": C.sha256_file(out_dir / f"{arm}_predictions.npz")},
         "environment": C.environment(), "git": C.git_state(),

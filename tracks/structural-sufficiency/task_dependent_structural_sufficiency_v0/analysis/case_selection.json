@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "abs_dy": 0.04999999999999982,
+      "distance": 0.0,
+      "dy": -0.04999999999999982,
+      "hash": "00fa64c6d5cbd8aca060d2b8b89d501b6bdcda8e4d36fa0371714ada8cb53749",
+      "i": 420,
+      "j": 759,
+      "label": "nn_small_1",
+      "rule": "count-neighbour, |dy|<=0.25, ascending distance then hash"
+    },
+    {
+      "abs_dy": 0.18000000000000016,
+      "distance": 0.0027621358167380095,
+      "dy": 0.18000000000000016,
+      "hash": "4f44a06d8ba3c688f6a75645dc93e2427eb09d43516377bd4490931da7a16dd5",
+      "i": 471,
+      "j": 3024,
+      "label": "nn_small_2",
+      "rule": "count-neighbour, |dy|<=0.25, ascending distance then hash"
+    },
+    {
+      "abs_dy": 2.45,
+      "distance": 1.6124498844146729,
+      "dy": -2.45,
+      "hash": "e18bc853c62870edb9223c855578171223c6a0d14ea5ab20e064898a964497a7",
+      "i": 1121,
+      "j": 2105,
+      "label": "nn_large_1",
+      "rule": "count-neighbour, |dy|>2, ascending distance then hash"
+    },
+    {
+      "abs_dy": 3.39,
+      "distance": 1.8110735416412354,
+      "dy": 3.39,
+      "hash": "fbc99ae91d9db34dfd869aa4e6cb490501c87e23f2728452c56f2c7f0ef99466",
+      "i": 1852,
+      "j": 3360,
+      "label": "nn_large_2",
+      "rule": "count-neighbour, |dy|>2, ascending distance then hash"
+    },
+    {
+      "a_frag": "[1*]Cl",
+      "a_frag_heavy": 1,
+      "b_frag": "[1*]F",
+      "b_frag_heavy": 1,
+      "core": "[1*]c1ccc(-c2cc3c(N[C@H]4CCCNC4)ncc(C(N)=O)c3s2)cc1",
+      "core_heavy": 25,
+      "dy": 0.77,
+      "hash": "0399f64f7cdac12ef116240e77363062f4b014614576d0a1b3e1643afc44878f",
+      "i": 2091,
+      "j": 1773,
+      "label": "mmp_pos",
+      "rule": "MMP pair, |dy|>=0.5, sha256(row-pair) order"
+    },
+    {
+      "a_frag": "[1*]F",
+      "a_frag_heavy": 1,
+      "b_frag": "[1*][N+](=O)[O-]",
+      "b_frag_heavy": 3,
+      "core": "[1*]c1ccc(-c2coc3cc(O)cc(O)c3c2=O)cc1",
+      "core_heavy": 19,
+      "dy": 0.3599999999999999,
+      "hash": "001d93ae33307d89b98d183f181b9151dd88c4dd7e07a43fb9ecbf5d926d7695",
+      "i": 1449,
+      "j": 693,
+      "label": "mmp_neg",
+      "rule": "MMP pair, |dy|<0.5, sha256(row-pair) order"
+    }
+  ],
+  "frozen_at_estimate": "2026-11-29T15:12:00+08:00",
+  "frozen_note": "selection was written while only A-Q2/A-CONT/M-Q2/M-CONT were complete and G-Q2 was still training; it uses D_check structure and labels plus deterministic hashes only",
+  "n_cases": 6,
+  "pool": "D_check only; all nine new arms were fitted on D_fit",
+  "round_id": "task-dependent-structural-sufficiency-v0",
+  "rules": {
+    "large": "NN |dy|>2.0",
+    "mmp": "SKR-v1 fixed D_check MMP pool",
+    "small": "NN |dy|<=0.25"
+  },
+  "selection_uses_new_model_errors": false
+}

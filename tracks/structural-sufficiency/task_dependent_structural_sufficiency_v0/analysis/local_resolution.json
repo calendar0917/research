@@ -1,0 +1,4965 @@
+{
+  "round_id": "task-dependent-structural-sufficiency-v0",
+  "rule": {
+    "mmp_check_pool": {
+      "pairs": 365,
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_check.npz",
+      "sha256": "cc69b3762a5eb16c141e22afa6c851c48a0d56ddec48edff8a5f35a94cbf486f"
+    },
+    "mmp_test_pool": {
+      "pairs": 31,
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_test.npz",
+      "sha256": "872919660bf47edcb0cc6acbf1b2b107ee07ba54cab7b7d3149d75a37fe9f054"
+    },
+    "mmp_valid_pool": {
+      "pairs": 10,
+      "path": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/data/pairs_lipo_valid.npz",
+      "sha256": "1793e360c0298736930af5adbdaa7a030717e40a9d73f157d45b4e71fdefcd60"
+    },
+    "nn_rule": "same n_atoms, different molecule, L2 over 1527 NORM structure coordinates, ascending (distance, sha256(row_id pair)), greedy no molecule reuse",
+    "nn_sets": [
+      "D_check",
+      "official_Valid"
+    ],
+    "uses_labels_for_selection": false
+  },
+  "sets": {
+    "D_check": {
+      "count_neighbour": {
+        "abs_dy_summary": {
+          "max": 4.12,
+          "median": 0.72,
+          "min": 0.0
+        },
+        "delta": {
+          "ADD": {
+            "amplitude_ratio": 0.659141622036995,
+            "corr_delta": 0.692709857912088,
+            "direction_accuracy": 0.6839762611275965,
+            "mae_delta": 0.7152884381934339,
+            "rmse_delta": 0.954815038839019
+          },
+          "MLP": {
+            "amplitude_ratio": 0.8396820982341511,
+            "corr_delta": 0.7283105290182632,
+            "direction_accuracy": 0.7136498516320475,
+            "mae_delta": 0.672631095875751,
+            "rmse_delta": 0.9184439588538476
+          },
+          "XGB": {
+            "amplitude_ratio": 0.5111770479568316,
+            "corr_delta": 0.6336243831933488,
+            "direction_accuracy": 0.701780415430267,
+            "mae_delta": 0.7605549257509522,
+            "rmse_delta": 1.0277350089634871
+          }
+        },
+        "distance": {
+          "max": 9.807674407958984,
+          "median": 3.189420223236084,
+          "min": 0.0,
+          "q25": 1.5180028676986694,
+          "q75": 3.966203212738037
+        },
+        "large_dy_gt_2": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 0.5162032191568285,
+              "corr_delta": 0.8395391228543803,
+              "direction_accuracy": 0.9607843137254902,
+              "mae_delta": 1.3725550586861721,
+              "rmse_delta": 1.6113964386739943
+            },
+            "MLP": {
+              "amplitude_ratio": 0.6318481197306696,
+              "corr_delta": 0.8753332041343768,
+              "direction_accuracy": 0.9411764705882353,
+              "mae_delta": 1.1406982107781896,
+              "rmse_delta": 1.3999594553646475
+            },
+            "XGB": {
+              "amplitude_ratio": 0.4049586580255322,
+              "corr_delta": 0.7509295722466949,
+              "direction_accuracy": 0.9019607843137255,
+              "mae_delta": 1.6931429705286725,
+              "rmse_delta": 1.9116398670346646
+            }
+          },
+          "mean_abs_dy": 2.6392156862745098,
+          "n_pairs": 51
+        },
+        "mean_abs_dy": 0.9892878338278931,
+        "n_molecules": 674,
+        "n_pairs": 337,
+        "pairs": [
+          {
+            "abs_dy": 0.04999999999999982,
+            "distance": 0.0,
+            "dy": -0.04999999999999982,
+            "hash": "00fa64c6d5cbd8aca060d2b8b89d501b6bdcda8e4d36fa0371714ada8cb53749",
+            "i": 420,
+            "j": 759
+          },
+          {
+            "abs_dy": 0.3600000000000003,
+            "distance": 0.0,
+            "dy": 0.3600000000000003,
+            "hash": "8c7c2f9e268b0d36d1f867a8f9b68fd7944fbce4c880663f95700c2e8d97b3d4",
+            "i": 501,
+            "j": 2925
+          },
+          {
+            "abs_dy": 0.18000000000000016,
+            "distance": 0.0027621358167380095,
+            "dy": 0.18000000000000016,
+            "hash": "4f44a06d8ba3c688f6a75645dc93e2427eb09d43516377bd4490931da7a16dd5",
+            "i": 471,
+            "j": 3024
+          },
+          {
+            "abs_dy": 0.25,
+            "distance": 0.0027621358167380095,
+            "dy": 0.25,
+            "hash": "637f110909ee332b7b9295e34397ebe02540d2e4b83e319e731dbf26bc0a41c3",
+            "i": 660,
+            "j": 1428
+          },
+          {
+            "abs_dy": 0.10000000000000009,
+            "distance": 0.00390625,
+            "dy": 0.10000000000000009,
+            "hash": "698dc7bb4ca9696f705b3155c391cb8a6ec229f117e1dc07cebe253cef386001",
+            "i": 1290,
+            "j": 2137
+          },
+          {
+            "abs_dy": 0.15000000000000002,
+            "distance": 0.2236221581697464,
+            "dy": -0.15000000000000002,
+            "hash": "8d10b3c1b14791de6cd2af97c50a19694d39f9b4309e5d4ffb20ba9c1084e8f2",
+            "i": 397,
+            "j": 3517
+          },
+          {
+            "abs_dy": 0.2999999999999998,
+            "distance": 0.26260635256767273,
+            "dy": -0.2999999999999998,
+            "hash": "46dfa4058489e3c2046d34f12ed88f5f085f1cf8c33aa44cb1bd69bad89e9854",
+            "i": 1448,
+            "j": 3484
+          },
+          {
+            "abs_dy": 0.14000000000000012,
+            "distance": 0.3244539797306061,
+            "dy": 0.14000000000000012,
+            "hash": "6b91c4edb58e7d6215da4b14e37b8a40df5f1b1a5aa926be84982d1c9ab6ef87",
+            "i": 2936,
+            "j": 3855
+          },
+          {
+            "abs_dy": 0.0,
+            "distance": 0.3333498537540436,
+            "dy": 0.0,
+            "hash": "28d155b0f767c030aa952b0fca4096cebf10189a628c22c9c02f3a15aed1204a",
+            "i": 2682,
+            "j": 3704
+          },
+          {
+            "abs_dy": 0.16000000000000014,
+            "distance": 0.3429945409297943,
+            "dy": -0.16000000000000014,
+            "hash": "d06e2afd0cd78940a9164599b29c7872c0094030a3aa29663cb60358715445aa",
+            "i": 526,
+            "j": 1658
+          },
+          {
+            "abs_dy": 0.040000000000000036,
+            "distance": 0.42639899253845215,
+            "dy": 0.040000000000000036,
+            "hash": "e073cd33f134a9812817b141fe1de7103cd3cac78cdd92417b4a37b76fceae9e",
+            "i": 337,
+            "j": 1168
+          },
+          {
+            "abs_dy": 0.020000000000000018,
+            "distance": 0.4548475444316864,
+            "dy": -0.020000000000000018,
+            "hash": "21a9e558d6a3cd6ddc6381877b685c4b5d168e9988f4368495368d2e619049b1",
+            "i": 1398,
+            "j": 2879
+          },
+          {
+            "abs_dy": 0.10000000000000009,
+            "distance": 0.4714198112487793,
+            "dy": 0.10000000000000009,
+            "hash": "a4d03c87ad2ab119e9d7b41f5b05d98c4ce7b4475e40d8a377ce277b2f5a5682",
+            "i": 991,
+            "j": 3657
+          },
+          {
+            "abs_dy": 0.13999999999999968,
+            "distance": 0.48038536310195923,
+            "dy": -0.13999999999999968,
+            "hash": "5b9e956920895fe1caf9cadadcf7aae85114211bc0409284d030aa07db8107df",
+            "i": 2557,
+            "j": 4013
+          },
+          {
+            "abs_dy": 0.03000000000000025,
+            "distance": 0.4999809265136719,
+            "dy": 0.03000000000000025,
+            "hash": "80e25e9b40e9af447962d68a6ab7bafd727ab71654099c85f4e7a9b5ece35335",
+            "i": 1676,
+            "j": 1987
+          },
+          {
+            "abs_dy": 0.05999999999999994,
+            "distance": 0.5091816186904907,
+            "dy": 0.05999999999999994,
+            "hash": "9b63209eb4e3ceaf028e98db78fd4b91f37f714dd3727ffc8518f50105d52ea3",
+            "i": 2666,
+            "j": 4142
+          },
+          {
+            "abs_dy": 0.0,
+            "distance": 0.5091853141784668,
+            "dy": 0.0,
+            "hash": "0b1f7c20290f4f181b8d9105b90a6b3cec1c8d81ff63f05258283262a3777126",
+            "i": 2467,
+            "j": 2897
+          },
+          {
+            "abs_dy": 0.33000000000000007,
+            "distance": 0.5107412338256836,
+            "dy": 0.33000000000000007,
+            "hash": "ca0a2bd0592495e46a37843619743a58136fa40ca2349744343ab540dbac4697",
+            "i": 938,
+            "j": 1678
+          },
+          {
+            "abs_dy": 0.06,
+            "distance": 0.5129919052124023,
+            "dy": -0.06,
+            "hash": "15f0b2001698f70b98b4e2b57507e6cc06f81ca0c0baa21245fffe29d041f257",
+            "i": 1946,
+            "j": 3130
+          },
+          {
+            "abs_dy": 0.27,
+            "distance": 0.5129919052124023,
+            "dy": -0.27,
+            "hash": "7283ccaaf86b68bf72ca4988fd1327cf65dc0c924acdec310ebec21038060fd5",
+            "i": 1447,
+            "j": 1846
+          },
+          {
+            "abs_dy": 0.19999999999999996,
+            "distance": 0.5222373008728027,
+            "dy": -0.19999999999999996,
+            "hash": "662e71b3d1fda23d74184b4c5583de13640f3b2eb47fb598c23c3b0da21d8d35",
+            "i": 2861,
+            "j": 3660
+          },
+          {
+            "abs_dy": 0.0,
+            "distance": 0.5423290133476257,
+            "dy": 0.0,
+            "hash": "94847fb407ebacbfe95f3e196f79ba636ed7077f6c0ba693ef8152e630c6927c",
+            "i": 1018,
+            "j": 3377
+          },
+          {
+            "abs_dy": 0.10000000000000003,
+            "distance": 0.554684042930603,
+            "dy": -0.10000000000000003,
+            "hash": "f9c154752ac49b64f9e0bb8550e04a378f3c9d5375fe2e9d9e00afa8a8cfad1a",
+            "i": 79,
+            "j": 644
+          },
+          {
+            "abs_dy": 0.20000000000000018,
+            "distance": 0.5571030378341675,
+            "dy": 0.20000000000000018,
+            "hash": "9ff4fce77d7c0661b33af61e60bb67882346f03142079c068a35a069e0661111",
+            "i": 3644,
+            "j": 3655
+          },
+          {
+            "abs_dy": 0.1499999999999999,
+            "distance": 0.6255429983139038,
+            "dy": -0.1499999999999999,
+            "hash": "1eecb8e786fec20d081f4dfee4691ddd7f6fd2066c9955bb04417c9067ae2527",
+            "i": 1774,
+            "j": 3194
+          },
+          {
+            "abs_dy": 0.33999999999999986,
+            "distance": 0.6666539311408997,
+            "dy": -0.33999999999999986,
+            "hash": "cd32db8696e060078e43dea7303613567f4518c7f6af35abea593a629449cd2e",
+            "i": 368,
+            "j": 1881
+          },
+          {
+            "abs_dy": 0.24,
+            "distance": 0.6695374250411987,
+            "dy": 0.24,
+            "hash": "6267ca3c821c02cf9c7ff92b13d502ebd6aaa51ee87f7e65a0c4caaf5d043d2c",
+            "i": 103,
+            "j": 4129
+          },
+          {
+            "abs_dy": 0.5,
+            "distance": 0.6770050525665283,
+            "dy": -0.5,
+            "hash": "c8229b3934e3fd69e74b70bb7ded0e884b278ca0b770fc57208ce83b1d8c6fc1",
+            "i": 558,
+            "j": 3581
+          },
+          {
+            "abs_dy": 0.020000000000000018,
+            "distance": 0.6793661117553711,
+            "dy": -0.020000000000000018,
+            "hash": "3ee65bd3ea6ab988f14ae660fa7adb0929dd51f07fd35a620e781014ff44db5f",
+            "i": 2570,
+            "j": 3155
+          },
+          {
+            "abs_dy": 1.5,
+            "distance": 0.6900752782821655,
+            "dy": 1.5,
+            "hash": "44498a1504cf5cebbd9a2bb57ad6508b819e1580d2cab9ff6a4dbbb73e809a3f",
+            "i": 82,
+            "j": 244
+          },
+          {
+            "abs_dy": 0.19999999999999996,
+            "distance": 0.6938955783843994,
+            "dy": 0.19999999999999996,
+            "hash": "d81dd57448260ef66e4f62cb6f9b58f79bdfd2d9003202bd01c6dc0512d85b28",
+            "i": 1624,
+            "j": 2252
+          },
+          {
+            "abs_dy": 0.10000000000000009,
+            "distance": 0.694829523563385,
+            "dy": 0.10000000000000009,
+            "hash": "1f1308db41b6ca2c1caed7c90205dc7bff49b5c14e317a2b16a676600150913a",
+            "i": 2781,
+            "j": 3903
+          },
+          {
+            "abs_dy": 0.0,
+            "distance": 0.7276065945625305,
+            "dy": 0.0,
+            "hash": "1a24568d6b927dcbdb3c8c88b56d4b40f0f57afd2daa564490d991c27e5ccef2",
+            "i": 31,
+            "j": 1408
+          },
+          {
+            "abs_dy": 0.14000000000000012,
+            "distance": 0.7475469708442688,
+            "dy": -0.14000000000000012,
+            "hash": "a95616dc4d906af05b20a0cbd56242914e4e21b9ac3f0bd84f8a2abce2416387",
+            "i": 2373,
+            "j": 3124
+          },
+          {
+            "abs_dy": 0.10000000000000009,
+            "distance": 0.7559199333190918,
+            "dy": 0.10000000000000009,
+            "hash": "b4f42d414e52715790c4170f9d8ec908e5c7ebf7a94a4bd310198bd35a8a5c32",
+            "i": 1193,
+            "j": 2854
+          },
+          {
+            "abs_dy": 0.25,
+            "distance": 0.7559325695037842,
+            "dy": 0.25,
+            "hash": "e066b6714ba968795d5779f6eadf66666f747233198543f04202a784516e698d",
+            "i": 3332,
+            "j": 3812
+          },
+          {
+            "abs_dy": 0.16999999999999993,
+            "distance": 0.7745956778526306,
+            "dy": -0.16999999999999993,
+            "hash": "4864665828f33785da7601e577511823a0a5e9ce19e68bd98479534543ba35c7",
+            "i": 69,
+            "j": 2334
+          },
+          {
+            "abs_dy": 0.009999999999999787,
+            "distance": 0.7745981216430664,
+            "dy": 0.009999999999999787,
+            "hash": "720726d4536478ff26457a3985291079be78872c279320fde75888ca17364157",
+            "i": 2085,
+            "j": 3307
+          },
+          {
+            "abs_dy": 0.020000000000000018,
+            "distance": 0.7934929132461548,
+            "dy": -0.020000000000000018,
+            "hash": "404161a68f25d770694ecf5eaff2eee3c6293638de83ccffb8dc5845dc6decae",
+            "i": 3468,
+            "j": 4054
+          },
+          {
+            "abs_dy": 0.24,
+            "distance": 0.8164903521537781,
+            "dy": 0.24,
+            "hash": "dda7ee0ad5b3073f542c10ae8f7f1728a905bda086b3c75a85204e7042a71b39",
+            "i": 404,
+            "j": 3594
+          },
+          {
+            "abs_dy": 0.6100000000000001,
+            "distance": 0.829156219959259,
+            "dy": 0.6100000000000001,
+            "hash": "4f70e370bbc07efffa9a7e6c51915d3c345ed63a074dd65df2edbd99a2bf1bc5",
+            "i": 2624,
+            "j": 3695
+          },
+          {
+            "abs_dy": 0.3700000000000001,
+            "distance": 0.8477957248687744,
+            "dy": 0.3700000000000001,
+            "hash": "1bfe0c7dceb6280e1e5a8645b5561490993c6961d46752bec73c6931207da9bc",
+            "i": 1009,
+            "j": 2580
+          },
+          {
+            "abs_dy": 0.3599999999999999,
+            "distance": 0.8498181104660034,
+            "dy": -0.3599999999999999,
+            "hash": "233c06e8f224fee1a10107bd80b362d3ca97e1587a8df16e1d29ba0e52536921",
+            "i": 788,
+            "j": 4065
+          },
+          {
+            "abs_dy": 0.3599999999999999,
+            "distance": 0.8606879115104675,
+            "dy": 0.3599999999999999,
+            "hash": "4b80e0fac6b995eea7f7936ec4ec6495610c5012be8afa642a868aca5e3da5f4",
+            "i": 1714,
+            "j": 3752
+          },
+          {
+            "abs_dy": 0.6400000000000001,
+            "distance": 0.8744766712188721,
+            "dy": -0.6400000000000001,
+            "hash": "4f4181687a4bbcabe9d4d910489b91ce5183ba67ce1d8056e70d5362d6ba1bc5",
+            "i": 1096,
+            "j": 4044
+          },
+          {
+            "abs_dy": 0.07999999999999985,
+            "distance": 0.8944203853607178,
+            "dy": 0.07999999999999985,
+            "hash": "64e77a823e7f0fbd9caf0902b967e8a10b628420b69e370e129c04bda0f1ed9d",
+            "i": 2218,
+            "j": 2259
+          },
+          {
+            "abs_dy": 1.1800000000000002,
+            "distance": 0.8944331407546997,
+            "dy": 1.1800000000000002,
+            "hash": "264c9f37fb894dc85bf9dd0b896188aa124c62d82eb96e58077c51b110bbc878",
+            "i": 1478,
+            "j": 1882
+          },
+          {
+            "abs_dy": 0.16000000000000014,
+            "distance": 0.9045394062995911,
+            "dy": 0.16000000000000014,
+            "hash": "8a030aac17e9225c0856c2b0eabc484307452e25df3f0b7856dce2a99edf5cc7",
+            "i": 544,
+            "j": 3325
+          },
+          {
+            "abs_dy": 0.3999999999999999,
+            "distance": 0.9097097516059875,
+            "dy": -0.3999999999999999,
+            "hash": "1d480ac0954cb75121a66fcd938ba64a7de4893e71514b2a180cfcefc2798078",
+            "i": 3076,
+            "j": 4085
+          },
+          {
+            "abs_dy": 0.77,
+            "distance": 0.9198596477508545,
+            "dy": -0.77,
+            "hash": "0399f64f7cdac12ef116240e77363062f4b014614576d0a1b3e1643afc44878f",
+            "i": 1773,
+            "j": 2091
+          }
+        ],
+        "small_dy_le_0.25": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 2.6711593767935624,
+              "corr_delta": 0.08724813153506647,
+              "direction_accuracy": 0.4177215189873418,
+              "mae_delta": 0.36258982198902323,
+              "rmse_delta": 0.4870506251408021
+            },
+            "MLP": {
+              "amplitude_ratio": 3.293674364918119,
+              "corr_delta": 0.09638904669146332,
+              "direction_accuracy": 0.46835443037974683,
+              "mae_delta": 0.4285817577152314,
+              "rmse_delta": 0.6011326792041921
+            },
+            "XGB": {
+              "amplitude_ratio": 1.6797942597794269,
+              "corr_delta": 0.2799908295223886,
+              "direction_accuracy": 0.5632911392405063,
+              "mae_delta": 0.23243101379539388,
+              "rmse_delta": 0.3181369248631374
+            }
+          },
+          "mean_abs_dy": 0.12189873417721513,
+          "n_pairs": 79
+        },
+        "support_flag": "OK"
+      },
+      "mmp": {
+        "abs_dy_summary": null,
+        "delta": {
+          "ADD": {
+            "amplitude_ratio": 0.5269382553945027,
+            "corr_delta": 0.6248929824008592,
+            "direction_accuracy": 0.7561643835616438,
+            "mae_delta": 0.49768463395393053,
+            "rmse_delta": 0.7021450699749211
+          },
+          "MLP": {
+            "amplitude_ratio": 0.7736405906907503,
+            "corr_delta": 0.6590286488848328,
+            "direction_accuracy": 0.7602739726027398,
+            "mae_delta": 0.47590724371965615,
+            "rmse_delta": 0.6691393855866689
+          },
+          "XGB": {
+            "amplitude_ratio": 0.36379956665495294,
+            "corr_delta": 0.3819838546620249,
+            "direction_accuracy": 0.6684931506849315,
+            "mae_delta": 0.5867537778658817,
+            "rmse_delta": 0.822021043774133
+          }
+        },
+        "distance": null,
+        "large_dy_gt_2": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 0.28380713016866776,
+              "corr_delta": 0.6916253210323482,
+              "direction_accuracy": 0.8947368421052632,
+              "mae_delta": 1.8045105060778168,
+              "rmse_delta": 1.89650780914231
+            },
+            "MLP": {
+              "amplitude_ratio": 0.42449849446068055,
+              "corr_delta": 0.7758235740632067,
+              "direction_accuracy": 1.0,
+              "mae_delta": 1.4726229220158173,
+              "rmse_delta": 1.6096614951190753
+            },
+            "XGB": {
+              "amplitude_ratio": 0.17306113665292083,
+              "corr_delta": 0.4659457633185415,
+              "direction_accuracy": 0.7894736842105263,
+              "mae_delta": 2.1312575809971284,
+              "rmse_delta": 2.2114343784928905
+            }
+          },
+          "mean_abs_dy": 2.487368421052632,
+          "n_pairs": 19
+        },
+        "mean_abs_dy": 0.6482191780821918,
+        "n_molecules": 274,
+        "n_pairs": 365,
+        "pairs": [
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 26,
+            "dy": 0.93,
+            "i": 16,
+            "j": 669
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 19,
+            "dy": 0.2599999999999998,
+            "i": 82,
+            "j": 693
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCC",
+            "b_frag_heavy": 3,
+            "core_heavy": 26,
+            "dy": 0.24,
+            "i": 103,
+            "j": 4129
+          },
+          {
+            "a_frag": "[1*]NS(C)(=O)=O",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]N(CC)C(C)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 22,
+            "dy": -1.4000000000000001,
+            "i": 165,
+            "j": 3463
+          },
+          {
+            "a_frag": "[1*]NC(C)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": -0.34,
+            "i": 281,
+            "j": 1428
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(Cl)c1Cl",
+            "b_frag_heavy": 8,
+            "core_heavy": 24,
+            "dy": -2.08,
+            "i": 287,
+            "j": 1665
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(Cl)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 24,
+            "dy": -0.86,
+            "i": 287,
+            "j": 2102
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(CC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 24,
+            "dy": -0.74,
+            "i": 287,
+            "j": 2220
+          },
+          {
+            "a_frag": "[1*]C=C",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]CCO",
+            "b_frag_heavy": 3,
+            "core_heavy": 22,
+            "dy": 0.9699999999999998,
+            "i": 298,
+            "j": 3400
+          },
+          {
+            "a_frag": "[1*]NCC=C",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]N(CC)CC",
+            "b_frag_heavy": 5,
+            "core_heavy": 20,
+            "dy": -0.5900000000000003,
+            "i": 298,
+            "j": 3745
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC(N)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 11,
+            "dy": 1.1300000000000001,
+            "i": 309,
+            "j": 3910
+          },
+          {
+            "a_frag": "[1*]NS(C)(=O)=O",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": -0.10000000000000009,
+            "i": 317,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]C(F)(F)F",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 32,
+            "dy": 0.25,
+            "i": 328,
+            "j": 1812
+          },
+          {
+            "a_frag": "[1*]C(=O)OC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CCCC(=O)OC",
+            "b_frag_heavy": 7,
+            "core_heavy": 22,
+            "dy": 0.3599999999999999,
+            "i": 340,
+            "j": 1448
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 33,
+            "dy": 0.0,
+            "i": 345,
+            "j": 3247
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCO",
+            "b_frag_heavy": 3,
+            "core_heavy": 33,
+            "dy": 0.10999999999999988,
+            "i": 357,
+            "j": 1881
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 32,
+            "dy": 0.07999999999999985,
+            "i": 404,
+            "j": 1512
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 32,
+            "dy": 0.3999999999999999,
+            "i": 404,
+            "j": 1587
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(=O)(=O)CC",
+            "b_frag_heavy": 5,
+            "core_heavy": 25,
+            "dy": 1.9899999999999998,
+            "i": 408,
+            "j": 3134
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 26,
+            "dy": 0.77,
+            "i": 471,
+            "j": 1624
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(F)cc1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.97,
+            "i": 471,
+            "j": 2252
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 1.1199999999999999,
+            "i": 471,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 1.1199999999999999,
+            "i": 471,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]CC(=O)O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C(C)C(=O)O",
+            "b_frag_heavy": 5,
+            "core_heavy": 19,
+            "dy": -0.69,
+            "i": 501,
+            "j": 251
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 2.67,
+            "i": 501,
+            "j": 281
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 22,
+            "dy": 1.03,
+            "i": 501,
+            "j": 765
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 2.33,
+            "i": 501,
+            "j": 1428
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(=O)C(C)(C)C",
+            "b_frag_heavy": 7,
+            "core_heavy": 16,
+            "dy": -0.6000000000000001,
+            "i": 526,
+            "j": 1875
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(=O)CCC",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": -0.5800000000000001,
+            "i": 526,
+            "j": 2314
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 16,
+            "dy": -0.18999999999999995,
+            "i": 526,
+            "j": 3855
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NCCNCC(=O)O",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 1.5100000000000002,
+            "i": 544,
+            "j": 1242
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 21,
+            "dy": -0.9399999999999995,
+            "i": 544,
+            "j": 1637
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][C@@H](O)CNC",
+            "b_frag_heavy": 5,
+            "core_heavy": 21,
+            "dy": 2.04,
+            "i": 544,
+            "j": 2041
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C[C@@H](O)CN(C)C",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": 1.2600000000000002,
+            "i": 544,
+            "j": 4051
+          },
+          {
+            "a_frag": "[1*]c1ccccc1C",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Cl)c1Cl",
+            "b_frag_heavy": 8,
+            "core_heavy": 17,
+            "dy": -1.0,
+            "i": 558,
+            "j": 521
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCOC",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 0.3599999999999999,
+            "i": 581,
+            "j": 2882
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]Oc1ccc(F)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 22,
+            "dy": 0.8999999999999999,
+            "i": 615,
+            "j": 4149
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 25,
+            "dy": -1.32,
+            "i": 640,
+            "j": 1566
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 25,
+            "dy": -0.29000000000000004,
+            "i": 640,
+            "j": 4189
+          },
+          {
+            "a_frag": "[1*]c1ccc(C#N)cc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(F)c1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": -0.7000000000000002,
+            "i": 670,
+            "j": 3724
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 26,
+            "dy": 0.48999999999999977,
+            "i": 685,
+            "j": 3151
+          },
+          {
+            "a_frag": "[1*][C@H](C)CO",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C(CO)CO",
+            "b_frag_heavy": 5,
+            "core_heavy": 24,
+            "dy": 1.2600000000000002,
+            "i": 691,
+            "j": 1128
+          },
+          {
+            "a_frag": "[1*]N(CC)CC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]OCCN(CC)CC",
+            "b_frag_heavy": 8,
+            "core_heavy": 16,
+            "dy": 0.9699999999999998,
+            "i": 716,
+            "j": 1980
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.6400000000000001,
+            "i": 765,
+            "j": 281
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.3,
+            "i": 765,
+            "j": 1428
+          },
+          {
+            "a_frag": "[1*]C(=O)OC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CC(=O)OC",
+            "b_frag_heavy": 5,
+            "core_heavy": 21,
+            "dy": -0.23999999999999977,
+            "i": 777,
+            "j": 340
+          },
+          {
+            "a_frag": "[1*]C(=O)OC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CCCCC(=O)OC",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 0.1200000000000001,
+            "i": 777,
+            "j": 1448
+          },
+          {
+            "a_frag": "[1*]C(C)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 0.2999999999999998,
+            "i": 834,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]NC(C)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": 0.19999999999999973,
+            "i": 834,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]NC(C)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C(=O)N(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.0,
+            "i": 834,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]NC(C)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]S(N)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.19999999999999973,
+            "i": 834,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]NC(C)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CCN(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 1.0,
+            "i": 834,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 32,
+            "dy": -0.6500000000000001,
+            "i": 909,
+            "j": 1483
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": 1.4,
+            "i": 934,
+            "j": 3505
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.09,
+            "i": 936,
+            "j": 3199
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.9800000000000002,
+            "i": 938,
+            "j": 281
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 22,
+            "dy": -0.69,
+            "i": 938,
+            "j": 501
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 22,
+            "dy": 0.3400000000000001,
+            "i": 938,
+            "j": 765
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 22,
+            "dy": 1.1700000000000002,
+            "i": 938,
+            "j": 936
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.6400000000000001,
+            "i": 938,
+            "j": 1428
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Cl)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 16,
+            "dy": 0.33000000000000007,
+            "i": 938,
+            "j": 1678
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccccc1Cl",
+            "b_frag_heavy": 7,
+            "core_heavy": 16,
+            "dy": 0.4700000000000002,
+            "i": 938,
+            "j": 2970
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 2.2600000000000002,
+            "i": 938,
+            "j": 3199
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Cl)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": 0.10000000000000009,
+            "i": 991,
+            "j": 3657
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Br)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": 0.020000000000000018,
+            "i": 991,
+            "j": 3714
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C",
+            "b_frag_heavy": 1,
+            "core_heavy": 31,
+            "dy": 0.3700000000000001,
+            "i": 1009,
+            "j": 2580
+          },
+          {
+            "a_frag": "[1*]c1cc(C)cc(C)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cc(Cl)cc(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 35,
+            "dy": -0.6700000000000002,
+            "i": 1026,
+            "j": 3522
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 20,
+            "dy": -0.14999999999999947,
+            "i": 1067,
+            "j": 1871
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 20,
+            "dy": 0.23000000000000043,
+            "i": 1067,
+            "j": 2719
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 16,
+            "dy": -0.29000000000000004,
+            "i": 1096,
+            "j": 4138
+          },
+          {
+            "a_frag": "[1*]CC=C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]OCC=C",
+            "b_frag_heavy": 4,
+            "core_heavy": 15,
+            "dy": 0.79,
+            "i": 1119,
+            "j": 422
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 27,
+            "dy": -0.3999999999999999,
+            "i": 1184,
+            "j": 2848
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 18,
+            "dy": -0.5899999999999999,
+            "i": 1209,
+            "j": 3178
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(F)c1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 18,
+            "dy": -0.28,
+            "i": 1218,
+            "j": 295
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(C#N)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 18,
+            "dy": 0.43000000000000005,
+            "i": 1218,
+            "j": 2885
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(=O)OC",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": -0.77,
+            "i": 1392,
+            "j": 909
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC",
+            "b_frag_heavy": 2,
+            "core_heavy": 28,
+            "dy": -0.81,
+            "i": 1392,
+            "j": 3630
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cc(F)cc(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 22,
+            "dy": -0.32999999999999985,
+            "i": 1392,
+            "j": 4107
+          },
+          {
+            "a_frag": "[1*][C@@H](C)C(N)=O",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*][C@H](C)C(N)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 24,
+            "dy": -0.020000000000000018,
+            "i": 1398,
+            "j": 2879
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 19,
+            "dy": 0.10000000000000009,
+            "i": 1449,
+            "j": 82
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 19,
+            "dy": 0.3599999999999999,
+            "i": 1449,
+            "j": 693
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]O",
+            "b_frag_heavy": 1,
+            "core_heavy": 19,
+            "dy": 0.54,
+            "i": 1449,
+            "j": 1478
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 19,
+            "dy": -0.43999999999999995,
+            "i": 1478,
+            "j": 82
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 19,
+            "dy": 1.06,
+            "i": 1478,
+            "j": 244
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 19,
+            "dy": -0.18000000000000016,
+            "i": 1478,
+            "j": 693
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 32,
+            "dy": 0.32000000000000006,
+            "i": 1512,
+            "j": 1587
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 34,
+            "dy": -0.6099999999999999,
+            "i": 1532,
+            "j": 2450
+          },
+          {
+            "a_frag": "[1*]C(N)C(=O)O",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]CCC(=O)O",
+            "b_frag_heavy": 5,
+            "core_heavy": 14,
+            "dy": -1.08,
+            "i": 1534,
+            "j": 1327
+          },
+          {
+            "a_frag": "[1*]c1ccccn1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccncc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 23,
+            "dy": 0.19000000000000017,
+            "i": 1566,
+            "j": 103
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(Cl)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 23,
+            "dy": -0.8999999999999999,
+            "i": 1588,
+            "j": 21
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(F)cc1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.19999999999999996,
+            "i": 1624,
+            "j": 2252
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.34999999999999987,
+            "i": 1624,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.34999999999999987,
+            "i": 1624,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 18,
+            "dy": -0.7599999999999998,
+            "i": 1629,
+            "j": 2085
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CC(C)(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 16,
+            "dy": -1.04,
+            "i": 1629,
+            "j": 2184
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": -0.6800000000000002,
+            "i": 1629,
+            "j": 3246
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CC(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 16,
+            "dy": -0.75,
+            "i": 1629,
+            "j": 3307
+          },
+          {
+            "a_frag": "[1*]NC(C)C",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]N1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 15,
+            "dy": -0.6699999999999999,
+            "i": 1629,
+            "j": 3884
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]NCCNCC(=O)O",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 2.4499999999999997,
+            "i": 1637,
+            "j": 1242
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*][C@@H](O)CNC",
+            "b_frag_heavy": 5,
+            "core_heavy": 21,
+            "dy": 2.9799999999999995,
+            "i": 1637,
+            "j": 2041
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C[C@@H](O)CN(C)C",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": 2.1999999999999997,
+            "i": 1637,
+            "j": 4051
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCCNCCCO",
+            "b_frag_heavy": 8,
+            "core_heavy": 22,
+            "dy": 2.9799999999999995,
+            "i": 1637,
+            "j": 4066
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 16,
+            "dy": -0.16999999999999993,
+            "i": 1658,
+            "j": 2936
+          },
+          {
+            "a_frag": "[1*]C(C)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]S(=O)(=O)CC",
+            "b_frag_heavy": 5,
+            "core_heavy": 23,
+            "dy": -1.1199999999999999,
+            "i": 1667,
+            "j": 2605
+          },
+          {
+            "a_frag": "[1*]C(C)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 23,
+            "dy": -0.42999999999999994,
+            "i": 1667,
+            "j": 3352
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": 0.6000000000000001,
+            "i": 1676,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCNS(C)(=O)=O",
+            "b_frag_heavy": 7,
+            "core_heavy": 27,
+            "dy": 0.5,
+            "i": 1676,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CNC(C)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 27,
+            "dy": 0.30000000000000027,
+            "i": 1676,
+            "j": 834
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 27,
+            "dy": 0.30000000000000027,
+            "i": 1676,
+            "j": 934
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC(=O)N(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": 0.30000000000000027,
+            "i": 1676,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CS(N)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 27,
+            "dy": 0.5,
+            "i": 1676,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCO",
+            "b_frag_heavy": 3,
+            "core_heavy": 27,
+            "dy": 0.20000000000000018,
+            "i": 1676,
+            "j": 3374
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": 1.7000000000000002,
+            "i": 1676,
+            "j": 3505
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCCN(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": 1.3000000000000003,
+            "i": 1676,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 27,
+            "dy": 0.5,
+            "i": 1676,
+            "j": 3898
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCOC",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": -0.25,
+            "i": 1676,
+            "j": 4029
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CO",
+            "b_frag_heavy": 2,
+            "core_heavy": 27,
+            "dy": 0.30000000000000027,
+            "i": 1676,
+            "j": 4166
+          },
+          {
+            "a_frag": "[1*]c1cccc(Cl)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 16,
+            "dy": 0.8400000000000001,
+            "i": 1678,
+            "j": 936
+          },
+          {
+            "a_frag": "[1*]c1cccc(Cl)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccccc1Cl",
+            "b_frag_heavy": 7,
+            "core_heavy": 16,
+            "dy": 0.14000000000000012,
+            "i": 1678,
+            "j": 2970
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC(N)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 13,
+            "dy": -0.12,
+            "i": 1758,
+            "j": 2485
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.9300000000000002,
+            "i": 1773,
+            "j": 471
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)c(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.16000000000000014,
+            "i": 1773,
+            "j": 1624
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)cc1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.039999999999999813,
+            "i": 1773,
+            "j": 2252
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 25,
+            "dy": 0.18999999999999972,
+            "i": 1773,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.18999999999999972,
+            "i": 1773,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 25,
+            "dy": 1.7299999999999998,
+            "i": 1773,
+            "j": 2934
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.75,
+            "i": 1773,
+            "j": 3024
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 32,
+            "dy": -0.3500000000000001,
+            "i": 1812,
+            "j": 1483
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 21,
+            "dy": -0.5,
+            "i": 1826,
+            "j": 3958
+          },
+          {
+            "a_frag": "[1*]c1ccccc1F",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]C(=O)c1ccccc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 2.03,
+            "i": 1829,
+            "j": 1588
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 31,
+            "dy": -0.2400000000000002,
+            "i": 1832,
+            "j": 1431
+          },
+          {
+            "a_frag": "[1*]C(F)(F)F",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CCOC",
+            "b_frag_heavy": 4,
+            "core_heavy": 21,
+            "dy": 3.39,
+            "i": 1852,
+            "j": 3360
+          },
+          {
+            "a_frag": "[1*]NC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]N(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 31,
+            "dy": 0.45999999999999996,
+            "i": 1860,
+            "j": 3432
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 32,
+            "dy": -0.2500000000000002,
+            "i": 1860,
+            "j": 3862
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 20,
+            "dy": -0.43000000000000005,
+            "i": 1906,
+            "j": 2084
+          },
+          {
+            "a_frag": "[1*]C(C)C(=O)O",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*][C@H](C)C(=O)O",
+            "b_frag_heavy": 5,
+            "core_heavy": 14,
+            "dy": -0.06,
+            "i": 1946,
+            "j": 3130
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 26,
+            "dy": 0.31999999999999984,
+            "i": 1982,
+            "j": 16
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 26,
+            "dy": 1.25,
+            "i": 1982,
+            "j": 669
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 26,
+            "dy": 0.1299999999999999,
+            "i": 1982,
+            "j": 3258
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]O",
+            "b_frag_heavy": 1,
+            "core_heavy": 21,
+            "dy": 0.8999999999999999,
+            "i": 1986,
+            "j": 1826
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 21,
+            "dy": 0.3999999999999999,
+            "i": 1986,
+            "j": 3958
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 29,
+            "dy": 0.06999999999999984,
+            "i": 2003,
+            "j": 581
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCOC",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 0.4299999999999997,
+            "i": 2003,
+            "j": 2882
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 24,
+            "dy": 1.08,
+            "i": 2007,
+            "j": 1166
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cc(F)cc(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 18,
+            "dy": -0.42000000000000015,
+            "i": 2007,
+            "j": 2740
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)NC",
+            "b_frag_heavy": 4,
+            "core_heavy": 24,
+            "dy": 1.06,
+            "i": 2007,
+            "j": 3054
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(Cl)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccccc1OC",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": 1.4,
+            "i": 2035,
+            "j": 3342
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(O)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": 0.43999999999999995,
+            "i": 2039,
+            "j": 1826
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(C)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": -0.45999999999999996,
+            "i": 2039,
+            "j": 1986
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": -0.06000000000000005,
+            "i": 2039,
+            "j": 2710
+          },
+          {
+            "a_frag": "[1*][C@@H](O)CNC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]NCCNCC(=O)O",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": -0.53,
+            "i": 2041,
+            "j": 1242
+          },
+          {
+            "a_frag": "[1*][C@@H](O)CNC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]C[C@@H](O)CN(C)C",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": -0.78,
+            "i": 2041,
+            "j": 4051
+          },
+          {
+            "a_frag": "[1*]C(=O)N(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.2999999999999998,
+            "i": 2060,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]C(=O)N(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": 0.19999999999999973,
+            "i": 2060,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]C(=O)N(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]CCN(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 1.0,
+            "i": 2060,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C(C)CC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CC(C)(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 16,
+            "dy": -0.28000000000000025,
+            "i": 2085,
+            "j": 2184
+          },
+          {
+            "a_frag": "[1*]C(C)CC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": 0.07999999999999963,
+            "i": 2085,
+            "j": 3246
+          },
+          {
+            "a_frag": "[1*]C(C)CC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CC(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 16,
+            "dy": 0.009999999999999787,
+            "i": 2085,
+            "j": 3307
+          },
+          {
+            "a_frag": "[1*]NC(C)CC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]N1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 15,
+            "dy": 0.08999999999999986,
+            "i": 2085,
+            "j": 3884
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.16000000000000014,
+            "i": 2091,
+            "j": 471
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)c(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.6099999999999999,
+            "i": 2091,
+            "j": 1624
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 25,
+            "dy": 0.77,
+            "i": 2091,
+            "j": 1773
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(F)cc1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.8099999999999998,
+            "i": 2091,
+            "j": 2252
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 25,
+            "dy": 0.9599999999999997,
+            "i": 2091,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.9599999999999997,
+            "i": 2091,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 25,
+            "dy": 2.5,
+            "i": 2091,
+            "j": 2934
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.020000000000000018,
+            "i": 2091,
+            "j": 3024
+          },
+          {
+            "a_frag": "[1*]C(=O)Nc1ccon1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]NC(=O)c1ccoc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 25,
+            "dy": -0.56,
+            "i": 2101,
+            "j": 3806
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 30,
+            "dy": -0.22999999999999998,
+            "i": 2102,
+            "j": 500
+          },
+          {
+            "a_frag": "[1*]c1cccc(Cl)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Cl)c1Cl",
+            "b_frag_heavy": 8,
+            "core_heavy": 24,
+            "dy": -1.2200000000000002,
+            "i": 2102,
+            "j": 1665
+          },
+          {
+            "a_frag": "[1*]c1cccc(Cl)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(CC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 24,
+            "dy": 0.12,
+            "i": 2102,
+            "j": 2220
+          },
+          {
+            "a_frag": "[1*]N1CC[C@@H](N)C1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]N1C[C@@H]2[C@@H](N)[C@@H]2C1",
+            "b_frag_heavy": 7,
+            "core_heavy": 24,
+            "dy": -0.2999999999999998,
+            "i": 2103,
+            "j": 2817
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(Cl)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(Cl)cc1C",
+            "b_frag_heavy": 8,
+            "core_heavy": 23,
+            "dy": 0.31999999999999984,
+            "i": 2119,
+            "j": 360
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(Cl)c(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": -1.2,
+            "i": 2153,
+            "j": 2035
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1OC",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": 0.19999999999999996,
+            "i": 2153,
+            "j": 3342
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 29,
+            "dy": -0.010000000000000231,
+            "i": 2157,
+            "j": 3075
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCC",
+            "b_frag_heavy": 3,
+            "core_heavy": 29,
+            "dy": -0.30000000000000027,
+            "i": 2157,
+            "j": 3294
+          },
+          {
+            "a_frag": "[1*]CC(C)(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": 0.3599999999999999,
+            "i": 2184,
+            "j": 3246
+          },
+          {
+            "a_frag": "[1*]Nc1ccccc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]Oc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": -0.30000000000000027,
+            "i": 2185,
+            "j": 2794
+          },
+          {
+            "a_frag": "[1*]c1ccc(CC)cc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(Cl)c1Cl",
+            "b_frag_heavy": 8,
+            "core_heavy": 24,
+            "dy": -1.3400000000000003,
+            "i": 2220,
+            "j": 1665
+          },
+          {
+            "a_frag": "[1*]CC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]OCC",
+            "b_frag_heavy": 3,
+            "core_heavy": 30,
+            "dy": 0.45,
+            "i": 2220,
+            "j": 2873
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1F",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.1499999999999999,
+            "i": 2252,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1F",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.1499999999999999,
+            "i": 2252,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 23,
+            "dy": -0.79,
+            "i": 2264,
+            "j": 3235
+          },
+          {
+            "a_frag": "[1*]c1cccc(F)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cc(C)cc(C)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 35,
+            "dy": -0.49,
+            "i": 2282,
+            "j": 1026
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 41,
+            "dy": -0.45999999999999996,
+            "i": 2282,
+            "j": 1157
+          },
+          {
+            "a_frag": "[1*]c1cccc(F)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cc(Cl)cc(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 35,
+            "dy": -1.1600000000000001,
+            "i": 2282,
+            "j": 3522
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)CC",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": -0.18999999999999995,
+            "i": 2294,
+            "j": 3979
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)C1CCOC1",
+            "b_frag_heavy": 7,
+            "core_heavy": 27,
+            "dy": 0.22999999999999998,
+            "i": 2294,
+            "j": 4087
+          },
+          {
+            "a_frag": "[1*]CCC",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]C(C)(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 19,
+            "dy": -0.020000000000000018,
+            "i": 2314,
+            "j": 1875
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCCCC(=O)OC",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": -0.08999999999999986,
+            "i": 2314,
+            "j": 3484
+          },
+          {
+            "a_frag": "[1*]C#N",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 17,
+            "dy": 1.3000000000000003,
+            "i": 2327,
+            "j": 530
+          },
+          {
+            "a_frag": "[1*]C(F)(F)F",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]c1noc(C)n1",
+            "b_frag_heavy": 6,
+            "core_heavy": 29,
+            "dy": 0.8999999999999999,
+            "i": 2371,
+            "j": 2610
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CO",
+            "b_frag_heavy": 2,
+            "core_heavy": 33,
+            "dy": 0.6699999999999999,
+            "i": 2373,
+            "j": 1532
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]COC",
+            "b_frag_heavy": 3,
+            "core_heavy": 33,
+            "dy": 0.06000000000000005,
+            "i": 2373,
+            "j": 2450
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 33,
+            "dy": -0.14000000000000012,
+            "i": 2373,
+            "j": 3124
+          },
+          {
+            "a_frag": "[1*]c1cccs1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 30,
+            "dy": -0.050000000000000266,
+            "i": 2399,
+            "j": 328
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": -0.4500000000000002,
+            "i": 2451,
+            "j": 581
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 28,
+            "dy": -0.52,
+            "i": 2451,
+            "j": 2003
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OCCOC",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": -0.0900000000000003,
+            "i": 2451,
+            "j": 2882
+          },
+          {
+            "a_frag": "[1*]c1ccc(OC)cc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.0,
+            "i": 2467,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 25,
+            "dy": 1.54,
+            "i": 2467,
+            "j": 2934
+          },
+          {
+            "a_frag": "[1*]c1ccncc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]Nc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -0.9199999999999999,
+            "i": 2476,
+            "j": 3540
+          },
+          {
+            "a_frag": "[1*]N(CC)CC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccncc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 19,
+            "dy": 0.48,
+            "i": 2537,
+            "j": 2476
+          },
+          {
+            "a_frag": "[1*]N(CC)CC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]Nc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -0.43999999999999995,
+            "i": 2537,
+            "j": 3540
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C1CC1",
+            "b_frag_heavy": 3,
+            "core_heavy": 25,
+            "dy": 1.5699999999999998,
+            "i": 2548,
+            "j": 3167
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C1(CN)CC1",
+            "b_frag_heavy": 5,
+            "core_heavy": 25,
+            "dy": 1.38,
+            "i": 2548,
+            "j": 3950
+          },
+          {
+            "a_frag": "[1*][C@@H](C)N",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*][C@H](C)N",
+            "b_frag_heavy": 3,
+            "core_heavy": 10,
+            "dy": 0.0,
+            "i": 2570,
+            "j": 3320
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NCC=C",
+            "b_frag_heavy": 4,
+            "core_heavy": 20,
+            "dy": -0.9899999999999998,
+            "i": 2603,
+            "j": 298
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NCCCO",
+            "b_frag_heavy": 5,
+            "core_heavy": 20,
+            "dy": -0.020000000000000018,
+            "i": 2603,
+            "j": 3400
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]N(CC)CC",
+            "b_frag_heavy": 5,
+            "core_heavy": 20,
+            "dy": -1.58,
+            "i": 2603,
+            "j": 3745
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 24,
+            "dy": -0.5,
+            "i": 2608,
+            "j": 2997
+          },
+          {
+            "a_frag": "[1*]CC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 30,
+            "dy": 0.13000000000000012,
+            "i": 2624,
+            "j": 404
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 31,
+            "dy": 0.6700000000000002,
+            "i": 2624,
+            "j": 3328
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCCN(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 22,
+            "dy": 0.77,
+            "i": 2664,
+            "j": 3366
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCN(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 22,
+            "dy": 0.41000000000000014,
+            "i": 2664,
+            "j": 3527
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(O)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": 0.5,
+            "i": 2710,
+            "j": 1826
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(C)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": -0.3999999999999999,
+            "i": 2710,
+            "j": 1986
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 20,
+            "dy": -0.3799999999999999,
+            "i": 2719,
+            "j": 1871
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1C",
+            "b_frag_heavy": 7,
+            "core_heavy": 14,
+            "dy": -0.07000000000000028,
+            "i": 2731,
+            "j": 1067
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1Cl",
+            "b_frag_heavy": 7,
+            "core_heavy": 14,
+            "dy": 0.16000000000000014,
+            "i": 2731,
+            "j": 2719
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1Br",
+            "b_frag_heavy": 7,
+            "core_heavy": 14,
+            "dy": 0.05999999999999961,
+            "i": 2731,
+            "j": 3038
+          },
+          {
+            "a_frag": "[1*]C(C)c1ccccc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]Cc1ccc(Cl)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.71,
+            "i": 2752,
+            "j": 125
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": -0.22999999999999998,
+            "i": 2752,
+            "j": 934
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(Cl)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": -0.5300000000000002,
+            "i": 2752,
+            "j": 1676
+          },
+          {
+            "a_frag": "[1*]C1CNC1",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C1CN(C)C1",
+            "b_frag_heavy": 5,
+            "core_heavy": 30,
+            "dy": 0.0,
+            "i": 2819,
+            "j": 930
+          },
+          {
+            "a_frag": "[1*]c1ccc(C#N)cc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(F)c1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 18,
+            "dy": -0.7100000000000001,
+            "i": 2885,
+            "j": 295
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.7199999999999998,
+            "i": 2925,
+            "j": 660
+          },
+          {
+            "a_frag": "[1*]c1ccccc1Cl",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 16,
+            "dy": 0.7,
+            "i": 2970,
+            "j": 936
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(F)c(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.18000000000000016,
+            "i": 3024,
+            "j": 471
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 26,
+            "dy": 0.5899999999999999,
+            "i": 3024,
+            "j": 1624
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(F)cc1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.7899999999999998,
+            "i": 3024,
+            "j": 2252
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.9399999999999997,
+            "i": 3024,
+            "j": 2467
+          },
+          {
+            "a_frag": "[1*]c1ccc(Cl)c(F)c1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]c1cccc(OC)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.9399999999999997,
+            "i": 3024,
+            "j": 2897
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": -1.0199999999999998,
+            "i": 3031,
+            "j": 408
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C",
+            "b_frag_heavy": 1,
+            "core_heavy": 20,
+            "dy": -0.1299999999999999,
+            "i": 3038,
+            "j": 1067
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 20,
+            "dy": -0.27999999999999936,
+            "i": 3038,
+            "j": 1871
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 20,
+            "dy": 0.10000000000000053,
+            "i": 3038,
+            "j": 2719
+          },
+          {
+            "a_frag": "[1*]C(=O)NC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 24,
+            "dy": 0.019999999999999907,
+            "i": 3054,
+            "j": 1166
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 30,
+            "dy": -0.29000000000000004,
+            "i": 3075,
+            "j": 3294
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CO",
+            "b_frag_heavy": 2,
+            "core_heavy": 33,
+            "dy": 0.81,
+            "i": 3124,
+            "j": 1532
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]COC",
+            "b_frag_heavy": 3,
+            "core_heavy": 33,
+            "dy": 0.20000000000000018,
+            "i": 3124,
+            "j": 2450
+          },
+          {
+            "a_frag": "[1*]S(N)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.10000000000000009,
+            "i": 3136,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]S(N)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": 0.0,
+            "i": 3136,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]S(N)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C(=O)N(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": -0.19999999999999973,
+            "i": 3136,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]S(N)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]CCN(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.8000000000000003,
+            "i": 3136,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C(C)N",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*][C@@H](C)N",
+            "b_frag_heavy": 3,
+            "core_heavy": 10,
+            "dy": 0.020000000000000018,
+            "i": 3155,
+            "j": 2570
+          },
+          {
+            "a_frag": "[1*]C(C)N",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*][C@H](C)N",
+            "b_frag_heavy": 3,
+            "core_heavy": 10,
+            "dy": 0.020000000000000018,
+            "i": 3155,
+            "j": 3320
+          },
+          {
+            "a_frag": "[1*]C1CC1",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]C1(CN)CC1",
+            "b_frag_heavy": 5,
+            "core_heavy": 25,
+            "dy": -0.18999999999999995,
+            "i": 3167,
+            "j": 3950
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 22,
+            "dy": 1.94,
+            "i": 3194,
+            "j": 165
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 1.5699999999999998,
+            "i": 3194,
+            "j": 3373
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)NC",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": 3.04,
+            "i": 3194,
+            "j": 3414
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]N(CC)C(C)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 22,
+            "dy": 0.5399999999999998,
+            "i": 3194,
+            "j": 3463
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 19,
+            "dy": 0.2,
+            "i": 3220,
+            "j": 2913
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 11,
+            "dy": 0.5700000000000001,
+            "i": 3223,
+            "j": 1286
+          },
+          {
+            "a_frag": "[1*]C1CCCC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]C(=O)C1CCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 17,
+            "dy": -0.9100000000000001,
+            "i": 3224,
+            "j": 3423
+          },
+          {
+            "a_frag": "[1*]C1CCCC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]C1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 17,
+            "dy": -0.31000000000000005,
+            "i": 3224,
+            "j": 4192
+          },
+          {
+            "a_frag": "[1*]C#N",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 26,
+            "dy": 0.18999999999999995,
+            "i": 3258,
+            "j": 16
+          },
+          {
+            "a_frag": "[1*]C#N",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 26,
+            "dy": 1.12,
+            "i": 3258,
+            "j": 669
+          },
+          {
+            "a_frag": "[1*]C1CC2CC2C1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C1CCC(F)(F)CC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.24,
+            "i": 3262,
+            "j": 3669
+          },
+          {
+            "a_frag": "[1*]C1CC2CC2C1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 19,
+            "dy": 0.6099999999999999,
+            "i": 3262,
+            "j": 3941
+          },
+          {
+            "a_frag": "[1*]C1CC2CC2C1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*][C@H]1CC[C@H](C)CC1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -0.6900000000000002,
+            "i": 3262,
+            "j": 4134
+          },
+          {
+            "a_frag": "[1*]SC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*][S+](C)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 23,
+            "dy": 2.1599999999999997,
+            "i": 3270,
+            "j": 1060
+          },
+          {
+            "a_frag": "[1*]C1CCOC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]C1CC2CC2C1",
+            "b_frag_heavy": 6,
+            "core_heavy": 19,
+            "dy": -1.72,
+            "i": 3271,
+            "j": 3262
+          },
+          {
+            "a_frag": "[1*]C1CCOC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]C1CCC(F)(F)CC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -1.48,
+            "i": 3271,
+            "j": 3669
+          },
+          {
+            "a_frag": "[1*]C1CCOC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 19,
+            "dy": -1.11,
+            "i": 3271,
+            "j": 3941
+          },
+          {
+            "a_frag": "[1*]C1CCOC1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*][C@H]1CC[C@H](C)CC1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -2.41,
+            "i": 3271,
+            "j": 4134
+          },
+          {
+            "a_frag": "[1*]C(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]C(C)(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 17,
+            "dy": -0.29000000000000004,
+            "i": 3307,
+            "j": 2184
+          },
+          {
+            "a_frag": "[1*]CC(C)C",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": 0.06999999999999984,
+            "i": 3307,
+            "j": 3246
+          },
+          {
+            "a_frag": "[1*]NCC(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]N1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 15,
+            "dy": 0.08000000000000007,
+            "i": 3307,
+            "j": 3884
+          },
+          {
+            "a_frag": "[1*]CC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 31,
+            "dy": -0.14000000000000012,
+            "i": 3328,
+            "j": 1587
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 18,
+            "dy": -0.49,
+            "i": 3341,
+            "j": 2007
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cc(F)cc(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 18,
+            "dy": -0.9100000000000001,
+            "i": 3341,
+            "j": 2740
+          },
+          {
+            "a_frag": "[1*]Oc1ccc(Cl)cc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]Sc1ccc(Cl)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -1.19,
+            "i": 3352,
+            "j": 165
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC",
+            "b_frag_heavy": 2,
+            "core_heavy": 26,
+            "dy": -0.69,
+            "i": 3352,
+            "j": 2605
+          },
+          {
+            "a_frag": "[1*]F",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 26,
+            "dy": 0.56,
+            "i": 3356,
+            "j": 670
+          },
+          {
+            "a_frag": "[1*]c1ccc(F)cc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(F)c1F",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": -0.14000000000000012,
+            "i": 3356,
+            "j": 3724
+          },
+          {
+            "a_frag": "[1*]N(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]N1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 25,
+            "dy": -0.3999999999999999,
+            "i": 3366,
+            "j": 2761
+          },
+          {
+            "a_frag": "[1*]S(C)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 22,
+            "dy": 0.37,
+            "i": 3373,
+            "j": 165
+          },
+          {
+            "a_frag": "[1*]S(C)(=O)=O",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]N(CC)C(C)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 22,
+            "dy": -1.0300000000000002,
+            "i": 3373,
+            "j": 3463
+          },
+          {
+            "a_frag": "[1*]CO",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.3999999999999999,
+            "i": 3374,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 29,
+            "dy": 0.2999999999999998,
+            "i": 3374,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]CO",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.10000000000000009,
+            "i": 3374,
+            "j": 834
+          },
+          {
+            "a_frag": "[1*]CO",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(=O)N(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.10000000000000009,
+            "i": 3374,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]CO",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]S(N)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.2999999999999998,
+            "i": 3374,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CN(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 1.1,
+            "i": 3374,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]OC",
+            "b_frag_heavy": 2,
+            "core_heavy": 29,
+            "dy": -0.4500000000000002,
+            "i": 3374,
+            "j": 4029
+          },
+          {
+            "a_frag": "[1*]C(=O)NC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 22,
+            "dy": -1.1,
+            "i": 3414,
+            "j": 165
+          },
+          {
+            "a_frag": "[1*]C(=O)NC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 22,
+            "dy": -1.47,
+            "i": 3414,
+            "j": 3373
+          },
+          {
+            "a_frag": "[1*]C(=O)NC",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]N(CC)C(C)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 22,
+            "dy": -2.5,
+            "i": 3414,
+            "j": 3463
+          },
+          {
+            "a_frag": "[1*]C(=O)C1CCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C1CCCCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 17,
+            "dy": 0.6000000000000001,
+            "i": 3423,
+            "j": 4192
+          },
+          {
+            "a_frag": "[1*]N(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]NCC",
+            "b_frag_heavy": 3,
+            "core_heavy": 31,
+            "dy": -0.7100000000000002,
+            "i": 3432,
+            "j": 3862
+          },
+          {
+            "a_frag": "[1*]N1CCOCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]N1CCOC[C@@H]1C",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": -0.31999999999999984,
+            "i": 3493,
+            "j": 1239
+          },
+          {
+            "a_frag": "[1*]N(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CN1CCCCC1",
+            "b_frag_heavy": 7,
+            "core_heavy": 24,
+            "dy": -0.040000000000000036,
+            "i": 3527,
+            "j": 2761
+          },
+          {
+            "a_frag": "[1*]N(C)C",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CN(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 24,
+            "dy": 0.3599999999999999,
+            "i": 3527,
+            "j": 3366
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*][N+](=O)[O-]",
+            "b_frag_heavy": 3,
+            "core_heavy": 19,
+            "dy": 0.19999999999999996,
+            "i": 3528,
+            "j": 2058
+          },
+          {
+            "a_frag": "[1*]C1=CC(=O)CCC1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]C(=O)C1CCNCC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 26,
+            "dy": 2.77,
+            "i": 3563,
+            "j": 4050
+          },
+          {
+            "a_frag": "[1*]c1cccc(C)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccc(Cl)c1Cl",
+            "b_frag_heavy": 8,
+            "core_heavy": 17,
+            "dy": -0.5,
+            "i": 3581,
+            "j": 521
+          },
+          {
+            "a_frag": "[1*]c1cccc(C)c1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1ccccc1C",
+            "b_frag_heavy": 7,
+            "core_heavy": 17,
+            "dy": 0.5,
+            "i": 3581,
+            "j": 558
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 32,
+            "dy": -0.24,
+            "i": 3594,
+            "j": 404
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 32,
+            "dy": -0.16000000000000014,
+            "i": 3594,
+            "j": 1512
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 32,
+            "dy": 0.15999999999999992,
+            "i": 3594,
+            "j": 1587
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)OC",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 0.040000000000000036,
+            "i": 3630,
+            "j": 909
+          },
+          {
+            "a_frag": "[1*]C1CC1",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": -0.18999999999999995,
+            "i": 3666,
+            "j": 2119
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 31,
+            "dy": -0.6100000000000001,
+            "i": 3695,
+            "j": 2624
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C#N",
+            "b_frag_heavy": 2,
+            "core_heavy": 31,
+            "dy": 0.06000000000000005,
+            "i": 3695,
+            "j": 3328
+          },
+          {
+            "a_frag": "[1*]CC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 30,
+            "dy": -0.24,
+            "i": 3695,
+            "j": 3594
+          },
+          {
+            "a_frag": "[1*]Br",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 26,
+            "dy": 0.08000000000000007,
+            "i": 3714,
+            "j": 3657
+          },
+          {
+            "a_frag": "[1*]N1CCC1",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]N1CCOCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 31,
+            "dy": 0.3999999999999999,
+            "i": 3733,
+            "j": 2555
+          },
+          {
+            "a_frag": "[1*]N(CC)CC",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]NCCCO",
+            "b_frag_heavy": 5,
+            "core_heavy": 20,
+            "dy": 1.56,
+            "i": 3745,
+            "j": 3400
+          },
+          {
+            "a_frag": "[1*]CCN(C)C",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": -0.7000000000000002,
+            "i": 3748,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]CN(C)C",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 29,
+            "dy": -0.8000000000000003,
+            "i": 3748,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C(=O)c1ccccc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 2.13,
+            "i": 3799,
+            "j": 1588
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1F",
+            "b_frag_heavy": 7,
+            "core_heavy": 21,
+            "dy": 0.10000000000000009,
+            "i": 3799,
+            "j": 1829
+          },
+          {
+            "a_frag": "[1*][N+](=O)[O-]",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]NC(=O)C(C)(C)C",
+            "b_frag_heavy": 7,
+            "core_heavy": 16,
+            "dy": -0.41000000000000014,
+            "i": 3855,
+            "j": 1875
+          },
+          {
+            "a_frag": "[1*][N+](=O)[O-]",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]NC(=O)CCC",
+            "b_frag_heavy": 6,
+            "core_heavy": 16,
+            "dy": -0.3900000000000001,
+            "i": 3855,
+            "j": 2314
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(C)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 18,
+            "dy": -0.4099999999999997,
+            "i": 3861,
+            "j": 877
+          },
+          {
+            "a_frag": "[1*]c1cccnc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccnc1C",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": -0.5299999999999998,
+            "i": 3864,
+            "j": 3468
+          },
+          {
+            "a_frag": "[1*]c1cccnc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(C)nc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": -0.5499999999999998,
+            "i": 3864,
+            "j": 4054
+          },
+          {
+            "a_frag": "[1*]N1CCCCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]NCC(C)(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 15,
+            "dy": -0.3700000000000001,
+            "i": 3884,
+            "j": 2184
+          },
+          {
+            "a_frag": "[1*]N1CCCCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]Nc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 15,
+            "dy": -0.010000000000000231,
+            "i": 3884,
+            "j": 3246
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": 0.10000000000000009,
+            "i": 3898,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCNS(C)(=O)=O",
+            "b_frag_heavy": 7,
+            "core_heavy": 27,
+            "dy": 0.0,
+            "i": 3898,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CNC(C)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 27,
+            "dy": -0.19999999999999973,
+            "i": 3898,
+            "j": 834
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CC(=O)N(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": -0.19999999999999973,
+            "i": 3898,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CS(N)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 27,
+            "dy": 0.0,
+            "i": 3898,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCO",
+            "b_frag_heavy": 3,
+            "core_heavy": 27,
+            "dy": -0.2999999999999998,
+            "i": 3898,
+            "j": 3374
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCCN(C)C",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": 0.8000000000000003,
+            "i": 3898,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C(N)=O",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]CCOC",
+            "b_frag_heavy": 4,
+            "core_heavy": 27,
+            "dy": -0.75,
+            "i": 3898,
+            "j": 4029
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cc(C)cc(C)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 35,
+            "dy": -0.8799999999999999,
+            "i": 3934,
+            "j": 1026
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(F)(F)F",
+            "b_frag_heavy": 4,
+            "core_heavy": 40,
+            "dy": -2.34,
+            "i": 3934,
+            "j": 1798
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccc(F)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 35,
+            "dy": -0.3899999999999999,
+            "i": 3934,
+            "j": 2282
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cc(Cl)cc(Cl)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 35,
+            "dy": -1.55,
+            "i": 3934,
+            "j": 3522
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C1CCC(F)(F)CC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": -0.3699999999999999,
+            "i": 3941,
+            "j": 3669
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*][C@H]1CC[C@H](C)CC1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -1.3,
+            "i": 3941,
+            "j": 4134
+          },
+          {
+            "a_frag": "[1*]CC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C1CCOC1",
+            "b_frag_heavy": 5,
+            "core_heavy": 29,
+            "dy": 0.41999999999999993,
+            "i": 3979,
+            "j": 4087
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(OC)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": 0.1499999999999999,
+            "i": 4009,
+            "j": 16
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": -0.16999999999999993,
+            "i": 4009,
+            "j": 1982
+          },
+          {
+            "a_frag": "[1*]c1ccccc1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccc(C#N)cc1",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": -0.040000000000000036,
+            "i": 4009,
+            "j": 3258
+          },
+          {
+            "a_frag": "[1*]COC",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.8500000000000001,
+            "i": 4029,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 29,
+            "dy": 0.75,
+            "i": 4029,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]COC",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.5500000000000003,
+            "i": 4029,
+            "j": 834
+          },
+          {
+            "a_frag": "[1*]COC",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]C(=O)N(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.5500000000000003,
+            "i": 4029,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]COC",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]S(N)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.75,
+            "i": 4029,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]OC",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]CN(C)C",
+            "b_frag_heavy": 4,
+            "core_heavy": 29,
+            "dy": 1.5500000000000003,
+            "i": 4029,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]C[C@@H](O)CN(C)C",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]NCCNCC(=O)O",
+            "b_frag_heavy": 8,
+            "core_heavy": 21,
+            "dy": 0.25,
+            "i": 4051,
+            "j": 1242
+          },
+          {
+            "a_frag": "[1*]c1ccc(C)nc1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]c1cccnc1C",
+            "b_frag_heavy": 7,
+            "core_heavy": 20,
+            "dy": 0.020000000000000018,
+            "i": 4054,
+            "j": 3468
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]Cl",
+            "b_frag_heavy": 1,
+            "core_heavy": 17,
+            "dy": -0.69,
+            "i": 4065,
+            "j": 469
+          },
+          {
+            "a_frag": "[1*]Cl",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]N",
+            "b_frag_heavy": 1,
+            "core_heavy": 21,
+            "dy": 1.08,
+            "i": 4074,
+            "j": 3325
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]F",
+            "b_frag_heavy": 1,
+            "core_heavy": 28,
+            "dy": 0.3999999999999999,
+            "i": 4085,
+            "j": 3076
+          },
+          {
+            "a_frag": "[1*]N",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CC(=O)NO",
+            "b_frag_heavy": 5,
+            "core_heavy": 14,
+            "dy": 0.28000000000000025,
+            "i": 4110,
+            "j": 3831
+          },
+          {
+            "a_frag": "[1*][C@H]1CC[C@H](C)CC1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]C1CCC(F)(F)CC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 19,
+            "dy": 0.9300000000000002,
+            "i": 4134,
+            "j": 3669
+          },
+          {
+            "a_frag": "[1*]NC1CCCCC1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]N(C)C1CCCCC1",
+            "b_frag_heavy": 8,
+            "core_heavy": 20,
+            "dy": 0.050000000000000044,
+            "i": 4142,
+            "j": 818
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NS(C)(=O)=O",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.2999999999999998,
+            "i": 4166,
+            "j": 317
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CNS(C)(=O)=O",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": 0.19999999999999973,
+            "i": 4166,
+            "j": 657
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]NC(C)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.0,
+            "i": 4166,
+            "j": 834
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(=O)N(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 0.0,
+            "i": 4166,
+            "j": 2060
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]S(N)(=O)=O",
+            "b_frag_heavy": 4,
+            "core_heavy": 28,
+            "dy": 0.19999999999999973,
+            "i": 4166,
+            "j": 3136
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CO",
+            "b_frag_heavy": 2,
+            "core_heavy": 28,
+            "dy": -0.10000000000000009,
+            "i": 4166,
+            "j": 3374
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]CCN(C)C",
+            "b_frag_heavy": 5,
+            "core_heavy": 28,
+            "dy": 1.0,
+            "i": 4166,
+            "j": 3748
+          },
+          {
+            "a_frag": "[1*]CO",
+            "a_frag_heavy": 2,
+            "b_frag": "[1*]C(N)=O",
+            "b_frag_heavy": 3,
+            "core_heavy": 27,
+            "dy": 0.19999999999999973,
+            "i": 4166,
+            "j": 3898
+          },
+          {
+            "a_frag": "[1*]O",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]COC",
+            "b_frag_heavy": 3,
+            "core_heavy": 28,
+            "dy": -0.5500000000000003,
+            "i": 4166,
+            "j": 4029
+          },
+          {
+            "a_frag": "[1*]c1cccs1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccc(F)cc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 22,
+            "dy": -0.37,
+            "i": 4176,
+            "j": 1392
+          },
+          {
+            "a_frag": "[1*]c1cccs1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1cc(F)cc(F)c1",
+            "b_frag_heavy": 8,
+            "core_heavy": 22,
+            "dy": -0.6999999999999998,
+            "i": 4176,
+            "j": 4107
+          },
+          {
+            "a_frag": "[1*]C",
+            "a_frag_heavy": 1,
+            "b_frag": "[1*]C(C)C",
+            "b_frag_heavy": 3,
+            "core_heavy": 26,
+            "dy": -1.03,
+            "i": 4189,
+            "j": 1566
+          }
+        ],
+        "small_dy_le_0.25": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 1.8614628615601767,
+              "corr_delta": 0.31962552172871145,
+              "direction_accuracy": 0.5575221238938053,
+              "mae_delta": 0.2193975365267391,
+              "rmse_delta": 0.303048991449757
+            },
+            "MLP": {
+              "amplitude_ratio": 2.828826347458293,
+              "corr_delta": 0.289191294825563,
+              "direction_accuracy": 0.5530973451327433,
+              "mae_delta": 0.3351692069658136,
+              "rmse_delta": 0.4546747563470353
+            },
+            "XGB": {
+              "amplitude_ratio": 1.362120748956419,
+              "corr_delta": 0.12713175803848725,
+              "direction_accuracy": 0.504424778761062,
+              "mae_delta": 0.19990773644067542,
+              "rmse_delta": 0.2831305079129102
+            }
+          },
+          "mean_abs_dy": 0.12141592920353982,
+          "n_pairs": 113
+        },
+        "support_flag": "OK"
+      },
+      "n_rows": 701,
+      "scope": "CHECK"
+    },
+    "official_Valid": {
+      "count_neighbour": {
+        "abs_dy_summary": {
+          "max": 5.09,
+          "median": 1.0550000000000002,
+          "min": 0.0
+        },
+        "delta": {
+          "ADD": {
+            "amplitude_ratio": 0.6871110095364754,
+            "corr_delta": 0.6960787211917258,
+            "direction_accuracy": 0.7095959595959596,
+            "mae_delta": 0.8874062620780685,
+            "rmse_delta": 1.1314558801517152
+          },
+          "GINE": {
+            "amplitude_ratio": 0.8177398610085349,
+            "corr_delta": 0.8418000787998648,
+            "direction_accuracy": 0.8333333333333334,
+            "mae_delta": 0.6609041757535452,
+            "rmse_delta": 0.8508870699185953
+          },
+          "MLP": {
+            "amplitude_ratio": 0.7626167772150345,
+            "corr_delta": 0.7746801183841127,
+            "direction_accuracy": 0.7954545454545454,
+            "mae_delta": 0.7647956031728054,
+            "rmse_delta": 0.9961262547259018
+          },
+          "XGB": {
+            "amplitude_ratio": 0.5423330376300859,
+            "corr_delta": 0.6981706396098145,
+            "direction_accuracy": 0.7146464646464646,
+            "mae_delta": 0.898424218784679,
+            "rmse_delta": 1.143629358479032
+          }
+        },
+        "distance": {
+          "max": 9.851064682006836,
+          "median": 3.8048999309539795,
+          "min": 0.005524271633476019,
+          "q25": 3.3221494555473328,
+          "q75": 4.410147666931152
+        },
+        "large_dy_gt_2": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 0.5698251541371772,
+              "corr_delta": 0.8543980953348299,
+              "direction_accuracy": 0.918918918918919,
+              "mae_delta": 1.357389640292606,
+              "rmse_delta": 1.6231415741382684
+            },
+            "GINE": {
+              "amplitude_ratio": 0.777136604029289,
+              "corr_delta": 0.9388173307709974,
+              "direction_accuracy": 0.972972972972973,
+              "mae_delta": 0.7978219714035858,
+              "rmse_delta": 1.0424607425961638
+            },
+            "MLP": {
+              "amplitude_ratio": 0.6495722535951198,
+              "corr_delta": 0.9237937528555632,
+              "direction_accuracy": 1.0,
+              "mae_delta": 1.0754411657859344,
+              "rmse_delta": 1.2710491494214111
+            },
+            "XGB": {
+              "amplitude_ratio": 0.4819106495620421,
+              "corr_delta": 0.8683612882970808,
+              "direction_accuracy": 0.9459459459459459,
+              "mae_delta": 1.4921325857574879,
+              "rmse_delta": 1.7116348382863158
+            }
+          },
+          "mean_abs_dy": 2.8189189189189183,
+          "n_pairs": 37
+        },
+        "mean_abs_dy": 1.2567171717171717,
+        "n_molecules": 396,
+        "n_pairs": 198,
+        "pairs": [
+          {
+            "abs_dy": 0.09999999999999964,
+            "distance": 0.005524271633476019,
+            "dy": -0.09999999999999964,
+            "hash": "41816882fa9dc31ac10fc1d1826830614da9ff312e6c0313b8dcf9787df206ba",
+            "i": 1266,
+            "j": 1890
+          },
+          {
+            "abs_dy": 0.21999999999999975,
+            "distance": 0.7745981216430664,
+            "dy": -0.21999999999999975,
+            "hash": "4d6105fbb5eef55c67a96e2d0e2728dce44b6e6e7ff23c666258a5b176fb8d46",
+            "i": 1609,
+            "j": 1644
+          },
+          {
+            "abs_dy": 0.3700000000000001,
+            "distance": 0.8575085997581482,
+            "dy": 0.3700000000000001,
+            "hash": "236c04d6c034fda0a919dd2d0cacd897e38145b4d13cabc8e63414949fc26e4a",
+            "i": 967,
+            "j": 1674
+          },
+          {
+            "abs_dy": 1.13,
+            "distance": 1.0000057220458984,
+            "dy": 1.13,
+            "hash": "300703122c76d6b19ea182102d035f9fbd350f2e1df8dc119fb9b04ab030ef1d",
+            "i": 1126,
+            "j": 1730
+          },
+          {
+            "abs_dy": 0.9299999999999999,
+            "distance": 1.2565639019012451,
+            "dy": -0.9299999999999999,
+            "hash": "74be7aa6f7513dc65c3ed50fcb6f8691d842eb0a8394cff8462f4827edbc522d",
+            "i": 1374,
+            "j": 1400
+          },
+          {
+            "abs_dy": 1.2,
+            "distance": 1.5191069841384888,
+            "dy": -1.2,
+            "hash": "0030604c79e5a1206b1185a624729f410d861820af216d15cbb5d6883e0153c8",
+            "i": 1200,
+            "j": 1533
+          },
+          {
+            "abs_dy": 0.5999999999999996,
+            "distance": 1.5607339143753052,
+            "dy": -0.5999999999999996,
+            "hash": "03c5860f056c103402edce78475031d26136237566f67434a8be0429cfda0cbe",
+            "i": 1108,
+            "j": 1493
+          },
+          {
+            "abs_dy": 0.8999999999999999,
+            "distance": 1.617211103439331,
+            "dy": -0.8999999999999999,
+            "hash": "3a339db9872d8dc5f57d657e64a162bbf39d110360fb0e06460339afddea771a",
+            "i": 1188,
+            "j": 1545
+          },
+          {
+            "abs_dy": 0.25,
+            "distance": 1.6393595933914185,
+            "dy": 0.25,
+            "hash": "d0b91fbbd5b30a98561fc30dfc7985ac47d7bf0a774ae75e0b0d772954ca440d",
+            "i": 1099,
+            "j": 1474
+          },
+          {
+            "abs_dy": 0.27000000000000024,
+            "distance": 1.6717677116394043,
+            "dy": -0.27000000000000024,
+            "hash": "d562f107ed339bccc3b01529addc2ec4129efd70a4961c4a902c7d02097f7b24",
+            "i": 961,
+            "j": 1055
+          },
+          {
+            "abs_dy": 0.8,
+            "distance": 1.7088024616241455,
+            "dy": 0.8,
+            "hash": "eaa311389795868ecbc873a1198da5cdfbeec2b246b5f0e30132280e0c2a356c",
+            "i": 1046,
+            "j": 1409
+          },
+          {
+            "abs_dy": 0.34,
+            "distance": 1.758095622062683,
+            "dy": 0.34,
+            "hash": "1813d35d6dd5ae5ef1e90fb8c5b6d67e3d8b4019054261317c0563f23953a85d",
+            "i": 1269,
+            "j": 1808
+          },
+          {
+            "abs_dy": 0.19,
+            "distance": 1.8973692655563354,
+            "dy": 0.19,
+            "hash": "cb8e26ebf4e97733213156ccf966e2f4a34242a5685807132dce80fb1393af93",
+            "i": 1190,
+            "j": 1754
+          },
+          {
+            "abs_dy": 0.78,
+            "distance": 1.9420192241668701,
+            "dy": 0.78,
+            "hash": "4bec3c2d2f5f7a80e5de21dcf5f2fed9abb8e8b0a086ee4a91531fbf0d621f3f",
+            "i": 1016,
+            "j": 1645
+          },
+          {
+            "abs_dy": 1.44,
+            "distance": 2.1303679943084717,
+            "dy": -1.44,
+            "hash": "859b185b21a139f6705e396e9588b4a1e82d59b9e01aaa57a6fa80006ed6b5e8",
+            "i": 1395,
+            "j": 1673
+          },
+          {
+            "abs_dy": 1.19,
+            "distance": 2.186917543411255,
+            "dy": -1.19,
+            "hash": "f63d866451daa2e88e0259b4ff37738560a092bc8a7c8f79d0c8f2844168e31b",
+            "i": 1298,
+            "j": 1742
+          },
+          {
+            "abs_dy": 0.8300000000000001,
+            "distance": 2.2730281352996826,
+            "dy": -0.8300000000000001,
+            "hash": "9585f9f33ce2e41117ead7b8024035e224a8fc0326866b796817bc9cd70489e1",
+            "i": 1470,
+            "j": 1608
+          },
+          {
+            "abs_dy": 0.5499999999999999,
+            "distance": 2.351470947265625,
+            "dy": 0.5499999999999999,
+            "hash": "3b7996c3d1205e7715f87f2068851f89f85d95d62b8d4f08d17e67d068b3d5d9",
+            "i": 1326,
+            "j": 1475
+          },
+          {
+            "abs_dy": 2.49,
+            "distance": 2.403701066970825,
+            "dy": 2.49,
+            "hash": "3964ef92b8ac149ccf84bda56bc01840c8b5852ec2278817c592e3f5b49deddc",
+            "i": 1093,
+            "j": 1692
+          },
+          {
+            "abs_dy": 0.0,
+            "distance": 2.426705837249756,
+            "dy": 0.0,
+            "hash": "14acb587ae15b0ebb5d24879eb3dbb62e42e1f3cf7d37a636512785c3216fbce",
+            "i": 1136,
+            "j": 1593
+          },
+          {
+            "abs_dy": 1.9100000000000001,
+            "distance": 2.489978551864624,
+            "dy": -1.9100000000000001,
+            "hash": "2c60b2a340e83cb764f83c92ad7737eb6874a38c584d3c4164d8b5f5447f9d31",
+            "i": 1332,
+            "j": 1612
+          },
+          {
+            "abs_dy": 0.5899999999999999,
+            "distance": 2.645749807357788,
+            "dy": -0.5899999999999999,
+            "hash": "cca2e9d7c34bb1a166e7d7943d3952e1468666f03ccfc577070f34cacdbae030",
+            "i": 1030,
+            "j": 1377
+          },
+          {
+            "abs_dy": 2.03,
+            "distance": 2.805525302886963,
+            "dy": 2.03,
+            "hash": "f18024e355ebf27fb52b830124a27f8257c79f225aae4e18d4b23f40fcf8eeb6",
+            "i": 1661,
+            "j": 1706
+          },
+          {
+            "abs_dy": 1.15,
+            "distance": 2.828427791595459,
+            "dy": 1.15,
+            "hash": "0fa45b92f963d3c32d5caecc635413c943f0e79a427f6b94b53d79685f18149e",
+            "i": 1530,
+            "j": 1804
+          },
+          {
+            "abs_dy": 1.04,
+            "distance": 2.856203317642212,
+            "dy": -1.04,
+            "hash": "4b6058dac445cded9beddd9b37b0c2cfc14d77fba34853323a85a52cbf337f17",
+            "i": 1068,
+            "j": 1098
+          },
+          {
+            "abs_dy": 2.4499999999999997,
+            "distance": 2.915475845336914,
+            "dy": -2.4499999999999997,
+            "hash": "2a6c25cb299143e9f12c6f4ecf695bcd33fd5b142d2f2b2ddfda9ad94c09b49c",
+            "i": 1090,
+            "j": 1173
+          },
+          {
+            "abs_dy": 0.2400000000000002,
+            "distance": 2.9935824871063232,
+            "dy": 0.2400000000000002,
+            "hash": "b3a071cb0c4d4672c365c5dc3629927160b5a2ee6cea599e2ead578aa618423b",
+            "i": 1213,
+            "j": 1329
+          },
+          {
+            "abs_dy": 1.1300000000000001,
+            "distance": 2.9999992847442627,
+            "dy": 1.1300000000000001,
+            "hash": "ab7121c6338c424ac6068a27b4b9b512f49877d60ad39c94afc66a027e73fe73",
+            "i": 1522,
+            "j": 1732
+          },
+          {
+            "abs_dy": 2.8,
+            "distance": 3.0288467407226562,
+            "dy": -2.8,
+            "hash": "b23da02e69371023cfcad1b53349e0d660087c604ac83ba7238f3391cbac8bf9",
+            "i": 1220,
+            "j": 1585
+          },
+          {
+            "abs_dy": 1.94,
+            "distance": 3.055050849914551,
+            "dy": 1.94,
+            "hash": "7e5c17716f7fd810664f01b545d83c739b7c1bf910f8fe55ee76df21c348b121",
+            "i": 1591,
+            "j": 1784
+          },
+          {
+            "abs_dy": 0.2400000000000002,
+            "distance": 3.0625648498535156,
+            "dy": 0.2400000000000002,
+            "hash": "1fc2f8f6db52f9a18928d9c6f0e3bdb60fe6b4ff1d3244b4de5d42a45b11aa35",
+            "i": 1051,
+            "j": 1760
+          },
+          {
+            "abs_dy": 0.16999999999999993,
+            "distance": 3.0659422874450684,
+            "dy": -0.16999999999999993,
+            "hash": "b9d314e35b5d40a59e91c2561699fa4a8b698b1af0f5868ce2ed6ac783151685",
+            "i": 1549,
+            "j": 1691
+          },
+          {
+            "abs_dy": 1.6900000000000004,
+            "distance": 3.0850040912628174,
+            "dy": 1.6900000000000004,
+            "hash": "f53cbb7ab7407f09d31208879f35f0d0819c46efcc048b99c9fe2515be447ce1",
+            "i": 1508,
+            "j": 1736
+          },
+          {
+            "abs_dy": 0.45999999999999996,
+            "distance": 3.096919059753418,
+            "dy": -0.45999999999999996,
+            "hash": "b4edab9424aa13be06003f7f8cd25ff6f7c8df22693d4a9598befe67b1099d0e",
+            "i": 1122,
+            "j": 1464
+          },
+          {
+            "abs_dy": 1.32,
+            "distance": 3.1077170372009277,
+            "dy": 1.32,
+            "hash": "d616875b934c91325371560518d00d4393c081e68225e809040dc05ba0d05134",
+            "i": 998,
+            "j": 1781
+          },
+          {
+            "abs_dy": 2.3,
+            "distance": 3.1091222763061523,
+            "dy": -2.3,
+            "hash": "e5dcf9158e9bbd4d340a073278e0b92470d839c0c43562ef548a32c88e97dbc3",
+            "i": 1554,
+            "j": 1695
+          },
+          {
+            "abs_dy": 1.7300000000000004,
+            "distance": 3.111269950866699,
+            "dy": -1.7300000000000004,
+            "hash": "ad70a24703c8f4135efe071f2ed63d97ded4b4dc9b06070972a2a1fc56555991",
+            "i": 1040,
+            "j": 1140
+          },
+          {
+            "abs_dy": 0.5299999999999998,
+            "distance": 3.182612180709839,
+            "dy": -0.5299999999999998,
+            "hash": "e421763e366e88b5d307aa0b4d6651f3b9363163465363584b963b095332598a",
+            "i": 1270,
+            "j": 1820
+          },
+          {
+            "abs_dy": 0.16999999999999993,
+            "distance": 3.2300684452056885,
+            "dy": 0.16999999999999993,
+            "hash": "310ad9d648cb7e1925ae2463b53091835963285e28025ff2435d1ddf706cb7d6",
+            "i": 1031,
+            "j": 1625
+          },
+          {
+            "abs_dy": 3.6300000000000003,
+            "distance": 3.2489328384399414,
+            "dy": -3.6300000000000003,
+            "hash": "c3728d69f2df793f6bbb3b67d524777c34708de576e740e43b3164a6aa7d976b",
+            "i": 1002,
+            "j": 1786
+          },
+          {
+            "abs_dy": 1.2199999999999998,
+            "distance": 3.2532026767730713,
+            "dy": -1.2199999999999998,
+            "hash": "2b799cf01955643ba096d9e4b7a93abd18c949bc50dcfc434258ee7fd06991e7",
+            "i": 980,
+            "j": 1355
+          },
+          {
+            "abs_dy": 4.47,
+            "distance": 3.2623398303985596,
+            "dy": 4.47,
+            "hash": "aacc6472e9f0039248ebd734ff7141632278951a5011ff9cca01f35f9e448cf8",
+            "i": 1094,
+            "j": 1529
+          },
+          {
+            "abs_dy": 0.19999999999999973,
+            "distance": 3.2659847736358643,
+            "dy": 0.19999999999999973,
+            "hash": "3e3fa6f90f1ad5dd08a365540f8433907a03bf4cab65ed65ee37671b1cc68c41",
+            "i": 983,
+            "j": 1391
+          },
+          {
+            "abs_dy": 1.3899999999999997,
+            "distance": 3.2659859657287598,
+            "dy": 1.3899999999999997,
+            "hash": "8c132d2ddf7929b55232c77100e93276fbb66187e745e4e9912367eab1fa9bcb",
+            "i": 1622,
+            "j": 1660
+          },
+          {
+            "abs_dy": 1.19,
+            "distance": 3.267488718032837,
+            "dy": 1.19,
+            "hash": "e7ebdf3e5a77cce12691e2303eaa73a68cd46cc737ffe43e2d843a3885c0510b",
+            "i": 1084,
+            "j": 1413
+          },
+          {
+            "abs_dy": 0.10000000000000009,
+            "distance": 3.2704200744628906,
+            "dy": -0.10000000000000009,
+            "hash": "2c98ebbe54f6ac305b2f7fc7f7ffe65de367cf099ff6ebd732a4a83ae3ac9a9b",
+            "i": 953,
+            "j": 1294
+          },
+          {
+            "abs_dy": 0.37,
+            "distance": 3.278719186782837,
+            "dy": -0.37,
+            "hash": "462f8385deea1d3cc564115b32a616a544abe4d113937d8234d03a2720d6927c",
+            "i": 977,
+            "j": 1779
+          },
+          {
+            "abs_dy": 0.3900000000000001,
+            "distance": 3.2847352027893066,
+            "dy": 0.3900000000000001,
+            "hash": "d381951e1fafdabd4a6a87c7dc0dacb090da53b0dfcd7fd46cc4c26ca050b89d",
+            "i": 987,
+            "j": 1183
+          },
+          {
+            "abs_dy": 0.21999999999999975,
+            "distance": 3.2977242469787598,
+            "dy": 0.21999999999999975,
+            "hash": "ea33f7f25b04d8c7ae339859ba5ff93d60d62739151e7271cebcc8ae4b9b9715",
+            "i": 1210,
+            "j": 1708
+          },
+          {
+            "abs_dy": 1.3199999999999998,
+            "distance": 3.316624879837036,
+            "dy": 1.3199999999999998,
+            "hash": "efe2458ed7ec35ca9840fa1fdaea3d2c7efc5584856a9c60303eaa005f3e2e27",
+            "i": 1179,
+            "j": 1491
+          }
+        ],
+        "small_dy_le_0.25": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 3.6080789754761886,
+              "corr_delta": 0.195450665981535,
+              "direction_accuracy": 0.5208333333333334,
+              "mae_delta": 0.5726924715439479,
+              "rmse_delta": 0.7169242510867804
+            },
+            "GINE": {
+              "amplitude_ratio": 3.8878244271693587,
+              "corr_delta": 0.2305711929068684,
+              "direction_accuracy": 0.5416666666666666,
+              "mae_delta": 0.6024446481466293,
+              "rmse_delta": 0.7513603566846198
+            },
+            "MLP": {
+              "amplitude_ratio": 4.217386292907999,
+              "corr_delta": 0.3269094764780138,
+              "direction_accuracy": 0.5625,
+              "mae_delta": 0.6607675579190254,
+              "rmse_delta": 0.7999236291368617
+            },
+            "XGB": {
+              "amplitude_ratio": 2.3367476966576097,
+              "corr_delta": 0.1615159179744538,
+              "direction_accuracy": 0.4791666666666667,
+              "mae_delta": 0.3830352189143498,
+              "rmse_delta": 0.49006206643837324
+            }
+          },
+          "mean_abs_dy": 0.1579166666666666,
+          "n_pairs": 24
+        },
+        "support_flag": "OK"
+      },
+      "mmp": {
+        "abs_dy_summary": null,
+        "delta": {
+          "ADD": {
+            "amplitude_ratio": 0.7137129454242858,
+            "corr_delta": 0.6963193829360502,
+            "direction_accuracy": 0.7,
+            "mae_delta": 0.759405277967453,
+            "rmse_delta": 0.8743928217859064
+          },
+          "GINE": {
+            "amplitude_ratio": 0.7326375388499325,
+            "corr_delta": 0.8263339624670932,
+            "direction_accuracy": 0.8,
+            "mae_delta": 0.5338349862098694,
+            "rmse_delta": 0.6536734403105214
+          },
+          "MLP": {
+            "amplitude_ratio": 0.777676526605458,
+            "corr_delta": 0.7989898704045812,
+            "direction_accuracy": 0.8,
+            "mae_delta": 0.48710179448127755,
+            "rmse_delta": 0.688430044117445
+          },
+          "XGB": {
+            "amplitude_ratio": 0.4611915887276831,
+            "corr_delta": 0.7902938663464301,
+            "direction_accuracy": 0.8,
+            "mae_delta": 0.6377921147346497,
+            "rmse_delta": 0.7639034630506797
+          }
+        },
+        "distance": null,
+        "large_dy_gt_2": {
+          "delta": {
+            "ADD": {
+              "amplitude_ratio": 0.5891438670780348,
+              "corr_delta": null,
+              "direction_accuracy": 1.0,
+              "mae_delta": 0.9449691057205198,
+              "rmse_delta": 0.9449691057205198
+            },
+            "GINE": {
+              "amplitude_ratio": 0.905240359513656,
+              "corr_delta": null,
+              "direction_accuracy": 1.0,
+              "mae_delta": 0.21794717311859113,
+              "rmse_delta": 0.21794717311859113
+            },
+            "MLP": {
+              "amplitude_ratio": 1.0145274711691816,
+              "corr_delta": null,
+              "direction_accuracy": 1.0,
+              "mae_delta": 0.03341318368911761,
+              "rmse_delta": 0.03341318368911761
+            },
+            "XGB": {
+              "amplitude_ratio": 0.5824463782103165,
+              "corr_delta": null,
+              "direction_accuracy": 1.0,
+              "mae_delta": 0.9603733301162718,
+              "rmse_delta": 0.9603733301162718
+            }
+          },
+          "mean_abs_dy": 2.3,
+          "n_pairs": 1
+        },
+        "mean_abs_dy": 0.9540000000000001,
+        "n_molecules": 20,
+        "n_pairs": 10,
+        "pairs": [
+          {
+            "a_frag": "[1*]C1CC1",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]Cc1ccccc1",
+            "b_frag_heavy": 7,
+            "core_heavy": 19,
+            "dy": -1.93,
+            "i": 1011,
+            "j": 1545
+          },
+          {
+            "a_frag": "[1*]C1CCC1",
+            "a_frag_heavy": 4,
+            "b_frag": "[1*]C1CCSCC1",
+            "b_frag_heavy": 6,
+            "core_heavy": 26,
+            "dy": 0.28,
+            "i": 1312,
+            "j": 1861
+          },
+          {
+            "a_frag": "[1*]NCc1cccnc1",
+            "a_frag_heavy": 8,
+            "b_frag": "[1*]OCc1ccccn1",
+            "b_frag_heavy": 8,
+            "core_heavy": 30,
+            "dy": 0.9299999999999999,
+            "i": 1400,
+            "j": 1374
+          },
+          {
+            "a_frag": "[1*]SC1CCCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C(=O)N1C[C@H](O)CO1",
+            "b_frag_heavy": 8,
+            "core_heavy": 27,
+            "dy": 1.06,
+            "i": 1405,
+            "j": 1334
+          },
+          {
+            "a_frag": "[1*]n1cc(C#N)nn1",
+            "a_frag_heavy": 7,
+            "b_frag": "[1*]n1ccc(C#N)c1",
+            "b_frag_heavy": 7,
+            "core_heavy": 18,
+            "dy": -0.8,
+            "i": 1409,
+            "j": 1046
+          },
+          {
+            "a_frag": "[1*]C1CCNCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 27,
+            "dy": -2.3,
+            "i": 1554,
+            "j": 1695
+          },
+          {
+            "a_frag": "[1*]c1ccccn1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]c1cccnc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 28,
+            "dy": -0.3700000000000001,
+            "i": 1674,
+            "j": 967
+          },
+          {
+            "a_frag": "[1*]c1ccco1",
+            "a_frag_heavy": 5,
+            "b_frag": "[1*]c1ccccc1",
+            "b_frag_heavy": 6,
+            "core_heavy": 21,
+            "dy": -0.31000000000000005,
+            "i": 1743,
+            "j": 1564
+          },
+          {
+            "a_frag": "[1*]C1CC1",
+            "a_frag_heavy": 3,
+            "b_frag": "[1*]c1ccccn1",
+            "b_frag_heavy": 6,
+            "core_heavy": 19,
+            "dy": -0.30000000000000027,
+            "i": 1791,
+            "j": 1204
+          },
+          {
+            "a_frag": "[1*]C1CCOCC1",
+            "a_frag_heavy": 6,
+            "b_frag": "[1*]C(CCO)CCO",
+            "b_frag_heavy": 7,
+            "core_heavy": 22,
+            "dy": 1.2599999999999998,
+            "i": 1869,
+            "j": 1211
+          }
+        ],
+        "small_dy_le_0.25": {
+          "n_pairs": 0
+        },
+        "support_flag": "LOCAL_RESOLUTION_SUPPORT_LIMITED"
+      },
+      "n_rows": 420,
+      "scope": "MAIN"
+    }
+  }
+}
