@@ -388,6 +388,7 @@ def main() -> None:
             "cover_n_motif_types": m_cov["n_motif_types"],
             "all_n_motif_types": m_all["n_motif_types"],
             "cover_node_cov": m_cov["frac_nodes_non_singleton"],
+            "all_node_cov": m_all["frac_nodes_non_singleton"],
             "cover_edge_cov": m_cov["frac_edges_covered"],
             "all_edge_cov": m_all["frac_edges_covered"],
             "all_edge_mult_mean": m_all["edge_multiplicity_mean"],
@@ -423,6 +424,7 @@ def main() -> None:
         mult_key = "cover_edge_mult_mean" if code == "cover" else "all_edge_mult_mean"
         gt1_key = "cover_edge_mult_gt1_frac" if code == "cover" else "all_edge_mult_gt1_frac"
         type_key = "cover_n_motif_types" if code == "cover" else "all_n_motif_types"
+        node_key = "cover_node_cov" if code == "cover" else "all_node_cov"
         cost_arr = R["cover_bytes"] if code == "cover" else R["all_bytes"]
         atom_arr = R["atom_bytes"]
         out = {
@@ -440,8 +442,7 @@ def main() -> None:
             "res_e_frac_mean": float((R[rese_key][mask] / np.maximum(R["n_bonds"][mask], 1)).mean()),
             "res_e_total": int(R[rese_key][mask].sum()),
             "slot_mappings_mean": float(R[slot_key][mask].mean()),
-            "node_cov_mean": float(R["cover_node_cov"][mask].mean(),
-            ),
+            "node_cov_mean": float(R[node_key][mask].mean()),
             "edge_cov_mean": float(R[edge_key][mask].mean()),
             "edge_mult_mean": float(R[mult_key][mask].mean()),
             "edge_mult_gt1_frac": float(R[gt1_key][mask].mean()),
@@ -462,10 +463,6 @@ def main() -> None:
                           "bytes_total": int(R["atom_bytes"][mask].sum())},
             "CODE-ALL": summary(mask, "all"), "CODE-COVER": summary(mask, "cover")}
     # non-singleton node coverage of CODE-ALL (the dictionary's real recall on the graph)
-    all_node_cov = R["cover_node_cov"]  # cover-specific; ALL version:
-    # recompute from cases for CODE-ALL
-    all_nodes = np.array([c["m_all"]["frac_nodes_non_singleton"] for c in cases_pool])
-    costs["ALL4200"]["CODE-ALL"]["node_cov_mean"] = float(all_nodes.mean())
     costs["ALL4200"]["dictionary"] = {
         "n_types_total": n_full,
         "n_types_used_code_all": len(used_all), "n_types_used_code_cover": len(used_cover),
