@@ -1,0 +1,622 @@
+{
+  "asset_hashes": {
+    "BEF_keys": "082e22df0c9c85033bb1f68f4639bd5a63e20ced68258bcc72091270faa374b2",
+    "internal_splits": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+    "lipo_design_check": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707",
+    "lipo_design_main": "e36787eca2c0ade49ca90c50b96e892a6250f9983cd0a33b5da9e2def048b95e"
+  },
+  "environment": {
+    "git_commit": "187ff589ad191de686726432e9884ffc43c4fba5",
+    "git_dirty": true,
+    "numpy": "2.1.3",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "round_id": "structural-knowledge-composition-v0",
+    "seed": 0,
+    "time": "2026-11-29T13:29:02+0800"
+  },
+  "gates": [
+    {
+      "detail": {
+        "n": 4200,
+        "source": "lipo_design_cf_fitvocab_v1.npz y vs U.Lipo().y"
+      },
+      "gate": "labels_match_ogb",
+      "ok": true
+    },
+    {
+      "detail": {
+        "test": 420,
+        "train": 3360,
+        "valid": 420
+      },
+      "gate": "official_split_sizes",
+      "ok": true
+    },
+    {
+      "detail": {
+        "D_check": 701,
+        "D_fit": 2659,
+        "union": 3360
+      },
+      "gate": "internal_partition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "n_atoms_max": 115,
+        "n_atoms_min": 7
+      },
+      "gate": "atom_bond_counts_positive",
+      "ok": true
+    },
+    {
+      "detail": {
+        "C_max_dev": 7.105427357601002e-15,
+        "F_max_dev": 3.552713678800501e-15,
+        "rule": "round(value*sqrt(n_atoms))"
+      },
+      "gate": "integer_counts_recoverable",
+      "ok": true
+    },
+    {
+      "detail": {
+        "C_max_residual_dev": 7.105427357601002e-15,
+        "F_max_residual_dev": 3.552713678800501e-15,
+        "identical_nonzero_pattern": true,
+        "max_abs_roundtrip_error_after_sort": 1.7763568394002505e-15,
+        "note": "The frozen designs are not index-sorted inside rows; both sides are sorted before the round-trip comparison."
+      },
+      "gate": "count_roundtrip_exact",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ADD-NORM": {
+          "abs_diff": 1.837037389573748e-05,
+          "dcheck_rmse": 0.8069,
+          "max": 5.213128089904785,
+          "mean": 2.171944969945457,
+          "min": -3.9420394897460938,
+          "reference": 0.8069
+        },
+        "MLP-NORM": {
+          "abs_diff": 2.451654061841335e-05,
+          "dcheck_rmse": 0.7427,
+          "max": 5.052480220794678,
+          "mean": 2.2016278381413956,
+          "min": -2.1352832317352295,
+          "reference": 0.7427
+        },
+        "SIZE-ONLY": {
+          "abs_diff": 3.3843743680872507e-06,
+          "dcheck_rmse": 1.1841,
+          "max": 4.120168209075928,
+          "mean": 2.170421054420017,
+          "min": 0.8954075574874878,
+          "reference": 1.1841
+        },
+        "XGB-NORM": {
+          "abs_diff": 4.314399588101203e-05,
+          "dcheck_rmse": 0.8313,
+          "max": 4.389742851257324,
+          "mean": 2.1744975456118674,
+          "min": -1.234809160232544,
+          "reference": 0.8313
+        }
+      },
+      "gate": "frozen_check_predictions_original_units",
+      "ok": true
+    },
+    {
+      "detail": {
+        "pred_means": {
+          "ADD-NORM": 2.1719,
+          "ADD-RAW": 2.1872,
+          "MLP-NORM": 2.2016,
+          "MLP-RAW": 2.2138,
+          "SIZE-ONLY": 2.1704,
+          "XGB-NORM": 2.1745
+        },
+        "y_mean": 2.1863357142857143
+      },
+      "gate": "prediction_units_not_standardised",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ADD-NORM/test": {
+          "reference": 0.7611,
+          "rmse": 0.7611
+        },
+        "ADD-NORM/valid": {
+          "reference": 0.847,
+          "rmse": 0.847
+        },
+        "MLP-NORM/test": {
+          "reference": 0.6702,
+          "rmse": 0.6702
+        },
+        "MLP-NORM/valid": {
+          "reference": 0.7156,
+          "rmse": 0.7156
+        }
+      },
+      "gate": "frozen_main_predictions_reproduce",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B": {
+          "check_block_index": 208,
+          "check_column": 208,
+          "granularity": "COARSE",
+          "key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+          "main_column": 209,
+          "n_nodes": 3
+        },
+        "E": {
+          "check_block_index": 95,
+          "check_column": 95,
+          "granularity": "COARSE",
+          "key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+          "main_column": 100,
+          "n_nodes": 4
+        },
+        "F": {
+          "check_block_index": 204,
+          "check_column": 615,
+          "granularity": "FULL",
+          "key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+          "main_column": 646,
+          "n_nodes": 2
+        },
+        "note": "CHECK column numbering is the structure-block index; the MAIN vocabulary has different numbers and is resolved by key only."
+      },
+      "gate": "BEF_keys_resolve_in_both_vocabularies",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B": 208,
+        "E": 95,
+        "F": 615
+      },
+      "gate": "BEF_check_columns_match_brief",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B": {
+          "atoms": [
+            {
+              "aromatic": false,
+              "atomic_num": 6,
+              "element": "C",
+              "formal_charge": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 8,
+              "element": "O",
+              "formal_charge": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 8,
+              "element": "O",
+              "formal_charge": 0
+            }
+          ],
+          "bonds": [
+            {
+              "bond_type": "SINGLE",
+              "i": 0,
+              "j": 1
+            },
+            {
+              "bond_type": "DOUBLE",
+              "i": 0,
+              "j": 2
+            }
+          ],
+          "encoded_columns": {
+            "atom": [
+              0,
+              3,
+              7
+            ],
+            "bond": [
+              0
+            ]
+          }
+        },
+        "E": {
+          "atoms": [
+            {
+              "aromatic": false,
+              "atomic_num": 6,
+              "element": "C",
+              "formal_charge": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 6,
+              "element": "C",
+              "formal_charge": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 8,
+              "element": "O",
+              "formal_charge": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 8,
+              "element": "O",
+              "formal_charge": 0
+            }
+          ],
+          "bonds": [
+            {
+              "bond_type": "SINGLE",
+              "i": 0,
+              "j": 1
+            },
+            {
+              "bond_type": "SINGLE",
+              "i": 1,
+              "j": 2
+            },
+            {
+              "bond_type": "DOUBLE",
+              "i": 1,
+              "j": 3
+            }
+          ],
+          "encoded_columns": {
+            "atom": [
+              0,
+              3,
+              7
+            ],
+            "bond": [
+              0
+            ]
+          }
+        },
+        "F": {
+          "atoms": [
+            {
+              "aromatic": false,
+              "atomic_num": 6,
+              "chirality": "CHI_UNSPECIFIED",
+              "degree": 3,
+              "element": "C",
+              "formal_charge": 0,
+              "hybridization": "SP2",
+              "in_ring": false,
+              "num_h": 0,
+              "num_radical_e": 0
+            },
+            {
+              "aromatic": false,
+              "atomic_num": 8,
+              "chirality": "CHI_UNSPECIFIED",
+              "degree": 2,
+              "element": "O",
+              "formal_charge": 0,
+              "hybridization": "SP2",
+              "in_ring": false,
+              "num_h": 1,
+              "num_radical_e": 0
+            }
+          ],
+          "bonds": [
+            {
+              "bond_type": "SINGLE",
+              "conjugated": true,
+              "i": 0,
+              "j": 1,
+              "stereo": "STEREONONE"
+            }
+          ],
+          "encoded_columns": {
+            "atom": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "bond": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "gate": "BEF_attribute_decode_consistent",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B_edges": {
+          "0-1": [
+            0
+          ],
+          "0-2": [
+            1
+          ]
+        },
+        "B_node_count": 3,
+        "E_edges": {
+          "0-1": [
+            0
+          ],
+          "1-2": [
+            0
+          ],
+          "1-3": [
+            1
+          ]
+        },
+        "E_node_count": 4,
+        "attributed_isomorphism_embeddings": [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "gate": "B_is_induced_subgraph_of_E",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B_atom_attrs_coarse": [
+          [
+            5,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ]
+        ],
+        "F_atom_attrs_full": [
+          [
+            5,
+            0,
+            3,
+            5,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            2,
+            5,
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "column": 205,
+        "family": 0,
+        "family_name": "size-2",
+        "projection_key": "(((5, 5, 0), (7, 5, 0)), ((0, 1, (0,)),))"
+      },
+      "gate": "F_coarse_projection_is_2node_CO_single_bond",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B_single_edge_bond_type": [
+          0
+        ],
+        "F_projected_bond": [
+          0
+        ],
+        "interpretation": "F is a FULL refinement of the same physical C-O single edge type that B contains; whether it lies inside a specific B instance is measured per instance in Phase 1, not assumed."
+      },
+      "gate": "F_coarse_bond_matches_B_single_edge",
+      "ok": true
+    },
+    {
+      "detail": {
+        "B": {
+          "document_frequency_design": 695,
+          "document_frequency_enum": 695,
+          "max_abs_count_difference": 0
+        },
+        "E": {
+          "document_frequency_design": 380,
+          "document_frequency_enum": 380,
+          "max_abs_count_difference": 0
+        },
+        "F": {
+          "document_frequency_design": 465,
+          "document_frequency_enum": 465,
+          "max_abs_count_difference": 0
+        }
+      },
+      "gate": "instance_enumeration_matches_frozen_counts",
+      "ok": true
+    },
+    {
+      "detail": {
+        "test_train": 3,
+        "test_valid": 0,
+        "train_valid": 9
+      },
+      "gate": "scaffold_overlap_reported",
+      "ok": true
+    }
+  ],
+  "n_gates": 17,
+  "n_passed": 17,
+  "round_id": "structural-knowledge-composition-v0",
+  "structures": {
+    "B": {
+      "check_column": 208,
+      "column": 208,
+      "granularity": "COARSE",
+      "key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))",
+      "n_nodes": 3,
+      "parsed": {
+        "edges": [
+          [
+            0,
+            1,
+            [
+              0
+            ]
+          ],
+          [
+            0,
+            2,
+            [
+              1
+            ]
+          ]
+        ],
+        "nodes": [
+          [
+            5,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ]
+        ]
+      }
+    },
+    "E": {
+      "check_column": 95,
+      "column": 95,
+      "granularity": "COARSE",
+      "key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))",
+      "n_nodes": 4,
+      "parsed": {
+        "edges": [
+          [
+            0,
+            1,
+            [
+              0
+            ]
+          ],
+          [
+            1,
+            2,
+            [
+              0
+            ]
+          ],
+          [
+            1,
+            3,
+            [
+              1
+            ]
+          ]
+        ],
+        "nodes": [
+          [
+            5,
+            5,
+            0
+          ],
+          [
+            5,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ]
+        ]
+      }
+    },
+    "F": {
+      "check_column": 615,
+      "column": 615,
+      "granularity": "FULL",
+      "key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))",
+      "n_nodes": 2,
+      "parsed": {
+        "edges": [
+          [
+            0,
+            1,
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "nodes": [
+          [
+            5,
+            0,
+            3,
+            5,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            2,
+            5,
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}

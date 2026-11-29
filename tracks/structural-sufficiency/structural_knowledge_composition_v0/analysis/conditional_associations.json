@@ -1,0 +1,3092 @@
+{
+  "f_increment": {
+    "D_check": {
+      "mean_dlogD": -1.0437832607643927,
+      "status": "DESCRIPTIVE_ONLY",
+      "with_F_n": 53,
+      "without_F_n": 39
+    },
+    "D_fit": {
+      "mean_dlogD": -1.412904020895413,
+      "status": "DESCRIPTIVE_ONLY",
+      "with_F_n": 221,
+      "without_F_n": 123
+    }
+  },
+  "instance_informativeness": {
+    "examples_varying": [],
+    "fine_B_count_equals_n_F_per_molecule": true,
+    "max_H_variants_per_cell": 1,
+    "n_BE_incidence_equals_n_E": true,
+    "n_BE_incidence_is_a_function_of_n_E": true,
+    "n_B_extended_is_a_function_of_n_E": true,
+    "n_cells_with_varying_H": 0,
+    "n_distinct_(n_B,n_E,n_F)_cells": 17,
+    "n_molecules_in_varying_cells": 0,
+    "n_molecules_with_B": 695,
+    "reading": "The B->E containment is one-to-one in position: every E instance holds exactly one B sub-instance and no B instance is contained in two E instances in this dataset. Consequently n_B_extended and n_BE_incidence are *exactly* n_E, so the organisation of the B/E pair adds no information beyond the marginal E count. The F-in-B split is a different question and is measured separately."
+  },
+  "interpretation_guard": "Conditional empirical association only, not a causal effect. D_check is INTERNAL_CHECK; the official Test split is unused.",
+  "main_comparison": "n_B == 1; extended (n_E>=1) vs unextended (n_E==0)",
+  "round_id": "structural-knowledge-composition-v0",
+  "state_definitions": {
+    "H00": "not extended, no F inside",
+    "H01": "not extended, F inside",
+    "H10": "extended, no F inside",
+    "H11": "extended, F inside"
+  },
+  "tests": {
+    "f_matched_D_check": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.5282272727272728,
+          0.7794739583333332
+        ],
+        "mean": 0.09882352941176471,
+        "n": 17,
+        "n_clusters": 14
+      },
+      "f_state_constraint": "F inside B",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.5282272727272728,
+        0.7794739583333332
+      ],
+      "mean_dlogD_extended_minus_unextended": 0.09882352941176471,
+      "median_dlogD": 0.04999999999999982,
+      "n_control_support": 18,
+      "n_independent_scaffold_pairs": 14,
+      "n_matched_pairs": 17,
+      "n_treat_support": 53,
+      "pair_bootstrap_ci95": [
+        -0.5095294117647059,
+        0.7053235294117648
+      ],
+      "pairs": [
+        {
+          "control": 818,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.8799999999999999,
+          "treat": 2605
+        },
+        {
+          "control": 1056,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -1.09,
+          "treat": 936
+        },
+        {
+          "control": 2996,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.58,
+          "treat": 2970
+        },
+        {
+          "control": 373,
+          "d_atoms": -2,
+          "d_bonds": -1,
+          "dy": -0.1499999999999999,
+          "treat": 3194
+        },
+        {
+          "control": 2830,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": 2.3600000000000003,
+          "treat": 3031
+        },
+        {
+          "control": 2666,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.6799999999999999,
+          "treat": 4162
+        },
+        {
+          "control": 644,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.55,
+          "treat": 281
+        },
+        {
+          "control": 79,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.37,
+          "treat": 3199
+        },
+        {
+          "control": 3121,
+          "d_atoms": 1,
+          "d_bonds": 2,
+          "dy": 1.64,
+          "treat": 2395
+        },
+        {
+          "control": 2160,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.68,
+          "treat": 4115
+        },
+        {
+          "control": 2296,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.04999999999999982,
+          "treat": 3759
+        },
+        {
+          "control": 4142,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.62,
+          "treat": 3352
+        },
+        {
+          "control": 3370,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.5900000000000001,
+          "treat": 2935
+        },
+        {
+          "control": 2002,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -0.95,
+          "treat": 660
+        },
+        {
+          "control": 3637,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -1.99,
+          "treat": 2687
+        },
+        {
+          "control": 2172,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 1.06,
+          "treat": 4178
+        },
+        {
+          "control": 2533,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.02,
+          "treat": 1242
+        }
+      ],
+      "population": "D_check",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": -0.11764705882352941,
+        "mean_dbonds": -0.35294117647058826
+      },
+      "status": "CONDITIONAL_SUPPORT_INSUFFICIENT",
+      "unmatched_difference_for_reference": null,
+      "verdict": "UNDERPOWERED"
+    },
+    "f_matched_D_fit": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.4971716557017544,
+          0.3596543697848046
+        ],
+        "mean": -0.0813829787234042,
+        "n": 94,
+        "n_clusters": 86
+      },
+      "f_state_constraint": "F inside B",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.4971716557017544,
+        0.3596543697848046
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.0813829787234042,
+      "median_dlogD": -0.29999999999999993,
+      "n_control_support": 102,
+      "n_independent_scaffold_pairs": 86,
+      "n_matched_pairs": 94,
+      "n_treat_support": 221,
+      "pair_bootstrap_ci95": [
+        -0.4556728723404256,
+        0.2876835106382979
+      ],
+      "pairs": [
+        {
+          "control": 3046,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.17,
+          "treat": 3631
+        },
+        {
+          "control": 3619,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.020000000000000018,
+          "treat": 1406
+        },
+        {
+          "control": 1076,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.22999999999999998,
+          "treat": 3221
+        },
+        {
+          "control": 1874,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.74,
+          "treat": 1451
+        },
+        {
+          "control": 2046,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -3.12,
+          "treat": 3146
+        },
+        {
+          "control": 53,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 3.59,
+          "treat": 3578
+        },
+        {
+          "control": 3852,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": 0.2500000000000001,
+          "treat": 726
+        },
+        {
+          "control": 2374,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.0200000000000002,
+          "treat": 3725
+        },
+        {
+          "control": 1088,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.32999999999999996,
+          "treat": 87
+        },
+        {
+          "control": 1249,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.01,
+          "treat": 274
+        },
+        {
+          "control": 1222,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.5499999999999999,
+          "treat": 260
+        },
+        {
+          "control": 707,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.46,
+          "treat": 4021
+        },
+        {
+          "control": 869,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.78,
+          "treat": 1713
+        },
+        {
+          "control": 3992,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 1.62,
+          "treat": 2315
+        },
+        {
+          "control": 1908,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.78,
+          "treat": 3287
+        },
+        {
+          "control": 3924,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.48,
+          "treat": 3538
+        },
+        {
+          "control": 1201,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.4900000000000002,
+          "treat": 3647
+        },
+        {
+          "control": 329,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.41,
+          "treat": 3492
+        },
+        {
+          "control": 2614,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.26,
+          "treat": 2747
+        },
+        {
+          "control": 2739,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.13,
+          "treat": 2653
+        },
+        {
+          "control": 2388,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.96,
+          "treat": 3951
+        },
+        {
+          "control": 3312,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.0799999999999996,
+          "treat": 2888
+        },
+        {
+          "control": 1044,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.8200000000000001,
+          "treat": 2012
+        },
+        {
+          "control": 1531,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.76,
+          "treat": 183
+        },
+        {
+          "control": 3426,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 1.3599999999999999,
+          "treat": 1516
+        },
+        {
+          "control": 2532,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.0699999999999998,
+          "treat": 2187
+        },
+        {
+          "control": 1075,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.17999999999999994,
+          "treat": 2790
+        },
+        {
+          "control": 3276,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.11000000000000001,
+          "treat": 3407
+        },
+        {
+          "control": 3097,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -0.55,
+          "treat": 89
+        },
+        {
+          "control": 3375,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 0.16000000000000003,
+          "treat": 1309
+        },
+        {
+          "control": 1668,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.44,
+          "treat": 1307
+        },
+        {
+          "control": 999,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.6099999999999999,
+          "treat": 2020
+        },
+        {
+          "control": 3944,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 1.5499999999999998,
+          "treat": 2182
+        },
+        {
+          "control": 3645,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.5899999999999999,
+          "treat": 3520
+        },
+        {
+          "control": 2954,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.4,
+          "treat": 2498
+        },
+        {
+          "control": 4161,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.5700000000000001,
+          "treat": 3487
+        },
+        {
+          "control": 4016,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 3.12,
+          "treat": 230
+        },
+        {
+          "control": 28,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": -0.8899999999999999,
+          "treat": 2615
+        },
+        {
+          "control": 740,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9299999999999999,
+          "treat": 3952
+        },
+        {
+          "control": 3709,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.039999999999999925,
+          "treat": 1682
+        },
+        {
+          "control": 1765,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": 0.7599999999999999,
+          "treat": 3826
+        },
+        {
+          "control": 2401,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": -0.45999999999999996,
+          "treat": 655
+        },
+        {
+          "control": 2045,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 4.62,
+          "treat": 3500
+        },
+        {
+          "control": 1071,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -3.52,
+          "treat": 2712
+        },
+        {
+          "control": 1124,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.49000000000000005,
+          "treat": 626
+        },
+        {
+          "control": 3125,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 3.22,
+          "treat": 1081
+        },
+        {
+          "control": 4033,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.3899999999999999,
+          "treat": 1
+        },
+        {
+          "control": 3915,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -3.06,
+          "treat": 3818
+        },
+        {
+          "control": 1671,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": 3.63,
+          "treat": 3053
+        },
+        {
+          "control": 3411,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.7,
+          "treat": 2426
+        },
+        {
+          "control": 1694,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": -2.66,
+          "treat": 4049
+        },
+        {
+          "control": 3156,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.39,
+          "treat": 1954
+        },
+        {
+          "control": 1949,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.8399999999999999,
+          "treat": 2434
+        },
+        {
+          "control": 874,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.8899999999999997,
+          "treat": 3721
+        },
+        {
+          "control": 2011,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": -1.12,
+          "treat": 3401
+        },
+        {
+          "control": 750,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 1.66,
+          "treat": 3680
+        },
+        {
+          "control": 1563,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": -1.08,
+          "treat": 956
+        },
+        {
+          "control": 1941,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": 0.62,
+          "treat": 4026
+        },
+        {
+          "control": 1878,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.57,
+          "treat": 2147
+        },
+        {
+          "control": 3004,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": -1.49,
+          "treat": 1973
+        },
+        {
+          "control": 2535,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.7899999999999998,
+          "treat": 44
+        },
+        {
+          "control": 4158,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.77,
+          "treat": 556
+        },
+        {
+          "control": 4010,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.24,
+          "treat": 2811
+        },
+        {
+          "control": 496,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.86,
+          "treat": 2491
+        },
+        {
+          "control": 4017,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -0.68,
+          "treat": 1602
+        },
+        {
+          "control": 1994,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.58,
+          "treat": 2363
+        },
+        {
+          "control": 1817,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 3.6500000000000004,
+          "treat": 2460
+        },
+        {
+          "control": 3747,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.9,
+          "treat": 1924
+        },
+        {
+          "control": 3161,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 2.45,
+          "treat": 3824
+        },
+        {
+          "control": 1367,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 3.8200000000000003,
+          "treat": 2165
+        },
+        {
+          "control": 50,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.5800000000000001,
+          "treat": 2540
+        },
+        {
+          "control": 764,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.3500000000000001,
+          "treat": 2207
+        },
+        {
+          "control": 2621,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": -0.69,
+          "treat": 458
+        },
+        {
+          "control": 243,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 2.55,
+          "treat": 3703
+        },
+        {
+          "control": 2676,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": -0.8700000000000001,
+          "treat": 111
+        },
+        {
+          "control": 2201,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 2.88,
+          "treat": 3917
+        },
+        {
+          "control": 3836,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.2000000000000002,
+          "treat": 2915
+        },
+        {
+          "control": 372,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9599999999999999,
+          "treat": 3557
+        },
+        {
+          "control": 2198,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.72,
+          "treat": 2285
+        },
+        {
+          "control": 1923,
+          "d_atoms": 1,
+          "d_bonds": -1,
+          "dy": 0.17999999999999994,
+          "treat": 1672
+        },
+        {
+          "control": 23,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": -1.47,
+          "treat": 1638
+        },
+        {
+          "control": 619,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.11999999999999988,
+          "treat": 1404
+        },
+        {
+          "control": 3693,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -3.33,
+          "treat": 3253
+        },
+        {
+          "control": 2707,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.99,
+          "treat": 708
+        },
+        {
+          "control": 1656,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -0.18000000000000005,
+          "treat": 3290
+        },
+        {
+          "control": 3000,
+          "d_atoms": 2,
+          "d_bonds": 0,
+          "dy": -1.72,
+          "treat": 2590
+        },
+        {
+          "control": 3497,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.89,
+          "treat": 1228
+        },
+        {
+          "control": 3597,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": -0.42000000000000004,
+          "treat": 4043
+        },
+        {
+          "control": 1917,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.16999999999999998,
+          "treat": 1194
+        },
+        {
+          "control": 1919,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.43000000000000005,
+          "treat": 854
+        },
+        {
+          "control": 3779,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 0.95,
+          "treat": 1198
+        },
+        {
+          "control": 1527,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.6,
+          "treat": 3945
+        },
+        {
+          "control": 1494,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -4.47,
+          "treat": 51
+        },
+        {
+          "control": 1273,
+          "d_atoms": 1,
+          "d_bonds": 2,
+          "dy": -0.3699999999999999,
+          "treat": 2127
+        }
+      ],
+      "population": "D_fit",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": 0.1702127659574468,
+        "mean_dbonds": -0.23404255319148937
+      },
+      "status": "SUPPORTED",
+      "unmatched_difference_for_reference": null,
+      "verdict": "DIRECTION_UNCERTAIN"
+    },
+    "main_D_check": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.7250511363636365,
+          0.27117905405405396
+        ],
+        "mean": -0.24692307692307688,
+        "n": 39,
+        "n_clusters": 33
+      },
+      "f_state_constraint": "any",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.7250511363636365,
+        0.27117905405405396
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.24692307692307688,
+      "median_dlogD": -0.6299999999999999,
+      "n_control_support": 43,
+      "n_independent_scaffold_pairs": 33,
+      "n_matched_pairs": 39,
+      "n_treat_support": 67,
+      "pair_bootstrap_ci95": [
+        -0.733596153846154,
+        0.27778846153846143
+      ],
+      "pairs": [
+        {
+          "control": 2533,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.16000000000000014,
+          "treat": 3535
+        },
+        {
+          "control": 818,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.8799999999999999,
+          "treat": 2605
+        },
+        {
+          "control": 1056,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -1.09,
+          "treat": 936
+        },
+        {
+          "control": 2996,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.58,
+          "treat": 2970
+        },
+        {
+          "control": 2058,
+          "d_atoms": 1,
+          "d_bonds": 2,
+          "dy": 1.65,
+          "treat": 3194
+        },
+        {
+          "control": 561,
+          "d_atoms": -1,
+          "d_bonds": 1,
+          "dy": -0.6299999999999999,
+          "treat": 3321
+        },
+        {
+          "control": 1812,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": 0.029999999999999805,
+          "treat": 3158
+        },
+        {
+          "control": 373,
+          "d_atoms": -2,
+          "d_bonds": -1,
+          "dy": -1.0399999999999998,
+          "treat": 3031
+        },
+        {
+          "control": 2830,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 5.130000000000001,
+          "treat": 918
+        },
+        {
+          "control": 2848,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.7999999999999998,
+          "treat": 1448
+        },
+        {
+          "control": 3139,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.3200000000000003,
+          "treat": 4162
+        },
+        {
+          "control": 2602,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.040000000000000036,
+          "treat": 340
+        },
+        {
+          "control": 644,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.55,
+          "treat": 281
+        },
+        {
+          "control": 79,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.37,
+          "treat": 3199
+        },
+        {
+          "control": 3488,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -2.2,
+          "treat": 2362
+        },
+        {
+          "control": 3528,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.97,
+          "treat": 2395
+        },
+        {
+          "control": 3349,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.7199999999999998,
+          "treat": 1534
+        },
+        {
+          "control": 2160,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.68,
+          "treat": 4115
+        },
+        {
+          "control": 3314,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 2.13,
+          "treat": 3759
+        },
+        {
+          "control": 2666,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.68,
+          "treat": 3352
+        },
+        {
+          "control": 909,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.10000000000000009,
+          "treat": 2935
+        },
+        {
+          "control": 1483,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -0.7200000000000002,
+          "treat": 2823
+        },
+        {
+          "control": 3121,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.009999999999999998,
+          "treat": 3268
+        },
+        {
+          "control": 2733,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.8199999999999998,
+          "treat": 660
+        },
+        {
+          "control": 3370,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.8,
+          "treat": 2687
+        },
+        {
+          "control": 4142,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": 2.08,
+          "treat": 777
+        },
+        {
+          "control": 1184,
+          "d_atoms": 1,
+          "d_bonds": 2,
+          "dy": -0.10000000000000009,
+          "treat": 3484
+        },
+        {
+          "control": 1224,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 1.68,
+          "treat": 1327
+        },
+        {
+          "control": 2950,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -1.8900000000000001,
+          "treat": 1428
+        },
+        {
+          "control": 3860,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 1.02,
+          "treat": 2441
+        },
+        {
+          "control": 2296,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.5,
+          "treat": 4178
+        },
+        {
+          "control": 2375,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -1.1600000000000001,
+          "treat": 1242
+        },
+        {
+          "control": 3713,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.78,
+          "treat": 3856
+        },
+        {
+          "control": 3579,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.71,
+          "treat": 2703
+        },
+        {
+          "control": 2002,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -1.1600000000000001,
+          "treat": 3373
+        },
+        {
+          "control": 1903,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.91,
+          "treat": 1028
+        },
+        {
+          "control": 899,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 0.72,
+          "treat": 1581
+        },
+        {
+          "control": 2399,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -3.04,
+          "treat": 6
+        },
+        {
+          "control": 2485,
+          "d_atoms": 1,
+          "d_bonds": 2,
+          "dy": 1.04,
+          "treat": 821
+        }
+      ],
+      "population": "D_check",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": -0.07692307692307693,
+        "mean_dbonds": -0.05128205128205128
+      },
+      "status": "SUPPORTED",
+      "unmatched_difference_for_reference": null,
+      "verdict": "DIRECTION_UNCERTAIN"
+    },
+    "main_D_fit": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.9836491494632537,
+          -0.22824456873751822
+        ],
+        "mean": -0.6374585635359116,
+        "n": 181,
+        "n_clusters": 161
+      },
+      "f_state_constraint": "any",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.9836491494632537,
+        -0.22824456873751822
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.6374585635359116,
+      "median_dlogD": -0.73,
+      "n_control_support": 198,
+      "n_independent_scaffold_pairs": 161,
+      "n_matched_pairs": 181,
+      "n_treat_support": 248,
+      "pair_bootstrap_ci95": [
+        -0.9352817679558011,
+        -0.3286698895027625
+      ],
+      "pairs": [
+        {
+          "control": 2695,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.89,
+          "treat": 1719
+        },
+        {
+          "control": 3046,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.17,
+          "treat": 3631
+        },
+        {
+          "control": 3619,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.020000000000000018,
+          "treat": 1406
+        },
+        {
+          "control": 1076,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.22999999999999998,
+          "treat": 3221
+        },
+        {
+          "control": 1956,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.76,
+          "treat": 1451
+        },
+        {
+          "control": 2670,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.16,
+          "treat": 3146
+        },
+        {
+          "control": 629,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.51,
+          "treat": 3578
+        },
+        {
+          "control": 1259,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.79,
+          "treat": 726
+        },
+        {
+          "control": 1884,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.3699999999999999,
+          "treat": 3725
+        },
+        {
+          "control": 3018,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.52,
+          "treat": 87
+        },
+        {
+          "control": 1249,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.01,
+          "treat": 274
+        },
+        {
+          "control": 2821,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.4,
+          "treat": 260
+        },
+        {
+          "control": 707,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.46,
+          "treat": 4021
+        },
+        {
+          "control": 869,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.78,
+          "treat": 1713
+        },
+        {
+          "control": 3992,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 1.62,
+          "treat": 2315
+        },
+        {
+          "control": 1908,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.78,
+          "treat": 3287
+        },
+        {
+          "control": 1044,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 3.02,
+          "treat": 2017
+        },
+        {
+          "control": 3924,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.48,
+          "treat": 3538
+        },
+        {
+          "control": 1201,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.4900000000000002,
+          "treat": 3647
+        },
+        {
+          "control": 329,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.41,
+          "treat": 3492
+        },
+        {
+          "control": 2614,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.26,
+          "treat": 2747
+        },
+        {
+          "control": 1088,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.8200000000000001,
+          "treat": 2653
+        },
+        {
+          "control": 3285,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.87,
+          "treat": 3951
+        },
+        {
+          "control": 975,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.61,
+          "treat": 2888
+        },
+        {
+          "control": 2374,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.43,
+          "treat": 2012
+        },
+        {
+          "control": 1531,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.76,
+          "treat": 183
+        },
+        {
+          "control": 3939,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.07999999999999985,
+          "treat": 1516
+        },
+        {
+          "control": 2532,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.0699999999999998,
+          "treat": 2187
+        },
+        {
+          "control": 3947,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.02,
+          "treat": 2790
+        },
+        {
+          "control": 3276,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.11000000000000001,
+          "treat": 3407
+        },
+        {
+          "control": 575,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.4000000000000004,
+          "treat": 89
+        },
+        {
+          "control": 3375,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 0.16000000000000003,
+          "treat": 1309
+        },
+        {
+          "control": 1668,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.44,
+          "treat": 1307
+        },
+        {
+          "control": 2963,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.6499999999999999,
+          "treat": 2020
+        },
+        {
+          "control": 4079,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.6200000000000001,
+          "treat": 2182
+        },
+        {
+          "control": 3645,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.5899999999999999,
+          "treat": 3520
+        },
+        {
+          "control": 2954,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.4,
+          "treat": 2498
+        },
+        {
+          "control": 3274,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.54,
+          "treat": 3487
+        },
+        {
+          "control": 2987,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.1,
+          "treat": 230
+        },
+        {
+          "control": 2884,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.5,
+          "treat": 2615
+        },
+        {
+          "control": 740,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9299999999999999,
+          "treat": 3952
+        },
+        {
+          "control": 3709,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.039999999999999925,
+          "treat": 1682
+        },
+        {
+          "control": 3097,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": -2.1,
+          "treat": 2468
+        },
+        {
+          "control": 1997,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.1399999999999997,
+          "treat": 3826
+        },
+        {
+          "control": 2401,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": -0.45999999999999996,
+          "treat": 655
+        },
+        {
+          "control": 4016,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 4.42,
+          "treat": 3500
+        },
+        {
+          "control": 621,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -4.54,
+          "treat": 2712
+        },
+        {
+          "control": 1124,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.49000000000000005,
+          "treat": 626
+        },
+        {
+          "control": 2046,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.6200000000000001,
+          "treat": 1081
+        },
+        {
+          "control": 705,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.58,
+          "treat": 1
+        },
+        {
+          "control": 999,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.9299999999999997,
+          "treat": 3818
+        },
+        {
+          "control": 4067,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.73,
+          "treat": 3053
+        },
+        {
+          "control": 3312,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.3099999999999996,
+          "treat": 2426
+        },
+        {
+          "control": 2288,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.8399999999999999,
+          "treat": 4049
+        },
+        {
+          "control": 2955,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.3699999999999999,
+          "treat": 3080
+        },
+        {
+          "control": 2256,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.4000000000000004,
+          "treat": 1954
+        },
+        {
+          "control": 1949,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.8399999999999999,
+          "treat": 2434
+        },
+        {
+          "control": 53,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 4.18,
+          "treat": 3355
+        },
+        {
+          "control": 3813,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.54,
+          "treat": 3721
+        },
+        {
+          "control": 85,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.6799999999999997,
+          "treat": 3401
+        },
+        {
+          "control": 847,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.1100000000000001,
+          "treat": 3680
+        },
+        {
+          "control": 1671,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.3399999999999999,
+          "treat": 956
+        },
+        {
+          "control": 1563,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.8400000000000001,
+          "treat": 4026
+        },
+        {
+          "control": 3915,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.71,
+          "treat": 2147
+        },
+        {
+          "control": 3264,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.76,
+          "treat": 1973
+        },
+        {
+          "control": 3835,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9000000000000001,
+          "treat": 3697
+        },
+        {
+          "control": 1878,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.8099999999999998,
+          "treat": 44
+        },
+        {
+          "control": 3426,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.78,
+          "treat": 449
+        },
+        {
+          "control": 3011,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.1999999999999997,
+          "treat": 2862
+        },
+        {
+          "control": 2591,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.86,
+          "treat": 556
+        },
+        {
+          "control": 4010,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.24,
+          "treat": 2811
+        },
+        {
+          "control": 496,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.86,
+          "treat": 2491
+        },
+        {
+          "control": 1764,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.0,
+          "treat": 2319
+        },
+        {
+          "control": 3944,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.9900000000000002,
+          "treat": 1602
+        },
+        {
+          "control": 4133,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.82,
+          "treat": 1132
+        },
+        {
+          "control": 188,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.28,
+          "treat": 2363
+        },
+        {
+          "control": 2045,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 3.92,
+          "treat": 2460
+        },
+        {
+          "control": 3747,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.9,
+          "treat": 1924
+        },
+        {
+          "control": 2845,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.09999999999999987,
+          "treat": 2875
+        },
+        {
+          "control": 3411,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.4299999999999997,
+          "treat": 3824
+        },
+        {
+          "control": 155,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.31,
+          "treat": 628
+        },
+        {
+          "control": 4033,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.33,
+          "treat": 2165
+        },
+        {
+          "control": 2931,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.0699999999999998,
+          "treat": 4188
+        },
+        {
+          "control": 1367,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 4.86,
+          "treat": 2540
+        },
+        {
+          "control": 2838,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 2.33,
+          "treat": 986
+        },
+        {
+          "control": 1071,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.8999999999999999,
+          "treat": 2207
+        },
+        {
+          "control": 3464,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.6699999999999999,
+          "treat": 3892
+        },
+        {
+          "control": 885,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -3.3,
+          "treat": 458
+        },
+        {
+          "control": 2120,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.1099999999999999,
+          "treat": 3603
+        },
+        {
+          "control": 3705,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.94,
+          "treat": 3971
+        },
+        {
+          "control": 3911,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 0.29000000000000004,
+          "treat": 3703
+        },
+        {
+          "control": 1893,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -3.94,
+          "treat": 111
+        },
+        {
+          "control": 2272,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": -0.6299999999999999,
+          "treat": 3917
+        },
+        {
+          "control": 2699,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.6300000000000003,
+          "treat": 290
+        },
+        {
+          "control": 3836,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.2000000000000002,
+          "treat": 2915
+        },
+        {
+          "control": 957,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.31,
+          "treat": 3557
+        },
+        {
+          "control": 2198,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.72,
+          "treat": 2285
+        },
+        {
+          "control": 874,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.9299999999999997,
+          "treat": 1672
+        },
+        {
+          "control": 1941,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 2.34,
+          "treat": 2306
+        },
+        {
+          "control": 995,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.63,
+          "treat": 1638
+        },
+        {
+          "control": 1694,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.5,
+          "treat": 831
+        },
+        {
+          "control": 50,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -1.5,
+          "treat": 3323
+        },
+        {
+          "control": 28,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": -2.03,
+          "treat": 698
+        },
+        {
+          "control": 2793,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.6000000000000001,
+          "treat": 1404
+        },
+        {
+          "control": 1499,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 2.1399999999999997,
+          "treat": 3037
+        },
+        {
+          "control": 750,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.3499999999999996,
+          "treat": 2782
+        },
+        {
+          "control": 1765,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.4,
+          "treat": 3253
+        },
+        {
+          "control": 923,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.0899999999999999,
+          "treat": 708
+        },
+        {
+          "control": 3084,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.6699999999999999,
+          "treat": 968
+        },
+        {
+          "control": 1831,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.3,
+          "treat": 1357
+        },
+        {
+          "control": 4158,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.5099999999999998,
+          "treat": 1089
+        },
+        {
+          "control": 4132,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -3.56,
+          "treat": 3964
+        },
+        {
+          "control": 2878,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -3.8,
+          "treat": 2785
+        },
+        {
+          "control": 2739,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.47,
+          "treat": 2575
+        },
+        {
+          "control": 243,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 2.6399999999999997,
+          "treat": 2036
+        },
+        {
+          "control": 1978,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.030000000000000027,
+          "treat": 523
+        },
+        {
+          "control": 3532,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -0.30000000000000004,
+          "treat": 3290
+        },
+        {
+          "control": 3156,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": -0.17999999999999972,
+          "treat": 1555
+        },
+        {
+          "control": 2489,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": 0.5599999999999998,
+          "treat": 343
+        },
+        {
+          "control": 2904,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": -0.17999999999999994,
+          "treat": 1989
+        },
+        {
+          "control": 3474,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.9200000000000004,
+          "treat": 2590
+        },
+        {
+          "control": 1817,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.13,
+          "treat": 2202
+        },
+        {
+          "control": 3125,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -0.42,
+          "treat": 2125
+        },
+        {
+          "control": 1874,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 0.6000000000000001,
+          "treat": 2908
+        },
+        {
+          "control": 3198,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.1,
+          "treat": 1228
+        },
+        {
+          "control": 2201,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.4099999999999997,
+          "treat": 3240
+        },
+        {
+          "control": 2855,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -4.28,
+          "treat": 4144
+        },
+        {
+          "control": 4017,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.18,
+          "treat": 1271
+        },
+        {
+          "control": 2250,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.26,
+          "treat": 2765
+        },
+        {
+          "control": 4045,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -1.41,
+          "treat": 2447
+        },
+        {
+          "control": 239,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -1.0899999999999999,
+          "treat": 2006
+        },
+        {
+          "control": 23,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.2599999999999998,
+          "treat": 4043
+        },
+        {
+          "control": 2663,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.0699999999999998,
+          "treat": 1194
+        },
+        {
+          "control": 1994,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.73,
+          "treat": 119
+        },
+        {
+          "control": 1919,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.43000000000000005,
+          "treat": 854
+        },
+        {
+          "control": 2011,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.6500000000000001,
+          "treat": 3211
+        },
+        {
+          "control": 444,
+          "d_atoms": -1,
+          "d_bonds": 0,
+          "dy": -1.6099999999999999,
+          "treat": 3607
+        },
+        {
+          "control": 1410,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 1.25,
+          "treat": 227
+        },
+        {
+          "control": 372,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.04,
+          "treat": 1198
+        },
+        {
+          "control": 764,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -0.66,
+          "treat": 4047
+        },
+        {
+          "control": 3055,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -0.77,
+          "treat": 3026
+        },
+        {
+          "control": 1276,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.77,
+          "treat": 4062
+        },
+        {
+          "control": 3161,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 2.23,
+          "treat": 607
+        },
+        {
+          "control": 1923,
+          "d_atoms": 1,
+          "d_bonds": -1,
+          "dy": 0.47,
+          "treat": 3828
+        },
+        {
+          "control": 4161,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.52,
+          "treat": 135
+        },
+        {
+          "control": 1075,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 3.29,
+          "treat": 2
+        },
+        {
+          "control": 4175,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -0.9400000000000002,
+          "treat": 2462
+        },
+        {
+          "control": 4037,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -3.4,
+          "treat": 3945
+        },
+        {
+          "control": 1917,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.06999999999999998,
+          "treat": 1097
+        },
+        {
+          "control": 2676,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": 2.2199999999999998,
+          "treat": 3969
+        },
+        {
+          "control": 2621,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -0.16999999999999993,
+          "treat": 776
+        },
+        {
+          "control": 3367,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": -1.53,
+          "treat": 902
+        },
+        {
+          "control": 2224,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": 0.09999999999999964,
+          "treat": 1572
+        },
+        {
+          "control": 2275,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 0.84,
+          "treat": 127
+        },
+        {
+          "control": 3852,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": 1.4299999999999997,
+          "treat": 576
+        },
+        {
+          "control": 619,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": -0.77,
+          "treat": 1525
+        },
+        {
+          "control": 2364,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.14,
+          "treat": 613
+        },
+        {
+          "control": 2535,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -1.7899999999999998,
+          "treat": 3103
+        },
+        {
+          "control": 4191,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.95,
+          "treat": 2428
+        },
+        {
+          "control": 2388,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.4500000000000002,
+          "treat": 1966
+        },
+        {
+          "control": 3795,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -2.73,
+          "treat": 2328
+        },
+        {
+          "control": 3000,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.98,
+          "treat": 3847
+        },
+        {
+          "control": 3693,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -3.7,
+          "treat": 3679
+        },
+        {
+          "control": 3597,
+          "d_atoms": 2,
+          "d_bonds": 0,
+          "dy": 1.17,
+          "treat": 216
+        },
+        {
+          "control": 1751,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.53,
+          "treat": 2798
+        },
+        {
+          "control": 2707,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 1.77,
+          "treat": 2735
+        },
+        {
+          "control": 3004,
+          "d_atoms": 0,
+          "d_bonds": -2,
+          "dy": -0.3699999999999999,
+          "treat": 3946
+        },
+        {
+          "control": 1247,
+          "d_atoms": -2,
+          "d_bonds": -1,
+          "dy": -1.4,
+          "treat": 1488
+        },
+        {
+          "control": 3885,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.5100000000000002,
+          "treat": 3970
+        },
+        {
+          "control": 1222,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.97,
+          "treat": 4030
+        },
+        {
+          "control": 3049,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.16000000000000014,
+          "treat": 3477
+        },
+        {
+          "control": 3452,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -3.09,
+          "treat": 2665
+        },
+        {
+          "control": 1494,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -4.47,
+          "treat": 51
+        },
+        {
+          "control": 3507,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.9500000000000002,
+          "treat": 2526
+        },
+        {
+          "control": 3096,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": -3.29,
+          "treat": 3319
+        },
+        {
+          "control": 3779,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 0.25,
+          "treat": 3977
+        },
+        {
+          "control": 3497,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -2.75,
+          "treat": 3677
+        },
+        {
+          "control": 3675,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.19000000000000006,
+          "treat": 3413
+        },
+        {
+          "control": 914,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -1.32,
+          "treat": 2025
+        },
+        {
+          "control": 3395,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": -3.12,
+          "treat": 2419
+        },
+        {
+          "control": 2142,
+          "d_atoms": -2,
+          "d_bonds": 0,
+          "dy": -0.06999999999999984,
+          "treat": 2127
+        }
+      ],
+      "population": "D_fit",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": 0.027624309392265192,
+        "mean_dbonds": -0.143646408839779
+      },
+      "status": "SUPPORTED",
+      "unmatched_difference_for_reference": null,
+      "verdict": "DIRECTION_SUPPORTED"
+    },
+    "noF_matched_D_check": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.22672916666666665,
+          1.0967708333333335
+        ],
+        "mean": 0.37166666666666665,
+        "n": 12,
+        "n_clusters": 12
+      },
+      "f_state_constraint": "no F inside B",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.22672916666666665,
+        1.0967708333333335
+      ],
+      "mean_dlogD_extended_minus_unextended": 0.37166666666666665,
+      "median_dlogD": 0.03500000000000014,
+      "n_control_support": 25,
+      "n_independent_scaffold_pairs": 12,
+      "n_matched_pairs": 12,
+      "n_treat_support": 14,
+      "pair_bootstrap_ci95": [
+        -0.22672916666666665,
+        1.0967708333333335
+      ],
+      "pairs": [
+        {
+          "control": 1184,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": -0.20000000000000018,
+          "treat": 3535
+        },
+        {
+          "control": 2058,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": 3.5300000000000002,
+          "treat": 918
+        },
+        {
+          "control": 2848,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.7999999999999998,
+          "treat": 1448
+        },
+        {
+          "control": 2602,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.040000000000000036,
+          "treat": 340
+        },
+        {
+          "control": 1812,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.3700000000000001,
+          "treat": 2823
+        },
+        {
+          "control": 2733,
+          "d_atoms": -1,
+          "d_bonds": -2,
+          "dy": 0.11000000000000032,
+          "treat": 777
+        },
+        {
+          "control": 3713,
+          "d_atoms": 2,
+          "d_bonds": 1,
+          "dy": -0.1200000000000001,
+          "treat": 3484
+        },
+        {
+          "control": 561,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 1.7900000000000003,
+          "treat": 2441
+        },
+        {
+          "control": 1903,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.91,
+          "treat": 1028
+        },
+        {
+          "control": 3579,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.71,
+          "treat": 821
+        },
+        {
+          "control": 3488,
+          "d_atoms": 1,
+          "d_bonds": 0,
+          "dy": 0.2999999999999998,
+          "treat": 716
+        },
+        {
+          "control": 3139,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.45999999999999996,
+          "treat": 3235
+        }
+      ],
+      "population": "D_check",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": 0.4166666666666667,
+        "mean_dbonds": 0.5833333333333334
+      },
+      "status": "CONDITIONAL_SUPPORT_INSUFFICIENT",
+      "unmatched_difference_for_reference": null,
+      "verdict": "UNDERPOWERED"
+    },
+    "noF_matched_D_fit": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -1.7185100000000002,
+          -0.23626500000000028
+        ],
+        "mean": -0.9619230769230769,
+        "n": 26,
+        "n_clusters": 25
+      },
+      "f_state_constraint": "no F inside B",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -1.7185100000000002,
+        -0.23626500000000028
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.9619230769230769,
+      "median_dlogD": -0.9850000000000002,
+      "n_control_support": 96,
+      "n_independent_scaffold_pairs": 25,
+      "n_matched_pairs": 26,
+      "n_treat_support": 27,
+      "pair_bootstrap_ci95": [
+        -1.667701923076923,
+        -0.15454807692307707
+      ],
+      "pairs": [
+        {
+          "control": 2695,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.89,
+          "treat": 1719
+        },
+        {
+          "control": 1884,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": -0.5799999999999996,
+          "treat": 2017
+        },
+        {
+          "control": 4079,
+          "d_atoms": 0,
+          "d_bonds": 2,
+          "dy": -3.75,
+          "treat": 2468
+        },
+        {
+          "control": 575,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.0700000000000003,
+          "treat": 3080
+        },
+        {
+          "control": 629,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.0999999999999996,
+          "treat": 3355
+        },
+        {
+          "control": 3835,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9000000000000001,
+          "treat": 3697
+        },
+        {
+          "control": 3939,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.5,
+          "treat": 449
+        },
+        {
+          "control": 2845,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": 1.33,
+          "treat": 4188
+        },
+        {
+          "control": 2955,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.3200000000000003,
+          "treat": 986
+        },
+        {
+          "control": 885,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.8899999999999997,
+          "treat": 3971
+        },
+        {
+          "control": 3285,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.5300000000000002,
+          "treat": 290
+        },
+        {
+          "control": 2670,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 2.01,
+          "treat": 3037
+        },
+        {
+          "control": 2821,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 1.02,
+          "treat": 1089
+        },
+        {
+          "control": 3705,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -3.5100000000000002,
+          "treat": 3964
+        },
+        {
+          "control": 2987,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -2.1,
+          "treat": 2765
+        },
+        {
+          "control": 2931,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": 0.18999999999999995,
+          "treat": 2
+        },
+        {
+          "control": 3018,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.7100000000000002,
+          "treat": 2462
+        },
+        {
+          "control": 975,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -0.30000000000000027,
+          "treat": 1572
+        },
+        {
+          "control": 3084,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.8499999999999999,
+          "treat": 2403
+        },
+        {
+          "control": 2489,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.1500000000000001,
+          "treat": 1974
+        },
+        {
+          "control": 308,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": -1.16,
+          "treat": 2798
+        },
+        {
+          "control": 3049,
+          "d_atoms": 0,
+          "d_bonds": 1,
+          "dy": 0.16000000000000014,
+          "treat": 3477
+        },
+        {
+          "control": 3947,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -4.890000000000001,
+          "treat": 3319
+        },
+        {
+          "control": 2855,
+          "d_atoms": 0,
+          "d_bonds": -1,
+          "dy": -2.88,
+          "treat": 2541
+        },
+        {
+          "control": 2256,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.74,
+          "treat": 1174
+        },
+        {
+          "control": 3011,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.040000000000000036,
+          "treat": 793
+        }
+      ],
+      "population": "D_fit",
+      "restriction": "n_B == 1",
+      "same_scaffold": false,
+      "size_control": {
+        "max_abs_datoms": 1.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": -0.038461538461538464,
+        "mean_dbonds": 0.23076923076923078
+      },
+      "status": "SUPPORTED",
+      "unmatched_difference_for_reference": null,
+      "verdict": "DIRECTION_SUPPORTED"
+    },
+    "same_scaffold_D_check": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.36000000000000004,
+          -0.36000000000000004
+        ],
+        "mean": -0.36000000000000004,
+        "n": 6,
+        "n_clusters": 1
+      },
+      "f_state_constraint": "any",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.36000000000000004,
+        -0.36000000000000004
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.36000000000000004,
+      "median_dlogD": -0.6349999999999999,
+      "n_control_support": 43,
+      "n_independent_scaffold_pairs": 1,
+      "n_matched_pairs": 6,
+      "n_treat_support": 67,
+      "pair_bootstrap_ci95": [
+        -0.8433333333333333,
+        0.20833333333333334
+      ],
+      "pairs": [
+        {
+          "control": 3349,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.6399999999999999,
+          "treat": 1327
+        },
+        {
+          "control": 3121,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.36,
+          "treat": 1534
+        },
+        {
+          "control": 899,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": 0.72,
+          "treat": 1581
+        },
+        {
+          "control": 561,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.6299999999999999,
+          "treat": 1170
+        },
+        {
+          "control": 1903,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.91,
+          "treat": 1028
+        },
+        {
+          "control": 2485,
+          "d_atoms": -1,
+          "d_bonds": -1,
+          "dy": -1.06,
+          "treat": 1666
+        }
+      ],
+      "population": "D_check",
+      "restriction": "n_B == 1",
+      "same_scaffold": true,
+      "size_control": {
+        "max_abs_datoms": 1.0,
+        "max_abs_dbonds": 1.0,
+        "mean_datoms": 0.3333333333333333,
+        "mean_dbonds": 0.3333333333333333
+      },
+      "status": "CONDITIONAL_SUPPORT_INSUFFICIENT",
+      "unmatched_difference_for_reference": -0.1449843804234645,
+      "verdict": "UNDERPOWERED"
+    },
+    "same_scaffold_D_fit": {
+      "cluster_bootstrap": {
+        "ci95": [
+          -0.7906986607142856,
+          0.13948653846153805
+        ],
+        "mean": -0.35923076923076924,
+        "n": 13,
+        "n_clusters": 7
+      },
+      "f_state_constraint": "any",
+      "mean_dlogD_ci95_scaffold_pair_bootstrap": [
+        -0.7906986607142856,
+        0.13948653846153805
+      ],
+      "mean_dlogD_extended_minus_unextended": -0.35923076923076924,
+      "median_dlogD": -0.48,
+      "n_control_support": 198,
+      "n_independent_scaffold_pairs": 7,
+      "n_matched_pairs": 13,
+      "n_treat_support": 248,
+      "pair_bootstrap_ci95": [
+        -0.7823076923076923,
+        0.12157692307692308
+      ],
+      "pairs": [
+        {
+          "control": 869,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.09999999999999998,
+          "treat": 2025
+        },
+        {
+          "control": 496,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 0.26,
+          "treat": 1198
+        },
+        {
+          "control": 329,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -1.25,
+          "treat": 2915
+        },
+        {
+          "control": 1071,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.31000000000000005,
+          "treat": 562
+        },
+        {
+          "control": 1994,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": 1.04,
+          "treat": 1966
+        },
+        {
+          "control": 2614,
+          "d_atoms": 0,
+          "d_bonds": 0,
+          "dy": -0.9899999999999998,
+          "treat": 776
+        },
+        {
+          "control": 4158,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.48,
+          "treat": 119
+        },
+        {
+          "control": 23,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.5899999999999999,
+          "treat": 2207
+        },
+        {
+          "control": 2663,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -1.9,
+          "treat": 1924
+        },
+        {
+          "control": 1917,
+          "d_atoms": 1,
+          "d_bonds": 1,
+          "dy": -0.15,
+          "treat": 3977
+        },
+        {
+          "control": 1076,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": -0.6399999999999999,
+          "treat": 3436
+        },
+        {
+          "control": 3693,
+          "d_atoms": 2,
+          "d_bonds": 2,
+          "dy": -0.8300000000000001,
+          "treat": 744
+        },
+        {
+          "control": 4161,
+          "d_atoms": -2,
+          "d_bonds": -2,
+          "dy": 1.27,
+          "treat": 902
+        }
+      ],
+      "population": "D_fit",
+      "restriction": "n_B == 1",
+      "same_scaffold": true,
+      "size_control": {
+        "max_abs_datoms": 2.0,
+        "max_abs_dbonds": 2.0,
+        "mean_datoms": 0.46153846153846156,
+        "mean_dbonds": 0.46153846153846156
+      },
+      "status": "CONDITIONAL_SUPPORT_INSUFFICIENT",
+      "unmatched_difference_for_reference": -0.6412776963180189,
+      "verdict": "UNDERPOWERED"
+    },
+    "unmatched_D_check": {
+      "mean_dlogD": -0.1449843804234645,
+      "n_extended": 67,
+      "n_unextended": 43,
+      "note": "unmatched reference; size and scaffold composition differ",
+      "population": "D_check",
+      "restriction": "n_B == 1"
+    },
+    "unmatched_D_fit": {
+      "mean_dlogD": -0.6412776963180189,
+      "n_extended": 248,
+      "n_unextended": 198,
+      "note": "unmatched reference; size and scaffold composition differ",
+      "population": "D_fit",
+      "restriction": "n_B == 1"
+    }
+  }
+}

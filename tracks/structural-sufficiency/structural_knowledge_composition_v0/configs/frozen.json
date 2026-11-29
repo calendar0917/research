@@ -1,0 +1,89 @@
+{
+  "round_id": "structural-knowledge-composition-v0",
+  "seed": 0,
+  "dataset": "ogbg-mollipo",
+  "predecessor": "structural_knowledge_validity_representation_v1",
+  "predecessor_commit": "187ff589",
+  "predecessor_dir": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1",
+  "frozen_assets": {
+    "lipo_design_check": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "lipo_design_main": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_v1.npz",
+    "internal_splits": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "ogb_lipo_raw": "data/ogb/ogbg_mollipo",
+    "enum_code": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/code/msds_enum.py",
+    "usk_code": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/usk_common.py",
+    "check_predictions": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/check",
+    "main_predictions": "tracks/structural-sufficiency/structural_knowledge_validity_representation_v1/runs/lipo/main"
+  },
+  "splits": {"D_fit": 2659, "D_check": 701, "official_train": 3360, "official_valid": 420, "official_test": 420},
+  "structures": {
+    "B": {"granularity": "COARSE", "n_nodes": 3, "check_column": 208,
+          "key": "(((5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (0, 2, (1,))))"},
+    "E": {"granularity": "COARSE", "n_nodes": 4, "check_column": 95,
+          "key": "(((5, 5, 0), (5, 5, 0), (7, 5, 0), (7, 5, 0)), ((0, 1, (0,)), (1, 2, (0,)), (1, 3, (1,))))"},
+    "F": {"granularity": "FULL", "n_nodes": 2, "check_column": 615,
+          "key": "(((5, 0, 3, 5, 0, 0, 1, 0, 0), (7, 0, 2, 5, 1, 0, 1, 0, 0)), ((0, 1, (0, 0, 1)),))"}
+  },
+  "ogb_feature_semantics": {
+    "atom_columns": ["atomic_num", "chirality", "degree", "formal_charge", "num_h",
+                     "num_radical_e", "hybridization", "aromatic", "in_ring"],
+    "bond_columns": ["bond_type", "stereo", "conjugated"],
+    "coarse_atom_columns": [0, 3, 7],
+    "coarse_bond_columns": [0]
+  },
+  "frozen_predictions": {
+    "check": ["ADD-NORM", "ADD-RAW", "MLP-NORM", "MLP-RAW", "SIZE-ONLY", "XGB-NORM"],
+    "main": ["ADD-NORM", "MLP-NORM", "ADD-RAW", "MLP-RAW", "SIZE-ONLY", "XGB-NORM"],
+    "reference_dcheck_rmse": {"ADD-NORM": 0.8069, "MLP-NORM": 0.7427, "XGB-NORM": 0.8313, "SIZE-ONLY": 1.1841},
+    "reference_valid_rmse_main": {"ADD-NORM": 0.8470, "MLP-NORM": 0.7156},
+    "reference_test_rmse_main": {"ADD-NORM": 0.7611, "MLP-NORM": 0.6702}
+  },
+  "instance_analysis": {
+    "instance_identity": ["graph_id", "canonical_structure_key", "sorted_node_ids"],
+    "containment_rule": "b subset e iff set(b.nodes) subset set(e.nodes) (both induced subgraphs of the same frozen graph)",
+    "fine_rule": "b includes an actual physical edge that is an F instance",
+    "states": ["H00", "H01", "H10", "H11"],
+    "state_definition": {"H00": "not extended, no F inside", "H01": "not extended, F inside",
+                         "H10": "extended, no F inside", "H11": "extended, F inside"}
+  },
+  "matching": {
+    "restriction": "n_B = 1",
+    "atom_tolerance": 2,
+    "bond_tolerance": 2,
+    "no_reuse": true,
+    "assignment": "maximum-cardinality deterministic greedy; per molecule process order = (blake2b(graph_id), graph_id); candidate pairs sorted by (|d_atoms|+|d_bonds|, hash of both ids, ids)",
+    "bootstrap": {"n": 1000, "cluster": "unordered scaffold pair (scaffold of both molecules)"},
+    "supp_sufficient_min_pairs": 20
+  },
+  "basis": {
+    "knots": [0.25, 0.5, 0.75, 0.9],
+    "knot_source": "D_fit nonzero inputs of the column",
+    "scaling": "per-column fixed D_fit RMS (no mean centring)",
+    "dedup": "identical or constant basis columns dropped, effective dimension recorded",
+    "intercept": "unpenalised, profile-eliminated",
+    "ridge_lambda": 0.01,
+    "objective": "mean((target - pred)^2) + lambda*||w||^2",
+    "target_standardisation": "D_fit mean/std, restored to original units"
+  },
+  "composition": {
+    "item": "h_SL = x_S * x_L",
+    "residualise_onto": ["constant", "size basis (2 cols x basis)", "S basis", "L basis"],
+    "residualise_fit_rows": "D_fit",
+    "degenerate_if_train_rms_lt_fraction_of_item_rms": 0.05,
+    "max_relations": 12,
+    "max_extensions_per_base": 2,
+    "support_gates": {"s_only": 40, "both": 40, "scaffolds_each": 5},
+    "control_matching_vars": ["granularity combination", "node-size combination", "S support",
+                              "L support", "joint support", "presence correlation", "count distributions"],
+    "control_requirement": "no true containment in either direction",
+    "same_item_count_required": true
+  },
+  "route_labels": ["SHARED_BACKGROUND_KNOWLEDGE", "STRUCTURAL_EXTENSION_KNOWLEDGE",
+                   "ADDITIVE_APPROXIMATION_SUFFICIENT", "GENERIC_INTERACTION_SIGNAL",
+                   "STRUCTURE_COMPOSITION_SIGNAL", "INSTANCE_ORGANISATION_SIGNAL",
+                   "COMPOSITION_UNRESOLVED", "NO_JUSTIFIED_NEW_MODEL"],
+  "budget": {"wall_minutes_target": 120, "wall_minutes_hard": 120, "a100_hours_hard": 0.5},
+  "forbidden": ["new GNN", "new attention", "new generator", "FAMILY-FUNCTION", "MMP pool growth",
+                "MMP pair loss", "RAW/exponent scan", "joint rule search", "high-order interactions",
+                "extra dataset", "multi-seed", "vocab-rule change", "Test-based selection"]
+}

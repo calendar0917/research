@@ -1,0 +1,131 @@
+{
+  "round_id": "structural-knowledge-composition-v0",
+  "predecessor": {
+    "round": "structural-knowledge-validity-representation-v1",
+    "commit": "187ff589"
+  },
+  "started_local": "2026-11-29T12:40+08:00",
+  "finished_local": "2026-11-29T13:36+0800",
+  "wall_clock_minutes": 56,
+  "gpu_hours_used": 0.0,
+  "compute": {
+    "device": "CPU only (local)",
+    "cpu_cores": 16,
+    "ram_gb_total": 27,
+    "peak_rss_gb_observed": "< 4",
+    "new_network_training": false,
+    "new_models_fitted": [
+      "piecewise-linear ridge surrogates (closed form, CPU)"
+    ],
+    "remote_jobs": []
+  },
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n_graphs": 4200,
+    "label": "logD (original units)",
+    "splits_used": {
+      "D_fit": 2659,
+      "D_check": 701,
+      "official_valid": 420,
+      "official_test": 420
+    },
+    "test_labels_used": false
+  },
+  "precision_policy": {
+    "predictions": "frozen npz, original logD units, never re-standardised",
+    "surrogate_targets": "frozen predictions / labels as stored",
+    "all_rmse_in": "logD units"
+  },
+  "frozen_assets_consumed": {
+    "vocabulary": "lipo_design_cf_fitvocab_v1.npz",
+    "predictions_root": "runs/lipo/{check,main}/<ARM>/<ARM>_predictions.npz",
+    "arms": [
+      "SIZE-ONLY",
+      "ADD-NORM",
+      "XGB-NORM",
+      "MLP-NORM"
+    ]
+  },
+  "code": {
+    "skc_common.py": "loader, canonical-key resolution, instancing, basis, ridge",
+    "phase0_verify.py": "17 correctness gates -> analysis/verification.json",
+    "phase1_instances.py": "real instance set, B/E/F organisation, matched comparisons",
+    "phase2_teacher_gap.py": "teacher gap decomposition and P-ADD surrogates",
+    "phase2b_composition.py": "containment vs matched co-occurrence probes",
+    "phase3_instances_cases.py": "relation organisation + 6 frozen-category cases",
+    "make_figures.py": "4 figures",
+    "final_verify.py": "21 delivery gates -> analysis/delivery_verification.json"
+  },
+  "deviations": [
+    {
+      "id": "D1",
+      "what": "basis scaling: primary = support_rms (RMS over nonzero D_fit entries)",
+      "why": "the prescribed column_rms scaling leaves 6932 basis columns for 2659 rows, and the resulting fit has D_check fidelity RMSE 2.39 (DISTILL, lam=0.02) \u2014 numerical, not structural, failure",
+      "both_reported": true,
+      "affects_headline": true
+    },
+    {
+      "id": "D2",
+      "what": "additional ridge penalty lam=0.02, chosen by label-blind scaffold-grouped 5-fold CV inside D_fit",
+      "why": "protocol lam=0.01 is inside the flat part of the CV curve only for support_rms; the CV is label-blind but still a D_fit-only selection",
+      "protocol_lam_kept": true,
+      "robustness_lam": 1.0,
+      "affects_headline": true
+    },
+    {
+      "id": "D3",
+      "what": "B208->E95 anchor relation found degenerate as a product item, excluded from the composition probe, kept as an instance case",
+      "why": "E can never occur without B, so x_B*x_E is almost collinear with the E basis (rms_res 2.3e-05 vs rms_h 5.9e-04)",
+      "affects_headline": false
+    },
+    {
+      "id": "D4",
+      "what": "bugs found and fixed during verification",
+      "items": [
+        "int8 overflow in joint-support counters (fixed to int32; had corrupted support statistics)",
+        "structure-block index used directly as a design column (must add the +2 size offset)",
+        "sparse count round-trip compared unsorted row indices",
+        "OGB feature-list names / element decoding",
+        "column_rms sensitivity run overwrote the primary surrogate predictions npz"
+      ],
+      "affects_headline": false
+    },
+    {
+      "id": "D5",
+      "what": "relation organisation (Phase 3) checked on 3 relations instead of the protocol maximum; the 3 are the top-3 by D_fit |item contribution|",
+      "why": "budget; the 3 chosen already span the two granularities and both coverage regimes",
+      "affects_headline": false
+    },
+    {
+      "id": "D6",
+      "what": "scaffold-pair bootstrap with 6-17 pairs yields degenerate intervals (e.g. [x, x]); such cases are labelled UNDERPOWERED rather than interpreted",
+      "affects_headline": false
+    }
+  ],
+  "excluded": [
+    "any new GNN/attention/generator",
+    "FAMILY-FUNCTION modelling",
+    "MMP expansion",
+    "RAW/exponent scans",
+    "high-order interaction grids",
+    "extra datasets or seeds",
+    "vocabulary-rule changes",
+    "Test-based selection"
+  ],
+  "not_excluded_but_untested": [
+    "cross-dataset transfer of the B/E/F organisation",
+    "instance-level (not count-level) information in downstream model form",
+    "whether a model that consumes only the four H-state counts reproduces MLP-NORM"
+  ],
+  "gates": {
+    "phase0": {
+      "passed": 17,
+      "total": 17
+    },
+    "delivery": {
+      "passed": 22,
+      "total": 22
+    }
+  },
+  "full_pipeline_rerun_seconds": 203
+}
