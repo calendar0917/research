@@ -1,0 +1,187 @@
+{
+  "round_id": "structural-knowledge-transfer-validation-v0",
+  "seed": 0,
+  "parent_track": "structural-sufficiency",
+  "predecessor": "additive_structural_knowledge_capacity_audit_v0",
+  "predecessor_commit": "54714e9e",
+  "written_before_any_new_fit": true,
+  "execution_regime": {
+    "planned": "local CPU only, BLAS threads 8, no GPU, no remote job",
+    "device": "cpu",
+    "blas_threads": 8,
+    "gpu_hours_used": 0.0,
+    "target_wall_clock_minutes": [60, 90],
+    "hard_wall_clock_minutes": 120
+  },
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n": 4200,
+    "official_split_sizes": {"train": 3360, "valid": 420, "test": 420},
+    "internal_splits": {
+      "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+      "sha256": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+      "d_fit": 2659,
+      "d_check": 701,
+      "folds": "frozen lipo_fold field, 3 scaffold-grouped folds of D_fit, sizes 886/886/887"
+    },
+    "test_policy": "Test labels are never loaded or evaluated in this round",
+    "metric_units": "original logD for every prediction metric"
+  },
+  "structures": {
+    "scope": "CHECK (USK D_fit-only Lipo vocabulary)",
+    "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "sha256": "93295bfe9eea52e5d1562627a794dd51f4b0d716b576e434e9877bb817712707",
+    "coarse": 411,
+    "full": 1116,
+    "n_structure_columns": 1527,
+    "n_size_columns": 2,
+    "n_input_columns": 1529,
+    "full_column_slice": [413, 1529],
+    "coarse_size_column_slice": [0, 413],
+    "structure_scaling": "count / sqrt(max(n_atoms,1))  (NORM)",
+    "size_terms": ["log1p(n_atoms)", "log1p(n_bonds)", "D_fit mean/std, clip [-10,10]"],
+    "atom_fields": {
+      "indices": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "coarse_indices": [0, 3, 7],
+      "names": ["atomic_number_index (Z-1, OGB list 1..118)", "chirality", "degree",
+                "formal_charge_index (charge+5, list -5..5)", "n_hydrogens",
+                "n_radical_electrons", "hybridization_index (SP,SP2,SP3,SP3D,SP3D2,misc)",
+                "is_aromatic", "is_in_ring"],
+      "non_coarse_indices": [1, 2, 4, 5, 6, 8]
+    },
+    "bond_fields": {
+      "indices": [0, 1, 2],
+      "coarse_indices": [0],
+      "names": ["bond_type_index (SINGLE,DOUBLE,TRIPLE,AROMATIC,misc)", "stereo_index",
+                "is_conjugated"],
+      "non_coarse_indices": [1, 2]
+    }
+  },
+  "semantics": {
+    "granularity_shared": "FULL only; COARSE and the two size features stay independent",
+    "topology_group": "exact unlabelled isomorphism class of the FULL attributed graph with all attributes erased; computed with the same exact canonicalisation used for the keys",
+    "mask": {
+      "atom_mask_value": 99,
+      "bond_mask_value": 99,
+      "rule": "one vertex (or one edge) at a time; non-coarse attribute slots of that vertex (edge) are replaced by the dedicated MASK value; all coarse attributes, the vertex/edge set and every other attribute are unchanged; the masked graph is canonicalised exactly",
+      "types_kept_separate": ["atom-mask", "bond-mask"],
+      "empty_field_group_rule": "no descriptor of that type if the structure has no non-coarse field in that group"
+    },
+    "descriptor_vector": "z_s[d] = number of masked positions of structure s whose canonical masked graph is descriptor d; u_s = z_s/||z_s||; M_st = u_s.u_t; a structure without descriptors gets the singleton unit descriptor e_s",
+    "parent_matrix": "P_st = 1[parent(s) == parent(t)]",
+    "real_matrix": "S_REAL = 0.5*P + 0.5*M (weights fixed, no search)",
+    "redundancy_reporting": ["P vs M overlap", "M off-diagonal count", "isolated FULL types", "neighbours with real support"]
+  },
+  "function_space": {
+    "model": "yhat(G) = b + sum_s f_s(x_s(G)); COARSE and the 2 size columns keep the ASKC ADD-4 independent branch",
+    "basis_per_topology_group": ["linear", "4 hinges"],
+    "knot_rule": "25/50/75/90 percentiles of the pooled positive NORM values of all FULL types of the topology group on the current fold-training rows",
+    "hinge": "phi_k(x) = relu(x - t_k) - relu(-t_k); phi_k(0) = 0",
+    "scale_rule": "one pooled support-RMS scale per (topology group, basis function): 1/RMS over the non-zero pooled training entries of that basis vector",
+    "knot_dedup": "duplicate knots inside a group and basis vectors that are identically zero on all group training values are dropped",
+    "zero_support_rule": "a FULL type with no fold-training support keeps the group basis; if its whole topology group has no fold-training support the group is marked NOT_TRANSFERABLE and contributes nothing",
+    "coarse_size_branch": "ASKC ADD-4 per-column knots (25/50/75/90) and per-column support-RMS, all columns of slice [0,413), identical in every arm",
+    "no_arm_specific_branch_weights": true
+  },
+  "support_rule": {
+    "scaffold_support": "h_s = number of distinct RDKit Murcko scaffolds in the current fold-training rows that contain FULL type s",
+    "molecule_support": "m_s = number of current fold-training molecules containing s (auxiliary)",
+    "shrinkage": "d_s = h_s/(h_s+5), constant 5, no search; d_s = 0 when h_s = 0",
+    "primary_axis": "scaffold support h_s"
+  },
+  "arms": {
+    "INDEPENDENT": "R = I",
+    "SUPPORT": "R = diag(d_s)",
+    "PARENT": "R = A (D + P) A, A = diag(1/sqrt(1+d_s)), D = diag(d_s)",
+    "REAL": "R = A (D + S_REAL) A",
+    "RANDOM": "R = A (D + Pi S_REAL Pi^T) A, same A and D, three fixed permutations",
+    "random_permutation_seeds": [0, 1, 2],
+    "random_permutation_cells": ["same unlabelled topology group", "same scaffold-support bin"],
+    "support_bins": ["h=0", "h=1", "h in 2..5", "h in 6..20", "h>=21"],
+    "random_cell_rule": "permute the structures inside each non-singleton cell with numpy default_rng(seed); singleton cells stay fixed and are reported"
+  },
+  "kernel_and_solver": {
+    "kernel": "K_FULL = sum_k B_k R B_k^T, block-diagonal in the topology group; K_total = K_COARSE_SIZE + K_FULL",
+    "factorisation": "R_g = L_g L_g^T from a symmetric eigendecomposition with negative eigenvalues clipped at 0 (mass reported); explicit B R B^T is verified against the factorised form on a fixed small subsample",
+    "solver": "fit-only kernel centering, unpenalised intercept, centred kernel normalised by its training trace, symmetric eigendecomposition, ridge in the eigenbasis; effective df = sum_i e_i/(e_i+lambda)",
+    "prediction": "intercept + K_cross_raw @ alpha / trace (exact because alpha is mean-zero)",
+    "df_grid": [100, 300, 600, 1000],
+    "df_selection": "argmin over the feasible grid of mean_fold(fold-val native MSE / fold-train target variance); ties -> smaller df; D_check/Valid are never used",
+    "infeasible_rule": "a df above the numerical rank of the centred kernel is marked infeasible for that arm/target/fold",
+    "numerical_rank_tolerance": 1e-10
+  },
+  "targets": {
+    "primary": "CONT (raw logD)",
+    "auxiliary": "Q2 (TDSS interval mean, threshold and representatives recomputed on fold-train inside every CV fold; frozen TDSS Q2 for the final D_fit model)",
+    "added": "no further target"
+  },
+  "transfer_diagnostics": {
+    "primary_oof_df": 600,
+    "sensitivity_oof_df": 300,
+    "cold_definition": "h_s = 0 on the current fold-training rows (type exists in the frozen D_fit FULL vocabulary and appears in the fold-validation rows)",
+    "rare_definition": "1 <= h_s <= 5 on the current fold-training rows",
+    "seen_definition": "h_s > 5",
+    "donor_definition": "S_REAL[s,t] > 0 with h_t > 0; strong donor additionally h_t > 5",
+    "frozen_molecule_groups": {
+      "ALL": "every fold-validation molecule",
+      "COLD": "contains at least one COLD FULL type",
+      "COLD_DONOR": "contains a COLD FULL type that has at least one strong semantic donor",
+      "RARE_NO_COLD": "no COLD type and at least one RARE type",
+      "NEITHER": "no COLD and no RARE type",
+      "RARE_MASS_BINS": ["rare_mass = 0", "(0,0.25]", "(0.25,0.5]", ">0.5"],
+      "rare_mass": "sum of NORM input mass of present RARE FULL types / total NORM input mass of present FULL types"
+    },
+    "ablation": "x_s = 0 for the selected FULL columns on the evaluation rows only; trained coefficients, intercept, NORM denominator and kernel centering statistics are unchanged; no refit",
+    "cold_gain": "Gain = (y - yhat_masked)^2 - (y - yhat_full)^2  (positive = the contribution helped)",
+    "supplementary_rare_ablation": "same fixed ablation with all RARE (1<=h<=5) FULL columns of the fold-validation molecules zeroed; declared before any fit because COLD exposure is structurally tiny (D_fit requires >=3 scaffolds for a FULL type)",
+    "full_fit_low_support": "final D_fit model uses D_fit support h; D_check/Valid molecules are grouped by RARE exposure with the frozen bins above"
+  },
+  "contrasts": {
+    "main": [
+      "SUPPORT - INDEPENDENT", "PARENT - SUPPORT", "REAL - SUPPORT", "REAL - PARENT",
+      "REAL - mean(RANDOM-0/1/2)", "REAL - RANDOM-0", "REAL - RANDOM-1", "REAL - RANDOM-2",
+      "REAL - ASKC_ADD_4", "REAL - TDSS_ADD_CONT"
+    ],
+    "random_loss_aggregation": "arithmetic mean of the individual random-arm losses, never an ensemble of their predictions",
+    "bootstrap": {
+      "type": "paired scaffold-cluster bootstrap",
+      "draws": 1000,
+      "seed": 0,
+      "shared_draw_across_arms": true,
+      "reported": ["D_check RMSE difference", "D_check MSE-skill difference", "COLD gain difference"],
+      "interpretation": "OOF bootstrap intervals are evaluation-sample uncertainty only; folds share training rows, so they are not independent training replications"
+    },
+    "practical_reference_logD": [0.02, 0.03],
+    "semantic_null_weak_rule": "if the permutation cannot move enough structures or enough non-zero semantic relations, report SEMANTIC_NULL_WEAK instead of a semantic conclusion"
+  },
+  "labels_possible": [
+    "SEMANTIC_KNOWLEDGE_TRANSFER", "COARSE_FAMILY_SHARING_ONLY", "GENERIC_REGULARISATION_BENEFIT",
+    "LOCAL_TRANSFER_WITHOUT_GLOBAL_GAIN", "SEMANTIC_PRIOR_UNSUPPORTED", "TRANSFER_TEST_INCONCLUSIVE",
+    "COLD_TRANSFER_SUPPORT_LIMITED", "SEMANTIC_NULL_WEAK"
+  ],
+  "figures": {
+    "max": 3,
+    "content": ["semantic sharing and support coverage", "overall and low-support performance per arm",
+                "held-out COLD/RARE contribution gain"]
+  },
+  "case_rule": {
+    "n_max": 3,
+    "selection_before_errors": true,
+    "criteria": ["a family with a sufficiently supported donor and a COLD recipient",
+                 "a family with a sufficiently supported donor and a RARE recipient",
+                 "a family with many donors but clear fine-grained attribute differences"],
+    "preference": "different topology groups when possible"
+  },
+  "stop_order_if_short": ["Q2 solutions", "extra case plots", "rare_ablation supplementary blocks"],
+  "historical_reference": {
+    "scope_note": "selection protocols differ between rounds; disclosed, not mixed into selection",
+    "rows": {
+      "TDSS_ADD_CONT": {"d_check_rmse": 0.8079, "valid_rmse": 0.8609},
+      "ASKC_ADD_4": {"d_check_rmse": 0.8276, "valid_rmse": 0.8668},
+      "ASKC_ADD_16": {"d_check_rmse": 0.9298, "valid_rmse": 0.9303},
+      "ASKC_ADD_JOINT": {"d_check_rmse": 0.8634},
+      "TDSS_MLP_CONT": {"d_check_rmse": 0.7176, "valid_rmse": 0.7504},
+      "TDSS_GINE_CONT": {"d_check_rmse": 0.6332, "valid_rmse": 0.6874}
+    }
+  }
+}
