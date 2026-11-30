@@ -120,19 +120,19 @@ class DetailReader(nn.Module):
         """Effective first-layer response for every stored FULL type."""
         WC, WM, WF = self._pads()
         if raw:
-            vm = self.has_m if state is None else (state != D.STATE_COARSE).float()
-            vf = self.has_f if state is None else (state == D.STATE_FULL).float() * self.has_f
+            vm = self.has_m if state is None else (state != K.STATE_COARSE).float()
+            vf = self.has_f if state is None else (state == K.STATE_FULL).float() * self.has_f
             eff = WC[self.c_gather] + vm[:, None] * WM[self.m_gather] \
                 + vf[:, None] * WF[self.f_gather]
         else:
             wc_avg, wm_avg = self._averages(WC, WM, WF)
-            vm = self.has_m if state is None else (state != D.STATE_COARSE).float() * self.has_m
-            vf = self.has_f if state is None else (state == D.STATE_FULL).float() * self.has_f
+            vm = self.has_m if state is None else (state != K.STATE_COARSE).float() * self.has_m
+            vf = self.has_f if state is None else (state == K.STATE_FULL).float() * self.has_f
             eff = WC[self.c_gather] \
                 + vm[:, None] * (WM[self.m_gather] - wc_avg[self.c_gather]) \
                 + vf[:, None] * (WF[self.f_gather] - wm_avg[self.m_gather])
         if erase:
-            kept = (state == D.STATE_FULL).float() if state is not None else self.has_f
+            kept = (state == K.STATE_FULL).float() if state is not None else self.has_f
             eff = eff * kept[:, None]
         if closed:
             eff = eff * self.has_f[:, None]
@@ -239,7 +239,8 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # ---- data -------------------------------------------------------------
-    fit_rows, check_rows, valid_rows = b.fit, b.check, b.valid
+    fit_rows = np.asarray(spec["fit_rows"], np.int64) if spec.get("fit_rows") is not None else b.fit
+    check_rows, valid_rows = b.check, b.valid
     ref = fit_rows
     size = size_block(b, ref)
     if name == "hiv":
@@ -288,11 +289,18 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
     erase = bool(spec.get("erase", False))
     state_probs = K.STATE_PROBS_3 if b.midspec != "M=C" else K.STATE_PROBS_2
     batch = int(recipe["batch"])
+    pair_cfg = spec.get("pair") or None
+    if pair_cfg:
+        pool_i = np.asarray(pair_cfg["i"], np.int64)
+        pool_j = np.asarray(pair_cfg["j"], np.int64)
+        pool_dy = np.asarray(pair_cfg.get("dy", np.ones(pool_i.size)), np.float64)
+        gen_pair = torch.Generator().manual_seed(seed + 303)
+        n_per_step = int(pair_cfg["n_per_step"])
 
     hist: list[dict] = []
     best = {"epoch": 0, "score": -np.inf if name == "hiv" else np.inf}
     best_pred: dict[str, np.ndarray] = {}
-    fixed = set(K.FIXED_EPOCHS[name])
+    fixed = set(K.FIXED_EPOCHS[name]) | set(int(e) for e in spec.get("save_epochs", []))
     recorded: dict[str, dict[str, np.ndarray]] = {}
     mask_audit = {"retained_mass_frac": [], "fine_visible_mass_frac": []}
     pen_ratio: list[float] = []
@@ -324,18 +332,20 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
                 kw = {}
                 if resolution or erase:
                     u = torch.rand(n_cols, generator=gen_mask)
-                    st = torch.full((n_cols,), D.STATE_COARSE, dtype=torch.long)
-                    st[u < state_probs[0]] = D.STATE_FULL
-                    st[(u >= state_probs[0]) & (u < state_probs[0] + state_probs[1])] = D.STATE_MID
+                    st = torch.full((n_cols,), K.STATE_COARSE, dtype=torch.long)
+                    st[u < state_probs[0]] = K.STATE_FULL
+                    st[(u >= state_probs[0]) & (u < state_probs[0] + state_probs[1])] = K.STATE_MID
                     mask_audit["retained_mass_frac"].append(
-                        float(xsum @ (st != D.STATE_COARSE).float().numpy() / tot_mass))
+                        float(xsum @ (st != K.STATE_COARSE).float().numpy() / tot_mass))
                     mask_audit["fine_visible_mass_frac"].append(
-                        float(xsum @ (st == D.STATE_FULL).float().numpy() / tot_mass))
+                        float(xsum @ (st == K.STATE_FULL).float().numpy() / tot_mass))
                     kw["state"] = st.to(device)
                 if erase:
                     kw["erase"] = True
-                z = model(xs, xb, model.eff_weights(**kw))
+                eff_step = model.eff_weights(**kw)
+                z = model(xs, xb, eff_step)
             else:
+                eff_step = None
                 if struct_dropout > 0:
                     m = (torch.rand(n_cols, generator=gen_mask) < (1 - struct_dropout)).float()
                     scale = (m / (1 - struct_dropout)).to(device)
@@ -354,6 +364,28 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
                 Ws = model.W
                 pen = 0.0015 * (Ws * Ws).sum()
                 loss = task + pen
+            if pair_cfg:
+                pick = torch.randint(0, pool_i.size, (n_per_step,),
+                                     generator=gen_pair).numpy()
+                bi, bj = pool_i[pick], pool_j[pick]
+                xsi = torch.from_numpy(size[bi]).to(device)
+                xsj = torch.from_numpy(size[bj]).to(device)
+                xbi = sparse_batch(X, bi, device)
+                xbj = sparse_batch(X, bj, device)
+                model.eval()
+                if kind == "detail":
+                    zi = model(xsi, xbi, eff_step)
+                    zj = model(xsj, xbj, eff_step)
+                else:
+                    zi = model(xsi, xbi)
+                    zj = model(xsj, xbj)
+                model.train()
+                if name == "hiv":
+                    l_pair = torch.nn.functional.softplus(-(zi - zj)).mean()
+                else:
+                    dy = torch.from_numpy(pool_dy[pick].astype(np.float32)).to(device)
+                    l_pair = 0.5 * (((zi - zj) - dy) ** 2).mean()
+                loss = loss + 0.25 * l_pair
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), recipe["grad_clip"])
@@ -380,7 +412,10 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
                 rec[f"{tag}_{k}"] = v
         hist.append(rec)
         key = "check_roc_auc" if name == "hiv" else "check_rmse"
-        score = rec[key]
+        score = rec.get(key, float("nan"))
+        if not np.isfinite(score):
+            hist.append(rec)
+            continue
         improved = score > best["score"] if name == "hiv" else score < best["score"]
         if improved or best["epoch"] == 0:
             best = {"epoch": ep, "score": float(score)}
@@ -392,6 +427,11 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
                 f"{k}={rec[k]:.4f}" for k in rec if k.startswith(("check_", "valid_"))
                 and rec[k] is not None), flush=True)
 
+    if spec.get("frozen_epoch"):
+        ep = int(spec["frozen_epoch"])
+        assert f"ep{ep}" in recorded, f"epoch {ep} was not recorded"
+        best = {"epoch": ep, "score": float("nan")}
+        best_pred = {tag: v.copy() for tag, v in recorded[f"ep{ep}"].items()}
     elapsed = time.perf_counter() - t0
     summary = {"arm": arm, "dataset": name, "seed": seed, "kind": kind,
                "spec": {k: v for k, v in spec.items()},

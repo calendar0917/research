@@ -194,7 +194,7 @@ def _csv_gz(path: Path, dtype=np.int64) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # MolHIV
 # ---------------------------------------------------------------------------
-def build_hiv(verbose: bool = True) -> dict[str, Any]:
+def build_hiv(verbose: bool = True, refit: bool = False) -> dict[str, Any]:
     lab = np.load(SKAG / "data" / "hiv_labels_allowed.npz", allow_pickle=False)
     rows = np.asarray(lab["rows"], np.int64)
     y = np.asarray(lab["y"], np.float32)
@@ -213,11 +213,14 @@ def build_hiv(verbose: bool = True) -> dict[str, Any]:
     internal = dict(np.load(USK / "data" / "internal_splits.npz"))
     pos = {int(r): i for i, r in enumerate(rows.tolist())}
     fold = np.full(rows.size, 2, np.int8)
-    for r in np.asarray(internal["hiv_fit"], np.int64).tolist():
-        fold[pos[r]] = 0
-    for r in np.asarray(internal["hiv_check"], np.int64).tolist():
-        fold[pos[r]] = 1
-    assert (fold == 0).sum() == 25534 and (fold == 1).sum() == 7367
+    if refit:
+        fold[~valid_mask] = 0
+    else:
+        for r in np.asarray(internal["hiv_fit"], np.int64).tolist():
+            fold[pos[r]] = 0
+        for r in np.asarray(internal["hiv_check"], np.int64).tolist():
+            fold[pos[r]] = 1
+        assert (fold == 0).sum() == 25534 and (fold == 1).sum() == 7367
     assert np.all(fold[valid_mask] == 2) and not np.any(fold[~valid_mask] == 2)
 
     z = np.load(MSDS / "data" / "phaseA_instances.npz", allow_pickle=True)
@@ -299,7 +302,7 @@ def build_hiv(verbose: bool = True) -> dict[str, Any]:
         a_core_f=a_core_f, a_core_c=a_core_c, a_all_f=a_all_f, a_core_src=a_core_src,
         midspec=np.asarray(midspec),
     )
-    path = K.DATA / "askl_hiv.npz"
+    path = K.DATA / ("askl_hiv_refit.npz" if refit else "askl_hiv.npz")
     _savez(path, payload)
     return {"path": K.rel(path), "sha256": K.sha256_file(path),
             "n_rows": int(rows.size), "n_full_types": int(X.shape[1]),
@@ -323,7 +326,7 @@ def _core_src(a_core_f, a_core_c, a_all_f, n_prim: int) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # Lipo
 # ---------------------------------------------------------------------------
-def build_lipo(verbose: bool = True) -> dict[str, Any]:
+def build_lipo(verbose: bool = True, refit: bool = False) -> dict[str, Any]:
     lab = np.load(SPBA / "data" / "labels_allowed.npz", allow_pickle=False)
     rows = np.asarray(lab["row_id"], np.int64)
     y = np.asarray(lab["label"], np.float32)
@@ -336,11 +339,15 @@ def build_lipo(verbose: bool = True) -> dict[str, Any]:
     internal = dict(np.load(USK / "data" / "internal_splits.npz"))
     pos = {int(r): i for i, r in enumerate(rows.tolist())}
     fold = np.full(rows.size, 2, np.int8)
-    for r in np.asarray(internal["lipo_fit"], np.int64).tolist():
-        fold[pos[r]] = 0
-    for r in np.asarray(internal["lipo_check"], np.int64).tolist():
-        fold[pos[r]] = 1
-    assert (fold == 0).sum() == 2659 and (fold == 1).sum() == 701
+    is_train = np.isin(rows, split["train"])
+    if refit:
+        fold[is_train] = 0
+    else:
+        for r in np.asarray(internal["lipo_fit"], np.int64).tolist():
+            fold[pos[r]] = 0
+        for r in np.asarray(internal["lipo_check"], np.int64).tolist():
+            fold[pos[r]] = 1
+        assert (fold == 0).sum() == 2659 and (fold == 1).sum() == 701
 
     n_atoms = _csv_gz(OGB_LIPO / "raw" / "num-node-list.csv.gz").astype(np.int32)[rows]
     n_bonds = _csv_gz(OGB_LIPO / "raw" / "num-edge-list.csv.gz").astype(np.int32)[rows]
@@ -409,7 +416,7 @@ def build_lipo(verbose: bool = True) -> dict[str, Any]:
         a_core_f=a_core_f, a_core_c=np.asarray([], np.int64), a_all_f=a_all_f,
         a_core_src=a_core_src, midspec=np.asarray(midspec),
     )
-    path = K.DATA / "askl_lipo.npz"
+    path = K.DATA / ("askl_lipo_refit.npz" if refit else "askl_lipo.npz")
     _savez(path, payload)
     return {"path": K.rel(path), "sha256": K.sha256_file(path),
             "n_rows": int(rows.size), "n_full_types": int(X.shape[1]),
@@ -475,11 +482,18 @@ class Bundle:
     Hierarchy F -> M -> C is a deterministic attribute projection of every stored
     FULL identity, so parent counts are always derived from the same real FULL
     occurrences (protocol 6.4).
+
+    ``fine_hidden`` withholds the *fine identity* of the listed FULL types while
+    keeping their real MID/COARSE occupancy mass (protocol 9.3 / 11.3).  Only
+    those types lose an independent fine coordinate; the conditional proportions
+    are recomputed over the actually visible fine identities.
     """
 
-    def __init__(self, name: str, hidden_f: Sequence[int] | None = None):
-        d = load(name)
+    def __init__(self, name: str, fine_hidden: Sequence[int] | None = None,
+                 refit: bool = False):
+        d = load(name + ("_refit" if refit else ""))
         self.name = name
+        self.refit = refit
         self.raw = d
         self.rows = d["rows"]
         self.fold = d["fold"]
@@ -501,95 +515,35 @@ class Bundle:
         self.inv_sqrt = (1.0 / np.sqrt(np.maximum(self.n_atoms, 1))).astype(np.float64)
         self.nM = int(len(self.m_keys))
         self.nC = int(len(self.c_keys))
-        self.hidden_f = None if hidden_f is None else \
-            np.asarray(sorted(int(i) for i in hidden_f), np.int64)
-        keep = np.ones(int(d["full_counts"].shape[1]), bool)
-        if self.hidden_f is not None:
-            keep[self.hidden_f] = False
-        self.f_keep = np.flatnonzero(keep)
-        F = d["full_counts"][:, self.f_keep].tocsr().astype(np.float64)
+        self.f_keep = np.arange(int(d["full_counts"].shape[1]), dtype=np.int64)
+        F = d["full_counts"].tocsr().astype(np.float64)
         self.xF = sp.csr_matrix(F.multiply(self.inv_sqrt[:, None]))
         self.xF.eliminate_zeros()
         self.nF = int(self.xF.shape[1])
-        self.f_col = {int(f): j for j, f in enumerate(self.f_keep.tolist())}
-        self.f_index = self.f_keep
         self.prim = sp.csr_matrix(d["prim_counts"].multiply(self.inv_sqrt[:, None]))
         self.nP = int(self.prim.shape[1])
-        self.a_core_f_design = d["a_core_f"]
         self.a_core_c = d["a_core_c"]
+        self.a_core_f_design = d["a_core_f"]
         self.a_all_f_design = d["a_all_f"]
-        self.a_core_src = d["a_core_src"]
         self._mass_cache = {}
-        core_f = self.f_design_cols(d["a_core_f"])
-        self.a_core_f = d["a_core_f"][core_f >= 0]
-        all_f = self.f_design_cols(d["a_all_f"])
-        self.a_all_f = d["a_all_f"][all_f >= 0]
-        self.core = sp.hstack([self.prim, self.xF[:, core_f[core_f >= 0]],
+        self.fine_hidden = (np.zeros(self.nF, bool) if fine_hidden is None
+                            else np.isin(np.arange(self.nF), np.asarray(list(fine_hidden), np.int64)))
+        self.a_core_f = np.asarray(d["a_core_f"], np.int64)
+        self.a_all_f = np.asarray(d["a_all_f"], np.int64)
+        self.core = sp.hstack([self.prim, self.xF[:, self.a_core_f],
                                self.coarse[:, self.a_core_c]], format="csr")
-        self.all = sp.hstack([self.prim, self.xF[:, all_f[all_f >= 0]],
+        self.all = sp.hstack([self.prim, self.xF[:, self.a_all_f],
                               self.coarse[:, self.a_core_c]], format="csr")
         self.a_core_src = self._resolve_src()
-        # parameter spaces: only fit-visible levels get independent coordinates
         self._build_param_space()
-
-    def _build_param_space(self) -> None:
-        """Independent coordinates only for identities present in the fit scope."""
-        prop = self.proportions()
-        self.fit_vis_f = prop["mass_f"] > 0
-        self.fit_vis_m = prop["mass_m"] > 0
-        self.fit_vis_c = prop["mass_c"] > 0
-        f_fit = np.flatnonzero(self.fit_vis_f)
-        m_fit = np.flatnonzero(self.fit_vis_m)
-        c_fit = np.flatnonzero(self.fit_vis_c)
-        self.nF_param, self.nM_param, self.nC_param = int(f_fit.size), int(m_fit.size), int(c_fit.size)
-
-        m_idx_of_type = -np.ones(self.nM, np.int64)
-        m_idx_of_type[m_fit] = np.arange(m_fit.size)
-        c_idx_of_type = -np.ones(self.nC, np.int64)
-        c_idx_of_type[c_fit] = np.arange(c_fit.size)
-        self.m_param_idx_m = m_idx_of_type
-        self.c_param_idx_c = c_idx_of_type
-        f2m = self.f2m[self.f_keep]
-
-        self.f_param_idx = -np.ones(self.nF, np.int64)
-        self.f_param_idx[f_fit] = np.arange(f_fit.size)
-        self.m_param_idx = m_idx_of_type[f2m]
-        self.c_param_idx = c_idx_of_type[self.m2c[f2m]]
-        self.has_m_param = self.m_param_idx >= 0
-        self.has_f_param = self.f_param_idx >= 0
-        self.pi_f_param = prop["pi_f"][f_fit].astype(np.float32)
-        self.pi_m_param = prop["pi_m"][m_fit].astype(np.float32)
-        self.m_of_f_param = self.m_param_idx[f_fit].astype(np.int64)   # (nF_param,)
-        self.c_of_m_param = c_idx_of_type[self.m2c[m_fit]].astype(np.int64)  # (nM_param,)
-        # padded gather targets (-1 -> last row of the padded parameter tensor)
-        self.c_gather = self.c_param_idx.astype(np.int64)
-        self.m_gather = self.m_param_idx.astype(np.int64)
-        self.f_gather = self.f_param_idx.astype(np.int64)
-        self.m_of_f_param = np.where(self.m_of_f_param >= 0, self.m_of_f_param,
-                                     self.nM_param).astype(np.int64)
-        self.c_of_m_param = np.where(self.c_of_m_param >= 0, self.c_of_m_param,
-                                     self.nC_param).astype(np.int64)
-
-    def _resolve_src(self) -> np.ndarray:
-        """A-CORE column -> A-ALL column, recomputed for the current FULL set."""
-        src = list(range(self.nP))
-        n = int(self.a_all_f.size)
-        for f in self.a_core_f.tolist():
-            src.append(self.nP + int(np.flatnonzero(self.a_all_f == f)[0]))
-        src += [self.nP + n + j for j in range(int(self.a_core_c.size))]
-        return np.asarray(src, np.int64)
-
-    def f_design_cols(self, ids: np.ndarray) -> np.ndarray:
-        ids = np.asarray(ids, np.int64)
-        pos = np.asarray([self.f_col.get(int(i), -1) for i in ids.tolist()], np.int64)
-        return pos
+        self.fold3 = self._load_fold3()
 
     # -- level aggregation ---------------------------------------------------
     @property
     def coarse(self) -> sp.csr_matrix:
         if "coarse" not in self._mass_cache:
             self._mass_cache["coarse"] = self._aggregate(
-                self._aggregate(self.xF, self.f2m[self.f_keep], self.nM), self.m2c, self.nC)
+                self._aggregate(self.xF, self.f2m, self.nM), self.m2c, self.nC)
         return self._mass_cache["coarse"]
 
     @staticmethod
@@ -600,37 +554,85 @@ class Bundle:
         return (X @ A).tocsr()
 
     def masses(self, rows: np.ndarray) -> dict[str, np.ndarray]:
-        xm = self._aggregate(self.xF[rows], self.f2m[self.f_keep], self.nM)
+        xm = self._aggregate(self.xF[rows], self.f2m, self.nM)
         xc = self._aggregate(xm, self.m2c, self.nC)
         return {"f": np.asarray(self.xF[rows].sum(axis=0)).ravel(),
                 "m": np.asarray(xm.sum(axis=0)).ravel(),
                 "c": np.asarray(xc.sum(axis=0)).ravel()}
 
-    def proportions(self, visible: np.ndarray | None = None, fit_rows: np.ndarray | None = None):
-        """pi(f|m) and pi(m|c) from the visible fit inventory only (7.1 / 9.3)."""
+    def proportions(self, fit_rows: np.ndarray | None = None,
+                    fine_visible: np.ndarray | None = None) -> dict[str, np.ndarray]:
+        """pi(f|m) over the visible fine identities, pi(m|c) over all MID mass."""
         rows = self.fit if fit_rows is None else fit_rows
-        if visible is None:
-            key = ("all", int(rows.size))
-            if key not in self._mass_cache:
-                self._mass_cache[key] = self.masses(rows)
-            mass = self._mass_cache[key]
-            mf, mm, mc = mass["f"], mass["m"], mass["c"]
-        else:
-            vis = np.flatnonzero(visible)
-            Xvis = self.xF[rows][:, vis].tocsr()
-            mf = np.zeros(self.nF)
-            mf[vis] = np.asarray(Xvis.sum(axis=0)).ravel()
-            xm = self._aggregate(Xvis, self.f2m[self.f_keep][vis], self.nM)
-            mm = np.asarray(xm.sum(axis=0)).ravel()
-            mc = np.asarray(self._aggregate(xm, self.m2c, self.nC).sum(axis=0)).ravel()
+        mass = self.masses(rows)
+        mf, mm, mc = mass["f"], mass["m"], mass["c"]
+        vis = np.ones(self.nF, bool) if fine_visible is None else np.asarray(fine_visible, bool)
+        mf_vis = np.where(vis, mf, 0.0)
+        mass_m_vis = np.bincount(self.f2m, weights=mf_vis, minlength=self.nM)
         pi_f = np.zeros(self.nF)
-        ok = mm[self.f2m[self.f_keep]] > 0
-        pi_f[ok] = mf[ok] / mm[self.f2m[self.f_keep]][ok]
+        denom = mass_m_vis[self.f2m]
+        ok = denom > 0
+        pi_f[ok] = mf_vis[ok] / denom[ok]
         pi_m = np.zeros(self.nM)
         ok2 = mc[self.m2c] > 0
         pi_m[ok2] = mm[ok2] / mc[self.m2c][ok2]
         return {"pi_f": pi_f, "pi_m": pi_m, "mass_f": mf, "mass_m": mm, "mass_c": mc}
 
     def fit_visible_f(self) -> np.ndarray:
-        m = self.proportions()["mass_f"]
-        return m > 0
+        return self.proportions()["mass_f"] > 0
+
+    def _load_fold3(self) -> np.ndarray:
+        """Frozen 3-fold scaffold fold id for the D_fit rows (-1 elsewhere)."""
+        z = dict(np.load(USK / "data" / "internal_splits.npz"))
+        key_fit, key_fold = (("hiv_fit", "hiv_fold") if self.name == "hiv"
+                             else ("lipo_fit", "lipo_fold"))
+        raw_fit = np.asarray(z[key_fit], np.int64)
+        fold = np.asarray(z[key_fold], np.int8)
+        out = -np.ones(self.rows.size, np.int8)
+        pos = {int(r): i for i, r in enumerate(self.rows.tolist())}
+        for r, f in zip(raw_fit.tolist(), fold.tolist()):
+            out[pos[int(r)]] = int(f)
+        return out
+
+    def _resolve_src(self) -> np.ndarray:
+        """A-CORE column -> A-ALL column, recomputed for the current FULL set."""
+        src = list(range(self.nP))
+        n = int(self.a_all_f.size)
+        pos = {int(f): self.nP + j for j, f in enumerate(self.a_all_f.tolist())}
+        src += [pos[int(f)] for f in self.a_core_f.tolist()]
+        src += [self.nP + n + j for j in range(int(self.a_core_c.size))]
+        return np.asarray(src, np.int64)
+
+    def _build_param_space(self) -> None:
+        """Independent coordinates only for identities visible in the fit scope."""
+        prop = self.proportions(fine_visible=~self.fine_hidden)
+        self.fit_vis_f = prop["mass_f"] > 0
+        self.fit_vis_m = prop["mass_m"] > 0
+        self.fit_vis_c = prop["mass_c"] > 0
+        self.has_f_param = self.fit_vis_f & (~self.fine_hidden)
+        f_fit = np.flatnonzero(self.has_f_param)
+        m_fit = np.flatnonzero(self.fit_vis_m)
+        c_fit = np.flatnonzero(self.fit_vis_c)
+        self.nF_param, self.nM_param, self.nC_param = (int(f_fit.size), int(m_fit.size),
+                                                      int(c_fit.size))
+        m_idx_of_type = -np.ones(self.nM, np.int64)
+        m_idx_of_type[m_fit] = np.arange(m_fit.size)
+        c_idx_of_type = -np.ones(self.nC, np.int64)
+        c_idx_of_type[c_fit] = np.arange(c_fit.size)
+        self.m_param_idx_m = m_idx_of_type
+        self.c_param_idx_c = c_idx_of_type
+        self.f_param_idx = -np.ones(self.nF, np.int64)
+        self.f_param_idx[f_fit] = np.arange(f_fit.size)
+        self.m_param_idx = m_idx_of_type[self.f2m]
+        self.c_param_idx = c_idx_of_type[self.m2c[self.f2m]]
+        self.has_m_param = self.m_param_idx >= 0
+        self.pi_f_param = prop["pi_f"][f_fit].astype(np.float32)
+        self.pi_m_param = prop["pi_m"][m_fit].astype(np.float32)
+        self.m_of_f_param = np.where(self.m_param_idx[f_fit] >= 0,
+                                     self.m_param_idx[f_fit], self.nM_param).astype(np.int64)
+        self.c_of_m_param = np.where(c_idx_of_type[self.m2c[m_fit]] >= 0,
+                                     c_idx_of_type[self.m2c[m_fit]],
+                                     self.nC_param).astype(np.int64)
+        self.c_gather = self.c_param_idx.astype(np.int64)
+        self.m_gather = self.m_param_idx.astype(np.int64)
+        self.f_gather = self.f_param_idx.astype(np.int64)

@@ -79,23 +79,21 @@ def build_spec(args) -> tuple[dict, dict | None, dict | None]:
             raise SystemExit("--hidden-identities is required for a HIDDEN arm")
         hidden = np.asarray(np.load(path)["ids"], np.int64)
         spec["hidden_identities"] = path
-    sel = None
-    if spec.pop("selection", None):
-        if not args.selection:
-            raise SystemExit("--selection is required for a SELECT arm")
-        sel = np.asarray(np.load(args.selection)["ids"], np.int64)
+    if args.selection:
+        hidden = np.asarray(np.load(args.selection)["ids"], np.int64)
         spec["selection"] = args.selection
+    spec.pop("selection", None)
     spec.pop("mid_only", None)
-    return spec, hidden, sel
+    return spec, hidden
 
 
 def main(argv=None) -> None:
     args = parse_args(argv)
-    spec, hidden, _sel = build_spec(args)
-    b = D.Bundle(args.dataset, hidden_f=hidden)
-    if spec.get("parameterisation") == "detail" and hidden is not None:
-        # hidden identities keep their coarse content only (protocol 9.3)
-        b.hidden_note = "F identity hidden; C/M occurrence mass retained"
+    spec, hidden = build_spec(args)
+    b = D.Bundle(args.dataset, fine_hidden=hidden)
+    if hidden is not None:
+        # hidden identities keep their real C/M content only (protocol 9.3 / 11.3)
+        spec["n_fine_hidden"] = int(hidden.size)
     tag = args.tag or f"seed{args.seed}"
     out = Path(args.out) if args.out else (K.RUNS / args.dataset / f"{args.arm}_{tag}")
     summary = M.train_arm(b, spec, out_dir=out, verbose=True)
