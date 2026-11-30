@@ -392,7 +392,7 @@ No Test rows exist in any allowed asset, so no Test prediction was produced.
    concatenation at equal information?** Yes, reproducibly: +0.0279/+0.0306 AUC
    (HIV, 2 seeds) and −0.0741 RMSE (Lipo, −0.0761 with seed 1), same sign on
    Official Valid. The RAW twin
-   is not merely slower — it drifts (HIV check AUC 0.7168 at ep1 → 0.6076 at ep50)
+   is not merely slower — it drifts (HIV check AUC 0.7168 at ep1 → 0.6119 at ep50)
    because `W_C + W_M + W_F` is only identifiable up to within-family shifts.
    → `CONDITIONAL_DETAIL_PARAMETERISATION_SIGNAL`.
 5. **Does transferring coarse knowledge to unseen fine identities help?** Mixed and
