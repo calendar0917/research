@@ -613,8 +613,17 @@ def available_arms() -> list[str]:
 
 
 def predict_all(arm: str, key: str = "best") -> np.ndarray:
+    """Predictions over ``load_predictions(arm)["row_id"]`` (the allowed rows)."""
     z = load_predictions(arm)
     return np.asarray(z[f"pred_{key}"], dtype=np.float64)
+
+
+def predict_full(arm: str, key: str = "best") -> np.ndarray:
+    """Predictions scattered into the full row index (NaN outside the allowed rows)."""
+    z = load_predictions(arm)
+    out = np.full(lipo().n, np.nan, np.float64)
+    out[np.asarray(z["row_id"], np.int64)] = np.asarray(z[f"pred_{key}"], np.float64)
+    return out
 
 
 def report_json(arm: str) -> dict[str, Any]:

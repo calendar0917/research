@@ -240,7 +240,7 @@ def main() -> None:
 
     arms = [a for a in ("P-COUNT", "P-GINE2", "P-GINE5", "P-R2", "P-RICE-RAW",
                         "P-RICE-CUM", "R2-EARLY", "R2-UNBIND") if C.predictions_path(a).is_file()]
-    preds = {a: C.predict_all(a) for a in arms}
+    preds = {a: C.predict_full(a) for a in arms}
     diag = design_diagnostics()
     support_stats = diag.pop("_support_stats")
     gen = general_diagnostics()
@@ -250,6 +250,14 @@ def main() -> None:
     # rare mass for recursive keys
     rows_rec = unseen_cache["rows"]
     diag_all = {**diag, **gen}
+
+    def _full(v: Any) -> np.ndarray:
+        arr = np.asarray(v, np.float64)
+        if arr.size == C.lipo().n:
+            return arr
+        out = np.full(C.lipo().n, np.nan, np.float64)
+        out[rows_rec] = arr
+        return out
 
     # frozen COARSE/FULL key mass already expressed on all 4200 rows
     rows_out: list[dict[str, Any]] = []
@@ -261,19 +269,18 @@ def main() -> None:
                  "full_to_coarse_type_ratio",
                  "recursive_unseen_mass_l0", "recursive_unseen_mass_l2",
                  "recursive_unseen_mass_l5"):
-        v = np.asarray(diag_all[name], np.float64)
+        v = _full(diag_all[name])
         rows_out.extend(group_metrics(name, v, rows_all, preds, y, scaf, fit_mask, baseline))
 
     # size and similarity stratification for the rare/OOV confound
-    rows_out.extend(group_metrics("rare_mass_x_size", np.asarray(
-        diag_all["rare_mass"]) * (np.asarray(diag_all["n_atoms"]) /
-                                  np.median(np.asarray(diag_all["n_atoms"])[fit_mask])),
+    rows_out.extend(group_metrics("rare_mass_x_size", _full(diag_all["rare_mass"]) * (
+        _full(diag_all["n_atoms"]) / np.nanmedian(_full(diag_all["n_atoms"])[fit_mask])),
         rows_all, preds, y, scaf, fit_mask, baseline))
 
     per_molecule = {"rows": rows_all, "labels": y[rows_all],
                     "scaffold": scaf[rows_all].astype(str)}
     for k, v in diag_all.items():
-        per_molecule[k] = np.asarray(v, np.float64)[rows_all]
+        per_molecule[k] = _full(v)[rows_all]
     np.savez_compressed(C.DATA / "support_diagnostics.npz",
                         **{k: np.asarray(v) for k, v in per_molecule.items()})
     C.write_csv(C.ANALYSIS / "support_stratified_metrics.csv", rows_out)
@@ -283,7 +290,7 @@ def main() -> None:
                                      "with size, scaffold novelty and target scale")}
     for name in ("rare_mass", "recursive_unseen_mass_l5", "n_atoms",
                  "scaffold_support_df_it", "nearest_morgan_tanimoto"):
-        v = np.asarray(diag_all[name], np.float64)[r["check"]]
+        v = _full(diag_all[name])[r["check"]]
         rec = {}
         for arm, p in preds.items():
             e = np.abs(p[r["check"]] - y[r["check"]])

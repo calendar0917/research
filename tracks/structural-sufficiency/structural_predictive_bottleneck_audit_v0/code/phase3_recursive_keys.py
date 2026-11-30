@@ -404,15 +404,17 @@ def main() -> None:
             mol_seen.append(ns / tot)
             mol_unseen.append(1.0 - ns / tot)
             mol_rare.append(nr / tot)
-        seen_mass = float(np.sum(mol_seen) / np.sum(mol_total))
+        # node-weighted (not molecule-mean) coverage: the quantity a node-level
+        # table reader actually experiences on held-out data
+        nat_m = n_atoms[rows].astype(np.float64)
+        seen_mass = float(np.sum(nat_m * np.asarray(mol_seen)) / np.sum(nat_m))
         coverage[f"layer{l}"] = {
             "n_keys_df_it": int(len(key_fit_set)),
             "n_keys_allowed": int(np.unique(ids[l]).size),
             "seen_node_mass": seen_mass,
             "unseen_node_mass": float(1.0 - seen_mass),
-            "rare_node_mass": float(np.sum(mol_rare) / np.sum(mol_total)),
-            "seen_mass_check": float(np.mean([x * t for x, t in zip(mol_seen, mol_total)]) /
-                                     np.mean(mol_total)),
+            "rare_node_mass": float(np.sum(nat_m * np.asarray(mol_rare)) / np.sum(nat_m)),
+            "molecule_mean_unseen_mass": float(np.mean(mol_unseen)),
             "molecule_support_median": float(np.median([len(sup.get(int(k), ())) for k in key_fit])),
             "scaffold_support_median": float(np.median([len(s) for s in sup.values()])),
             "n_rare_keys": int(len(rare)),

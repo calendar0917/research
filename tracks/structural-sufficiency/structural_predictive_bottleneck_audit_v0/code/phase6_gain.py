@@ -163,7 +163,7 @@ def main() -> None:
     arms = available()
     print("[phase6] arms:", arms)
     out: dict[str, Any] = {"available_arms": arms, "contrasts": {}}
-    preds = {a: C.predict_all(a) for a in arms}
+    preds = {a: C.predict_full(a) for a in arms}
     for tag, base, cand in CONTRASTS:
         if base not in preds or cand not in preds:
             out["contrasts"][tag] = {"status": "not_executed", "base": base,
