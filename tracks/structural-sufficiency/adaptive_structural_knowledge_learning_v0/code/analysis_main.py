@@ -23,21 +23,24 @@ import asrl_data as D
 CONTRASTS = {
     "hiv": [
         ("A-CORE-DROP", "A-CORE"), ("A-ALL-DROP", "A-ALL"),
-        ("A-ALL", "A-CORE"), ("A-CORE-RIDGE", "A-CORE"),
+        ("A-ALL", "A-CORE"), ("A-CORE-RIDGE", "A-CORE"), ("A-ALL-RIDGE", "A-ALL"),
+        ("A-CORE-L2", "A-CORE"), ("A-ALL-L2", "A-ALL"), ("A-ALL-L2", "A-CORE-L2"),
         ("B-RAW", "A-ALL"), ("B-DETAIL", "B-RAW"), ("B-RESOLUTION", "B-DETAIL"),
-        ("B-RESOLUTION", "B-ERASE"),
-        ("POINT(A-CORE)", "PAIR-REAL(A-CORE)"), ("POINT(A-CORE)", "PAIR-NULL(A-CORE)"),
-        ("PAIR-REAL(A-CORE)", "PAIR-NULL(A-CORE)"),
+        ("B-RESOLUTION", "B-ERASE"), ("B-DETAIL", "A-ALL"), ("B-DETAIL", "A-CORE-L2"),
+        ("PAIR-REAL", "POINT"), ("PAIR-NULL", "POINT"), ("PAIR-REAL", "PAIR-NULL"),
+        ("POINT", "A-CORE"),
     ],
     "lipo": [
         ("A-CORE-DROP", "A-CORE"), ("A-ALL-DROP", "A-ALL"),
-        ("A-ALL", "A-CORE"), ("A-CORE-RIDGE", "A-CORE"),
+        ("A-ALL", "A-CORE"), ("A-CORE-RIDGE", "A-CORE"), ("A-ALL-RIDGE", "A-ALL"),
+        ("A-CORE-L2", "A-CORE"), ("A-ALL-L2", "A-ALL"), ("A-ALL-L2", "A-CORE-L2"),
         ("B-RAW", "A-ALL"), ("B-DETAIL", "B-RAW"), ("B-RESOLUTION", "B-DETAIL"),
-        ("B-RESOLUTION", "B-ERASE"),
-        ("POINT(A-CORE)", "PAIR-REAL(A-CORE)"), ("POINT(A-CORE)", "PAIR-NULL(A-CORE)"),
-        ("PAIR-REAL(A-CORE)", "PAIR-NULL(A-CORE)"),
+        ("B-RESOLUTION", "B-ERASE"), ("B-DETAIL", "A-ALL"), ("B-DETAIL", "A-ALL-L2"),
+        ("PAIR-REAL", "POINT"), ("PAIR-NULL", "POINT"), ("PAIR-REAL", "PAIR-NULL"),
+        ("POINT", "A-CORE"),
     ],
 }
+FIXED = {"hiv": (1, 2, 5, 10, 20, 50), "lipo": (10, 30, 60, 120, 240)}
 
 
 def _runs(dataset: str) -> dict[str, dict]:
@@ -169,6 +172,20 @@ def main() -> None:
                                         "mae": K.mae(y[sel], p[sel]),
                                         "target_mean": float(y[sel].mean())})
                         strata_rows.append(rec)
+    # fixed-epoch table (protocol 5.6) - checkpoint-independent view
+    fx = []
+    for ds in names:
+        for arm, s in sorted(_runs(ds).items()):
+            for r in (s.get("history") or []):
+                if r["epoch"] not in FIXED[ds]:
+                    continue
+                rec = {"dataset": ds, "arm": arm, "epoch": r["epoch"],
+                       "task_loss": r.get("task_loss"), "penalty": r.get("penalty")}
+                for k, v in r.items():
+                    if k.startswith(("fit_", "check_", "valid_")):
+                        rec[k] = v
+                fx.append(rec)
+    K.write_csv(K.ANALYSIS / "fixed_epoch_metrics.csv", fx)
     K.write_csv(K.ANALYSIS / "main_metrics.csv", rows)
     K.write_json(K.ANALYSIS / "paired_contrasts.json", contrasts_all)
     K.write_csv(K.ANALYSIS / "support_stratified_metrics.csv", strata_rows)
