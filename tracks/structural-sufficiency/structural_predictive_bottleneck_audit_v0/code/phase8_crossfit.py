@@ -163,8 +163,8 @@ def evaluate_pair(name: str, oof: dict[str, Any], base: str, cand: str,
         pb_a = oof["arms"][base][key]
         pt_a = oof["arms"][cand][key]
         # B. full-D_fit main models with the OOF-learned coefficients
-        pb_b = C.predict_all(base)[rows]
-        pt_b = C.predict_all(cand)[rows]
+        pb_b = C.predict_full(base)[rows]
+        pt_b = C.predict_full(cand)[rows]
         for tag, pbb, ptt in (("A_fold_mean", pb_a, pt_a), ("B_main_model", pb_b, pt_b)):
             s = readers["pred_scaler"]
             zb = (pbb - s["base_mean"]) / s["base_std"]
