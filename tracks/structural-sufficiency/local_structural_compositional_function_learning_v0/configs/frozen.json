@@ -1,0 +1,45 @@
+{
+  "round_id": "local-structural-compositional-function-learning-v0",
+  "track": "structural-sufficiency",
+  "base_commit": "5bc1ffed",
+  "seed": 0,
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n": 4200,
+    "allowed_rows": 3780,
+    "splits": {"fit": 2659, "check": 701, "official_train": 3360, "official_valid": 420},
+    "test_policy": "official Test structure and labels are NOT read, predicted, or scored",
+    "label_asset": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/labels_allowed.npz"
+  },
+  "frozen": {
+    "vocabulary": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "n_coarse": 411,
+    "n_full": 1116,
+    "full_size34_types": 795,
+    "size_columns": 2,
+    "scaffolds": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/configs/lipo_scaffolds.json",
+    "checkpoint_gine2": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/runs/P-GINE2/best.pt",
+    "checkpoint_r2": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/runs/P-R2/best.pt"
+  },
+  "inventory": {
+    "primitive": "every real atom (size1) and every real undirected bond (size2)",
+    "discovered": "frozen FULL size-3/size-4 real occurrences; no COARSE duplicates; no size5/6",
+    "root_radius": 2,
+    "root_weight": "1/|R(o)|",
+    "descriptor_slots": 4,
+    "atom_fields": 9,
+    "bond_fields": 3,
+    "schema_atom_dims": [119, 5, 12, 12, 10, 6, 6, 2, 2],
+    "schema_bond_dims": [5, 6, 2]
+  },
+  "recipe_unified": {"optimizer": "AdamW", "peak_lr": 0.0003, "min_lr": 0.00001,
+    "weight_decay": 0.0001, "batch_molecules": 64, "warmup_epochs": 5,
+    "schedule": "cosine", "epochs": 240, "gradient_clip": 5.0, "dropout": 0.1,
+    "seed": 0, "checkpoint": "min Official Valid RMSE, ties -> earliest"},
+  "recipe_reader": {"optimizer": "AdamW", "lr": 0.001, "weight_decay": 0.0001,
+    "batch_molecules": 128, "epochs": 120, "gradient_clip": 5.0,
+    "scheduler": null, "dropout": 0.1, "seed": 0},
+  "ridge": {"df_grid": [100, 300, 600, 1000], "size_mix": 0.5,
+    "structure_scale": "count/sqrt(max(n_atoms,1))", "folds": "fixed D_fit scaffold folds"},
+  "bootstrap": {"n_boot": 1000, "cluster": "scaffold", "seed": 0}
+}
