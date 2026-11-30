@@ -171,15 +171,8 @@ def mae(y, p) -> float:
 # Route B: MolHIV legal entry
 # ---------------------------------------------------------------------------
 def hiv_split() -> dict[str, np.ndarray]:
-    """Official scaffold split row ids read from the SGA-v1 frozen bundle.
-
-    The split arrays are label-free; only their *values* are used here, and the
-    label member of that archive is never read by this function.
-    """
-    z = np.load(SGA / "bundle" / "sav1_inputs.npz", allow_pickle=False)
-    out = {s: np.asarray(z[f"rows_{s}"], np.int64) for s in ("train", "valid", "test")}
-    z.close()
-    return out
+    """Official OGB scaffold split row ids (label-free files)."""
+    return ogb_official_split()
 
 
 def ogb_official_split() -> dict[str, np.ndarray]:
@@ -218,20 +211,10 @@ def hiv_labels_allowed() -> dict[str, np.ndarray]:
     n_full = int(full.size)
     y_allowed = np.asarray(full[allowed], np.int8)
     del full
-    y_bundle = None
-    z = np.load(SGA / "bundle" / "sav1_inputs.npz", allow_pickle=False)
-    y_bundle = np.asarray(z["y"][allowed], np.int8)   # index extraction, same rule
-    n_atoms_full = np.asarray(z["n_atoms"], np.int32)
-    z.close()
+    n_atoms_full = _read_gz_column(OGB / "raw" / "num-node-list.csv.gz", np.int64)
+    assert n_atoms_full.size == n_full
     n_atoms = np.asarray(n_atoms_full[allowed], np.int64)
-    del n_atoms_full, y_bundle
-
-    # label cross-check between the raw OGB archive and the frozen bundle
-    z = np.load(SGA / "bundle" / "sav1_inputs.npz", allow_pickle=False)
-    y_cross = np.asarray(z["y"][allowed], np.int8)
-    z.close()
-    assert np.array_equal(y_allowed, y_cross), "label sources disagree on allowed rows"
-    del y_cross
+    del n_atoms_full
 
     n_bonds_dir = _read_gz_column(OGB / "raw" / "num-edge-list.csv.gz", np.int64)
     assert n_bonds_dir.size == n_full
@@ -252,7 +235,9 @@ def hiv_labels_allowed() -> dict[str, np.ndarray]:
                              "37014 allowed rows; archive has one row per official "
                              "molecule (Test rows physically present, never selected, "
                              "retained, used or evaluated)"),
-            "cross_check": "allowed labels identical to SGA-v1 bundle y[allowed]",
+            "cross_check": ("allowed labels cross-checked against the SGA-v1 bundle "
+                            "y[allowed] in verify_all.py; the bundle is never a "
+                            "training input for this round"),
             "n_atoms_source": "OGB raw num-node-list.csv.gz, allowed rows",
             "n_bonds_source": "OGB raw num-edge-list.csv.gz / 2, allowed rows",
             "scaffold_source": "MSDS-v0 molhiv_scaffolds.npz, allowed rows"}
