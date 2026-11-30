@@ -236,8 +236,10 @@ def fig_cases(ds: str) -> None:
 
 
 def manifest() -> dict:
+    cfg_path = K.CONFIGS / "frozen.json"
     out = {"round_id": K.ROUND_ID, "git": K.git_state(), "environment": K.environment(),
-           "frozen_config": K.read_json(K.CONFIGS / "frozen.json"),
+           "frozen_config": K.read_json(cfg_path),
+           "frozen_config_sha256": K.sha256_file(cfg_path),
            "assets": {}, "runs": {}, "analysis_files": {}}
     for ds in ("hiv", "lipo"):
         for name in (f"askl_{ds}.npz", f"askl_{ds}_refit.npz"):
@@ -265,7 +267,7 @@ def manifest() -> dict:
     for p in sorted(K.ANALYSIS.glob("*")):
         if p.is_file() and p.suffix in (".json", ".csv", ".md"):
             out["analysis_files"][p.name] = K.sha256_file(p)
-    K.write_json(ROUND / "run_manifest.json", out)
+    K.write_json(K.ROUND / "run_manifest.json", out)
     return out
 
 

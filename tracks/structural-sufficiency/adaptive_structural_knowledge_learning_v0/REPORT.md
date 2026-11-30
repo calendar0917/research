@@ -74,11 +74,14 @@ definition); this is documented in the audit and does not affect fit-visible typ
 
 ## 2. Execution, deviations, budget
 
-* 31 formal runs (17 HIV, 14 Lipo) + 2 scale diagnostic + 2 refit pairs; 2 seeds
-  for the single pre-declared mechanism contrast per dataset.
-* Wall clock used for modelling: ≈3.2 h of the 7–8 h budget at the time of
-  writing; GPU time ≈2.1 GPU-h of the soft 14 (the round is *not* compute-bound:
-  the largest arm costs 826 s).
+* 33 formal runs (19 HIV, 14 Lipo) in the main tables, plus 2 HIV scale-diagnostic
+  arms, 2 seed-1 arms per dataset, 6 refits and 1 calibration model; 2 seeds for
+  the single pre-declared mechanism contrast per dataset.
+* Wall clock used for modelling: ≈6.9 h of the 7–8 h budget (hard stop 08:24);
+  GPU time 1.9 GPU-h of the soft 14 (the round is *not* compute-bound: the largest
+  arm costs 826 s, and most of the wall clock went to queueing behind a heavily
+  loaded host — load average ≈30 on 16 cores from other users, which inflated some
+  epoch times by 2–4×).
 * Deviations from `PROTOCOL.md`, all logged:
   1. **B-RAW evaluation bug (fixed, arms re-run).** The first pass evaluated the
      RAW arm with the DETAIL formula, i.e. a different function of the trained
@@ -170,7 +173,7 @@ effect.
 | dataset | B-RAW check | B-DETAIL check | Δ (cand−base) | Valid Δ | seed 1 Δ |
 |---|---|---|---|---|---|
 | HIV | 0.7168 AUC | 0.7448 AUC | **+0.0279** `[+0.0100, +0.0428]` | +0.0352 | **+0.0306** `[+0.0087, +0.0507]` |
-| Lipo | 0.7551 RMSE | 0.6776 RMSE | **−0.0775** `[−0.1089, −0.0489]` | −0.0701 | TBD |
+| Lipo | 0.7551 RMSE | 0.6810 RMSE | **−0.0741** `[−0.1065, −0.0448]` | −0.0681 | −0.0761 `[−0.1044, −0.0448]` |
 
 Both seeds, both splits, both datasets agree in sign; the HIV CI excludes 0. This
 is the only structural-mechanism contrast in the round that replicates.
@@ -179,10 +182,10 @@ is the only structural-mechanism contrast in the round that replicates.
 
 | contrast | HIV ΔAUC (check) | Lipo ΔRMSE (check) | verdict |
 |---|---|---|---|
-| `B-RESOLUTION − B-DETAIL` | +0.0081 `[−0.0139, +0.0318]` | +0.0089 `[−0.0040, +0.0219]` p 0.10 | no gain (`RESOLUTION_SCHEDULE_NO_GAIN`) |
-| `B-RESOLUTION − B-ERASE` | +0.0002 `[−0.0088, +0.0081]` | −0.0966 `[−0.1240, −0.0612]` | confounded: ERASE retains 0.71 of the mass vs 0.90, so this says "removing 29 % of the structure hurts", not "the schedule helps" |
-| `B-DETAIL − A-ALL` | −0.0103 `[−0.0314, +0.0112]` | −0.0062 `[−0.0382, +0.0176]` | parity with the flat ALL reader |
-| `B-DETAIL − A-CORE-L2` / `− A-ALL-L2` | −0.0335 `[−0.0647, −0.0015]` | +0.0201 `[−0.0175, +0.0497]` | never beats the L2 champion |
+| `B-RESOLUTION − B-DETAIL` | +0.0081 `[−0.0139, +0.0318]` | +0.0056 `[−0.0087, +0.0204]` p 0.22 | no gain (`RESOLUTION_SCHEDULE_NO_GAIN`) |
+| `B-RESOLUTION − B-ERASE` | +0.0002 `[−0.0088, +0.0081]` | −0.0964 `[−0.1239, −0.0608]` | confounded: ERASE retains 0.71 of the mass vs 0.90, so this says "removing 29 % of the structure hurts", not "the schedule helps" |
+| `B-DETAIL − A-ALL` | −0.0103 `[−0.0314, +0.0112]` | −0.0028 `[−0.0365, +0.0210]` | parity with the flat ALL reader |
+| `B-DETAIL − A-CORE-L2` / `− A-ALL-L2` | −0.0335 `[−0.0647, −0.0015]` | +0.0235 `[−0.0155, +0.0534]` | never beats the L2 champion |
 
 ### 4.3 OPEN vs CLOSED for truly unseen fine identities
 
@@ -242,11 +245,11 @@ frequency set).
 
 | arm (Lipo) | best ep | check RMSE | check ρ | valid RMSE |
 |---|---|---|---|---|
-| SELECT-TASK | 69 | **0.6926** | 0.8097 | 0.8260 |
-| SELECT-RANDOM | 69 | 0.6933 | 0.8098 | 0.8238 |
-| SELECT-FREQ | 45 | 0.6970 | 0.8063 | 0.8265 |
-| B-RESOLUTION (no cut) | 32 | 0.6865 | 0.8185 | 0.8199 |
-| B-DETAIL (no cut, no schedule) | 32 | 0.6776 | 0.8233 | 0.8110 |
+| SELECT-TASK | 69 | **0.6926** | 0.8128 | 0.8260 |
+| SELECT-RANDOM | 69 | 0.6933 | 0.8139 | 0.8238 |
+| SELECT-FREQ | 45 | 0.6970 | 0.8116 | 0.8265 |
+| B-RESOLUTION (no cut) | 32 | 0.6866 | 0.8185 | 0.8200 |
+| B-DETAIL (no cut, no schedule) | 32 | 0.6810 | 0.8221 | 0.8130 |
 
 Paired contrasts (D_check): `TASK − RANDOM` = −0.0007 `[−0.0090, +0.0084]`,
 `TASK − FREQ` = −0.0044 `[−0.0186, +0.0075]`, `TASK − B-RESOLUTION` = +0.0060
@@ -259,7 +262,19 @@ Task-derived utility is therefore not a usable oracle for which fine identities
 deserve their own coordinate at this scale — a result that also explains why the
 frozen refinement cases (§4.4) show heterogeneous utility without aggregate value.
 → `REFINEMENT_SELECTION_NO_GAIN` (criterion), `DETAIL_BUDGET_CUT_COST_SMALL` (cut).
-HIV: see §7.3.
+
+**HIV replication** (same procedure, calibration epoch 20, arms truncated to 10
+epochs because every HIV arm peaks at epoch 1–2 — see §3; this is a logged
+deviation): SELECT-TASK 0.7476 AUC, SELECT-RANDOM 0.7463, SELECT-FREQ 0.7403,
+against B-RESOLUTION 0.7529 and B-DETAIL 0.7448. Contrasts: `TASK − RANDOM`
+= +0.0013 `[−0.0074, +0.0121]`; `TASK − FREQ` = +0.0073 `[+0.0011, +0.0153]`;
+`TASK − B-RESOLUTION` = −0.0053 `[−0.0218, +0.0096]`.
+
+The two datasets agree on the important part: **task-utility selection is
+indistinguishable from matched random selection** (HIV +0.001, Lipo −0.001). They
+disagree on frequency (HIV: task > frequency by 0.007, CI excluding 0; Lipo:
+frequency ≈ task), so no directional claim about frequency is warranted. Keeping
+all detail coordinates is at least as good as any half-budget selection.
 
 ---
 
@@ -295,15 +310,19 @@ not what these two tasks are missing.
 ## 7. Phase D — replication, scale diagnostic, budgets
 
 * **seed 1** (one pre-declared contrast per dataset): `analysis/seed_check.json`.
-  HIV B-DETAIL − B-RAW: seed0 +0.0279, seed1 +0.0306, sign-consistent; mean +0.029.
-  Lipo: TBD.
+  HIV B-DETAIL − B-RAW: seed0 +0.0279 `[+0.0100, +0.0428]`, seed1 +0.0306
+  `[+0.0087, +0.0507]`; sign-consistent, mean +0.029.
+  Lipo B-DETAIL − B-RAW: seed0 −0.0741 `[−0.1065, −0.0448]`, seed1 −0.0761
+  `[−0.1044, −0.0448]`; sign-consistent, mean −0.075. Both CIs exclude 0 in both
+  seeds — the mechanism contrast is the only one in the round that does.
 * **50 % D_fit diagnostic** (HIV): A-CORE 0.7618 vs 0.7608 full, A-ALL 0.7350 vs
   0.7550 → halving the fit set costs ~0.02 AUC for the large arm and nothing for
   the core arm. The task saturates far below the data budget, which is consistent
   with H-A: the limit is estimation variance of the structural block, not sample
   size.
-* **Budget**: GPU ≈2.1 h (soft 14 / hard 16); wall-clock ≈3.2 h of 8 h at the
-  latest modelling step; hard-stop and wrap-up rules respected.
+* **Budget**: GPU 1.9 h (soft 14 / hard 16); no new training started after
+  T0+6.75 h; all modelling stopped by T0+7.1 h, leaving the last ≈50 min for the
+  write-up, gates and manifest.
 
 ---
 
@@ -360,13 +379,14 @@ No Test rows exist in any allowed asset, so no Test prediction was produced.
    (Q1); dropout (a variance-reduction attempt that removes content) hurts.
 3. **Can a multi-resolution observation schedule improve prediction?** No.
    B-RESOLUTION ≈ B-DETAIL on HIV (+0.0081, CI spans 0) and slightly *worse* on
-   Lipo (+0.0089 RMSE, p_better 0.10), while the ERASE control shows that removing
+   Lipo (+0.0056 RMSE, p_better 0.22), while the ERASE control shows that removing
    29 % of the structural mass is what actually costs (−0.0966 on Lipo). The
    schedule's retained-mass advantage over ERASE explains that contrast, not any
    gain. → `RESOLUTION_SCHEDULE_NO_GAIN`.
 4. **Does an identifiable conditional-detail parameterisation beat plain
    concatenation at equal information?** Yes, reproducibly: +0.0279/+0.0306 AUC
-   (HIV, 2 seeds) and −0.0775 RMSE (Lipo), same sign on Official Valid. The RAW twin
+   (HIV, 2 seeds) and −0.0741 RMSE (Lipo, −0.0761 with seed 1), same sign on
+   Official Valid. The RAW twin
    is not merely slower — it drifts (HIV check AUC 0.7168 at ep1 → 0.6076 at ep50)
    because `W_C + W_M + W_F` is only identifiable up to within-family shifts.
    → `CONDITIONAL_DETAIL_PARAMETERISATION_SIGNAL`.
@@ -378,13 +398,19 @@ No Test rows exist in any allowed asset, so no Test prediction was produced.
    prediction changes of 0.03–0.23 logits (HIV) with mixed sign across types, and
    ≤0.016 logD on Lipo. Detail is type-specific, not globally informative.
 7. **Can task experience choose which fine identities deserve their own
-   coordinate?** TBD_Q7
+   coordinate?** Not usefully, at a fixed budget of half the candidates. Task
+   selection equals matched random selection on both tasks (+0.0013 AUC HIV,
+   −0.0007 RMSE Lipo, both CIs straddling 0) and never beats keeping every
+   coordinate (HIV −0.0053, Lipo +0.0060 vs B-RESOLUTION). It does differ from
+   frequency selection on HIV (+0.0073, CI excluding 0) but not on Lipo, so the
+   effect is not stable across tasks. → `REFINEMENT_SELECTION_NO_GAIN`.
 8. **Does structural comparison supervision help?** No. REAL ≈ POINT on HIV
    (−0.0031) and worse on Lipo (+0.0284); NULL is worse than both on average, so the
    objective only transmits the quality of the pairs. → `PAIR_SUPERVISION_UNSUPPORTED`.
-9. **Do the mechanisms reproduce across seeds?** The one pre-declared mechanism
-   (DETAIL vs RAW) reproduces with the same sign and comparable magnitude on HIV;
-   Lipo TBD. Nothing else was replicated, by design.
+9. **Do the mechanisms reproduce across seeds?** Yes for the one pre-declared
+   mechanism: DETAIL vs RAW is +0.028/+0.031 AUC on HIV and −0.074/−0.076 RMSE on
+   Lipo for seeds 0/1, all four intervals excluding 0. Nothing else was replicated,
+   by design.
 10. **What would the next round need to test?** See `NEXT_DIRECTION.md`: a
     per-type detail budget with a *cheap* utility estimator, regularisation
     schedules that keep the HIV fitting window open, and a direct test of whether

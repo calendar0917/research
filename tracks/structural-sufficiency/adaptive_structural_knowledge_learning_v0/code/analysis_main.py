@@ -29,6 +29,9 @@ CONTRASTS = {
         ("B-RESOLUTION", "B-ERASE"), ("B-DETAIL", "A-ALL"), ("B-DETAIL", "A-CORE-L2"),
         ("PAIR-REAL", "POINT"), ("PAIR-NULL", "POINT"), ("PAIR-REAL", "PAIR-NULL"),
         ("POINT", "A-CORE"),
+        ("SELECT-TASK", "SELECT-RANDOM"), ("SELECT-TASK", "SELECT-FREQ"),
+        ("SELECT-FREQ", "SELECT-RANDOM"), ("SELECT-TASK", "B-RESOLUTION"),
+        ("SCALE50-A-CORE", "A-CORE"), ("SCALE50-A-ALL", "A-ALL"),
     ],
     "lipo": [
         ("A-CORE-DROP", "A-CORE"), ("A-ALL-DROP", "A-ALL"),
@@ -53,7 +56,7 @@ def _runs(dataset: str) -> dict[str, dict]:
     out = {}
     for d in sorted((K.RUNS / dataset).glob("*")):
         p = d / "summary.json"
-        if p.is_file() and not d.name.startswith(SKIP_PREFIX):
+        if p.is_file() and not d.name.startswith(SKIP_PREFIX) and "_seed1" not in d.name:
             s = K.read_json(p)
             s["_dir"] = d
             out[d.name.replace("_seed0", "").replace("_seed1", "") +
