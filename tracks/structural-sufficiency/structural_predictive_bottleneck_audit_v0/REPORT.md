@@ -538,6 +538,7 @@ No new network was designed in response to any of these.
 |---|---|
 | Official Test labels read | never; the allowed label container holds 3780 rows and asserts 0 test rows (`analysis/verification.json`) |
 | Official Test metric anywhere | none; `check_no_test` guards every row batch and every metric call |
+| post-hoc artifact leak check (after pulling every artifact) | 23/23 prediction bundles contain exactly allowed rows, 0 test rows; label asset 3780 rows with 0 test overlap; allowed ∩ test = 0 |
 | label health | 3780 finite labels, 0 missing, 0 test |
 | frozen design reproduction | max abs diff 3.8e-7 vs the historical SCGL `count_design`; 1529 columns identical |
 | frozen checkpoint replay | TDSS M-CONT 2.3e-7, TDSS G-CONT 0.0, SCGL COUNT-MLP seed0 4.0e-5 (after target de-standardisation) |
