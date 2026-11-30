@@ -231,26 +231,29 @@ def main() -> None:
 
     contrasts = {}
     scaf = L.scaffolds()[allowed]
-    _, inv = np.unique(scaf, return_inverse=True)
-    W = C.bootstrap_indices(np.arange(allowed.size), n_boot=1000, seed=L.SEED)
+
+    def boot(scaf_sub):
+        codes, invs = np.unique(scaf_sub, return_inverse=True)
+        rng = np.random.default_rng(L.SEED)
+        W = rng.multinomial(scaf_sub.size, np.full(codes.size, 1.0 / codes.size),
+                            size=1000).astype(np.float64)
+        return invs, int(codes.size), W
     for ws in (False, True):
         base, cand = pred_of("FULL+COARSE", ws), pred_of("recursive_key_l0_2", ws)
         for s in ("check", "valid"):
             ii = idx[s]
-            _, invs = np.unique(scaf[ii], return_inverse=True)
-            Ws = C.bootstrap_indices(ii, n_boot=1000, seed=L.SEED)
+            invs, kk, Ws = boot(scaf[ii])
             contrasts[f"recursive_vs_full_size={ws}_{s}"] = C.paired_scaffold_bootstrap(
-                y[ii], base[ii], cand[ii], invs, int(invs.max()) + 1, Ws)
+                y[ii], base[ii], cand[ii], invs, kk, Ws)
         # structure-only vs size-mixed within representation
         for name in ("FULL+COARSE", "recursive_key_l0_2"):
             a = pred_of(name, False)
             b = pred_of(name, True)
             for s in ("check", "valid"):
                 ii = idx[s]
-                _, invs = np.unique(scaf[ii], return_inverse=True)
-                Ws = C.bootstrap_indices(ii, n_boot=1000, seed=L.SEED)
+                invs, kk, Ws = boot(scaf[ii])
                 contrasts[f"{name}_size_mix_vs_none_{s}"] = C.paired_scaffold_bootstrap(
-                    y[ii], a[ii], b[ii], invs, int(invs.max()) + 1, Ws)
+                    y[ii], a[ii], b[ii], invs, kk, Ws)
 
     table = [{k: v for k, v in r.items() if k != "pred"} for r in rows]
     L.write_csv(L.ANALYSIS / "recursive_key_control.csv", table)

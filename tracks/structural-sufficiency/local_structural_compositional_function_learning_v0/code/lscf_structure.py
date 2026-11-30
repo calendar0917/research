@@ -397,7 +397,8 @@ def build_inventory(verbose: bool = True, rows_override: np.ndarray | None = Non
         "type_ptr": tptr, "type_id": tids, "type_desc": tdesc,
         "type_w": tw, "type_order": torder,
         "n_primitive_types": int(len(prim_types)),
-        "n_motif_types_used": int(len({t for c in type_counts for t in c})),
+        "n_motif_types_used": int(len({t for c in type_counts for t in c
+                                       if t >= 1_000_000})),
         "n_motif_types_vocab": int(len(vocab)),
         "n_descriptors": int(desc.shape[0]), "desc_dim": int(L.DESC_DIM),
         "n_atoms": int(n_atoms_total), "n_entries": int(total),

@@ -66,6 +66,7 @@ def export_frozen_gine(device: str = "cpu") -> dict:
 
 
 def linear_reader(H: np.ndarray, inv: dict, tag: str = "A-LINEAR") -> dict:
+    t0 = time.perf_counter()
     idx = T.indices_of(inv["allowed_rows"])
     fit = idx["fit"]
     mean_h = np.zeros((int(inv["n_mol"]), H.shape[1]), np.float64)
@@ -104,7 +105,10 @@ def linear_reader(H: np.ndarray, inv: dict, tag: str = "A-LINEAR") -> dict:
     rep = {"tag": tag, "kind": "linear_ridge", "dof_grid": grid, "selected_dof": int(dof),
            "cv_rmse": float(cvr), "cv_all": cv, "metrics_best": metrics,
            "metrics_final": metrics, "n_features": int(H.shape[1]),
-           "best_epoch": 0, "seconds": 0.0, "parameter_ledger": {"total": int(H.shape[1]) + 1},
+           "best_epoch": 0, "seconds": time.perf_counter() - t0,
+           "parameter_ledger": {"total": int(H.shape[1]) + 1},
+           "total_parameters": int(H.shape[1]) + 1,
+           "active_parameters": int(H.shape[1]) + 1,
            "info": {"representation": "frozen P-GINE2 h_v graph mean",
                     "equivalence": "p = b + w^T mean_v h_v = b + mean_v(w^T h_v)"},
            "evidence": {"test": "NOT READ"}}

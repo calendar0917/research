@@ -1,0 +1,288 @@
+{
+  "round_id": "local-structural-compositional-function-learning-v0",
+  "track": "structural-sufficiency",
+  "dataset": "ogbg-mollipo",
+  "base_commit": "5bc1ffed",
+  "execution_commit": "7ba4739093f2",
+  "executed_on": "res (a100-2), driver 550.163.01, torch 2.5.1+cu124",
+  "seed": 0,
+  "test_data": "official Test never read, predicted or scored",
+  "contract": {
+    "allowed_rows": 3780,
+    "fit": 2659,
+    "check": 701,
+    "train": 3360,
+    "valid": 420,
+    "label_asset_sha256": "d8f9c63d8e140a66982ae9cd02713d347b3ce3aa4fbf7c4d30d64013c58087d2"
+  },
+  "recipe": {
+    "unified": {
+      "optimizer": "AdamW",
+      "peak_lr": 0.0003,
+      "min_lr": 1e-05,
+      "weight_decay": 0.0001,
+      "batch_molecules": 64,
+      "warmup_epochs": 5,
+      "schedule": "cosine",
+      "epochs": 240,
+      "eval_batch": 256,
+      "gradient_clip": 5.0,
+      "seed": 0
+    },
+    "reader": {
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_molecules": 128,
+      "epochs": 120,
+      "gradient_clip": 5.0,
+      "scheduler": null,
+      "dropout": 0.1,
+      "seed": 0
+    },
+    "epochs_every_new_end_to_end_model": 240
+  },
+  "runs": [
+    {
+      "experiment": "lscf-phase0",
+      "run_id": "lscf-phase0-20261130-134159-9bb12395",
+      "pool": "res-local",
+      "commit": "7ba4739093f2",
+      "exit_code": 0,
+      "created": "2026-11-30T13:41:59+08:00",
+      "completed": "2026-11-30T13:42:48+08:00",
+      "command": "python .../phase0_verify.py"
+    },
+    {
+      "experiment": "lscf-phaseC",
+      "run_id": "lscf-phaseC-20261130-134347-f7f63d4b",
+      "pool": "res-gpu0",
+      "commit": "7ba4739093f2",
+      "exit_code": 0,
+      "created": "2026-11-30T13:43:47+08:00",
+      "completed": "2026-11-30T13:59:37+08:00",
+      "command": "python .../phaseC.py --device cuda"
+    },
+    {
+      "experiment": "lscf-phaseAB",
+      "run_id": "lscf-phaseAB-20261130-134352-1880eef7",
+      "pool": "res-gpu1",
+      "commit": "7ba4739093f2",
+      "exit_code": 0,
+      "created": "2026-11-30T13:43:52+08:00",
+      "completed": "2026-11-30T14:30:39+08:00",
+      "command": "phaseA.py --device cuda && phaseB.py --device cuda"
+    }
+  ],
+  "arms": {
+    "P-COUNT": {
+      "source": "SPBA-v0 frozen",
+      "best_epoch": 41,
+      "seconds": 40.3221918430645,
+      "parameters": 212481,
+      "check_rmse": 0.723212004019148,
+      "valid_rmse": 0.7541224041115955,
+      "predictions_sha256": "bb284f8cd6091acd1aea500dd450db6d62b6107bd947242093d9f81037f3cbd4",
+      "checkpoint_sha256": "0dde9487511e06f61da30b176b3649a7fa00abf0102516647fb6ea9a542f5e5e"
+    },
+    "P-GINE2": {
+      "source": "SPBA-v0 frozen",
+      "best_epoch": 135,
+      "seconds": 267.1942849701736,
+      "parameters": 164865,
+      "check_rmse": 0.6423499655961213,
+      "valid_rmse": 0.6928032410360658,
+      "predictions_sha256": "238ba6d68e002bd6cab1a6d2f28e78acea6d5aaab38a49b4ba0d0d0c37660cec",
+      "checkpoint_sha256": "0f05f9d00e6d5b321e8cf9f8e7d4907ff2d8a61769d1757c71782ad6a9f6e226"
+    },
+    "P-GINE5": {
+      "source": "SPBA-v0 frozen",
+      "best_epoch": 216,
+      "seconds": 360.79579171701334,
+      "parameters": 315009,
+      "check_rmse": 0.6344117802643809,
+      "valid_rmse": 0.6890098883972876,
+      "predictions_sha256": "217dc23ff7f18dbbb44032416a5df7cc2769d905e5b75624ed9e6301ec8f0945",
+      "checkpoint_sha256": "aa5bf6178fcc3abc90d1f8c910c3300d76b0d8a76224d062abf26826ae4a7a2c"
+    },
+    "P-R2": {
+      "source": "SPBA-v0 frozen",
+      "best_epoch": 57,
+      "seconds": 757.2730323621072,
+      "parameters": 416177,
+      "check_rmse": 0.699173277476855,
+      "valid_rmse": 0.6695019784378521,
+      "predictions_sha256": "f0dd345f21740c04abbbca63db0f8b2f4d81f0a85b4a3898cb89054a7067d672",
+      "checkpoint_sha256": "e2141c8dc01d46816af93c0e2a5c91592abded3761d8059e6850949467013948"
+    },
+    "A-LINEAR": {
+      "source": "LSCF-v0",
+      "best_epoch": 0,
+      "seconds": 7.711060262983665,
+      "parameters": 129,
+      "check_rmse": 0.7085096758779298,
+      "valid_rmse": 0.773918251664335,
+      "predictions_sha256": "57cef124397d0d50da0576b7138bbcd8d8de62fe59fbadd2a2ef8c3e7b8fdbb5",
+      "checkpoint_sha256": null
+    },
+    "A-POST": {
+      "source": "LSCF-v0",
+      "best_epoch": 35,
+      "seconds": 57.05933406203985,
+      "parameters": 8321,
+      "check_rmse": 0.6173916086257936,
+      "valid_rmse": 0.6899204489427672,
+      "predictions_sha256": "e04e927cb9059e13612b1244fbf9738f0f6aeedf1f9a91be566e16d2a3e97aac",
+      "checkpoint_sha256": "2ea940f16e6264e9b4b3167f75ec6541291d89bdb61c0971ca2989af4d94b36a"
+    },
+    "A-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 3,
+      "seconds": 58.1239730049856,
+      "parameters": 8321,
+      "check_rmse": 0.7062311898810255,
+      "valid_rmse": 0.7616554307704735,
+      "predictions_sha256": "705b0f7b8e39788ad84c49a85106a825809b43a6d8339c3a05738e9bcdaf5885",
+      "checkpoint_sha256": "dc252dee8de03956fb1ce6f8ab05ef0c0031a70bce0267fd4ace6844a57805b6"
+    },
+    "A-GINE2-POST": {
+      "source": "LSCF-v0",
+      "best_epoch": 185,
+      "seconds": 391.4768990590237,
+      "parameters": 164865,
+      "check_rmse": 0.6130599579475334,
+      "valid_rmse": 0.6641076464698273,
+      "predictions_sha256": "815aa85dab1b67b02682b1e6e8da6a1a4d14cd7c821fdd192dc1992441c8a3a6",
+      "checkpoint_sha256": "8e3570a789f2ac6971a6bef06e94b4a713ec4a1569189052bfd8802f16375704"
+    },
+    "A-GINE2-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 130,
+      "seconds": 389.82858168613166,
+      "parameters": 164865,
+      "check_rmse": 0.7020284328716497,
+      "valid_rmse": 0.7741149840869127,
+      "predictions_sha256": "e78de0412deaeb29c28c6fe9da1871625fff3d069685c134cb24f8a9be22aa2d",
+      "checkpoint_sha256": "3edaf6c3309e3a503d0bc96761b4ae3585c401a89f8a9e9205e8e2b5601a1d38"
+    },
+    "B-POST": {
+      "source": "LSCF-v0",
+      "best_epoch": 112,
+      "seconds": 49.20389664894901,
+      "parameters": 6273,
+      "check_rmse": 0.7305601055903684,
+      "valid_rmse": 0.7289199860810314,
+      "predictions_sha256": "c544b41600a81db5563adb54faf2ea407b1492241bd861bd090e93cbfb831841",
+      "checkpoint_sha256": "793432a679857b0c3732b68b5e0b02f3f7683478648c49c38be67d245acb642d"
+    },
+    "B-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 18,
+      "seconds": 48.202883306890726,
+      "parameters": 6273,
+      "check_rmse": 0.7759996149989298,
+      "valid_rmse": 0.7649272507172563,
+      "predictions_sha256": "d7ee9ac5539cfa8d8a35b2b503ddd30f41175ff317209074ae1190dc463689a2",
+      "checkpoint_sha256": "594cb0ee8549f5cdcf2be17e7c50e6e58392f8b01ff5aa5d961a6894b5e8d56f"
+    },
+    "B-R2-POST": {
+      "source": "LSCF-v0",
+      "best_epoch": 126,
+      "seconds": 853.3651856309734,
+      "parameters": 319152,
+      "check_rmse": 0.6703622817767524,
+      "valid_rmse": 0.6992539030214238,
+      "predictions_sha256": "819c96fa6cc471548c05306740845ff4b9217b94907ca1caf4611d018a5c679f",
+      "checkpoint_sha256": "d28c9bbe705347c1690e2d120d0a9f1cf01ec69dd7380237332699dd4857adf9"
+    },
+    "B-R2-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 114,
+      "seconds": 849.9920526160859,
+      "parameters": 319152,
+      "check_rmse": 0.753016762617307,
+      "valid_rmse": 0.7797223954013989,
+      "predictions_sha256": "d2b3f7817732ad1200f444377bcd621c2442a81419afb3eb6efddcc88e166d02",
+      "checkpoint_sha256": "763a84cf4c6cd396dd930a88527dcc5519dfddf063f257ee009c7869c6d8b62c"
+    },
+    "C1-MOTIF-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 214,
+      "seconds": 325.99489535507746,
+      "parameters": 60897,
+      "check_rmse": 0.9096105288652114,
+      "valid_rmse": 0.8508532600886369,
+      "predictions_sha256": "dc3bfe4d5c8222c447c2df828471e123e771109ac6bf739c8953f6f49798c1c2",
+      "checkpoint_sha256": "4aad98aebe7f3af4a02ccd571b71c01cbb6343c7372bc8a232b74f95a283e6bc"
+    },
+    "C2-MOTIF-EARLY": {
+      "source": "LSCF-v0",
+      "best_epoch": 240,
+      "seconds": 331.0478206081316,
+      "parameters": 60897,
+      "check_rmse": 0.8826975097750996,
+      "valid_rmse": 0.8317338630095438,
+      "predictions_sha256": "25d61c687b36eb1546a27247ed23ee6929912010d6b6b559f7e9cd2e457b6790",
+      "checkpoint_sha256": "2aed14cc44a5ebc5f508631553d9291d4a32eeea2f38e447d7b581bff7469bec"
+    },
+    "C3-PRIMITIVE-LOCAL": {
+      "source": "LSCF-v0",
+      "best_epoch": 227,
+      "seconds": 274.1349160200916,
+      "parameters": 60897,
+      "check_rmse": 0.9241454009635961,
+      "valid_rmse": 0.9080981282119595,
+      "predictions_sha256": "5e15ac24c2a7267bf04bcc9427bbc6aaaa477397a643216992662da78632252a",
+      "checkpoint_sha256": "ac576ae16faa594b935bdaf66bcb10a13af8ea49a2e07f5fc5a2311a05622c8d"
+    }
+  },
+  "not_launched": {
+    "K4-LOCAL": "conditional Phase D trigger not met: C1-C3 check gain 0.0145 < 0.02 and C1-C2 composition gain negative",
+    "K4-EARLY": "same trigger not met",
+    "ensemble": "no remaining budget; no result claimed"
+  },
+  "assets": {
+    "inventory": "tracks/structural-sufficiency/local_structural_compositional_function_learning_v0/data/inventory.npz",
+    "vocabulary": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "frozen_checkpoints": {
+      "P-COUNT": "0dde9487511e06f61da30b176b3649a7fa00abf0102516647fb6ea9a542f5e5e",
+      "P-GINE2": "0f05f9d00e6d5b321e8cf9f8e7d4907ff2d8a61769d1757c71782ad6a9f6e226",
+      "P-GINE5": "aa5bf6178fcc3abc90d1f8c910c3300d76b0d8a76224d062abf26826ae4a7a2c",
+      "P-R2": "e2141c8dc01d46816af93c0e2a5c91592abded3761d8059e6850949467013948"
+    },
+    "recursive_keys": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/recursive_keys.npz",
+    "recursive_keys_sha256": "8b75d60023a0beff3e1f12c1a589cf2e77f09971b1b48e77d5317e03ab670482"
+  },
+  "budget": {
+    "gpu_hours_phaseC": 0.25866045332869464,
+    "gpu_hours_phaseAB": 0.7492368905597444,
+    "soft_cap_gpu_hours": 4,
+    "hard_cap_gpu_hours": 5,
+    "wall_clock_note": "GPU jobs ~47 min wall on two A100s; total session wall exceeded the 1-2 h target including inventory/analysis/reporting"
+  },
+  "deliverables": {
+    "protocol": "PROTOCOL.md",
+    "report": "REPORT.md",
+    "direction": "NEXT_DIRECTION.md",
+    "analysis": [
+      "branch_decisions.json",
+      "figures",
+      "function_trace_audit.json",
+      "local_signature_support.json",
+      "main_metrics.csv",
+      "paired_contrasts.json",
+      "phaseA.json",
+      "phaseB.json",
+      "phaseC.json",
+      "phaseE.json",
+      "recursive_key_control.csv",
+      "structural_cases.md",
+      "structure_inventory.json",
+      "verification.json",
+      "figures/"
+    ]
+  },
+  "git": {
+    "manifest_written_before_final_commit": true
+  }
+}

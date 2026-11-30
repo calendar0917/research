@@ -122,6 +122,48 @@ class CompositionModel(nn.Module):
                 "total": enc + f + int(self.bias.numel())}
 
 
+class CompositionK4(nn.Module):
+    """Conditional low-dimensional response: k_v = f(z_v) in R^4, p = rho(mean k)."""
+
+    def __init__(self, kind: str = "local", orders: Sequence[int] = (1, 2, 3, 4),
+                 desc_dim: int = L.DESC_DIM, z_dim: int = 132) -> None:
+        super().__init__()
+        assert kind in ("local", "post")
+        self.kind = kind
+        self.orders = tuple(int(x) for x in orders)
+        self.encoder = ContentEncoder(desc_dim, 64, 32)
+        self.f = ScalarResponse(z_dim, 64, 4)
+        self.rho = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 1))
+
+    def forward(self, batch: Mapping[str, torch.Tensor], U: torch.Tensor) -> torch.Tensor:
+        base = CompositionModel(self.kind, self.orders)
+        base.encoder = self.encoder
+        z, mol = base.local_blocks(batch, U)
+        n_mol = int(batch["n_molecules"])
+        if self.kind == "local":
+            q = self.f(z)                                    # (n_atoms,4)
+            out = torch.zeros(n_mol, 4, device=z.device, dtype=z.dtype)
+            out.index_add_(0, mol, q)
+            cnt = torch.zeros(n_mol, device=z.device, dtype=z.dtype)
+            cnt.index_add_(0, mol, torch.ones_like(mol, dtype=z.dtype))
+            out = out / cnt.unsqueeze(-1)
+        else:
+            pooled = torch.zeros(n_mol, z.shape[1], device=z.device, dtype=z.dtype)
+            pooled.index_add_(0, mol, z)
+            cnt = torch.zeros(n_mol, device=z.device, dtype=z.dtype)
+            cnt.index_add_(0, mol, torch.ones_like(mol, dtype=z.dtype))
+            pooled = pooled / cnt.unsqueeze(-1)
+            out = self.f(pooled)
+        return self.rho(out).view(-1)
+
+    def parameter_ledger(self) -> dict[str, int]:
+        enc = int(sum(p.numel() for p in self.encoder.parameters()))
+        f = int(sum(p.numel() for p in self.f.parameters()))
+        rho = int(sum(p.numel() for p in self.rho.parameters()))
+        return {"encoder": enc, "local_function": f, "graph_mixer": rho,
+                "total": enc + f + rho}
+
+
 # ---------------------------------------------------------------------------
 # frozen-state scalar readers (Phase A / B)
 # ---------------------------------------------------------------------------
