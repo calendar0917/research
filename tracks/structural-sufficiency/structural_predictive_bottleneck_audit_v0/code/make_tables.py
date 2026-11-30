@@ -119,11 +119,19 @@ def branch_decisions() -> dict[str, Any]:
                     "bypass explains most of the prediction",
             "observed": None,
             "started": C.predictions_path("R2-GLOBAL-ONLY").is_file(),
+            "reason_not_started": ("the h-block readout carry is +0.477 RMSE and the a/b "
+                                   "summaries carry +0.001, so the rule's condition is "
+                                   "not met: the prediction does not bypass the h block"),
         },
         "extra_seeds": {
-            "rule": "buy seed1 only when |D_check RMSE delta| >= 0.02, Valid does not "
-                    "reverse, and the intervention is effective",
-            "contrasts_eligible": [],
+            "rule": "the round instruction is stricter than the protocol table: seed1 was "
+                    "to be bought only for matched groups whose outcome could change the "
+                    "route choice",
+            "protocol_table_eligible": ["R2-LATE vs R2-EARLY (delta 0.106, Valid agrees)"],
+            "bought": [],
+            "reason_not_bought": ("R2-LATE vs R2-EARLY is a mechanism check, not a "
+                                  "route-changing contrast: the local-computation route "
+                                  "survives any value of that delta above zero"),
             "started": False,
         },
         "cross_split_validation": {
@@ -134,6 +142,11 @@ def branch_decisions() -> dict[str, Any]:
             "rule": "conditional but high priority",
             "started": (C.ANALYSIS / "oof_complementarity.json").is_file(),
             "arms": ["P-COUNT", "P-R2", "P-GINE5"],
+            "deviation": ("the frozen arm set also allowed RICE-CUM in the OOF once it beat "
+                          "RAW by >= 0.02 (it did: +0.0374). RICE-CUM was left out to keep "
+                          "the fold sweep inside the remaining GPU budget: 3 extra folds x "
+                          "160 epochs at RICE speed = ~1 GPU-hour, vs 3 x 160 at GINE speed "
+                          "= ~8 minutes. Recorded as a coverage gap, not as a result."),
         },
         "gine_layer_audit": {"started": (C.ANALYSIS / "gine_layer_interventions.json").is_file()},
         "recursive_key_audit": {

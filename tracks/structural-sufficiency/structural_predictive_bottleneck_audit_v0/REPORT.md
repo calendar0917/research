@@ -531,6 +531,22 @@ No new network was designed in response to any of these.
 | scaler / category support scope | all target scalers, atom/bond category support and graph normalisers fitted on the fold's training rows only |
 | budget | 2.81 GPU-hours, 12 formal arms + 9 fold arms, hard cap 12 |
 
+Known coverage gaps, stated rather than hidden:
+
+1. **One seed per arm.** The round instruction allowed a seed-1 only for a matched group
+   whose outcome could change the route. No contrast met that bar; the protocol table's
+   own eligible contrast (R2-LATE vs R2-EARLY, Δ = 0.106) is a mechanism check, and the
+   local-computation route does not depend on its exact value.
+2. **RICE-CUM was not cross-fitted.** It beat RAW by +0.0374, so the frozen rule allowed
+   it into the OOF set; it was dropped for budget (≈1 extra GPU-hour at RICE speed).
+   None of the complementarity conclusions involve it, but the pair
+   `R2 + RICE-CUM` is untested out-of-sample.
+3. **R2-GLOBAL-ONLY was not started**, correctly: its gate required a weak h-block
+   dependence, and the h-block carries +0.477 RMSE.
+4. Pooled-increment and block substitutions are distributional perturbations on frozen
+   models, not causal ablations; the retrained arms are the causal evidence and they do
+   not always agree with the frozen ones (UNBIND: +0.030 frozen, −0.028 retrained).
+
 Artifacts: `analysis/*.json`, `analysis/*.csv`, `analysis/figures/fig1..fig6.png`,
 `analysis/structural_cases.md`.
 

@@ -5,6 +5,7 @@
       "P-R2",
       "P-GINE5"
     ],
+    "deviation": "the frozen arm set also allowed RICE-CUM in the OOF once it beat RAW by >= 0.02 (it did: +0.0374). RICE-CUM was left out to keep the fold sweep inside the remaining GPU budget: 3 extra folds x 160 epochs at RICE speed = ~1 GPU-hour, vs 3 x 160 at GINE speed = ~8 minutes. Recorded as a coverage gap, not as a result.",
     "rule": "conditional but high priority",
     "started": true
   },
@@ -13,10 +14,14 @@
     "started": true
   },
   "extra_seeds": {
-    "contrasts_eligible": [],
+    "bought": [],
     "early_minus_real_check": 0.10587141309406056,
     "gine2_minus_gine5_check": 0.0079381853317404,
-    "rule": "buy seed1 only when |D_check RMSE delta| >= 0.02, Valid does not reverse, and the intervention is effective",
+    "protocol_table_eligible": [
+      "R2-LATE vs R2-EARLY (delta 0.106, Valid agrees)"
+    ],
+    "reason_not_bought": "R2-LATE vs R2-EARLY is a mechanism check, not a route-changing contrast: the local-computation route survives any value of that delta above zero",
+    "rule": "the round instruction is stricter than the protocol table: seed1 was to be bought only for matched groups whose outcome could change the route choice",
     "started": false,
     "unbind_minus_real_check": -0.027832980495489767
   },
@@ -30,6 +35,7 @@
       "check_rmse_change_h_block_mean": 0.47690632083180895,
       "h_block_dependence_is_weak": false
     },
+    "reason_not_started": "the h-block readout carry is +0.477 RMSE and the a/b summaries carry +0.001, so the rule's condition is not met: the prediction does not bypass the h block",
     "rule": "start only if the frozen h-block dependence is weak or the a/b/g bypass explains most of the prediction",
     "started": false
   },
