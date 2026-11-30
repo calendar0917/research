@@ -36,6 +36,12 @@ case "$PHASE" in
       $PY "$CODE/run_pair_arm.py" --dataset "$DS" --arm "$arm" --seed 0
     done
     ;;
+  phaseB2)
+    for arm in B-RESOLUTION B-ERASE; do
+      $PY "$CODE/run_arm.py" --dataset "$DS" --arm "$arm" --seed 0
+    done
+    $PY "$CODE/open_closed.py" --dataset "$DS"
+    ;;
   phaseAB)
     "$CODE/run_all.sh" "$DS" phaseA
     "$CODE/run_all.sh" "$DS" phaseB
