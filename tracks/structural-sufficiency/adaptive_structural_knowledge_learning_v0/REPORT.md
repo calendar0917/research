@@ -22,7 +22,8 @@ estimated**: an explicit L2 penalty on the structure columns is the only
 intervention that improves both the internal check split *and* Official Valid on
 both datasets (HIV +0.0175 AUC / +0.0117 AUC; Lipo −0.026 / −0.057 RMSE), and the
 identifiable conditional-detail parameterisation beats its own same-information RAW
-twin by +0.028/+0.031 AUC and −0.078 RMSE. Relational supervision (H-C) adds
+twin by +0.028/+0.031 AUC and −0.074/−0.076 RMSE (seeds 0/1). Relational
+supervision (H-C) adds
 nothing. The bottleneck is therefore **learning/conditioning of the structural
 coefficients**, not missing structural knowledge → route
 `LEARNING_CONSTRAINT_SUPPORTED` (primary), `CONDITIONAL_DETAIL_PARAMETERISATION_SIGNAL`
@@ -195,14 +196,14 @@ so this can only be a small effect, and it is measured on the same weights.
 
 | dataset | arm | Δ (OPEN − CLOSED) check | Δ valid | changed rows |
 |---|---|---|---|---|
-| HIV | B-DETAIL | −0.0215 AUC | +0.0023 | 214 |
-| HIV | B-RESOLUTION | −0.0273 AUC | +0.0024 | 214 |
-| HIV | B-RAW | −0.0084 AUC | +0.0046 | 214 |
-| Lipo | B-DETAIL | **−0.0322 RMSE** | −0.0137 | 260 |
+| HIV | B-DETAIL | −0.0062 AUC | −0.0012 | 214 |
+| HIV | B-RESOLUTION | −0.0115 AUC | −0.0008 | 214 |
+| HIV | B-RAW | −0.0065 AUC | +0.0015 | 214 |
+| Lipo | B-DETAIL | **−0.0326 RMSE** | −0.0154 | 260 |
 
-Keeping the coarse projection of an unseen fine identity is neutral-to-harmful on
-HIV (AUC −0.008…−0.027, AP ≈ 0) and mildly helpful on Lipo (−0.032 RMSE, also
-−0.014 on Valid). The two tasks disagree, the affected mass is 1–3 %, and the same
+Keeping the coarse projection of an unseen fine identity is neutral-to-slightly
+harmful on HIV (AUC −0.006…−0.012, AP ≈ −0.003) and clearly helpful on Lipo
+(−0.033 RMSE check, −0.015 on Valid). The two tasks disagree, the affected mass is 1–3 %, and the same
 sign appears for the RAW twin, so the honest label is
 `PARTIAL_TRANSFER_SUPPORT_LIMITED`, not "coarse fallback works".
 
@@ -212,10 +213,14 @@ sign appears for the RAW twin, so the honest label is
 fine identity is coarsened in isolation (frozen weights, no retraining) and the
 prediction change on the molecules containing it is measured.
 
-* HIV: single-type coarsening moves predictions by `|Δlogit|` 0.03–0.23 depending
-  on the type, with the *sign* of the utility mixed across types
-  (`frac_utility_positive` 0.24–0.96 over the reported cases).
-* Lipo: `|ΔlogD|` ≤ 0.016, utility sums small and mixed.
+* HIV: single-type coarsening moves predictions by `mean|Δlogit|` 0.0015–0.0226
+  depending on the type, and the *sign* is mixed (mean utility > 0 for 3 of the 6
+  reported cases, `frac_utility_positive` 0.06–0.97).
+* Lipo: `mean|ΔlogD|` 0.0004–0.0214, mean utility > 0 for 1 of 6 cases.
+
+The magnitudes are small — a single fine identity shifts the average prediction by
+≤ 0.02 logits/logD, i.e. the model's use of it is real but marginal, which is what
+the absence of an aggregate gain in §4.2 looks like from the inside.
 
 So fine detail is not uniformly useful; it substitutes with the coarse view for
 some types and complements it for others. That heterogeneity is exactly what a
@@ -391,12 +396,13 @@ No Test rows exist in any allowed asset, so no Test prediction was produced.
    because `W_C + W_M + W_F` is only identifiable up to within-family shifts.
    → `CONDITIONAL_DETAIL_PARAMETERISATION_SIGNAL`.
 5. **Does transferring coarse knowledge to unseen fine identities help?** Mixed and
-   small: neutral-to-negative on HIV (−0.008…−0.027 AUC), mildly positive on Lipo
-   (−0.032 RMSE check, −0.014 Valid), on 1–3 % of the occurrence mass.
+   small: neutral-to-slightly-negative on HIV (−0.006…−0.012 AUC), positive on Lipo
+   (−0.033 RMSE check, −0.015 Valid), on 1–3 % of the occurrence mass.
    → `PARTIAL_TRANSFER_SUPPORT_LIMITED`.
-6. **Is fine detail uniformly useful?** No. Frozen single-type coarsening shows
-   prediction changes of 0.03–0.23 logits (HIV) with mixed sign across types, and
-   ≤0.016 logD on Lipo. Detail is type-specific, not globally informative.
+6. **Is fine detail uniformly useful?** No, but its per-type effect is small:
+   frozen single-type coarsening moves the average prediction by 0.0015–0.0226
+   logits (HIV) / 0.0004–0.0214 logD (Lipo), with mixed sign across types (3/6 and
+   1/6 positive). Detail is type-specific and marginal, not globally informative.
 7. **Can task experience choose which fine identities deserve their own
    coordinate?** Not usefully, at a fixed budget of half the candidates. Task
    selection equals matched random selection on both tasks (+0.0013 AUC HIV,
@@ -441,6 +447,19 @@ No Test rows exist in any allowed asset, so no Test prediction was produced.
 ---
 
 ## 11. Deliverables and reproduction
+
+Final gates (`analysis/final_gates.json`, all eight pass):
+
+| gate | evidence |
+|---|---|
+| Test isolation | no Test row in any asset (HIV split codes ⊆ {0,1}; Lipo Test overlap 0) |
+| selection on D_check only | every stored best epoch is the extremum of its D_check metric; no spec mentions a Valid-based selection |
+| one independent model | exactly one `model.pt` and one `chosen_predictions.npz` per run |
+| predictions ↔ epoch | `chosen_predictions.npz` equals `epoch_predictions.npz[best_epoch]` for all runs (max diff 0) |
+| provenance | every run has git/env/spec/seconds/params |
+| forbidden architecture | AST scan finds no `torch_geometric`/attention/pooling/distillation call |
+| frozen config | `configs/frozen.json` sha256 equals the manifest record |
+| budget | 1.9 GPU-h ≤ 16 hard |
 
 ```
 PROTOCOL.md  REPORT.md  NEXT_DIRECTION.md
