@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spba_common as C
 
-ARMS = ["COUNT-NORM-LEGACY", "COUNT-Z-LEGACY", "P-COUNT", "P-GINE0", "P-GINE2",
+ARMS = ["COUNT-NORM-LEGACY", "COUNT-Z-LEGACY", "ORDER0-NORM", "ORDER0-Z", "P-COUNT", "P-GINE0", "P-GINE2",
         "P-GINE5", "P-R2", "P-RICE-RAW", "P-RICE-CUM", "R2-EARLY", "R2-UNBIND",
         "R2-GLOBAL-ONLY", "RICE-CUM-LOW"]
 

@@ -27,7 +27,7 @@ one coordinate system.
 | recipe | AdamW 3e-4 → 1e-5 cosine, wd 1e-4, batch 64 molecules, 5-epoch warmup, exactly 240 epochs, clip 5.0, shared batch order `default_rng(seed+101)`, seed 0 |
 | statistics | 1000-draw paired scaffold-cluster bootstrap on `D_check` and `Official Valid` separately |
 
-Total GPU time for the whole round: **2.81 GPU-hours** (soft cap 10, hard cap 12).
+Total GPU time for the whole round: **2.82 GPU-hours** (soft cap 10, hard cap 12).
 
 ---
 
@@ -75,34 +75,53 @@ gradient norms and the full prediction vectors are in `runs/<arm>/`.
 
 ### Q1. Where did the ~0.03 cross-implementation COUNT gap come from?
 
-**Observation.** Two arms differing *only* in the extra per-column z-score on the
-identical 1529-column NORM design: raw NORM 0.7383, z-scored 0.7441 on `D_check`
-(Δ = +0.0058, CI [−0.019, +0.037]) and 0.7548 vs 0.8008 on Valid (Δ = +0.046,
-CI [−0.086, −0.009]). The historical TDSS→SCGL gap was 0.0309; the controlled
-reproduction explains **19%** of it. Z-scoring multiplies the median structural
-column by 33× and the rarest columns by 115×; the input L2 norm goes from 6.0 to
-38.2 and the initial gradient norm from 0.41 to 1.61. The z-scored arm keeps
-improving `D_fit` (0.108 vs 0.234) and is still "improving" at epoch 234, while
-`D_check` is flat.
+**Observation.** Three controlled steps, all on the identical 1529-column NORM design and
+the legacy reader recipe (`analysis/count_scaling_audit.json`,
+`analysis/batch_order_control.json`):
 
-**Interpretation.** The historical comparison was partly a standardisation artefact:
-amplifying near-zero-variance count columns turns them into noise channels that the
-first layer can fit, inflating capacity without adding held-out signal. The mechanism
-is real but **accounts for under a fifth of the historical difference**.
+| step | D_fit | **D_check** | Valid | best ep |
+|---|---:|---:|---:|---:|
+| (1) raw NORM, shared order `rng(111)` | 0.2337 | 0.7383 | 0.7548 | 25 |
+| (2) per-column z-score, shared order | 0.1076 | 0.7441 | 0.8008 | 234 |
+| (3) raw NORM, historical order `rng(0)` | 0.1266 | 0.7427 | 0.7490 | 107 |
+| (4) z-score, historical order | 0.1123 | **0.7485** | 0.7871 | 125 |
 
-**Competing explanation.** The remaining 81% is uncontrolled: different batch order
-(historical `default_rng(0)` vs today's shared `rng(seed+101)`), different device
-(cpu vs gpu), different torch builds, and no early stopping in the TDSS arm. The two
-new arms differ from each other only in z-scoring, so their 0.0058 is a *clean* number
-and the historical 0.0309 is not.
+Step (4) reproduces the historical SCGL COUNT-MLP seed-0 `D_check` RMSE **exactly**
+(0.7485 vs 0.7485) while step (3) sits 0.0251 *above* the historical TDSS MLP-CONT 0.7176.
+The z-score contrast is +0.0058 under *both* batch orders — it is order-invariant. Batch
+order alone moves the level by +0.0044 (raw) / +0.0044 (z) on `D_check`, but by −0.107 on
+`D_fit` and by +82 epochs in the selected checkpoint. The z-scored arm keeps fitting
+`D_fit` (0.108 vs 0.234) and is still "improving" at epoch 234 while `D_check` is flat.
 
-**Limitation.** One seed per arm. A 0.0058 difference cannot be distinguished from
-seed noise with n = 1; it is reported as a point estimate with its bootstrap CI, not
-as an effect.
+At a *matched* epoch the two designs are much closer than the headline numbers suggest:
+at epoch 19 my raw-NORM arm is at 0.7227 / 0.7262 against TDSS's 0.7176. And inside each
+run, `D_check` at the Valid-selected epoch (0.7383 / 0.7427) is far above the best epoch
+available (0.7087 / 0.7098) — the Valid curve picks a checkpoint ~0.03 worse on `D_check`
+than the oracle would.
 
-**Decision.** From here on, the round uses the raw NORM design with **no**
-per-column z-score; the historical 0.03 is recorded as *mostly unexplained* in
-`analysis/count_scaling_audit.json`.
+Mechanically, the z-score multiplies the median structural column by 33x and the rarest
+columns (molecule support ≤ 5, n = 30) by 115x; the input L2 norm rises from 6.0 to 38.2
+and the initial gradient norm from 0.41 to 1.61. That is why it changes `D_fit` so much
+and `D_check` so little.
+
+**Interpretation.** The historical 0.0309 gap decomposes into ≈0.006 standardisation
+(order-invariant, the only *design* difference), ≈0.005 implementation/device at matched
+epoch, and ≈0.02 checkpoint-position luck on a noisy Valid curve. It is a **methodological
+artefact, not a representational difference**: the two historical readers differ in whether
+they z-score, and their reported numbers mostly differ in *when* they stopped.
+
+**Competing explanation.** The epoch-19 agreement could be coincidence: both runs are
+noisy and TDSS reported only one seed. Also `D_fit` RMSE at the two batch orders differs
+by 0.107 (0.234 vs 0.127) at the *same* recipe, i.e. the legacy recipe is unstable in its
+optimisation trajectory — so any single-run comparison near 0.03 is inside that instability.
+
+**Limitation.** Device and torch build still differ from TDSS's CPU run and cannot be
+reproduced here; the "≈0.005 at matched epoch" is therefore an upper bound on the
+implementation difference, not a measurement of it.
+
+**Decision.** Do not treat historical cross-implementation gaps below ~0.03 as signal. The
+round uses the raw NORM design with no per-column z-score, and the historical 0.03 is
+recorded as *methodological* in `analysis/count_scaling_audit.json`.
 
 ### Q2. Is COUNT's weakness a capacity limit?
 
@@ -529,7 +548,7 @@ No new network was designed in response to any of these.
 | gain identity | max abs error 1.8e-15 |
 | OOF per-row exclusion | every `D_fit` row predicted exactly once, by a model whose fit set excludes it (asserted in code) |
 | scaler / category support scope | all target scalers, atom/bond category support and graph normalisers fitted on the fold's training rows only |
-| budget | 2.81 GPU-hours, 12 formal arms + 9 fold arms, hard cap 12 |
+| budget | 2.82 GPU-hours, 14 formal arms + 9 fold arms, hard cap 12 |
 
 Known coverage gaps, stated rather than hidden:
 
@@ -554,6 +573,7 @@ Artifacts: `analysis/*.json`, `analysis/*.csv`, `analysis/figures/fig1..fig6.png
 
 ```bash
 bash code/run_all.sh phase0     # labels, assets, historical replay
+python code/phase0c_batch_order.py   # batch-order / early-stopping control (needs ORDER0-*)
 bash code/run_all.sh shard-a    # COUNT-NORM/Z legacy, P-COUNT, P-GINE0/2/5, P-R2   (GPU)
 bash code/run_all.sh shard-b    # P-RICE-RAW/CUM, R2-EARLY, R2-UNBIND              (GPU)
 bash code/run_all.sh phase2     # GINE layer audit
@@ -564,6 +584,7 @@ bash code/run_all.sh phase6     # predictive-gap decomposition
 bash code/run_all.sh phase7     # support stratification
 bash code/run_all.sh phase8     # cross-fitting (fold arms on GPU)
 python code/make_tables.py && python code/make_figures.py && python code/phase9_cases.py
+python code/verify_report.py        # every number above vs its artifact
 ```
 
 Every number in this report is emitted by one of those commands; nothing is typed by

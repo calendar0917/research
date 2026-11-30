@@ -63,6 +63,17 @@ def main() -> None:
     add("z amplification median",
         f"{scale['column_scale']['amplification_factor_median']:.0f}x")
 
+    order = json.loads((C.ANALYSIS / "batch_order_control.json").read_text())
+    for arm, rec in order["arms"].items():
+        add(f"order control {arm} check", f4(rec["check_rmse"]))
+    add("order control distance to SCGL",
+        f4(order["historical_distance_at_order0"]["ORDER0-Z vs SCGL COUNT-MLP seed0"]))
+    add("order control z contrast", f4(order["contrasts"]["z_minus_norm_at_order0"]))
+    for arm, rec in order["selection_noise"].items():
+        if isinstance(rec, dict):
+            add(f"selection noise {arm} min check", f4(rec["check_min_over_epochs"]))
+            add(f"selection noise {arm} epoch19", f4(rec["check_at_epoch_19"]))
+
     layers = json.loads((C.ANALYSIS / "gine_layer_interventions.json").read_text())
     for k, v in layers["interventions"]["variants"].items():
         add(f"layer {k}", f"{v['check_rmse_change']:+.3f}".replace("-", "−"))

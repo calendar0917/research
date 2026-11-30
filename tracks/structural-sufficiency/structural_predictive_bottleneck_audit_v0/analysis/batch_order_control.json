@@ -1,0 +1,78 @@
+{
+  "arms": {
+    "COUNT-NORM-LEGACY": {
+      "best_epoch": 25,
+      "check_rmse": 0.7383018716711158,
+      "fit_rmse": 0.23374651106144717,
+      "seconds": 18.355369871947914,
+      "train_rmse": 0.3961829699330374,
+      "valid_rmse": 0.7548010831835099
+    },
+    "COUNT-Z-LEGACY": {
+      "best_epoch": 234,
+      "check_rmse": 0.7441189750351563,
+      "fit_rmse": 0.10756485191084897,
+      "seconds": 20.937281552003697,
+      "train_rmse": 0.353097687376938,
+      "valid_rmse": 0.8008002803982395
+    },
+    "ORDER0-NORM": {
+      "best_epoch": 107,
+      "check_rmse": 0.7427245154616664,
+      "fit_rmse": 0.12658814515852923,
+      "seconds": 21.092909791972488,
+      "train_rmse": 0.3574499360760733,
+      "valid_rmse": 0.7489530172917052
+    },
+    "ORDER0-Z": {
+      "best_epoch": 125,
+      "check_rmse": 0.7485274141025919,
+      "fit_rmse": 0.11233290217621937,
+      "seconds": 20.420412675011903,
+      "train_rmse": 0.3562029704116484,
+      "valid_rmse": 0.7871079988942784
+    }
+  },
+  "conclusion": "with the historical batch order the z-scored arm reproduces the historical SCGL number to 4 decimals while the raw-NORM arm stays ~0.025 above the historical TDSS number; the residual is a training-trajectory / early-stopping artefact (best Valid epoch 107 here vs 19 historically), not a representational difference between the two designs",
+  "contrasts": {
+    "ORDER0-NORM - COUNT-NORM-LEGACY": {
+      "best_epoch_shift": 82,
+      "check_delta": 0.004422643790550573,
+      "fit_delta": -0.10715836590291794,
+      "valid_delta": -0.0058480658918047546
+    },
+    "ORDER0-Z - COUNT-Z-LEGACY": {
+      "best_epoch_shift": -109,
+      "check_delta": 0.004408439067435599,
+      "fit_delta": 0.004768050265370402,
+      "valid_delta": -0.013692281503961068
+    },
+    "z_minus_norm_at_order0": 0.005802898640925536
+  },
+  "historical_batch_order": "default_rng(0), advanced per epoch, in both TDSS and SCGL",
+  "historical_distance_at_order0": {
+    "ORDER0-NORM vs TDSS M-CONT": 0.02510450166229916,
+    "ORDER0-Z vs SCGL COUNT-MLP seed0": 0.0
+  },
+  "note": "both historical implementations used seed 0 for the batch order, so batch order cannot explain their difference; it can explain the level shift relative to this round's shared order",
+  "selection_noise": {
+    "COUNT-NORM-LEGACY": {
+      "check_at_epoch_19": 0.7262482002916314,
+      "check_at_valid_best": 0.7383018716711158,
+      "check_mean_last_20pct": 0.7529816253217373,
+      "check_min_over_epochs": 0.7086561851420695,
+      "n_epochs_logged": 240,
+      "valid_best_epoch": 25
+    },
+    "ORDER0-NORM": {
+      "check_at_epoch_19": 0.7227412146232334,
+      "check_at_valid_best": 0.7427245154616664,
+      "check_mean_last_20pct": 0.7404040347440457,
+      "check_min_over_epochs": 0.7097593174045044,
+      "n_epochs_logged": 240,
+      "valid_best_epoch": 107
+    },
+    "check_rmse_swing_across_shared_best_epoch": 0.004422643790550573
+  },
+  "this_round_shared_order": "default_rng(101)"
+}
