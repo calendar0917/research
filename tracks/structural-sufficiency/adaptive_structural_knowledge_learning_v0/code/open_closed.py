@@ -47,6 +47,8 @@ def evaluate(dataset: str, arms=("B-RAW", "B-DETAIL", "B-RESOLUTION")) -> dict:
             for mode, kw in (("open", {}), ("closed", {"closed": True})):
                 preds[f"{tag}_{mode}"] = M.predict(model, b.xF, size, rows, device,
                                                    kind="detail", raw=raw, **kw)
+        if b.name == "lipo":  # back to raw logD units
+            preds = {k: v * float(ck["y_sd"]) + float(ck["y_mu"]) for k, v in preds.items()}
         rec = {"raw": raw, "best_epoch": ck.get("best_epoch"), "metrics": {}}
         for tag, rows in (("check", b.check), ("valid", b.valid)):
             for mode in ("open", "closed"):

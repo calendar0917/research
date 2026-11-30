@@ -36,6 +36,26 @@ case "$PHASE" in
       $PY "$CODE/run_pair_arm.py" --dataset "$DS" --arm "$arm" --seed 0
     done
     ;;
+  phaseRem)
+    $PY "$CODE/run_arm.py" --dataset "$DS" --arm B-RAW --seed 0
+    for arm in A-CORE-L2 A-ALL-L2; do
+      $PY "$CODE/run_arm.py" --dataset "$DS" --arm "$arm" --seed 0
+    done
+    $PY "$CODE/pairs.py" --dataset "$DS" --build
+    for arm in POINT PAIR-REAL PAIR-NULL; do
+      $PY "$CODE/run_pair_arm.py" --dataset "$DS" --arm "$arm" --seed 0
+    done
+    $PY "$CODE/open_closed.py" --dataset "$DS"
+    ;;
+  phaseA2C)
+    for arm in A-CORE-L2 A-ALL-L2; do
+      $PY "$CODE/run_arm.py" --dataset "$DS" --arm "$arm" --seed 0
+    done
+    $PY "$CODE/pairs.py" --dataset "$DS" --build
+    for arm in POINT PAIR-REAL PAIR-NULL; do
+      $PY "$CODE/run_pair_arm.py" --dataset "$DS" --arm "$arm" --seed 0
+    done
+    ;;
   phaseB2)
     for arm in B-RESOLUTION B-ERASE; do
       $PY "$CODE/run_arm.py" --dataset "$DS" --arm "$arm" --seed 0

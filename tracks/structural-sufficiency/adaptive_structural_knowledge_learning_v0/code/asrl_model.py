@@ -305,12 +305,15 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
     mask_audit = {"retained_mass_frac": [], "fine_visible_mass_frac": []}
     pen_ratio: list[float] = []
 
+    pred_kw = {"raw": True} if spec.get("parameterisation") == "raw" else {}
+
     def eval_splits(extra: dict | None = None):
         out = {}
         for tag, rows in (("fit", fit_rows), ("check", check_rows), ("valid", valid_rows)):
             if rows.size == 0:
                 continue
-            p = predict(model, X, size, rows, device, kind=kind, **(extra or {}))
+            p = predict(model, X, size, rows, device, kind=kind,
+                        **{**pred_kw, **(extra or {})})
             out[tag] = p
         return out
 

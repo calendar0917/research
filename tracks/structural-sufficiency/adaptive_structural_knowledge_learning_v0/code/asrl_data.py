@@ -194,7 +194,8 @@ def _csv_gz(path: Path, dtype=np.int64) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # MolHIV
 # ---------------------------------------------------------------------------
-def build_hiv(verbose: bool = True, refit: bool = False) -> dict[str, Any]:
+def build_hiv(verbose: bool = True, refit: bool = False,
+              fit_subset: np.ndarray | None = None, suffix: str = "") -> dict[str, Any]:
     lab = np.load(SKAG / "data" / "hiv_labels_allowed.npz", allow_pickle=False)
     rows = np.asarray(lab["rows"], np.int64)
     y = np.asarray(lab["y"], np.float32)
@@ -215,6 +216,13 @@ def build_hiv(verbose: bool = True, refit: bool = False) -> dict[str, Any]:
     fold = np.full(rows.size, 2, np.int8)
     if refit:
         fold[~valid_mask] = 0
+    elif fit_subset is not None:
+        fold[:] = 2
+        fold[valid_mask] = 2
+        for r in np.asarray(fit_subset, np.int64).tolist():
+            fold[pos[int(r)]] = 0
+        for r in np.asarray(internal["hiv_check"], np.int64).tolist():
+            fold[pos[r]] = 1
     else:
         for r in np.asarray(internal["hiv_fit"], np.int64).tolist():
             fold[pos[r]] = 0
@@ -302,7 +310,7 @@ def build_hiv(verbose: bool = True, refit: bool = False) -> dict[str, Any]:
         a_core_f=a_core_f, a_core_c=a_core_c, a_all_f=a_all_f, a_core_src=a_core_src,
         midspec=np.asarray(midspec),
     )
-    path = K.DATA / ("askl_hiv_refit.npz" if refit else "askl_hiv.npz")
+    path = K.DATA / ("askl_hiv_refit.npz" if refit else f"askl_hiv{suffix}.npz")
     _savez(path, payload)
     return {"path": K.rel(path), "sha256": K.sha256_file(path),
             "n_rows": int(rows.size), "n_full_types": int(X.shape[1]),
