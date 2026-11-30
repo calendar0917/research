@@ -1,0 +1,96 @@
+{
+  "round_id": "adaptive-structural-knowledge-learning-v0",
+  "track": "structural-sufficiency",
+  "base_commit_at_start": "77a776ef2bb8fb82e837c9f3ba9501a507303488",
+  "t0_local": "2026-12-01T00:24:06+08:00",
+  "hard_deadline_hours": 8.0,
+  "no_new_long_training_after_hours": 6.75,
+  "gpu_hours": {"soft_cap": 14.0, "hard_cap": 16.0, "measured": null},
+  "test_policy": "terminal: official Test labels/structures/predictions never read or scored",
+  "datasets": {
+    "hiv": {
+      "name": "ogbg-molhiv", "n_allowed": 37014, "n_fit": 25534, "n_check": 7367,
+      "n_official_valid": 4113, "n_scaffolds_allowed": null,
+      "label_asset": "tracks/structural-sufficiency/structural_knowledge_accumulation_scout_v0/data/hiv_labels_allowed.npz",
+      "split_asset": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+      "inventory": "size2/3/4 connected induced + chordless cycle5/6 (MSDS/SKAG FULL)",
+      "full_types_allowed_rows": 71674,
+      "mid_types": 43847,
+      "coarse_types": 13915,
+      "fit_visible_full": 48714,
+      "frozen_core": {"full": 3433, "coarse": 727,
+                      "asset": "understandable_structural_knowledge_v0/data/hiv_fit_vocab_design.npz"},
+      "a_all_columns": null
+    },
+    "lipo": {
+      "name": "ogbg-mollipo", "n_allowed": 3780, "n_fit": 2659, "n_check": 701,
+      "n_official_valid": 420,
+      "label_asset": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/labels_allowed.npz",
+      "split_asset": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+      "inventory": "all real size1 atoms + size2 bonds (primitive block) + all real connected induced size3/4 subgraphs",
+      "full_types_allowed_rows": 13113,
+      "mid_types": 5932,
+      "coarse_types": 1142,
+      "fit_visible_full": 10340,
+      "frozen_core": {"prim": 636, "size34": 795,
+                      "asset": "local_structural_compositional_function_learning_v0/data/inventory.npz + structural_unit_content_bottleneck_v0/data/all_seen_counts.npz"}
+    }
+  },
+  "granularity": {
+    "FULL": {"atom_columns": "0..8", "bond_columns": "0..2"},
+    "M_ENV": {"atom_columns": [0, 2, 3, 4, 7], "bond_columns": [0],
+              "note": "degree + H-count kept on top of the historical coarse columns"},
+    "M_ATTR_fallback": {"atom_columns": [0, 3, 6, 7, 8], "bond_columns": [0, 2]},
+    "COARSE": {"atom_columns": [0, 3, 7], "bond_columns": [0]},
+    "degeneracy_precheck": "fit occurrence mass >= 10% under a MID parent with >=2 FULL children AND >= 10% under a COARSE parent with >=2 MID children",
+    "chosen": {"hiv": "M_ENV", "lipo": "M_ENV"},
+    "renumbering_invariance_required": true,
+    "projection_must_satisfy": "FULL->COARSE == FULL->M->COARSE"
+  },
+  "counts": {"value": "x_s = n_s / sqrt(max(n_atoms,1))", "standardisation": "size features only (fit mean/std, clip 10)"},
+  "recipe": {
+    "hiv": {"optimizer": "AdamW", "lr": 0.001, "weight_decay": 0.0001, "batch": 256,
+            "epochs": 50, "scheduler": "none", "grad_clip": 5.0, "dropout": 0.1,
+            "loss": "class-balanced BCE, sample weights mean 1 on fit rows",
+            "checkpoint": "max D_check ROC-AUC, ties earliest"},
+    "lipo": {"optimizer": "AdamW", "peak_lr": 0.0003, "min_lr": 0.00001,
+             "weight_decay": 0.0001, "batch": 64, "epochs": 240, "warmup_epochs": 5,
+             "scheduler": "cosine", "grad_clip": 5.0, "dropout": 0.1,
+             "loss": "MSE on fit-standardised target",
+             "checkpoint": "min D_check RMSE, ties earliest"}
+  },
+  "arms": {
+    "phaseA": ["A-CORE", "A-ALL", "A-CORE-DROP", "A-ALL-DROP"],
+    "phaseA_conditional": ["A-CORE-L2", "A-ALL-L2"],
+    "phaseB": ["B-RAW", "B-DETAIL", "B-RESOLUTION", "B-ERASE"],
+    "structural_dropout": {"p_keep": 0.75, "rescale": "x/0.75", "scope": "all structure types, shared within a mini-batch"},
+    "l2": {"lambda": 0.003, "form": "0.5*lambda*||W_structure||_F^2", "scope": "first-layer structural weights only", "no_grid": true},
+    "resolution_states": {"FULL": 0.70, "MID": 0.20, "COARSE": 0.10, "two_level": {"FULL": 0.70, "COARSE": 0.30}, "rescale": "none"},
+    "erase": "identical type-level mask schedule; MID/COARSE occurrences lose all C/M/F contribution"
+  },
+  "linear_reference": {
+    "hiv": {"model": "class-balanced logistic regression, sparse", "C_grid": [0.0003, 0.003, 0.03], "selection": "D_check ROC-AUC"},
+    "lipo": {"model": "kernel ridge on CORE/ALL counts, df grid", "df_grid": [100, 300, 600, 1000], "selection": "D_check RMSE"}
+  },
+  "bootstrap": {"n_boot": 1000, "seed": 0, "cluster": "scaffold", "paired": true, "same_draws_for_all_contrasts": true},
+  "promotion_thresholds_reference_only": {
+    "lipo_rmse_gain": 0.02, "hiv_auc_gain": 0.008, "hiv_ap_gain": 0.015,
+    "note": "investment gate only, not a confirmatory statistical criterion"
+  },
+  "phaseC": {
+    "lipo_pair_similarity": "cosine on D_fit A-CORE counts", "max_partners": 2,
+    "size_constraint": "|Ni-Nj| <= max(2, 0.15*max(Ni,Nj))", "different_scaffold": true,
+    "hiv_partners_per_positive": 4, "pair_loss_weight": 0.25,
+    "pairs_per_step": {"lipo": 32, "hiv": 128}, "pair_dropout": "disabled",
+    "null_pairs": "fixed-degree 2-swaps preserving endpoint multiplicity, scaffold and (Lipo) label-difference bin",
+    "null_requirements": {"changed_fraction_min": 0.60, "median_similarity_gap_min": 0.10}
+  },
+  "selection_rules": {
+    "champion": "D_check + controlled mechanism evidence only; never Official Valid",
+    "refit": "frozen architecture/recipe/epoch; rebuild fit supports, registry, proportions, scalers on full Official Train"
+  },
+  "budget_discipline": {
+    "seeds": "seed0 core; seed1 only for a positive mechanism that would change the route",
+    "stop": "no new long training after T0+6.75h; final 45min for verification and write-up"
+  }
+}
