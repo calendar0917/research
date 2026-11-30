@@ -459,12 +459,10 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
 
         out_dir = pathlib.Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
+        # a full-Train refit has no D_check rows, so splits are saved when present
         np.savez_compressed(out_dir / "chosen_predictions.npz",
-                            check=to_raw(best_pred["check"]),
-                            valid=to_raw(best_pred["valid"]),
-                            fit=to_raw(best_pred["fit"]),
-                            check_logit=best_pred["check"], valid_logit=best_pred["valid"],
-                            fit_logit=best_pred["fit"])
+                            **{f"{tag}": to_raw(best_pred[tag]) for tag in best_pred},
+                            **{f"{tag}_logit": best_pred[tag] for tag in best_pred})
         allrec = {}
         for ep, d in recorded.items():
             for tag, p in d.items():
