@@ -174,9 +174,8 @@ def run_interventions(arm, ex: dict[str, Any]) -> dict[str, Any]:
     fit = C.rows()["fit"]
     pos = {int(r): k for k, r in enumerate(rows.tolist())}
     fit_idx = np.array([pos[int(r)] for r in fit])
-    delta = [g[l] - g[l - 1] for l in range(1, 6)]
-    mean_delta = {l: delta[l - 1][torch.from_numpy(fit_idx)].mean(dim=0)
-                  for l in range(1, 6)}
+    delta = {l: g[l] - g[l - 1] for l in range(1, 6)}
+    mean_delta = {l: delta[l][torch.from_numpy(fit_idx)].mean(dim=0) for l in range(1, 6)}
     y = C.labels()
     mu, sd = C.target_scaler()
     with torch.no_grad():
