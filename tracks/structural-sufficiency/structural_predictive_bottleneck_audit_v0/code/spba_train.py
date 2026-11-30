@@ -665,7 +665,8 @@ def build_arm(arm: str, device: str) -> tuple[Any, dict[str, Any]]:
 
 def train(arm: str, epochs: int | None = None, device: str = "cuda",
           recipe: Mapping[str, Any] | None = None, tag: str | None = None,
-          save: bool = True, fit_override: np.ndarray | None = None
+          save: bool = True, fit_override: np.ndarray | None = None,
+          order_seed: int | None = None
           ) -> dict[str, Any]:
     import torch
 
@@ -704,7 +705,9 @@ def train(arm: str, epochs: int | None = None, device: str = "cuda",
         init_sd_hash.update(k.encode())
         init_sd_hash.update(np.ascontiguousarray(v.cpu().numpy()).tobytes())
 
-    rng = np.random.default_rng(C.SEED + 101)
+    # `order_seed` exists only for the phase-0b batch-order control; every formal arm
+    # uses the frozen shared order C.SEED + 101.
+    rng = np.random.default_rng(C.SEED + 101 if order_seed is None else int(order_seed))
     n_fit = int(fit.size)
     steps_per_epoch = int(math.ceil(n_fit / int(rc["batch_molecules"])))
     total_steps = epochs * steps_per_epoch
@@ -831,6 +834,8 @@ def main() -> None:
     ap.add_argument("--legacy", action="store_true",
                     help="phase-0 legacy reader recipe (lr 1e-3, batch 128, no scheduler)")
     ap.add_argument("--verify-gine", action="store_true")
+    ap.add_argument("--order-seed", type=int, default=None,
+                    help="override the batch-order seed (phase-0b control only)")
     a = ap.parse_args()
     if a.verify_gine:
         print(json.dumps(verify_gine_equivalence(), indent=1))
@@ -840,7 +845,8 @@ def main() -> None:
         rc = {"optimizer": "AdamW", "peak_lr": 1e-3, "min_lr": 1e-3, "weight_decay": 1e-4,
               "batch_molecules": 128, "warmup_epochs": 0, "schedule": "constant",
               "epochs": 240, "eval_batch": 256, "gradient_clip": 5.0, "seed": 0}
-    rep = train(a.arm, epochs=a.epochs, device=a.device, recipe=rc, tag=a.tag)
+    rep = train(a.arm, epochs=a.epochs, device=a.device, recipe=rc, tag=a.tag,
+                order_seed=a.order_seed)
     print(json.dumps({k: rep[k] for k in ("tag", "best_epoch", "seconds",
                                          "active_parameters", "total_parameters")}))
 
