@@ -497,7 +497,7 @@ def main() -> None:
     nz = unseen5[chk][~zero]
     if nz.size >= 20:
         thr = float(np.median(nz))
-        hi = np.zeros_like(zero)
+        hi = np.zeros(rows.size, bool)
         hi[chk] = unseen5[chk] >= thr
         oov_group["high_unseen_median_split"] = {
             "n": int(hi.sum()), "threshold": thr,
