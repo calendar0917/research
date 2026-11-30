@@ -195,9 +195,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--skip-train", action="store_true")
+    ap.add_argument("--arms", default="", help="comma list overriding the frozen arm set")
     a = ap.parse_args()
-    arms = list(ARMS)
-    if C.predictions_path("P-RICE-CUM").is_file():
+    arms = [x for x in a.arms.split(",") if x] if a.arms else list(ARMS)
+    if not a.arms and C.predictions_path("P-RICE-CUM").is_file():
         rep = C.report_json("P-RICE-CUM")
         raw = C.report_json("P-RICE-RAW")
         delta = (raw["metrics_best"]["check"]["rmse"]
