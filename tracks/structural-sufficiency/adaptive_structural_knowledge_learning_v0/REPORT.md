@@ -222,7 +222,44 @@ per-type (rather than global) detail budget would exploit — see §5.
 
 ## 5. H-B follow-up — task-selected fine-detail budget (11.3)
 
-TBD_SELECTION
+Question: with a **fixed** detail budget, does choosing *which* fit-visible fine
+identities keep their own coordinate from held-out refinement utility beat choosing
+by frequency or a matched random choice?
+
+Procedure (frozen before any SELECT result was seen): candidates = fit-visible fine
+types with ≥20 molecules, ≥5 scaffolds, a MID parent with ≥2 learnable children,
+ranked by mass, capped at **512** (32.4 % of the candidate mass); a calibration
+model of the B family is trained on 2/3 of D_fit at a pre-declared epoch
+(60 for Lipo, 20 for HIV — never the D_check-selected checkpoint, which would
+import D_check selection into the calibration); per-candidate utility is the
+loss change when that type's fine coordinate is replaced by its coarse projection,
+measured on the held-out third; `K = 256` types keep a coordinate.
+
+The three criteria pick very different sets — task-selected types hold only 45.6 %
+of the candidate mass versus 81.3 % for frequency (utility concentrates in
+*low-frequency* types: summed utility +470 for the task set vs −95 for the
+frequency set).
+
+| arm (Lipo) | best ep | check RMSE | check ρ | valid RMSE |
+|---|---|---|---|---|
+| SELECT-TASK | 69 | **0.6926** | 0.8097 | 0.8260 |
+| SELECT-RANDOM | 69 | 0.6933 | 0.8098 | 0.8238 |
+| SELECT-FREQ | 45 | 0.6970 | 0.8063 | 0.8265 |
+| B-RESOLUTION (no cut) | 32 | 0.6865 | 0.8185 | 0.8199 |
+| B-DETAIL (no cut, no schedule) | 32 | 0.6776 | 0.8233 | 0.8110 |
+
+Paired contrasts (D_check): `TASK − RANDOM` = −0.0007 `[−0.0090, +0.0084]`,
+`TASK − FREQ` = −0.0044 `[−0.0186, +0.0075]`, `TASK − B-RESOLUTION` = +0.0060
+`[−0.0155, +0.0239]`.
+
+**Reading.** The *selection criterion* makes no measurable difference (all three
+within 0.005 RMSE, CIs tightly around 0), while removing half of the detail
+coordinates costs a small amount (≈+0.006 vs B-RESOLUTION, +0.015 vs B-DETAIL).
+Task-derived utility is therefore not a usable oracle for which fine identities
+deserve their own coordinate at this scale — a result that also explains why the
+frozen refinement cases (§4.4) show heterogeneous utility without aggregate value.
+→ `REFINEMENT_SELECTION_NO_GAIN` (criterion), `DETAIL_BUDGET_CUT_COST_SMALL` (cut).
+HIV: see §7.3.
 
 ---
 
@@ -272,7 +309,39 @@ not what these two tasks are missing.
 
 ## 8. Champions, full-Train refit, standard-scale predictions
 
-TBD_REFIT
+Champion = best D_check, nothing else. Both champions are the **L2 arms**, and both
+baselines are the same architecture without the penalty:
+
+| dataset | champion | matched baseline | frozen epoch |
+|---|---|---|---|
+| HIV | `A-CORE-L2` (549 505 params) | `A-CORE` | 10 |
+| Lipo | `A-ALL-L2` (1 421 953 params) | `A-ALL` | 33 |
+
+The refit re-trains on the complete Official Train (32 901 / 3 360 rows), rebuilding
+every fit-only statistic (supports, registry, conditional proportions, target
+scaler) on that scope; architecture, loss, recipe and epoch are frozen. The
+baseline is refit at the **same** epoch (one frozen budget), even where its own
+D_check optimum was earlier (HIV ep 2).
+
+| dataset | arm | fit | Official Valid | Valid AP / ρ |
+|---|---|---|---|---|
+| HIV | REFIT-A-CORE-L2 | AUC 0.9908 | **AUC 0.8057** | **AP 0.3576** |
+| HIV | REFIT-A-CORE | AUC 0.9993 | AUC 0.8111 | AP 0.2265 |
+| HIV | REFIT-B-DETAIL | AUC 0.9996 | AUC 0.7901 | AP 0.1559 |
+| Lipo | REFIT-A-ALL-L2 | RMSE 0.0798 | **RMSE 0.6834** | ρ 0.7997 |
+| Lipo | REFIT-A-ALL | RMSE 0.0431 | RMSE 0.7685 | ρ 0.7542 |
+| Lipo | REFIT-B-DETAIL | RMSE 0.0431 | RMSE 0.7852 | ρ 0.7395 |
+
+At standard scale the L2 champion keeps its advantage — decisively on Lipo
+(−0.085 RMSE, +0.046 ρ) and in the imbalanced HIV metric (AP 0.358 vs 0.227 at
+equal AUC, i.e. the unpenalised model's high-confidence tail degrades while its
+ranking survives). The mechanism model (B-DETAIL) is the weakest of the three on
+Official Valid for both datasets, consistent with §4.2.
+
+Predictions at the frozen epoch are in
+`runs/<dataset>/REFIT-<arm>_seed0/final_predictions.npz`
+(`valid_pred`, `valid_y`, `valid_rows`, `fit_pred`, `frozen_epoch`).
+No Test rows exist in any allowed asset, so no Test prediction was produced.
 
 ---
 

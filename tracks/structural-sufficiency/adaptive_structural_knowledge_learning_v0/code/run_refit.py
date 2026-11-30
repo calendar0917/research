@@ -70,14 +70,15 @@ def main(argv=None) -> None:
         torch.manual_seed(args.seed)
         if spec["kind"] == "detail":
             model = M.DetailReader(b, seed=args.seed)
-            kind = "detail"
+            kind, X = "detail", b.xF
         else:
-            model = M.build_flat(b, spec.get("use", "core"), seed=args.seed)
-            kind = "flat"
+            use = spec.get("use", "core")
+            model = M.build_flat(b, use, seed=args.seed)
+            kind, X = "flat", (b.core if use == "core" else b.all)
         model.load_state_dict(ck["state_dict"])
         model.eval()
         size = M.size_block(b, b.fit)
-        preds = {tag: M.predict(model, b.xF, size, rows, "cpu", kind=kind,
+        preds = {tag: M.predict(model, X, size, rows, "cpu", kind=kind,
                                 **( {"raw": True} if spec.get("parameterisation") == "raw" else {} ))
                  for tag, rows in (("fit", b.fit), ("valid", b.valid))}
         if args.dataset == "lipo":
