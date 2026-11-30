@@ -228,7 +228,7 @@ def _metrics(name: str, y, logit, weight=None) -> dict[str, float]:
 def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = True) -> dict:
     """Train one arm.  ``spec`` fully determines the arm (see phaseA/phaseB callers)."""
     t0 = time.perf_counter()
-    name = b.name
+    name = "hiv" if b.name.startswith("hiv") else "lipo"
     recipe = dict(K.RECIPE[name])
     epochs = int(spec.get("epochs", recipe["epochs"]))
     seed = int(spec.get("seed", K.SEED))
