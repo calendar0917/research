@@ -214,7 +214,8 @@ def run_interventions(arm, ex: dict[str, Any]) -> dict[str, Any]:
              for l in range(1, 6)}
     out["increment_norms"] = norms
     d = np.stack([delta[l].numpy() for l in range(1, 6)], axis=1).reshape(len(rows), -1)
-    corr = np.corrcoef(d.T)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        corr = np.nan_to_num(np.corrcoef(d.T))
     out["cross_layer_increment_correlation"] = {
         "matrix": corr.tolist(),
         "labels": [f"layer{l}" for l in range(1, 6)],
@@ -330,9 +331,15 @@ def main() -> None:
         y = C.labels()
         layer_rows = []
         readers = {}
+        n_all = C.lipo().n
+        g_full = []
         for l in range(6):
-            mlp = train_prefix_mlp(ex["g"][l])
-            r = ridge_sweep(ex["g"][l])
+            full = np.zeros((n_all, 128), np.float32)
+            full[ex["rows"]] = ex["g"][l]
+            g_full.append(full)
+        for l in range(6):
+            mlp = train_prefix_mlp(g_full[l])
+            r = ridge_sweep(g_full[l])
             readers[f"g{l}"] = {"mlp_best_epoch": mlp["epoch"],
                                 "mlp_valid_rmse": mlp["valid"],
                                 "mlp": {s: C.rmse(y[C.rows()[s]], mlp["pred"][C.rows()[s]])
@@ -352,7 +359,8 @@ def main() -> None:
                 if l >= 1 else 0.0,
             })
             np.savez_compressed(C.DATA / f"prefix_reader_g{l}.npz",
-                                pred_best=mlp["pred"], best_epoch=np.asarray(mlp["epoch"]))
+                                pred_best=mlp["pred"], best_epoch=np.asarray(mlp["epoch"]),
+                                rows=ex["rows"])
             import torch as _t
 
             _t.save({"state_dict": mlp["state"], "best_epoch": mlp["epoch"]},
