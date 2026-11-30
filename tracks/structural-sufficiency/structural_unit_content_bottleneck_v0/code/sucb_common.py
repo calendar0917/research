@@ -256,8 +256,42 @@ def _srsr_instances() -> dict[str, Any]:
     return out
 
 
+def _load_cached_all_seen() -> dict[str, Any]:
+    p = DATA / "all_seen_counts.npz"
+    if not p.is_file():
+        raise FileNotFoundError("neither the SRSR instance cache nor the committed "
+                                "ALL-SEEN count cache is available")
+    z = np.load(p, allow_pickle=False)
+    shape = tuple(int(x) for x in z["shape"])
+    X = sp.csr_matrix((np.asarray(z["data"], np.float64),
+                       np.asarray(z["indices"], np.int64),
+                       np.asarray(z["indptr"], np.int64)), shape=shape)
+    order = np.asarray(z["order"], np.int8)
+    key = [str(s) for s in z["key"]]
+    seen_ids = np.asarray(z["seen_ids"], np.int64)
+    fit = split_index()["fit"]
+    fit_support = np.asarray((X[fit] > 0).sum(axis=0)).ravel() > 0
+    eval_only = (~fit_support) & (np.asarray(X.sum(axis=0)).ravel() > 0)
+    meta = {"X": X, "order": order, "key": key, "n_cols": int(X.shape[1]),
+            "n_size34_types": int(X.shape[1] - 636), "fit_support": fit_support,
+            "eval_only": eval_only,
+            "n_seen_instances": int(z["n_seen_instances"]) if "n_seen_instances" in z else -1,
+            "frozen": frozen_counts(), "srsr": None, "seen_ids": seen_ids,
+            "id_to_col": {}, "graph": None, "kk": None, "idfu": None,
+            "in_allowed": None, "cache_used": True,
+            "cache_sha256": sha256_file(p)}
+    if verbose:
+        print(f"[all-seen] cache cols={X.shape[1]} nnz={X.nnz} sha={meta['cache_sha256'][:16]}",
+              flush=True)
+    return meta
+
+
 def all_seen_counts(verbose: bool = True) -> dict[str, Any]:
     """Primitive columns + every size-3/4 unrooted type seen in D_fit."""
+    if not (SRSR / "data" / "instances_v1.npz").is_file():
+        # GPU host: the SRSR cache is not present; use the committed exact count
+        # cache produced locally by this round (same code path, sha recorded).
+        return _load_cached_all_seen()
     t0 = time.perf_counter()
     frozen = frozen_counts()
     Xf = frozen["X"]
@@ -326,7 +360,8 @@ def checkpoint_all_seen(meta: Mapping[str, Any]) -> dict[str, Any]:
     np.savez_compressed(p, data=X.data, indices=X.indices, indptr=X.indptr,
                         shape=np.asarray(X.shape, np.int64),
                         order=meta["order"], key=np.asarray(meta["key"]),
-                        seen_ids=meta["seen_ids"])
+                        seen_ids=meta["seen_ids"],
+                        n_seen_instances=np.asarray(int(meta.get("n_seen_instances", -1)), np.int64))
     return {"path": rel(p), "sha256": sha256_file(p), "n_cols": int(X.shape[1]),
             "nnz": int(X.nnz)}
 
