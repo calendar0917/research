@@ -15,6 +15,24 @@ T0_NOTE = ("wall time measured from the earliest file written in this round dire
 
 
 def main() -> None:
+    # fill the budget block of branch_decisions.json before hashing artefacts
+    bd_path = P.ANALYSIS / "branch_decisions.json"
+    bd = P.read_json(bd_path)
+    bd["budget"] = {
+        "wall_minutes": None, "gpu_hours": None,
+        "gpu_hours": sum(float(P.read_json(P.RUNS / f"OOF-NORM-fold{k}" / "report.json")["gpu_hours"])
+                         for k in (0, 1, 2)),
+        "gpu_hours_cap": 2.0, "single_seed": True,
+        "wall_minutes_note": T0_NOTE,
+        "branches_not_judged": [
+            "conditioning-matched family control (real families are 3-6x more ill-conditioned)",
+            "nested cross-fit tail evaluation with the base predictor's distribution matched",
+            "multi-seed / multi-teacher stability",
+            "MolHIV execution of either mainline",
+        ],
+    }
+    P.write_json(bd_path, bd)
+
     files = [p for p in P.ROUND.rglob("*") if p.is_file()
              and ".venv" not in p.parts and "__pycache__" not in p.parts
              and p.name != "run_manifest.json"]
@@ -50,6 +68,12 @@ def main() -> None:
         cpu_seconds[f"routeA1_{m}"] = float(
             P.read_json(P.ANALYSIS / f"a1_localisation_{m}.json")["seconds"])
 
+    bd["budget"]["wall_minutes"] = files_minutes + 5.0
+    P.write_json(bd_path, bd)
+    for k, v in list(artifacts.items()):
+        if k.endswith("branch_decisions.json"):
+            artifacts[k] = {"sha256": P.sha256_file(P.ANALYSIS / "branch_decisions.json"),
+                            "bytes": int((P.ANALYSIS / "branch_decisions.json").stat().st_size)}
     manifest = {
         "round_id": P.ROUND_ID,
         "track": "structural-sufficiency",

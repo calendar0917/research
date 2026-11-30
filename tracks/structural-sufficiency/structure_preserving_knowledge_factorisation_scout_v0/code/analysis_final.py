@@ -245,11 +245,20 @@ def main() -> None:
     }
     a2_stop = not sharing
     if sharing:
-        dec["long_run_mainlines"].append("A: real-structure-family extraction from a learned predictor")
-    if a1a["verdict"] == "LOW_RANK_RECOVERABLE" or dec["q1_low_rank_preserves_learned_computation"]["task_degradation_small"]:
-        dec["long_run_mainlines"].append("B: parameterisation/compression of the shared count reader")
+        dec["long_run_mainlines"].append(
+            {"rank": 1, "route": "A", "name": "real-structure-family extraction from a learned predictor",
+             "status": "recommended"})
+    n = len(dec["long_run_mainlines"]) + 1
     if b_verdict["tail_complement_signal"]:
-        dec["long_run_mainlines"].append("C: core-preserving structural incremental learning")
+        dec["long_run_mainlines"].append(
+            {"rank": n, "route": "B", "name": "core-preserving structural incremental learning "
+             "(HANDOFF Mainline 1)", "status": "recommended_qualified",
+             "open_problem": "base/residual distribution match + nested cross-fit"})
+        n += 1
+    if a1a["verdict"] == "LOW_RANK_RECOVERABLE" or dec["q1_low_rank_preserves_learned_computation"]["task_degradation_small"]:
+        dec["long_run_mainlines"].append(
+            {"rank": n, "route": "C", "name": "parameterisation/training path that preserves a learned "
+             "count reader (HANDOFF Mainline 2)", "status": "recommended_secondary_tool"})
     if a2_stop:
         dec["stop"] = ["new semantic-sharing network built on coarse-parent families",
                        "further local composition / relation modules on Lipo"]
