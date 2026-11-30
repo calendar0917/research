@@ -1,0 +1,107 @@
+{
+  "round_id": "structural-predictive-bottleneck-audit-v0",
+  "track": "structural-sufficiency",
+  "base_commit": "371988fc",
+  "frozen_at": "2026-11-30T01:05:00Z",
+  "seed": 0,
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "n": 4200,
+    "official_sizes": {"train": 3360, "valid": 420, "test": 420},
+    "label_container": "tracks/structural-sufficiency/lcrc_lipo_context_small_s0_v1/data/labels_v1.npz",
+    "label_export": "data/labels_allowed.npz",
+    "label_export_scope": "official Train union official Valid; official Test row ids dropped before writing",
+    "test_labels_used": false,
+    "test_metrics_generated": false
+  },
+  "splits": {
+    "internal": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "internal_sha256": "6cf3d0e815e48f8581a98cd94ca5df2133c36293e816a3780d15e8f910c9a0c6",
+    "official": "tracks/structural-sufficiency/lcrc_lipo_context_small_s0_v1/data/split_v1.json",
+    "d_fit": 2659,
+    "d_check": 701,
+    "official_train": 3360,
+    "official_valid": 420,
+    "d_fold_sizes": [886, 886, 887],
+    "selection_split": "valid",
+    "primary_research_split": "check"
+  },
+  "structure_design": {
+    "asset": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/lipo_design_cf_fitvocab_v1.npz",
+    "vocabulary": "USK-v0 frozen D_fit-only CHECK vocabulary",
+    "n_coarse": 411,
+    "n_full": 1116,
+    "n_columns": 1529,
+    "norm": "count / sqrt(max(n_atoms, 1))",
+    "size_terms": ["log1p(n_atoms)", "log1p(n_bonds)"],
+    "size_standardisation": "D_fit mean/std, clipped at +-10",
+    "rare_scaffold_threshold": 5
+  },
+  "recipe_unified": {
+    "optimizer": "AdamW",
+    "peak_lr": 0.0003,
+    "min_lr": 0.00001,
+    "weight_decay": 0.0001,
+    "batch_molecules": 64,
+    "warmup_epochs": 5,
+    "schedule": "cosine",
+    "epochs": 240,
+    "eval_batch": 256,
+    "gradient_clip": 5.0,
+    "seed": 0,
+    "target_standardisation": "D_fit mean/std",
+    "checkpoint": "min Official Valid RMSE, ties -> earliest epoch",
+    "keep_final_checkpoint": true,
+    "per_epoch_eval": ["fit", "check", "train", "valid"]
+  },
+  "recipe_legacy_reader": {
+    "optimizer": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch": 128,
+    "epochs": 240,
+    "scheduler": null,
+    "dropout": 0.1,
+    "gradient_clip": 5.0,
+    "seed": 0
+  },
+  "gine": {
+    "source": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/code/usk_models.py::GINE",
+    "atom_fields": 9,
+    "bond_fields": 3,
+    "hidden": 128,
+    "dropout": 0.1,
+    "graph_pool": "mean",
+    "head": "128->64->1",
+    "layers": {"P-GINE0": 0, "P-GINE2": 2, "P-GINE5": 5},
+    "shared_init": "per-module seeded generator keyed on module name; shared tensors hashed across depths"
+  },
+  "r2": {
+    "source_dir": "tracks/structural-sufficiency/graph_word_incidence_composition_pilot_v0/code",
+    "arm": "SENTENCE_BASE",
+    "use_words": false,
+    "params_expected": 416177,
+    "config": "tracks/structural-sufficiency/graph_word_incidence_composition_pilot_v0/configs/gwic.json",
+    "unbind_block": ["path_sum", "content_sum"],
+    "unbind_group_key": "full 9-column OGB atom categorical attributes",
+    "unbind_rule": "deterministic cyclic +1 shift inside each same-attribute root group, canonical atom-index order, singletons untouched",
+    "unbind_min_changed_molecule_fraction": 0.20
+  },
+  "rice": {
+    "source_dir": "tracks/structural-sufficiency/rooted_interaction_cumulant_encoder_pilot_v0/code",
+    "arms": ["RICE_RAW", "RICE_CUMULANT"],
+    "params_expected": 129198,
+    "config": "tracks/structural-sufficiency/rooted_interaction_cumulant_encoder_pilot_v0/configs/rice.json",
+    "max_support_size": 4,
+    "channels": 16,
+    "states": 2
+  },
+  "bootstrap": {"n_boot": 1000, "cluster": "murcko_scaffold", "seed": 0},
+  "ridge_df_grid": [100, 300, 600, 1000],
+  "decision": {
+    "min_dcheck_rmse_delta_for_extra_seed": 0.02,
+    "valid_reversal_tolerance": 0.0,
+    "small_group_min_molecules": 30,
+    "small_group_min_scaffolds": 10
+  }
+}
