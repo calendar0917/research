@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -63,6 +64,30 @@ def main(argv=None) -> None:
         summary["frozen_epoch"] = args.epoch
         summary["role"] = role
         K.write_json(out / "summary.json", summary)
+        # predictions at the frozen epoch, in raw target space; Official Valid only
+        # (row ids of the Test split are not part of any allowed data asset here)
+        ck = torch.load(out / "model.pt", map_location="cpu", weights_only=False)
+        torch.manual_seed(args.seed)
+        if spec["kind"] == "detail":
+            model = M.DetailReader(b, seed=args.seed)
+            kind = "detail"
+        else:
+            model = M.build_flat(b, spec.get("use", "core"), seed=args.seed)
+            kind = "flat"
+        model.load_state_dict(ck["state_dict"])
+        model.eval()
+        size = M.size_block(b, b.fit)
+        preds = {tag: M.predict(model, b.xF, size, rows, "cpu", kind=kind,
+                                **( {"raw": True} if spec.get("parameterisation") == "raw" else {} ))
+                 for tag, rows in (("fit", b.fit), ("valid", b.valid))}
+        if args.dataset == "lipo":
+            preds = {k: v * float(ck["y_sd"]) + float(ck["y_mu"]) for k, v in preds.items()}
+        np.savez_compressed(out / "final_predictions.npz",
+                            **{f"{k}_pred": v for k, v in preds.items()},
+                            valid_y=b.y[b.valid], valid_rows=b.rows[b.valid],
+                            fit_rows=b.rows[b.fit],
+                            frozen_epoch=np.asarray([args.epoch]),
+                            n_valid=np.asarray([int(b.valid.size)]))
         out_all["runs"][role] = {"arm": arm, "dir": K.rel(out),
                                  "best_epoch_ignored": summary["best_epoch"],
                                  "n_params": summary["n_params"],
