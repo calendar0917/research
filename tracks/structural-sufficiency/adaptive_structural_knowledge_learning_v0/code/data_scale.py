@@ -44,9 +44,11 @@ def _half(b: D.Bundle) -> np.ndarray:
 def main() -> None:
     ds = "hiv"
     b_full = D.Bundle(ds)
-    fit_rows = _half(b_full)
+    fit_pos = _half(b_full)
+    fit_rows = b_full.rows[fit_pos]  # build_hiv takes raw OGB row ids
     info = D.build_hiv(fit_subset=fit_rows, suffix="_half")
     b = D.Bundle("hiv_half")
+    assert b.fit.size == fit_pos.size, (b.fit.size, fit_pos.size)
     print(f"[50%] n_fit={b.fit.size} n_check={b.check.size} "
           f"fit_visible_full={b.nF_param} (full: {b_full.nF_param})", flush=True)
     out = {"dataset": ds, "fit_rows": int(b.fit.size), "full_fit_rows": int(b_full.fit.size),
