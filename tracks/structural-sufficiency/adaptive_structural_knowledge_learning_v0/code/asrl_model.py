@@ -416,13 +416,14 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
         hist.append(rec)
         key = "check_roc_auc" if name == "hiv" else "check_rmse"
         score = rec.get(key, float("nan"))
-        if not np.isfinite(score):
-            hist.append(rec)
-            continue
-        improved = score > best["score"] if name == "hiv" else score < best["score"]
-        if improved or best["epoch"] == 0:
-            best = {"epoch": ep, "score": float(score)}
-            best_pred = {tag: preds[tag].copy() for tag in preds}
+        improved = False
+        if np.isfinite(score):
+            improved = score > best["score"] if name == "hiv" else score < best["score"]
+            if improved or best["epoch"] == 0:
+                best = {"epoch": ep, "score": float(score)}
+                best_pred = {tag: preds[tag].copy() for tag in preds}
+        # recording must not depend on a selection split: the full-Train refit has
+        # an empty D_check, and its frozen epoch still has to be captured.
         if ep in fixed or best["epoch"] == ep:
             recorded[f"ep{ep}"] = {tag: preds[tag].copy() for tag in preds}
         if verbose and (ep % 10 == 0 or ep == epochs or ep <= 2):
