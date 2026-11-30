@@ -15,6 +15,8 @@ case "$PHASE" in
     for arm in A-CORE A-ALL A-CORE-DROP A-ALL-DROP; do
       $PY "$CODE/run_arm.py" --dataset "$DS" --arm "$arm" --seed 0
     done
+    ;;
+  phaseAlin)
     $PY "$CODE/run_linear.py" --dataset "$DS"
     ;;
   phaseA2)
