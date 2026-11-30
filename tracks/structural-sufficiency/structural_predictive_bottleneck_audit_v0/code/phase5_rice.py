@@ -63,9 +63,10 @@ def verify_math(n_molecules: int = 12) -> dict[str, Any]:
         b = TT.collate([int(r)], {int(r): st}, raw, "cpu")
         with torch.no_grad():
             aux = model(b, arm="RICE_CUMULANT", return_aux=True)
-        u_t, j_t = model.potentials(b)          # (n_atoms, C, 2) and (n_bonds, C, 3)
-        u_flat = u_t.numpy().astype(np.float64)
-        j = j_t.numpy().astype(np.float64)
+        with torch.no_grad():
+            u_t, j_t = model.potentials(b)      # (n_atoms, C, 2) and (n_bonds, C, 3)
+        u_flat = u_t.detach().numpy().astype(np.float64)
+        j = j_t.detach().numpy().astype(np.float64)
         bond_list = [(int(a), int(c), int(k)) for k, (a, c) in
                      enumerate(zip(st.bond_u.tolist(), st.bond_v.tolist()))]
         # brute force over every subset of R2(root) for a few roots
