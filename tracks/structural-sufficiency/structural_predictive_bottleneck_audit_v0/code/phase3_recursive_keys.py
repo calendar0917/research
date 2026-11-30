@@ -565,8 +565,10 @@ def main() -> None:
 
     grid = [int(x) for x in C.read_json(C.CONFIGS / "frozen.json")["ridge_df_grid"]]
     bag_rows = []
+    cv_log: dict[str, Any] = {}
     for name, (K, info) in bags.items():
         r = evaluate_bag(name, K, y[rows], rows, fit, fold, grid, info)
+        cv_log[name] = r["cv_all"]
         bag_rows.append({k: v for k, v in r.items() if not k.endswith("_pred") and k != "cv_all"})
         np.savez_compressed(C.DATA / f"bag_{name}.npz",
                             **{f"{s}_pred": r[f"{s}_pred"] for s in
@@ -577,7 +579,7 @@ def main() -> None:
     C.write_csv(C.ANALYSIS / "recursive_key_count_reader.csv", bag_rows)
     C.write_json(C.DATA / "recursive_key_reader_bags.json",
                  {"bags": {k: v[1] for k, v in bags.items()},
-                  "cv": {r["bag"]: r["cv_all"] for r in bag_rows}})
+                  "cv": cv_log})
     C.write_json(C.ANALYSIS / "key_fallback_metrics.json",
                  {"fallbacks": fallback_out, "oov_grouping": oov_group,
                   "best_epoch": C.report_json("P-GINE5").get("best_epoch")})
