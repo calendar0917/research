@@ -35,6 +35,9 @@ def main(argv=None) -> None:
     ap.add_argument("--seed", type=int, default=K.SEED)
     args = ap.parse_args(argv)
 
+    if not (K.DATA / f"askl_{args.dataset}_refit.npz").exists():
+        build = D.build_hiv if args.dataset == "hiv" else D.build_lipo
+        build(refit=True)
     b = D.Bundle(args.dataset, refit=True)
     plan = [("champion", args.arm)] + ([("baseline", args.baseline)] if args.baseline else [])
     out_all = {"dataset": args.dataset, "frozen_epoch": args.epoch, "runs": {},
