@@ -269,6 +269,31 @@ def manifest() -> dict:
     return out
 
 
+TOPICS = (("curves", "learning_curves"), ("resolution_support", "resolution_support"),
+          ("arms", "arms"), ("unseen", "unseen"), ("pairs", "pairs"), ("cases", "cases"))
+
+
+def _stack(topics) -> None:
+    """One file per figure topic: HIV panel above the Lipo panel (protocol: <=6)."""
+    from PIL import Image
+
+    for i, (topic, name) in enumerate(topics, start=1):
+        paths = [K.FIGURES / f"fig{i}_{name}_{ds}.png" for ds in ("hiv", "lipo")]
+        if not all(p.is_file() for p in paths):
+            print(f"[fig] stack skipped for {topic}")
+            continue
+        ims = [Image.open(p) for p in paths]
+        w = max(im.width for im in ims)
+        out = Image.new("RGB", (w, sum(im.height for im in ims)), "white")
+        y = 0
+        for im in ims:
+            out.paste(im, ((w - im.width) // 2, y))
+            y += im.height
+        out.save(K.FIGURES / f"fig{i}_{topic}.png")
+        for p in paths:
+            p.unlink()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--figures", action="store_true")
@@ -282,6 +307,7 @@ def main() -> None:
                     fn(ds)
                 except Exception as exc:  # keep the round moving
                     print(f"[fig] {fn.__name__}({ds}) skipped: {exc!r}")
+        _stack(TOPICS)
         print("figures written to", K.rel(K.FIGURES))
     if args.manifest:
         m = manifest()

@@ -66,6 +66,15 @@ case "$PHASE" in
     "$CODE/run_all.sh" "$DS" phaseA
     "$CODE/run_all.sh" "$DS" phaseB
     ;;
+  phaseSelect)
+    # 11.3: task-selected fine-detail budget (calibration epoch is pre-declared)
+    $PY "$CODE/selection.py" --dataset "$DS" --arm B-DETAIL
+    for n in task freq random; do
+      up=$(echo "$n" | tr 'a-z' 'A-Z')
+      $PY "$CODE/run_arm.py" --dataset "$DS" --arm "SELECT-$up" \
+        --selection "$CODE/../data/selection_${DS}_${n}.npz" --seed 0
+    done
+    ;;
   phaseD)
     $PY "$CODE/run_seed1.py" --dataset "$DS"
     ;;
