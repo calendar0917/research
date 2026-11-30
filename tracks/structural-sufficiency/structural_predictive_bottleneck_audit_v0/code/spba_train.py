@@ -29,6 +29,12 @@ import spba_common as C
 
 # official Test rows never enter any model, loss, cache or metric of this round.
 ALLOWED = None
+# set per training call; makes the fold-fit rows visible to the data/normaliser layer
+FIT_ROWS: np.ndarray | None = None
+
+
+def current_fit() -> np.ndarray:
+    return C.rows()["fit"] if FIT_ROWS is None else FIT_ROWS
 
 
 def allowed_rows() -> np.ndarray:
@@ -374,7 +380,7 @@ class R2Arm:
     def _zero_unseen(self, bundle) -> dict[str, int]:
         import gwic_data as GD
 
-        atom_ok, bond_ok = GD.category_support(bundle["raw"], C.rows()["fit"],
+        atom_ok, bond_ok = GD.category_support(bundle["raw"], current_fit(),
                                                bundle["atom_dims"], bundle["bond_dims"])
         return self.model.zero_unseen(atom_ok, bond_ok, bundle["atom_dims"],
                                       bundle["bond_dims"])
@@ -470,7 +476,7 @@ class RiceArm:
         self.init = info["init_hashes"]
         import gwic_data as GD
 
-        atom_ok, bond_ok = GD.category_support(bundle["raw"], C.rows()["fit"],
+        atom_ok, bond_ok = GD.category_support(bundle["raw"], current_fit(),
                                                bundle["atom_dims"], bundle["bond_dims"])
         self.zeroed = model.zero_unseen(atom_ok, bond_ok)
 
@@ -560,7 +566,7 @@ def build_graph_bundle() -> Any:
     graph = np.zeros((n_mol, 8), np.float64)
     for row in allowed.tolist():
         graph[row] = GD.graph_scalars(GD.molecule_view(raw, row))
-    fit = r["fit"]
+    fit = current_fit()
     gm = graph[fit].mean(axis=0)
     gs = graph[fit].std(axis=0)
     gs = np.where(gs > 1e-12, gs, 1.0)
@@ -659,7 +665,8 @@ def build_arm(arm: str, device: str) -> tuple[Any, dict[str, Any]]:
 
 def train(arm: str, epochs: int | None = None, device: str = "cuda",
           recipe: Mapping[str, Any] | None = None, tag: str | None = None,
-          save: bool = True) -> dict[str, Any]:
+          save: bool = True, fit_override: np.ndarray | None = None
+          ) -> dict[str, Any]:
     import torch
 
     rc = dict(recipe or C.RECIPE)
@@ -670,10 +677,14 @@ def train(arm: str, epochs: int | None = None, device: str = "cuda",
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(C.SEED)
 
+    global FIT_ROWS
+
     y = C.labels()
     rows_all = allowed_rows()
     er = eval_rows()
-    fit = er["fit"]
+    FIT_ROWS = None if fit_override is None else np.asarray(fit_override, np.int64)
+    fit = er["fit"] if FIT_ROWS is None else FIT_ROWS
+    C.check_no_test(fit, "fit rows")
     yz_full = (y - float(y[fit].mean())) / float(y[fit].std())
     ymu, ysd = float(y[fit].mean()), float(y[fit].std())
 
