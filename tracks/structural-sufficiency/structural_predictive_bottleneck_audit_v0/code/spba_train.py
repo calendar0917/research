@@ -536,7 +536,7 @@ def build_graph_bundle() -> Any:
     asc = np.where(asc > 1e-12, asc, 1.0)
     atom_dims, bond_dims = GD.atom_bond_dims()
     scaler = {"mean": float(y[fit].mean()), "std": float(y[fit].std()), "n": int(fit.size)}
-    scaf = np.asarray(C.lipo().scaffold, dtype=str)
+    scaf = np.asarray(C.scaffolds(), dtype=str)
     return Bundle(
         parent=GD, raw=raw, labels=y, fit_rows=fit, eval_rows=r["check"],
         official_train=official_train, official_valid=official_valid,

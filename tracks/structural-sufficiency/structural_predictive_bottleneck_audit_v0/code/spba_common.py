@@ -236,6 +236,22 @@ def fit_folds() -> np.ndarray:
     return np.asarray(internal()["lipo_fold"], dtype=np.int8)
 
 
+_SCAF: np.ndarray | None = None
+
+
+def scaffolds() -> np.ndarray:
+    """Frozen label-free Bemis-Murcko scaffold per row (checked against two maps)."""
+    global _SCAF
+    if _SCAF is None:
+        payload = read_json(CONFIGS / "lipo_scaffolds.json")
+        m = payload["scaffold_by_row"]
+        n = int(lipo().n)
+        _SCAF = np.asarray([m[str(i)] for i in range(n)], dtype=object)
+        if not all(payload["verification"][k]["identical"] for k in payload["verification"]):
+            raise AssertionError("frozen scaffold asset failed its own verification")
+    return _SCAF
+
+
 _LABELS: np.ndarray | None = None
 
 
@@ -505,7 +521,7 @@ def split_metrics(pred: np.ndarray, name: str = "") -> dict[str, dict[str, float
 
 def bootstrap_indices(rows_sel: np.ndarray, n_boot: int = 1000, seed: int = 0) -> np.ndarray:
     """Cluster (scaffold) multinomial weights, shared by every contrast."""
-    scaf = np.asarray(lipo().scaffold, dtype=object)[np.asarray(rows_sel, np.int64)]
+    scaf = scaffolds()[np.asarray(rows_sel, np.int64)]
     codes, inv = np.unique(scaf, return_inverse=True)
     rng = np.random.default_rng(seed)
     return rng.multinomial(rows_sel.size, np.full(codes.size, 1.0 / codes.size),

@@ -98,7 +98,7 @@ def main() -> None:
 
     # ---- 2. splits --------------------------------------------------------
     with C.Timer("phase0/splits"):
-        scaf = np.asarray(lip.scaffold, dtype=str)
+        scaf = np.asarray(C.scaffolds(), dtype=str)
         union = np.union1d(r["fit"], r["check"])
         fold = r["fold"]
         out["splits"] = {
