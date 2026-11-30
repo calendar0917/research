@@ -314,6 +314,13 @@ def labels() -> np.ndarray:
     return _LABELS
 
 
+def target_scaler() -> tuple[float, float]:
+    """(mean, std) of the D_fit label; every model output is in these units."""
+    y = labels()
+    fit = rows()["fit"]
+    return float(np.mean(y[fit])), float(np.std(y[fit]))
+
+
 def check_no_test(rows_in: Iterable[int], name: str = "rows") -> None:
     r = rows()
     if np.intersect1d(np.asarray(list(rows_in), dtype=np.int64), r["test"]).size:
@@ -671,6 +678,66 @@ class KernelRidge:
     def predict_from_kernel(self, K_eval: np.ndarray) -> np.ndarray:
         K_eval = np.asarray(K_eval, dtype=np.float64) / self.scale
         return self.ym + K_eval @ self.coef_dual
+
+
+class KernelRidgeK:
+    """Same ridge, but built directly from a (fit-block) kernel matrix.
+
+    Used for the high-dimensional sparse recursive-key bags where materialising a
+    dense feature matrix is not affordable.
+    """
+
+    def __init__(self, K_fit: np.ndarray, y_fit: np.ndarray, dof: float,
+                 trace_normalise: bool = True) -> None:
+        K = np.asarray(K_fit, dtype=np.float64)
+        y = np.asarray(y_fit, dtype=np.float64)
+        scale = float(np.trace(K) / max(1, K.shape[0])) if trace_normalise else 1.0
+        if not (scale > 0):
+            raise ValueError("degenerate kernel")
+        self.scale = scale
+        K = K / scale
+        w, V = np.linalg.eigh(K)
+        w = np.clip(w, 0.0, None)
+        self.w, self.V = w, V
+        self.ym = float(y.mean())
+        yc = y - self.ym
+
+        def dof_at(a: float) -> float:
+            return float(np.sum(w / (w + a)))
+
+        lo, hi = 1e-9, 1e9
+        if dof_at(lo) < dof:
+            a = lo
+        elif dof_at(hi) > dof:
+            a = hi
+        else:
+            for _ in range(200):
+                mid = float(np.sqrt(lo * hi))
+                if dof_at(mid) > dof:
+                    lo = mid
+                else:
+                    hi = mid
+            a = float(np.sqrt(lo * hi))
+        self.alpha = a
+        self.dof = dof_at(a)
+        self.coef_dual = V @ ((V.T @ yc) / (w + a))
+
+    def predict(self, K_ef: np.ndarray) -> np.ndarray:
+        return self.ym + (np.asarray(K_ef, dtype=np.float64) / self.scale) @ self.coef_dual
+
+
+def sparse_center_kernel(X, fit_idx: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """``Xc Xc^T`` for a centred sparse design plus the fit mean it was centred on."""
+    import scipy.sparse as sp
+
+    X = sp.csr_matrix(X, dtype=np.float64)
+    fit_idx = np.asarray(fit_idx, np.int64)
+    mu = np.asarray(X[fit_idx].mean(axis=0)).ravel()
+    kx = np.asarray(X @ mu).ravel()
+    mu2 = float(mu @ mu)
+    K = np.asarray((X @ X.T).todense(), dtype=np.float64)
+    Kc = K - kx[:, None] - kx[None, :] + mu2
+    return Kc, mu
 
 
 def kernel_from_raw(X_fit: np.ndarray, X_eval: np.ndarray,

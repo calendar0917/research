@@ -143,6 +143,27 @@ class SpbaGINE:
         g = global_mean_pool(h, data.batch)
         return m.head(g).view(-1)
 
+    def forward_layers(self, data):
+        """h^(0..L): h0 = atom encoder + atom_lin; h^l = h^(l-1) + residual update."""
+        import torch
+        import torch.nn.functional as Fn
+        from torch_geometric.nn import global_mean_pool
+
+        m = self.model
+        h = sum(emb(data.x[:, i].long()) for i, emb in enumerate(m.atom_emb))
+        h = m.atom_lin(h)
+        states = [h]
+        if len(m.convs):
+            e = sum(emb(data.edge_attr[:, i].long()) for i, emb in enumerate(m.bond_emb))
+            e = m.bond_lin(e)
+            for conv, norm in zip(m.convs, m.norms):
+                upd = m.drop(Fn.relu(norm(conv(h, data.edge_index, e))))
+                h = h + upd
+                states.append(h)
+        g = [global_mean_pool(s, data.batch) for s in states]
+        return {"states": states, "graph": g,
+                "yhat": m.head(g[-1]).view(-1)}
+
     def n_params(self) -> tuple[int, int]:
         n = int(sum(p.numel() for p in self.model.parameters()))
         return n, n
@@ -343,11 +364,20 @@ class R2Arm:
 
         model.__class__ = _R2.R2Variant
         self.model = model
+        self.zeroed = self._zero_unseen(bundle)
         self.info = info
         self.device = "cpu"
         self.batch_mol = int(batch_mol)
         self.opt = None
         self.init = info["init_hashes"]
+
+    def _zero_unseen(self, bundle) -> dict[str, int]:
+        import gwic_data as GD
+
+        atom_ok, bond_ok = GD.category_support(bundle["raw"], C.rows()["fit"],
+                                               bundle["atom_dims"], bundle["bond_dims"])
+        return self.model.zero_unseen(atom_ok, bond_ok, bundle["atom_dims"],
+                                      bundle["bond_dims"])
 
     def to(self, device: str) -> "R2Arm":
         self.device = device
@@ -438,6 +468,11 @@ class RiceArm:
         self.batch_mol = int(batch_mol)
         self.opt = None
         self.init = info["init_hashes"]
+        import gwic_data as GD
+
+        atom_ok, bond_ok = GD.category_support(bundle["raw"], C.rows()["fit"],
+                                               bundle["atom_dims"], bundle["bond_dims"])
+        self.zeroed = model.zero_unseen(atom_ok, bond_ok)
 
     def to(self, device: str) -> "RiceArm":
         self.device = device
@@ -595,7 +630,7 @@ def build_arm(arm: str, device: str) -> tuple[Any, dict[str, Any]]:
         structs = build_r2_structs(bundle)
         a = R2Arm(bundle, structs, allowed_rows(), mode=mode).to(device)
         info.update({"mode": mode, "parameter_ledger": a.info["parameters"],
-                     "init_hashes": a.init,
+                     "init_hashes": a.init, "zeroed_unseen_categories": a.zeroed,
                      "normalisers": {"graph_mean": bundle["graph_mean"].tolist(),
                                      "graph_scale": bundle["graph_scale"].tolist(),
                                      "atom_scalar_mean": bundle["atom_scalar_mean"].tolist(),
@@ -609,7 +644,7 @@ def build_arm(arm: str, device: str) -> tuple[Any, dict[str, Any]]:
         structs = build_rice_structs(bundle)
         a = RiceArm(bundle, structs, allowed_rows(), mode=mode).to(device)
         info.update({"mode": mode, "parameter_ledger": a.info["parameters"],
-                     "init_hashes": a.init,
+                     "init_hashes": a.init, "zeroed_unseen_categories": a.zeroed,
                      "normalisers": {"graph_mean": bundle["graph_mean"].tolist(),
                                      "graph_scale": bundle["graph_scale"].tolist()},
                      "target_scaler": bundle["scaler"]})

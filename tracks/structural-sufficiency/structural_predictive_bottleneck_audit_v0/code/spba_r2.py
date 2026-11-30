@@ -209,20 +209,24 @@ class R2Variant(GM.GwicModel):
             h_mean = torch.zeros_like(h_mean)
             h_std = torch.zeros_like(h_std)
         if h_override is not None:
-            v = torch.as_tensor(np.asarray(h_override, np.float32), device=h.device)
-            k = v.numel() // 3
-            h_sum = v[:k].reshape(1, -1).expand_as(h_sum)
-            h_mean = v[k:2 * k].reshape(1, -1).expand_as(h_mean)
-            h_std = v[2 * k:].reshape(1, -1).expand_as(h_std)
+            for key, cur in (("h_sum", h_sum), ("h_mean", h_mean), ("h_std", h_std)):
+                v = torch.as_tensor(np.asarray(h_override[key], np.float32), device=h.device)
+                if key == "h_sum":
+                    h_sum = v.reshape(1, -1).expand_as(cur)
+                elif key == "h_mean":
+                    h_mean = v.reshape(1, -1).expand_as(cur)
+                else:
+                    h_std = v.reshape(1, -1).expand_as(cur)
         a_sum, a_mean, a_std, _ = GM._seg_stats(a, batch["atom_mol"], n_mol)
         b_sum, b_mean, b_std, _ = GM._seg_stats(b, batch["bond_mol"], n_mol)
         if ab_override is not None:
-            v = torch.as_tensor(np.asarray(ab_override, np.float32), device=h.device)
-            k = v.numel() // 4
-            a_mean = v[:k].reshape(1, -1).expand_as(a_mean)
-            a_std = v[k:2 * k].reshape(1, -1).expand_as(a_std)
-            b_mean = v[2 * k:3 * k].reshape(1, -1).expand_as(b_mean)
-            b_std = v[3 * k:].reshape(1, -1).expand_as(b_std)
+            out = {}
+            for key, cur in (("a_mean", a_mean), ("a_std", a_std),
+                             ("b_mean", b_mean), ("b_std", b_std)):
+                out[key] = torch.as_tensor(np.asarray(ab_override[key], np.float32),
+                                           device=h.device).reshape(1, -1).expand_as(cur)
+            a_mean, a_std = out["a_mean"], out["a_std"]
+            b_mean, b_std = out["b_mean"], out["b_std"]
         if g_override is not None:
             v = torch.as_tensor(np.asarray(g_override, np.float32), device=h.device)
             g = v.reshape(1, -1).expand_as(g)
