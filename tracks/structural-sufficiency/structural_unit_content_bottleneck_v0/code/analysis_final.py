@@ -12,6 +12,9 @@ import numpy as np
 import sucb_common as U
 import spba_common as C
 
+RR_EXPERIMENT = {"A-INV-MEAN": "sucb-inv-mean", "A-INV-NORM": "sucb-inv-norm",
+                 "A-ALL-NORM": "sucb-all-norm", "C-FREE-TABLE": "sucb-free-table",
+                 "EARLY-VECTOR": "sucb-early-vector", "LOCAL-VECTOR": "sucb-local-vector"}
 REGISTRY = [
     # tag, inventory, normalisation, reader, params/df label
     ("P-COUNT", "FULL+COARSE 1527", "n/sqrt(N)+size", "MLP 1529-128-128-1", "212,481"),
@@ -153,23 +156,27 @@ def decisions(rows: list[dict], con: dict) -> dict:
     def cv(tag, base):
         return float(m[base]["cv_rmse"]) - float(m[tag]["cv_rmse"])
 
-    content_gain = g("A-INV-MEAN", "MOTIF-EARLY")
-    inv_vs_pcount = g("A-INV-NORM", "P-COUNT")
-    inv_vs_mean = g("A-INV-NORM", "A-INV-MEAN")
+    # every "gap" below is candidate-minus-reference: positive = candidate WORSE
+    content_gain = g("A-INV-MEAN", "MOTIF-EARLY")          # improvement, positive = better
+    inv_vs_pcount = g("A-INV-NORM", "P-COUNT")             # improvement, positive = better
+    inv_vs_mean = g("A-INV-NORM", "A-INV-MEAN")            # improvement, positive = better
     trunc = g("B-ALL", "B-FROZEN")
     trunc_cv = cv("B-ALL", "B-FROZEN")
     trunc_valid = float(m["B-FROZEN"]["valid_rmse"]) - float(m["B-ALL"]["valid_rmse"])
     rec_gap = g("B-RECURSIVE", "B-ALL")
-    rec_gap_eq = (float(m.get("B-RECURSIVE-EQUALLY", {}).get("check_rmse", np.nan))
-                  - float(m.get("B-ALL-EQUALBLOCK", {}).get("check_rmse", np.nan)))
+    rec_gap_eq = abs(float(m.get("B-RECURSIVE-EQUALLY", {}).get("check_rmse", np.nan))
+                     - float(m.get("B-ALL-EQUALBLOCK", {}).get("check_rmse", np.nan)))
     free_gain = g("C-FREE-TABLE", "MOTIF-EARLY")
-    free_vs_mean = g("C-FREE-TABLE", "A-INV-MEAN")
+    free_vs_mean = float(m["C-FREE-TABLE"]["check_rmse"]) - float(m["A-INV-MEAN"]["check_rmse"])
     joint_gain = g("D-JOINT", "B-FROZEN")
     joint_cv = cv("D-JOINT", "B-FROZEN")
-    all_mlp_vs_frozen = g("A-ALL-NORM", "A-INV-NORM")
+    joint_vs_all = float(m["D-JOINT"]["check_rmse"]) - float(m["B-ALL"]["check_rmse"])
+    joint_vs_all_cv = float(m["D-JOINT"]["cv_rmse"]) - float(m["B-ALL"]["cv_rmse"])
+    all_mlp_vs_frozen = float(m["A-ALL-NORM"]["check_rmse"]) - float(m["A-INV-NORM"]["check_rmse"])
     early_vs_local = (float(m.get("LOCAL-VECTOR", {}).get("check_rmse", np.nan))
                       - float(m.get("EARLY-VECTOR", {}).get("check_rmse", np.nan)))
-    early_vs_mean = g("EARLY-VECTOR", "A-INV-MEAN")
+    early_vs_mean = (float(m.get("EARLY-VECTOR", {}).get("check_rmse", np.nan))
+                     - float(m["A-INV-MEAN"]["check_rmse"]))
 
     d = {
         "phaseA": {
@@ -201,6 +208,7 @@ def decisions(rows: list[dict], con: dict) -> dict:
             "free_table_minus_motif_early_check": free_gain,
             "free_table_minus_a_inv_mean_check": free_vs_mean,
             "free_table_improves_c2": bool(free_gain > 0.03),
+            "free_table_minus_a_inv_mean_check_positive_means_worse": free_vs_mean,
             "free_table_close_to_exact_counts_within_0.03": bool(free_vs_mean <= 0.03),
             "shared_content_constraint_is_one_bottleneck": bool(free_gain > 0.03),
             "low_dim_projection_or_reader_still_competitive": bool(free_vs_mean > 0.03),
@@ -208,12 +216,18 @@ def decisions(rows: list[dict], con: dict) -> dict:
         "phaseD": {
             "d_joint_minus_frozen_check": joint_gain,
             "d_joint_minus_frozen_cv": joint_cv,
-            "local_composition_signal": bool(joint_gain >= 0.01 and joint_cv > 0),
+            "d_joint_minus_all_check": joint_vs_all,
+            "d_joint_minus_all_cv": joint_vs_all_cv,
+            "local_composition_signal_vs_frozen": bool(joint_gain >= 0.01 and joint_cv > 0),
+            "local_composition_increment_beyond_all": bool(joint_vs_all <= -0.01
+                                                          and joint_vs_all_cv < 0),
+            "local_composition_signal": bool(joint_vs_all <= -0.01 and joint_vs_all_cv < 0),
             "d_signature_alone_minus_frozen_check": g("D-SIGNATURE", "B-FROZEN"),
             "early_vector_check": m.get("EARLY-VECTOR", {}).get("check_rmse"),
             "local_vector_check": m.get("LOCAL-VECTOR", {}).get("check_rmse"),
             "local_minus_early_check": early_vs_local,
             "early_vector_minus_a_inv_mean_check": early_vs_mean,
+            "early_vector_minus_a_inv_mean_check_positive_means_worse": early_vs_mean,
             "content_path_still_limits_local_composition": bool(
                 np.isfinite(early_vs_mean) and early_vs_mean > 0.05),
         },
@@ -225,7 +239,7 @@ def decisions(rows: list[dict], con: dict) -> dict:
         labels.append("II_VOCABULARY_TRUNCATION_LIMITED")
     if rec_gap >= 0.04 and not d["phaseB"]["kernel_weighting_explains_gap"]:
         labels.append("III_STRUCTURAL_UNIT_LIMITED_SIGNAL")
-    if joint_gain >= 0.01 and joint_cv > 0:
+    if d["phaseD"]["local_composition_signal"]:
         labels.append("IV_LOCAL_COMPOSITION_SIGNAL")
     if not labels:
         labels.append("V_NO_ACTIONABLE_INCREMENT")
@@ -249,7 +263,7 @@ def main() -> None:
     for tag in [t for t, *_ in REGISTRY if t in NEURAL]:
         try:
             r = report(tag)
-            runs.append({"tag": tag, "rr_experiment": "sucb-" + tag.lower().replace("_", "-"),
+            runs.append({"tag": tag, "rr_experiment": RR_EXPERIMENT[tag],
                          "rr_run_id": None, "commit": r["git"]["commit"],
                          "host": "res", "node_gpu": r["environment"].get("gpu"),
                          "device": r["device"], "gpu_hours": r["gpu_hours"],
@@ -298,7 +312,9 @@ def main() -> None:
             "labels": ver["checks"]["labels_asset"],
             "srsr_instances": ver["checks"]["srsr_instances"],
             "recursive_keys": ver["checks"]["recursive_keys"],
-            "ridge_predictions": {r["representation"]: r["pred_path"] for r in ridge["rows"]},
+            "ridge_predictions": {r["representation"]: {
+                "path": r["pred_path"],
+                "sha256": U.sha256_file(U.REPO / r["pred_path"])} for r in ridge["rows"]},
         },
         "verification": {"all_assertions_passed": ver.get("all_assertions_passed"),
                          "test_read": False},
