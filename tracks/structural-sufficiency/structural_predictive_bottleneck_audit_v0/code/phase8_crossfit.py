@@ -158,9 +158,10 @@ def evaluate_pair(name: str, oof: dict[str, Any], base: str, cand: str,
     out = {"pair": f"{base}+{cand}", "readers": readers, "splits": {}}
     for split in ("check", "valid"):
         rows = C.rows()[split]
+        key = "dcheck_fold_mean" if split == "check" else "valid_fold_mean"
         # A. average of the same fold models
-        pb_a = oof["arms"][base][f"{split}_fold_mean"]
-        pt_a = oof["arms"][cand][f"{split}_fold_mean"]
+        pb_a = oof["arms"][base][key]
+        pt_a = oof["arms"][cand][key]
         # B. full-D_fit main models with the OOF-learned coefficients
         pb_b = C.predict_all(base)[rows]
         pt_b = C.predict_all(cand)[rows]

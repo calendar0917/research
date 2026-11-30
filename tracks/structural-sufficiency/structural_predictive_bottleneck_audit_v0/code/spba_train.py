@@ -643,7 +643,7 @@ def build_arm(arm: str, device: str) -> tuple[Any, dict[str, Any]]:
                                      "atom_scalar_scale": bundle["atom_scalar_scale"].tolist()},
                      "target_scaler": bundle["scaler"]})
         return a, info
-    if arm.startswith("P-RICE"):
+    if arm.startswith("P-RICE") or arm == "RICE-CUM-LOW":
         mode = {"P-RICE-RAW": "raw", "P-RICE-CUM": "cum",
                 "RICE-CUM-LOW": "cum_low"}[arm]
         bundle = build_graph_bundle()
