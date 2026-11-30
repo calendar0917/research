@@ -1,0 +1,47 @@
+{
+  "overall": "NO_INCREMENTAL_LIBRARY_SIGNAL",
+  "round_id": "structural_knowledge_accumulation_scout_v0",
+  "route_A": {
+    "label": "DISTRIBUTION_MISMATCH_NOT_SUFFICIENT",
+    "summary": {
+      "base_check": 0.6682837338705778,
+      "base_valid": 0.7281216422256928,
+      "core_check": 0.662618919489778,
+      "core_valid": 0.7277004076589585,
+      "joint_gain_vs_base_check": 0.0057437536786092425,
+      "tail_check": 0.6639551493215865,
+      "tail_gain_vs_base_check": 0.004328584548991321,
+      "tail_valid": 0.728383472326986
+    }
+  },
+  "route_B": {
+    "best_epochs": {
+      "ALL": 1,
+      "FROZEN": 2,
+      "SUPPORTED": 1
+    },
+    "caveats": [
+      "single seed; best-epoch selection at epoch 1-2 makes the checkpoint contrast transient",
+      "valid AUC/AP used only for checkpoint selection; Test untouched",
+      "H-FROZEN/H-ALL/H-SUPPORTED differ in columns, parameters and support distribution, so the arms do not isolate the causal effect of low-support types"
+    ],
+    "early_selection_sensitive": true,
+    "gain_ap_all_minus_frozen_best": 0.01431880486394227,
+    "gain_auc_all_minus_frozen_best": -0.0057931608857535455,
+    "label": "NO_INCREMENTAL_LIBRARY_SIGNAL",
+    "promising_gate": {
+      "ap_not_below": -0.005,
+      "auc_gain_min": 0.005
+    },
+    "supported_contrast": {
+      "vs_all_auc": -0.0035104962766998593,
+      "vs_frozen_auc": -0.009303657162453405
+    },
+    "tail_used_by_frozen_model": true
+  },
+  "what_this_does_not_say": [
+    "no result shows that structural identity is useless in chemistry",
+    "a negative valid AUC at a transient checkpoint is not evidence against all structure-count models",
+    "budget was sufficient for every core contrast; no arm was truncated"
+  ]
+}

@@ -316,36 +316,55 @@ def hiv_size_block(n_atoms, n_bonds, train_mask) -> np.ndarray:
 
 
 def paired_hiv(base_logit: np.ndarray, cand_logit: np.ndarray,
-               y: np.ndarray, rows: np.ndarray, scaff_code: np.ndarray,
+               y: np.ndarray, scaff_code: np.ndarray,
                n_boot: int = N_BOOT) -> dict:
-    """Paired scaffold-cluster bootstrap on logits (same draws for every contrast).
+    """Paired scaffold-cluster bootstrap on Valid logits.
 
+    All four arrays are already restricted to the evaluated (Valid) rows.
     Draws are fixed: cluster multiplicities m ~ Multinomial(k, 1/k) with the
     round seed, so every contrast uses the identical resample.
     """
-    pos = {int(r): i for i, r in enumerate(rows.tolist())}
-    idx = np.asarray([pos[int(r)] for r in rows.tolist()], np.int64)
-    scaf = scaff_code[idx]
+    yv = np.asarray(y)
+    base = np.asarray(base_logit, np.float64)
+    cand = np.asarray(cand_logit, np.float64)
+    scaf = np.asarray(scaff_code)
+    assert yv.size == base.size == cand.size == scaf.size
     _, inv = np.unique(scaf, return_inverse=True)
     k = int(inv.max()) + 1
     rng = np.random.default_rng(SEED)
     M = rng.multinomial(k, np.full(k, 1.0 / k), size=n_boot).astype(np.float64)
     W = M[:, inv]
 
-    yv = y[idx]
-    pb = _sigmoid(base_logit[idx])
-    pc = _sigmoid(cand_logit[idx])
+    pb, pc = _sigmoid(base), _sigmoid(cand)
+    # orderings are fixed by the scores; only the frequency weights change per draw
+    Ob = np.argsort(pb, kind="mergesort")
+    Oc = np.argsort(-pc, kind="mergesort")
+    Ob_ap = np.argsort(-pb, kind="mergesort")
+    Oc_auc = np.argsort(pc, kind="mergesort")
+    yb, pub, neb = yv[Ob_ap], (W[:, Ob_ap] * yv[Ob_ap]), (W[:, Ob_ap] * (1 - yv[Ob_ap]))
+    yc, puc, nec = yv[Oc], (W[:, Oc] * yv[Oc]), (W[:, Oc] * (1 - yv[Oc]))
+    sb = np.flatnonzero(np.r_[True, pb[Ob_ap][1:] != pb[Ob_ap][:-1]])
+    scg = np.flatnonzero(np.r_[True, pc[Oc][1:] != pc[Oc][:-1]])
+    yb2, pub2, neb2 = yv[Ob], (W[:, Ob] * yv[Ob]), (W[:, Ob] * (1 - yv[Ob]))
+    yc2, puc2, nec2 = yv[Oc_auc], (W[:, Oc_auc] * yv[Oc_auc]), (W[:, Oc_auc] * (1 - yv[Oc_auc]))
+    sb2 = np.flatnonzero(np.r_[True, pb[Ob][1:] != pb[Ob][:-1]])
+    scg2 = np.flatnonzero(np.r_[True, pc[Oc_auc][1:] != pc[Oc_auc][:-1]])
     d_auc, d_ap = [], []
-    for w in W:
+    for i in range(W.shape[0]):
+        w = W[i]
         if np.unique(yv[w > 0]).size < 2:
             continue
-        d_auc.append(_w_auc(yv, pc, w) - _w_auc(yv, pb, w))
-        d_ap.append(_w_ap(yv, pc, w) - _w_ap(yv, pb, w))
+        auc_b = _auc_pre(pub2[i], neb2[i], sb2)
+        auc_c = _auc_pre(puc2[i], nec2[i], scg2)
+        ap_b = _ap_pre(yb[i], pub[i], neb[i], sb)
+        ap_c = _ap_pre(yc[i], puc[i], nec[i], scg)
+        d_auc.append(auc_c - auc_b)
+        d_ap.append(ap_c - ap_b)
     d_auc = np.asarray(d_auc)
     d_ap = np.asarray(d_ap)
     from sklearn.metrics import average_precision_score, roc_auc_score
 
-    return {"split": "valid", "n": int(idx.size),
+    return {"split": "valid", "n": int(yv.size),
             "gain_auc": float(roc_auc_score(yv, pc) - roc_auc_score(yv, pb)),
             "gain_ap": float(average_precision_score(yv, pc) - average_precision_score(yv, pb)),
             "auc_ci": [float(np.quantile(d_auc, 0.025)), float(np.quantile(d_auc, 0.975))],
@@ -353,6 +372,28 @@ def paired_hiv(base_logit: np.ndarray, cand_logit: np.ndarray,
             "p_gain_auc_gt0": float(np.mean(d_auc > 0)),
             "p_gain_ap_gt0": float(np.mean(d_ap > 0)),
             "n_boot": int(d_auc.size)}
+
+
+def _auc_pre(pos, neg, starts) -> float:
+    P, N = pos.sum(), neg.sum()
+    if P <= 0 or N <= 0:
+        return float("nan")
+    wpos = np.add.reduceat(pos, starts)
+    wneg = np.add.reduceat(neg, starts)
+    cum = np.r_[0.0, np.cumsum(wneg)][:-1]
+    return float(np.sum(wpos * (cum + 0.5 * wneg)) / (P * N))
+
+
+def _ap_pre(y, pos, neg, starts) -> float:
+    tp = np.add.reduceat(pos, starts)
+    fp = np.add.reduceat(neg, starts)
+    P = tp.sum()
+    if P <= 0:
+        return float("nan")
+    ctp = np.cumsum(tp)
+    cfp = np.cumsum(fp)
+    prec = ctp / np.maximum(ctp + cfp, 1e-12)
+    return float(np.sum(tp * prec) / P)
 
 
 def _sigmoid(z):
@@ -368,13 +409,28 @@ def _w_auc(y, p, w) -> float:
     P, N = pos.sum(), neg.sum()
     if P <= 0 or N <= 0:
         return float("nan")
-    cum_neg = np.concatenate([[0.0], np.cumsum(neg)])
-    num = 0.0
-    for a, b in _tie_groups(p):
-        wpos = pos[a:b].sum()
-        wneg = neg[a:b].sum()
-        num += wpos * (cum_neg[a] + 0.5 * wneg)
-    return float(num / (P * N))
+    starts = np.flatnonzero(np.r_[True, p[1:] != p[:-1]])
+    wpos_g = np.add.reduceat(pos, starts)
+    wneg_g = np.add.reduceat(neg, starts)
+    cum_before = np.r_[0.0, np.cumsum(wneg_g)][:-1]
+    num = float(np.sum(wpos_g * (cum_before + 0.5 * wneg_g)))
+    return num / (P * N)
+
+
+def _w_ap(y, p, w) -> float:
+    """Frequency-weighted average precision, equal-score groups averaged."""
+    order = np.argsort(-p, kind="mergesort")
+    y, p, w = y[order], p[order], w[order]
+    starts = np.flatnonzero(np.r_[True, p[1:] != p[:-1]])
+    tp_g = np.add.reduceat(w * y, starts)
+    fp_g = np.add.reduceat(w * (1.0 - y), starts)
+    tp = np.cumsum(tp_g)
+    fp = np.cumsum(fp_g)
+    P = tp_g.sum()
+    if P <= 0:
+        return float("nan")
+    prec = tp / np.maximum(tp + fp, 1e-12)
+    return float(np.sum(tp_g * prec) / P)
 
 
 def _tie_groups(p):

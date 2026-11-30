@@ -246,12 +246,25 @@ def main() -> None:
         "threshold_check_gain": 0.015,
         "note": ("thresholds are exploration gates, not confirmatory statistics; "
                  "single seed; fold i is in-sample for its own corrector"),
+        "seconds": float(time.perf_counter() - t0),
     }
-    if (tail_c - base_c <= -0.015 and tail_v - base_v <= 0.01
-            and tail_c < bias_c and tail_c < core_c
+    tail_gain_c = base_c - tail_c
+    joint_gain_c = base_c - joint_c
+    best_struct_gain_c = max(tail_gain_c, joint_gain_c)
+    best_struct_gain_v = max(base_v - tail_v, base_v - joint_v)
+    beats_core = min(tail_c - core_c, joint_c - core_c)
+    dec.update({"tail_gain_vs_base_check": tail_gain_c,
+                "joint_gain_vs_base_check": joint_gain_c,
+                "best_struct_gain_vs_base_valid": best_struct_gain_v,
+                "best_struct_minus_core_check": beats_core})
+    if (best_struct_gain_c >= 0.015 and best_struct_gain_v >= -0.005
+            and beats_core <= -0.002
+            and tail_c < bias_c and tail_c < next(
+                r["rmse_check"] for r in table_rows
+                if r["base"] == "per-model-matched" and r["arm"] == "CAL")
             and sum(d["improves_check"] for d in directions) >= 2):
         dec["label"] = "MATCHED_TAIL_GAIN"
-    elif tail_c < core_c or joint_c < core_c:
+    elif beats_core <= -0.002 and best_struct_gain_c < 0.015:
         dec["label"] = "TAIL_RELATIVE_ONLY"
     else:
         dec["label"] = "DISTRIBUTION_MISMATCH_NOT_SUFFICIENT"
