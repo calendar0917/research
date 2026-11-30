@@ -1,0 +1,82 @@
+{
+  "increment_vs_frozen": {
+    "d_joint_check_gain": 0.07441143927904281,
+    "d_joint_cv_gain": 0.04726827886255969,
+    "d_joint_valid_gain": 0.01694050753957599,
+    "d_signature_check_gain": -0.013354312936872281,
+    "d_signature_cv_gain": -0.011285377654434159,
+    "frozen_check_rmse": 0.7825589814962809,
+    "frozen_cv_rmse": 0.8019966205998129
+  },
+  "rows": [
+    {
+      "actual_dof": 1000.0,
+      "centering": "fold-train only",
+      "check_mae": 0.6125324380315268,
+      "check_rmse": 0.7959132944331532,
+      "cv_all": {
+        "100": 1.0525089723187928,
+        "1000": 0.8132819982542471,
+        "300": 0.9331036013294354,
+        "600": 0.8519421280975714
+      },
+      "cv_rmse": 0.8132819982542471,
+      "fit_mae": 0.28643175475985555,
+      "fit_rmse": 0.37129583363952035,
+      "kernel": "signature only",
+      "n_atoms_scaling": "count/sqrt(max(n_atoms,1))",
+      "n_columns": 7729,
+      "n_fit_supported_columns": 7729,
+      "pred_path": "tracks/structural-sufficiency/structural_unit_content_bottleneck_v0/runs/ridge-D-SIGNATURE/predictions.npz",
+      "representation": "D-SIGNATURE",
+      "selected_dof": 1000,
+      "train_mae": 0.3544664508829036,
+      "train_rmse": 0.4911839994202779,
+      "valid_mae": 0.6501365228157285,
+      "valid_rmse": 0.8409346210404205
+    },
+    {
+      "actual_dof": 1000.0000000000002,
+      "centering": "fold-train only",
+      "check_mae": 0.5365552485129386,
+      "check_rmse": 0.7081475422172381,
+      "cv_all": {
+        "100": 0.9975975699279725,
+        "1000": 0.7547283417372532,
+        "300": 0.8594232432395954,
+        "600": 0.7779595600036581
+      },
+      "cv_rmse": 0.7547283417372532,
+      "fit_mae": 0.26145734678809457,
+      "fit_rmse": 0.3439749440474117,
+      "kernel": "0.5 frozen + 0.5 signature",
+      "n_atoms_scaling": "count/sqrt(max(n_atoms,1))",
+      "n_columns": "1431+signatures",
+      "n_fit_supported_columns": 7729,
+      "pred_path": "tracks/structural-sufficiency/structural_unit_content_bottleneck_v0/runs/ridge-D-JOINT/predictions.npz",
+      "representation": "D-JOINT",
+      "selected_dof": 1000,
+      "train_mae": 0.3188512840229505,
+      "train_rmse": 0.44526013014046123,
+      "valid_mae": 0.5982452574428075,
+      "valid_rmse": 0.789515748308102
+    }
+  ],
+  "seconds": 8.039133812999353,
+  "signature_support": {
+    "definition": "exact multiset over roots of (order, rooted content id, weight); D_fit-only vocabulary, no labels",
+    "n_atoms": 101981,
+    "n_columns": 7729,
+    "n_fit_supported_columns": 7729,
+    "n_seen_atoms": 99337,
+    "n_seen_signatures": 7729,
+    "n_unique_root_signatures_all": 9711,
+    "nnz": 79766,
+    "unseen_root_mass": {
+      "check": 0.081269877328487,
+      "fit": 0.0,
+      "train": 0.015809708995293548,
+      "valid": 0.10578180866835263
+    }
+  }
+}

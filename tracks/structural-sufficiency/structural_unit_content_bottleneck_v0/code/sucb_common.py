@@ -256,7 +256,7 @@ def _srsr_instances() -> dict[str, Any]:
     return out
 
 
-def _load_cached_all_seen() -> dict[str, Any]:
+def _load_cached_all_seen(verbose: bool = True) -> dict[str, Any]:
     p = DATA / "all_seen_counts.npz"
     if not p.is_file():
         raise FileNotFoundError("neither the SRSR instance cache nor the committed "
