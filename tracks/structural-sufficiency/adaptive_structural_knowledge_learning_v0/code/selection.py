@@ -38,6 +38,10 @@ MIN_SCAF = 5
 MAX_CAND = 512
 CAL_FOLD = 0
 SUPPORT_BINS = (20, 50, 200)
+# Pre-declared calibration budget (no D_check use, no epoch search): the utility
+# estimate needs a partly converged B-family model, so the calibration epoch is a
+# fixed fraction of the training budget rather than the D_check-selected checkpoint.
+CALIB_EPOCH = {"hiv": 20, "lipo": 60}
 
 
 def candidates(b: D.Bundle) -> dict:
@@ -129,15 +133,16 @@ def score_candidates(b: D.Bundle, model, size, device, cal_rows, base, l_full, e
 
 def _select(cand: np.ndarray, K_: int, scores: np.ndarray, doc: np.ndarray,
             order: np.ndarray, seed: int = K.SEED) -> dict:
+    """doc/order are aligned with `cand`; returns dicts of positions in `cand`."""
     valid = np.isfinite(scores[cand])
-    task_pool = cand[valid]
-    task = task_pool[np.argsort(-scores[task_pool], kind="stable")][:K_]
-    freq = cand[np.argsort(-doc[cand], kind="stable")][:K_]
+    pos = np.flatnonzero(valid)
+    task = pos[np.argsort(-scores[cand][pos], kind="stable")][:K_]
+    freq = np.argsort(-doc, kind="stable")[:K_]
     rng = np.random.default_rng(seed)
-    bins_doc = np.digitize(doc[cand], SUPPORT_BINS)
+    bins_doc = np.digitize(doc, SUPPORT_BINS)
     cells = {}
-    for i, f in enumerate(cand.tolist()):
-        cells.setdefault((int(order[i]), int(bins_doc[i])), []).append(int(f))
+    for i in range(cand.size):
+        cells.setdefault((int(order[i]), int(bins_doc[i])), []).append(int(i))
     chosen = []
     quotas = {k: int(round(K_ * len(v) / cand.size)) for k, v in cells.items()}
     for k in sorted(cells):
@@ -145,20 +150,26 @@ def _select(cand: np.ndarray, K_: int, scores: np.ndarray, doc: np.ndarray,
         q = min(len(v), max(0, quotas[k]))
         if q:
             chosen.extend(rng.choice(v, size=q, replace=False).tolist())
-    rest = [int(f) for f in cand.tolist() if int(f) not in set(chosen)]
+    taken = set(chosen)
+    rest = [int(i) for i in range(cand.size) if int(i) not in taken]
     rng.shuffle(rest)
     chosen.extend(rest[: max(0, K_ - len(chosen))])
     random_sel = np.asarray(chosen[:K_], np.int64)
     return {"task": task, "freq": freq, "random": random_sel}
 
 
-def run(dataset: str, arm: str = "B-RESOLUTION") -> dict:
+def run(dataset: str, arm: str = "B-RESOLUTION", calib_epoch: int | None = None,
+        limit: int = 0) -> dict:
     b = D.Bundle(dataset)
-    ck = torch.load(K.RUNS / dataset / f"{arm}_seed0" / "model.pt",
-                    map_location="cpu", weights_only=False)
-    epoch = int(ck["best_epoch"])
+    epoch = int(calib_epoch or CALIB_EPOCH[dataset])
     cand = candidates(b)
-    out = {"dataset": dataset, "arm": arm, "champion_epoch": epoch,
+    if limit:  # debug only: truncate the ranked candidate list
+        keep = cand["ids"][:limit]
+        m = np.isin(cand["ids"], keep)
+        for k in ("ids", "doc", "scaf", "mass", "order"):
+            cand[k] = cand[k][m]
+        cand["n_candidates"] = int(cand["ids"].size)
+    out = {"dataset": dataset, "arm": arm, "calibration_epoch": epoch,
            "candidate_rule": {"min_doc": MIN_DOC, "min_scaffold": MIN_SCAF,
                               "max_candidates": MAX_CAND, "calibration_fold": CAL_FOLD},
            "n_candidates": cand["n_candidates"], "candidate_mass_frac": cand["mass_frac"],
@@ -177,7 +188,8 @@ def run(dataset: str, arm: str = "B-RESOLUTION") -> dict:
     sc = score_candidates(b, model, size, device, cal_rows, base, l_full, eff, levels,
                           cand["ids"])
     K_ = int(cand["n_candidates"] // 2)
-    sel = _select(cand["ids"], K_, sc["scores"], cand["doc"], cand["order"])
+    sel_pos = _select(cand["ids"], K_, sc["scores"], cand["doc"], cand["order"])
+    sel = {k: cand["ids"][v] for k, v in sel_pos.items()}
     kept_mass = {name: float(cand["mass"][np.isin(cand["ids"], ids)].sum()
                              / max(cand["mass"].sum(), 1e-12))
                  for name, ids in sel.items()}
@@ -193,6 +205,10 @@ def run(dataset: str, arm: str = "B-RESOLUTION") -> dict:
                 "selection": {name: ids.tolist() for name, ids in sel.items()},
                 "kept_fine": {name: sorted(set(cand["ids"].tolist()) - set(ids.tolist()))
                               for name, ids in sel.items()}})
+    if limit:
+        out["decision"] = "DEBUG_LIMITED_RUN"
+        print(json.dumps({"debug": True, "n_candidates": out["n_candidates"]}))
+        return out
     for name, ids in out["kept_fine"].items():
         np.savez_compressed(K.DATA / f"selection_{dataset}_{name}.npz",
                             ids=np.asarray(ids, np.int64),
@@ -208,8 +224,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=["hiv", "lipo"])
     ap.add_argument("--arm", default="B-RESOLUTION")
+    ap.add_argument("--calib-epoch", type=int, default=0)
+    ap.add_argument("--limit", type=int, default=0, help="debug only: cap candidates")
     args = ap.parse_args()
-    run(args.dataset, args.arm)
+    run(args.dataset, args.arm, args.calib_epoch or None, args.limit)
 
 
 if __name__ == "__main__":
