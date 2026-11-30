@@ -1,0 +1,397 @@
+{
+  "1_official_rows_and_label_entry": {
+    "bundle_meta": "tracks/structural-sufficiency/structural_gain_attribution_v1/bundle/sav1_inputs_meta.json",
+    "frozen_bundle": "tracks/structural-sufficiency/structural_gain_attribution_v1/bundle/sav1_inputs.npz",
+    "frozen_bundle_sha256": "6b19265ed31b11d7679269368f29e606a50fcfee0357760257127c306d2d7bff",
+    "label_vector_length": 41127,
+    "labels_cover_test_rows": true,
+    "legal_entry_required": "a Train u Valid only mask must be built before any HIV label use; the committed bundle stores Test labels too and must NOT be used as is",
+    "msds_split_sizes": {
+      "test": 4113,
+      "train": 32901,
+      "valid": 4113
+    },
+    "split_sizes": {
+      "test": 4113,
+      "train": 32901,
+      "valid": 4113
+    },
+    "total_rows_in_structure_design": 41127,
+    "train_valid_rows_identical_to_msds": true
+  },
+  "2_frozen_counts_and_instances": {
+    "design_CF": {
+      "n_coarse": 754,
+      "n_full": 3652,
+      "n_rows": 41127,
+      "note": "n_rows = 41127 = Train+Valid+Test structures; labels must stay masked",
+      "path": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/data/design_CF.npz",
+      "sha256": "a30e18ebffb3c2b1a06c50f18048a2614268d62d3552a39b7842bb8d3ca480b7"
+    },
+    "enumeration_cost": {
+      "host": "16 cpu local",
+      "note": "fully separable; no GPU",
+      "seconds_total": 73.36573430499993,
+      "workers": 10
+    },
+    "instances": {
+      "arrays": {
+        "coarse_data": {
+          "dtype": "int32",
+          "shape": [
+            1819091
+          ]
+        },
+        "coarse_family": {
+          "dtype": "int8",
+          "shape": [
+            13915
+          ]
+        },
+        "coarse_indices": {
+          "dtype": "int32",
+          "shape": [
+            1819091
+          ]
+        },
+        "coarse_indptr": {
+          "dtype": "int64",
+          "shape": [
+            41128
+          ]
+        },
+        "coarse_keys": {
+          "object_array": true,
+          "read_error": "Object arrays cannot be loaded when allow_pickle=False"
+        },
+        "coarse_n_edges": {
+          "dtype": "int8",
+          "shape": [
+            13915
+          ]
+        },
+        "examples": {
+          "object_array": true,
+          "read_error": "Object arrays cannot be loaded when allow_pickle=False"
+        },
+        "full_data": {
+          "dtype": "int32",
+          "shape": [
+            3056860
+          ]
+        },
+        "full_family": {
+          "dtype": "int8",
+          "shape": [
+            71674
+          ]
+        },
+        "full_indices": {
+          "dtype": "int32",
+          "shape": [
+            3056860
+          ]
+        },
+        "full_indptr": {
+          "dtype": "int64",
+          "shape": [
+            41128
+          ]
+        },
+        "full_keys": {
+          "object_array": true,
+          "read_error": "Object arrays cannot be loaded when allow_pickle=False"
+        },
+        "full_n_edges": {
+          "dtype": "int8",
+          "shape": [
+            71674
+          ]
+        },
+        "full_parent": {
+          "dtype": "int32",
+          "shape": [
+            71674
+          ]
+        },
+        "n_instances_family": {
+          "dtype": "int32",
+          "shape": [
+            41127,
+            5
+          ]
+        },
+        "n_molecules": {
+          "dtype": "int64",
+          "shape": []
+        }
+      },
+      "path": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/data/phaseA_instances.npz",
+      "sha256": "4f6e703251eaa27abfec46fbe63062b827861b7de9f735fded0ae739aba6e4e3"
+    },
+    "n_coarse_types_seen": 13915,
+    "n_full_types_seen": 71674,
+    "n_instances": 5420485,
+    "vocab": {
+      "frozen_full_columns": 3652,
+      "full_types_seen": 71674,
+      "truncation": "min doc-freq 5, min scaffold-freq 3, max 1024/family, requires retained coarse parent"
+    }
+  },
+  "3_full_training_visible_structures": {
+    "available": true,
+    "canonical_keys_for_all_seen_types": true,
+    "caveat": "keys/parents are present for every seen type, so FROZEN<->seen alignment and FULL->COARSE families are available without re-enumeration; the missing piece is only the count matrix over all seen types",
+    "evidence": "phaseA_instances stores one id per (molecule, FULL instance): 71674 distinct FULL types against 3652 frozen FULL columns",
+    "not_only_frequency_truncated": true,
+    "phaseA_instances_arrays": {
+      "coarse_keys": 13915,
+      "full_keys": 71674,
+      "full_parent": 71674,
+      "full_types_without_parent": 0
+    },
+    "registry_rows": {
+      "coarse": 754,
+      "full": 3652
+    }
+  },
+  "4_full_to_coarse_parent_mapping": {
+    "available": true,
+    "definition_match_with_this_round": "COARSE atom cols (0,3,7) + bond col (0), same as SKTV",
+    "parent_child_map": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/analysis/parent_child_map.csv",
+    "parent_child_map_sha256": "fdb6ed03fbd993b02c16f71c965cb784660097e9b492a12b85abe6721a193a51",
+    "phaseA_full_to_coarse": {
+      "conflicts": 0,
+      "distinct_parents": 13915,
+      "types_without_parent": 0
+    },
+    "vocab_field": "full_parent_in_vocab (3652) in data/vocab.npz"
+  },
+  "5_reusable_hiv_checkpoints": {
+    "N-CF_architecture": "Linear(128)->ReLU->Dropout(0.1)->Linear(128)->ReLU->Dropout(0.1)->Linear(1); first layer = W_H*H + W_Q*Q + b for N-WL/N-CF",
+    "N-CF_first_layer": "W_H\u00b7H + W_Q\u00b7Q + b \u2014 NOT a count-only reader (H = ECFP+descriptors), so it is not a drop-in 'strong exact count' baseline",
+    "N-CF_metrics": {
+      "test": 0.7784700361150273,
+      "train": 0.9850509049982509,
+      "valid": 0.8328128061924358
+    },
+    "N0_metrics": {
+      "test": 0.7653701307479867,
+      "train": 0.9846599649048415,
+      "valid": 0.8294446893983931
+    },
+    "count_mlp_arms": {
+      "N-CF_best": {
+        "bytes": 3482074,
+        "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/runs/phaseB/N-CF_best.pt",
+        "sha256": "0beb37de8367d663754f126709bdddc94b1af0d07ed27c183ae7e64eb7646071"
+      },
+      "N-WL_best": {
+        "bytes": 3482074,
+        "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/runs/phaseB/N-WL_best.pt",
+        "sha256": "b65c2984ae2c5f9a27df018024cbf0e0b262627b66096a57899932bfea55466b"
+      },
+      "N0_best": {
+        "bytes": 1225544,
+        "path": "tracks/structural-sufficiency/structural_gain_attribution_v1/runs/phaseB/N0_best.pt",
+        "sha256": "eb55f00300c3299f4dab8892f1a4b16b0d7d7f408e9c1aef3b356c7505b2b35d"
+      }
+    },
+    "count_only_baselines_available": {
+      "caveat": "no exact-count MLP reader of the SPKF/Lipo style exists for MolHIV yet",
+      "linear": "molhiv_multigranular_structure_sharing_v0 phaseB liblinear arms B0..B7 (C/F columns only)",
+      "xgboost_structure_only": "structural_gain_attribution_v1 X-C / X-F / X-CF / X-PRES / X-MC / X-MU / X-WL (analysis/metrics_molhiv.csv)"
+    },
+    "gine_arms": {
+      "G-M_seed0": {
+        "best_valid_roc_auc": 0.8037735155790712,
+        "checkpoint_retained": false,
+        "predictions": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/analysis/phaseE/G-M_seed0.predictions.npz",
+        "recipe": {
+          "batch_size": 128,
+          "checkpoint_rule": "highest Valid ROC-AUC",
+          "class_balance": {
+            "neg_weight": 0.5194511983327544,
+            "normalised_mean_weight": 1.0,
+            "pos_weight": 13.352678571428571
+          },
+          "dropout": 0.0,
+          "epochs": 30,
+          "explicit_l2": "0.5 * lambda * ||w_branch||^2",
+          "full_three_split_evaluation_every_epoch": true,
+          "grad_clip": 5.0,
+          "lambda": 0.00010131404313951957,
+          "logit": "z = z_GINE + z_M + z_structure (linear branches zero-initialised, bias-free)",
+          "model": "plain GINE, 3 layers, hidden 64, global mean pooling, scalar graph logit",
+          "optimiser": "AdamW lr=1e-3, backbone weight_decay=1e-4, branches wd=0 + explicit L2",
+          "seed": 0
+        },
+        "seconds_total": 341.59437474701554
+      },
+      "G-STRUCT-U_seed0": {
+        "best_valid_roc_auc": 0.8141626249265137,
+        "checkpoint_retained": false,
+        "predictions": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/analysis/phaseE/G-STRUCT-U_seed0.predictions.npz",
+        "recipe": {
+          "batch_size": 128,
+          "checkpoint_rule": "highest Valid ROC-AUC",
+          "class_balance": {
+            "neg_weight": 0.5194511983327544,
+            "normalised_mean_weight": 1.0,
+            "pos_weight": 13.352678571428571
+          },
+          "dropout": 0.0,
+          "epochs": 30,
+          "explicit_l2": "0.5 * lambda * ||w_branch||^2",
+          "full_three_split_evaluation_every_epoch": true,
+          "grad_clip": 5.0,
+          "lambda": 0.00010131404313951957,
+          "logit": "z = z_GINE + z_M + z_structure (linear branches zero-initialised, bias-free)",
+          "model": "plain GINE, 3 layers, hidden 64, global mean pooling, scalar graph logit",
+          "optimiser": "AdamW lr=1e-3, backbone weight_decay=1e-4, branches wd=0 + explicit L2",
+          "seed": 0
+        },
+        "seconds_total": 914.576401924016
+      }
+    },
+    "gine_checkpoints_retained": false
+  },
+  "6_recipe_walltime_resources": {
+    "count_mlp_N-CF": {
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "params": 869761,
+      "recipe": {
+        "batch_size": 256,
+        "checkpoint": "best Valid ROC-AUC, ties to the earlier epoch",
+        "dropout": 0.1,
+        "early_stopping": null,
+        "epochs": 50,
+        "grad_clip": 5.0,
+        "loss": "class-balanced BCE (Train only, mean weight 1)",
+        "lr": 0.001,
+        "optimizer": "AdamW",
+        "scheduler": null,
+        "weight_decay": 0.0001
+      },
+      "seconds": 82.02016852120869
+    },
+    "enumeration": {
+      "seconds": 73.36573430499993,
+      "workers": 10
+    },
+    "gine_M": {
+      "gpu_hours": 0.09488732631861542,
+      "recipe": {
+        "batch_size": 128,
+        "checkpoint_rule": "highest Valid ROC-AUC",
+        "class_balance": {
+          "neg_weight": 0.5194511983327544,
+          "normalised_mean_weight": 1.0,
+          "pos_weight": 13.352678571428571
+        },
+        "dropout": 0.0,
+        "epochs": 30,
+        "explicit_l2": "0.5 * lambda * ||w_branch||^2",
+        "full_three_split_evaluation_every_epoch": true,
+        "grad_clip": 5.0,
+        "lambda": 0.00010131404313951957,
+        "logit": "z = z_GINE + z_M + z_structure (linear branches zero-initialised, bias-free)",
+        "model": "plain GINE, 3 layers, hidden 64, global mean pooling, scalar graph logit",
+        "optimiser": "AdamW lr=1e-3, backbone weight_decay=1e-4, branches wd=0 + explicit L2",
+        "seed": 0
+      },
+      "seconds": 341.59437474701554
+    },
+    "gine_STRUCT_U": {
+      "gpu_hours": 0.2540490005344489,
+      "seconds": 914.576401924016
+    },
+    "gpu_memory_not_recorded_in_historical_assets": true,
+    "measured_on": "A100-SXM4-40GB (both SGA phaseB and MSDS phaseE report gpu_name)",
+    "this_round_measured_lipo_throughput": {
+      "design_columns": 1433,
+      "n_fit_rows": 2659,
+      "note": "1433-column 128x2 MLP, 240 epochs, batch 64 \u2014 scales linearly in rows x columns",
+      "oof_240_epoch_run_seconds": [
+        30.30931242206134,
+        27.530403879005462,
+        32.15696823503822
+      ]
+    }
+  },
+  "7_conventions_that_differ": [
+    {
+      "hiv_assets": "design_CF / phaseA_instances cover all 41127 rows incl. Test structures",
+      "item": "test structures",
+      "lipo_round": "Test rows dropped from every design"
+    },
+    {
+      "hiv_assets": "sav1_inputs.npz['y'] has Train+Valid+Test labels; a masked view is required",
+      "item": "labels",
+      "lipo_round": "labels_allowed.npz (Train u Valid, 3780 rows)"
+    },
+    {
+      "hiv_assets": "SGA N-* = H(ECFP+descriptors) + Q(structure) blocks; MSDS = liblinear / GINE",
+      "item": "reader",
+      "lipo_round": "count-only ReLU MLP (1433 columns)"
+    },
+    {
+      "hiv_assets": "same count/sqrt(n_atoms); size terms Train-standardised (sfl_common.HIVData)",
+      "item": "normalisation",
+      "lipo_round": "count/sqrt(n_atoms), size terms D_fit-only"
+    },
+    {
+      "hiv_assets": "official scaffold MolHIV 32901/4113/4113",
+      "item": "split",
+      "lipo_round": "official scaffold Lipo Train/Valid + D_fit/D_check"
+    },
+    {
+      "hiv_assets": "frozen FULL 3652 of 71674 seen; COARSE 754 of 13915 seen",
+      "item": "vocabulary scope",
+      "lipo_round": "FROZEN 795 size-3/4 + ALL-SEEN 10340"
+    }
+  ],
+  "audit_scope": "metadata only; no re-enumeration, no training",
+  "missing_or_uncertain": [
+    {
+      "asset": "molecule-level count matrix over all 71674 FULL types",
+      "estimated_cost": "~73 s enumeration already cached; matrix assembly ~1-2 min, 5.42M nnz, sparse, <4 GB RAM",
+      "rebuild_entry": "msds_phaseA (phaseA_instances ids) -> sparse count matrix",
+      "server": "CPU (16 cores) sufficient",
+      "status": "absent (only the 3652-column frozen design is committed)"
+    },
+    {
+      "asset": "canonical keys for all seen FULL ids",
+      "estimated_cost": "0",
+      "rebuild_entry": "not needed",
+      "server": "CPU",
+      "status": "present (phaseA_instances.npz['full_keys'], 71674 entries, plus coarse_keys 13915 and full_parent 71674)"
+    },
+    {
+      "asset": "GINE checkpoints for MolHIV",
+      "estimated_cost": "342 s (G-M) / 915 s (G-STRUCT-U) per arm on one A100, 30 epochs",
+      "rebuild_entry": "MSDS phaseE runner; recipe recorded in analysis/phaseE/*.json",
+      "server": "1 A100",
+      "status": "absent (only predictions + reports)"
+    },
+    {
+      "asset": "GPU memory of the historical HIV runs",
+      "estimated_cost": "unknown",
+      "rebuild_entry": "re-run a 1-epoch probe with torch.cuda.max_memory_allocated()",
+      "server": "1 A100",
+      "status": "unknown (not recorded)"
+    }
+  ],
+  "recommended_long_run_entry": {
+    "baseline_to_beat": "N-CF / X-CF (Valid ROC-AUC 0.8328 / 0.8329)",
+    "do_not_repeat": [
+      "MSDS phaseA re-enumeration (cached)",
+      "MSDS phaseB liblinear grid",
+      "MSDS phaseD historical XGB reproduction"
+    ],
+    "labels": "build Train u Valid masked view (3780-style analogue: 37014 rows)",
+    "structures": "FROZEN 3652 FULL + TAIL = remaining seen FULL types (up to 68022)",
+    "task": "ogbg-molhiv"
+  },
+  "round_id": "structure_preserving_knowledge_factorisation_scout_v0"
+}

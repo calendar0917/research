@@ -1,0 +1,180 @@
+{
+  "budget": {
+    "gpu_hours": null,
+    "wall_minutes": null
+  },
+  "long_run_mainlines": [
+    "B: parameterisation/compression of the shared count reader",
+    "C: core-preserving structural incremental learning"
+  ],
+  "q1_low_rank_preserves_learned_computation": {
+    "data_weighted_beats_weight_svd": true,
+    "observation": {
+      "A-INV-MEAN": {
+        "first_layer_params_original": 183296,
+        "first_layer_params_r32": 62688,
+        "first_layer_params_r8": 16056,
+        "model": "A-INV-MEAN",
+        "note": "the label-RMSE gate is judged separately from the prediction-fidelity gate; a small task degradation with a large prediction deviation means the approximation error is largely orthogonal to the label direction",
+        "r128_max_abs_difference": 9.23548217690782e-08,
+        "r32_activation_rel_err_check": 0.22865782254059694,
+        "r32_label_rmse_delta_check": 0.011409125896024608,
+        "r32_label_rmse_delta_valid": 0.008589699695248254,
+        "r32_prediction_fidelity_rmse_check": 0.09444871418381356,
+        "r32_prediction_fidelity_rmse_valid": 0.09769178821444698,
+        "r32_worst_fidelity": 0.09769178821444698,
+        "r32_worst_label_degradation": 0.011409125896024608,
+        "r8_label_rmse_check": 0.7982626313777273,
+        "r8_prediction_fidelity_rmse_check": 0.35318033942531235,
+        "verdict": "LOW_RANK_SENSITIVE",
+        "wsd32_prediction_fidelity_rmse_check": 0.12141793660531125
+      },
+      "A-INV-NORM": {
+        "first_layer_params_original": 183552,
+        "first_layer_params_r32": 62944,
+        "first_layer_params_r8": 16312,
+        "model": "A-INV-NORM",
+        "note": "the label-RMSE gate is judged separately from the prediction-fidelity gate; a small task degradation with a large prediction deviation means the approximation error is largely orthogonal to the label direction",
+        "r128_max_abs_difference": 8.774551086724668e-08,
+        "r32_activation_rel_err_check": 0.26431366683703145,
+        "r32_label_rmse_delta_check": 0.006416363857432716,
+        "r32_label_rmse_delta_valid": 0.003548484227551829,
+        "r32_prediction_fidelity_rmse_check": 0.1400735678776758,
+        "r32_prediction_fidelity_rmse_valid": 0.13218954501598332,
+        "r32_worst_fidelity": 0.1400735678776758,
+        "r32_worst_label_degradation": 0.006416363857432716,
+        "r8_label_rmse_check": 0.7293371605048974,
+        "r8_prediction_fidelity_rmse_check": 0.3665646199458739,
+        "verdict": "LOW_RANK_SENSITIVE",
+        "wsd32_prediction_fidelity_rmse_check": 0.17226391435842173
+      }
+    },
+    "rank_8_fails": true,
+    "task_degradation_small": true,
+    "verdict": {
+      "A-INV-MEAN": "LOW_RANK_SENSITIVE",
+      "A-INV-NORM": "LOW_RANK_SENSITIVE"
+    }
+  },
+  "q2_real_families_share_computation": {
+    "exceptions_needed": true,
+    "note": "REAL is worse than every matched random grouping on both activation and prediction fidelity; the exception budget helps all arms equally",
+    "prediction_fidelity": {
+      "check": {
+        "RANDOM+EXC_s0_s1_s2": [
+          0.24412760615094808,
+          0.24323848775652876,
+          0.24248825901290447
+        ],
+        "RANDOM_MEAN": 0.30004512990993915,
+        "RANDOM_MEAN+EXC": 0.19328192163490154,
+        "RANDOM_s0_s1_s2": [
+          0.401252737602433,
+          0.3388504517029804,
+          0.35331288840408154
+        ],
+        "REAL": 0.41755170207313125,
+        "REAL+EXC": 0.2756051255873427,
+        "real_minus_worst_random": -0.1175065721631921,
+        "real_vs_randommean_abs_gain": -0.1175065721631921,
+        "real_vs_randommean_rel_gain": -0.3916296598397135
+      },
+      "valid": {
+        "RANDOM+EXC_s0_s1_s2": [
+          0.23088208395881796,
+          0.23593354484961712,
+          0.22188198029853698
+        ],
+        "RANDOM_MEAN": 0.29316821699072954,
+        "RANDOM_MEAN+EXC": 0.17051920496477205,
+        "RANDOM_s0_s1_s2": [
+          0.39657485003216114,
+          0.35385560082108025,
+          0.3698934905082435
+        ],
+        "REAL": 0.4065026738988784,
+        "REAL+EXC": 0.2590457506472586,
+        "real_minus_worst_random": -0.11333445690814886,
+        "real_vs_randommean_abs_gain": -0.11333445690814886,
+        "real_vs_randommean_rel_gain": -0.386585074164887
+      }
+    },
+    "random_intervention_effective": true,
+    "real_beats_random": false,
+    "structured_sharing_signal": false,
+    "verdict": "GENERIC_COMPRESSION_ONLY"
+  },
+  "q3_truncated_structures_carry_increment": {
+    "detail": {
+      "calibration_transfers_to_ensemble": false,
+      "forecast": "tail_gain_is_largest_for_the_noisy_fold_ensemble",
+      "per_base_gate": {
+        "ensemble": true,
+        "full": true
+      },
+      "same_direction_both_bases": true,
+      "tail_beats_original_full_model": {
+        "ensemble": false,
+        "full": false
+      },
+      "tail_beats_plain_calibration": {
+        "ensemble": true,
+        "full": true
+      },
+      "tail_complement_signal": true
+    },
+    "promising": false,
+    "tail_rmse_effects": {
+      "ensemble": {
+        "joint_vs_core_check": 0.02119788025621383,
+        "rmse_check": {
+          "BASE": 0.6682837338705778,
+          "CAL": 0.6802731880962626,
+          "CAL+CORE": 0.6765980058533683,
+          "CAL+JOINT": 0.6554001255971544,
+          "CAL+TAIL": 0.6605691521450883
+        },
+        "rmse_valid": {
+          "BASE": 0.7281216422256928,
+          "CAL": 0.7327352233883906,
+          "CAL+CORE": 0.7639734813718603,
+          "CAL+JOINT": 0.7452137822045823,
+          "CAL+TAIL": 0.7447441337582371
+        },
+        "tail_vs_cal_check": 0.019704035951174315,
+        "tail_vs_core_check": 0.01602885370828,
+        "tail_vs_core_valid": 0.01922934761362316
+      },
+      "full": {
+        "joint_vs_core_check": 0.028445475462785974,
+        "rmse_check": {
+          "BASE": 0.6878016058344016,
+          "CAL": 0.6869689718974756,
+          "CAL+CORE": 0.7111954644259953,
+          "CAL+JOINT": 0.6827499889632094,
+          "CAL+TAIL": 0.6864372947639092
+        },
+        "rmse_valid": {
+          "BASE": 0.7273345312135043,
+          "CAL": 0.7218268889281481,
+          "CAL+CORE": 0.7808299466662562,
+          "CAL+JOINT": 0.753864808701961,
+          "CAL+TAIL": 0.7521357243677229
+        },
+        "tail_vs_cal_check": 0.0005316771335663883,
+        "tail_vs_core_check": 0.024758169662086105,
+        "tail_vs_core_valid": 0.028694222298533245
+      },
+      "original_A_INV_NORM": {
+        "check": 0.6878016058344016,
+        "valid": 0.7273345312135043
+      }
+    },
+    "verdict": "TAIL_COMPLEMENT_SIGNAL"
+  },
+  "round_id": "structure_preserving_knowledge_factorisation_scout_v0",
+  "stop": [
+    "new semantic-sharing network built on coarse-parent families",
+    "further local composition / relation modules on Lipo"
+  ]
+}
