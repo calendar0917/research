@@ -153,9 +153,9 @@ class DetailReader(nn.Module):
 # ---------------------------------------------------------------------------
 # model construction with matched initialisation
 # ---------------------------------------------------------------------------
-def build_flat(b: D.Bundle, which: str, seed: int = K.SEED) -> FlatReader:
+def build_flat(b: D.Bundle, use: str, seed: int = K.SEED) -> FlatReader:
     core = FlatReader(int(b.core.shape[1]), seed=seed)
-    if which == "A-CORE":
+    if use == "core":
         return core
     model = FlatReader(int(b.all.shape[1]), seed=seed)
     with torch.no_grad():
@@ -259,7 +259,7 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
 
     # ---- model ------------------------------------------------------------
     if kind == "flat":
-        model = build_flat(b, arm, seed=seed).to(device)
+        model = build_flat(b, spec.get("use", "all"), seed=seed).to(device)
         raw_ref = None
     else:
         raw = DetailReader(b, seed=seed).to(device)
@@ -311,6 +311,7 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
             for gp in opt.param_groups:
                 gp["lr"] = sched(ep - 1)
         model.train()
+        ep_t0 = time.perf_counter()
         perm = torch.randperm(fit_rows.size, generator=gen_perm).numpy()
         tot_loss, tot_task, tot_pen, nb = 0.0, 0.0, 0.0, 0
         xsum = np.asarray(X[fit_rows].sum(axis=0)).ravel() if (resolution or erase) else None
@@ -363,7 +364,8 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
             nb += 1
         preds = eval_splits()
         rec = {"epoch": ep, "arm": arm, "train_loss": tot_loss / nb,
-               "task_loss": tot_task / nb, "penalty": tot_pen / nb}
+               "task_loss": tot_task / nb, "penalty": tot_pen / nb,
+               "seconds": time.perf_counter() - ep_t0}
         if tot_task > 0:
             pen_ratio.append(float(tot_pen / max(tot_task, 1e-12)))
         split_rows = {"fit": fit_rows, "check": check_rows, "valid": valid_rows}
@@ -371,7 +373,8 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
             if tag not in preds:
                 continue
             rr = split_rows[tag]
-            m = _metrics(name, b.y[rr], preds[tag],
+            p_raw = preds[tag] if name == "hiv" else preds[tag] * y_sd + y_mu
+            m = _metrics(name, b.y[rr], p_raw,
                          w_full[rr] if name == "hiv" else None)
             for k, v in m.items():
                 rec[f"{tag}_{k}"] = v
@@ -398,7 +401,8 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
                "final": hist[-1], "history": hist, "seconds": elapsed,
                "device": str(device),
                "mask_audit": {k: (float(np.mean(v)) if v else None) for k, v in mask_audit.items()},
-               "penalty_over_task": (float(np.mean(pen_ratio)) if pen_ratio else None),
+               "penalty_over_task": (float(np.mean(pen_ratio))
+                                     if spec.get("l2_struct", 0.0) > 0 else None),
                "y_mu": y_mu, "y_sd": y_sd, "recorded_epochs": sorted(recorded)}
     # chosen-checkpoint predictions, always in raw target space
     def to_raw(p):

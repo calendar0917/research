@@ -36,6 +36,10 @@ case "$PHASE" in
       $PY "$CODE/run_pair_arm.py" --dataset "$DS" --arm "$arm" --seed 0
     done
     ;;
+  phaseAB)
+    "$CODE/run_all.sh" "$DS" phaseA
+    "$CODE/run_all.sh" "$DS" phaseB
+    ;;
   phaseD)
     $PY "$CODE/run_seed1.py" --dataset "$DS"
     ;;
