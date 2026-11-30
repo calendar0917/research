@@ -291,7 +291,7 @@ identity depth, not about composition.
   splits, not blind tests.
 * Wall time: phase 0 ~2 min; Phase C ~16 min (three arms, GPU0); Phase A+B
   ~46 min (GPU1); Phase E ~5 min CPU; analysis/figures ~3 min. Total GPU time
-  ≈ 0.26 + 0.76 = 1.02 GPU-hours on `res` A100s (well under the 4 GPU-hour soft
+  ≈ 0.26 + 0.75 = 1.01 GPU-hours on `res` A100s (well under the 4 GPU-hour soft
   cap), two GPUs, 240 epochs for every new end-to-end model. Actual wall clock,
   including data/inventory build and analysis, was longer than the 1–2 h target;
   no long job was started after the budget conversation.
