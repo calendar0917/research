@@ -38,16 +38,22 @@ CONTRASTS = {
         ("B-RESOLUTION", "B-ERASE"), ("B-DETAIL", "A-ALL"), ("B-DETAIL", "A-ALL-L2"),
         ("PAIR-REAL", "POINT"), ("PAIR-NULL", "POINT"), ("PAIR-REAL", "PAIR-NULL"),
         ("POINT", "A-CORE"),
+        ("SELECT-TASK", "SELECT-FREQ"), ("SELECT-TASK", "SELECT-RANDOM"),
+        ("SELECT-FREQ", "SELECT-RANDOM"), ("SELECT-TASK", "B-RESOLUTION"),
+        ("SCALE50-A-CORE", "A-CORE"),
     ],
 }
 FIXED = {"hiv": (1, 2, 5, 10, 20, 50), "lipo": (10, 30, 60, 120, 240)}
+
+
+SKIP_PREFIX = ("REFIT-", "CALIB-")
 
 
 def _runs(dataset: str) -> dict[str, dict]:
     out = {}
     for d in sorted((K.RUNS / dataset).glob("*")):
         p = d / "summary.json"
-        if p.is_file():
+        if p.is_file() and not d.name.startswith(SKIP_PREFIX):
             s = K.read_json(p)
             s["_dir"] = d
             out[d.name.replace("_seed0", "").replace("_seed1", "") +

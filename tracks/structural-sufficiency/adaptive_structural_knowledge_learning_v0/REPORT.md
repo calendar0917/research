@@ -326,9 +326,10 @@ TBD_REFIT
 
 ## 10. What this round does **not** establish
 
-* No claim about the Official Test split; the standard-scale champion predictions
-  in `runs/<dataset>/REFIT-*_seed0/final_predictions.npz` are the only
-  test-facing artefacts and they were produced after all choices were frozen.
+* No claim about the Official Test split. The Test row indices are not part of any
+  allowed data asset in this round, so no Test prediction exists by construction;
+  the champion outputs are `runs/<dataset>/REFIT-*_seed0/final_predictions.npz`
+  (Official Valid, frozen epoch, produced after every choice was frozen).
 * No claim that L2 is universally right for structural readers: the penalty
   strength was fixed a priori (0.0015) and never swept; on HIV the ALL-L2 variant
   improves AUC but degrades AP and Official Valid, so "L2 helps" is
