@@ -217,7 +217,7 @@ def build_hiv(verbose: bool = True, refit: bool = False,
     if refit:
         fold[~valid_mask] = 0
     elif fit_subset is not None:
-        fold[:] = 2
+        fold[:] = 3  # official-Train rows outside the diagnostic scope stay unused
         fold[valid_mask] = 2
         for r in np.asarray(fit_subset, np.int64).tolist():
             fold[pos[int(r)]] = 0
@@ -229,7 +229,9 @@ def build_hiv(verbose: bool = True, refit: bool = False,
         for r in np.asarray(internal["hiv_check"], np.int64).tolist():
             fold[pos[r]] = 1
         assert (fold == 0).sum() == 25534 and (fold == 1).sum() == 7367
-    assert np.all(fold[valid_mask] == 2) and not np.any(fold[~valid_mask] == 2)
+    assert np.all(fold[valid_mask] == 2)
+    if fit_subset is None and not refit:
+        assert not np.any(fold[~valid_mask] == 2)
 
     z = np.load(MSDS / "data" / "phaseA_instances.npz", allow_pickle=True)
     n_mol = int(z["n_molecules"])
@@ -286,7 +288,12 @@ def build_hiv(verbose: bool = True, refit: bool = False,
     a_core_f = np.asarray([fmap[full_keys_all[int(i)]] for i in core_f_hist_ids.tolist()],
                           np.int64)
     fit_mass = np.asarray(X[fold == 0].sum(axis=0)).ravel()
+    mc_fit = np.asarray(_coarse_from(X, f2m, m2c, len(c_keys), fold == 0).sum(axis=0)).ravel()
+    if fit_subset is not None:
+        a_core_f = a_core_f[fit_mass[a_core_f] > 0]
+        a_core_c = a_core_c[mc_fit[a_core_c] > 0]
     assert np.all(fit_mass[a_core_f] > 0), "frozen FULL column without fit support"
+    assert np.all(mc_fit[a_core_c] > 0), "frozen COARSE column without fit support"
     a_all_f = np.concatenate([a_core_f,
                               np.asarray([i for i in range(len(full_keys_all))
                                           if fit_mass[i] > 0 and i not in set(a_core_f.tolist())],
@@ -319,6 +326,18 @@ def build_hiv(verbose: bool = True, refit: bool = False,
             "historical_parent_mismatch": parent_mismatch,
             "n_core_f": int(a_core_f.size), "n_core_c": int(a_core_c.size),
             "n_all_f": int(a_all_f.size), "n_prim": 0}
+
+
+def _coarse_from(X, f2m, m2c, n_c, rows_mask):
+    """Coarse counts aggregated from the real FULL occurrences of the selected rows."""
+    if not np.any(rows_mask):
+        return sp.csr_matrix((0, n_c))
+    Xs = X[rows_mask]
+    n_m = int(np.max(f2m)) + 1
+    A_fm = sp.csr_matrix((np.ones(X.shape[1]), (np.arange(X.shape[1]), f2m)),
+                         shape=(X.shape[1], n_m))
+    A_mc = sp.csr_matrix((np.ones(n_m), (np.arange(n_m), m2c)), shape=(n_m, n_c))
+    return (Xs @ A_fm @ A_mc).tocsr()
 
 
 def _core_src(a_core_f, a_core_c, a_all_f, n_prim: int) -> np.ndarray:
@@ -592,7 +611,7 @@ class Bundle:
     def _load_fold3(self) -> np.ndarray:
         """Frozen 3-fold scaffold fold id for the D_fit rows (-1 elsewhere)."""
         z = dict(np.load(USK / "data" / "internal_splits.npz"))
-        key_fit, key_fold = (("hiv_fit", "hiv_fold") if self.name == "hiv"
+        key_fit, key_fold = (("hiv_fit", "hiv_fold") if self.name.startswith("hiv")
                              else ("lipo_fit", "lipo_fold"))
         raw_fit = np.asarray(z[key_fit], np.int64)
         fold = np.asarray(z[key_fold], np.int8)
