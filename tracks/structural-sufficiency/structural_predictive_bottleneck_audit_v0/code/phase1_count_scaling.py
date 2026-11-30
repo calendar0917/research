@@ -27,9 +27,9 @@ def column_scale_audit() -> dict[str, Any]:
     nz = np.asarray((Xf > 0).sum(axis=0)).ravel()
     size = X[:, :2]
     struct = X[:, 2:]
-    sds = sd[2:]
-    amplitude = np.where(sds > 1e-8, 1.0 / np.maximum(sds, 1e-12), np.inf)
+    sds = sd[2:]                      # structure columns only
     present = sds > 1e-8
+    amplitude = np.where(present, 1.0 / np.maximum(sds, 1e-12), np.inf)
     return {
         "n_columns": int(X.shape[1]),
         "n_structure_columns": int(struct.shape[1]),
@@ -41,7 +41,7 @@ def column_scale_audit() -> dict[str, Any]:
         "amplification_factor_q90": float(np.quantile(amplitude[present], 0.9)),
         "amplification_factor_max": float(amplitude[present].max()),
         "amplification_for_support_le_5": float(np.median(
-            amplitude[2:][present & (nz[2:] <= 5)])) if (present & (nz[2:] <= 5)).any() else None,
+            amplitude[present & (nz[2:] <= 5)])) if (present & (nz[2:] <= 5)).any() else None,
         "pre_zscore_input_l2_norm_mean": float(np.linalg.norm(struct, axis=1).mean()),
         "pre_zscore_input_l2_norm_max": float(np.linalg.norm(struct, axis=1).max()),
         "size_term_std": sd[:2].tolist(),
