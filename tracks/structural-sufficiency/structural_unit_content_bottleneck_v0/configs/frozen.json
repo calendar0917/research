@@ -1,0 +1,41 @@
+{
+  "round_id": "structural_unit_content_bottleneck_v0",
+  "track": "structural-sufficiency",
+  "base_commit": "bb181ab6",
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "allowed_rows": 3780,
+    "splits": {"fit": 2659, "check": 701, "official_train": 3360, "official_valid": 420},
+    "test_policy": "official Test labels/structure NOT read, predicted or scored",
+    "label_asset": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/labels_allowed.npz"
+  },
+  "lscf": {
+    "dir": "tracks/structural-sufficiency/local_structural_compositional_function_learning_v0",
+    "inventory": "data/inventory.npz",
+    "inventory_sha256_16": "74ff2ac82fdfc220",
+    "n_primitive_types": 636,
+    "n_frozen_size34_types": 795,
+    "n_columns_frozen_inv": 1431,
+    "frozen_size34_occurrences_allowed": 137621,
+    "outside_frozen_occurrences_allowed": 258271
+  },
+  "srsr": {
+    "instances": "tracks/structural-sufficiency/structural_representation_sufficiency_reconstruction_v0/data/instances_v1.npz",
+    "family_size34_instances_allowed": 395892
+  },
+  "spba": {
+    "recursive_keys": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/recursive_keys.npz",
+    "recursive_layers": [0, 1, 2]
+  },
+  "recipe_unified": {"optimizer": "AdamW", "peak_lr": 0.0003, "min_lr": 0.00001,
+    "weight_decay": 0.0001, "batch_molecules": 64, "warmup_epochs": 5,
+    "schedule": "cosine", "epochs": 240, "gradient_clip": 5.0, "dropout": 0.1,
+    "seed": 0, "checkpoint": "min Official Valid RMSE, ties -> earliest"},
+  "ridge": {"df_grid": [100, 300, 600, 1000], "folds": "fixed 3-fold D_fit scaffold folds",
+    "normalisation": "count/sqrt(max(n_atoms,1))", "centering": "fold-train only (both kernel sides)",
+    "trace_normalisation": "fit-row mean diagonal", "ties": "lower df"},
+  "bootstrap": {"n_boot": 1000, "cluster": "scaffold", "seed": 0},
+  "route_thresholds": {"content_gain_check": 0.05, "truncation_gain": 0.03,
+    "structural_unit_gap": 0.04, "inventory_vs_pcount_check": 0.03},
+  "gpu_hour_cap": 3.0
+}
