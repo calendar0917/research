@@ -1,0 +1,58 @@
+{
+  "cross_fitting": {
+    "arms": [
+      "P-COUNT",
+      "P-R2",
+      "P-GINE5"
+    ],
+    "rule": "conditional but high priority",
+    "started": true
+  },
+  "cross_split_validation": {
+    "rule": "only with a clear positive finding and remaining budget",
+    "started": true
+  },
+  "extra_seeds": {
+    "contrasts_eligible": [],
+    "early_minus_real_check": 0.10587141309406056,
+    "gine2_minus_gine5_check": 0.0079381853317404,
+    "rule": "buy seed1 only when |D_check RMSE delta| >= 0.02, Valid does not reverse, and the intervention is effective",
+    "started": false,
+    "unbind_minus_real_check": -0.027832980495489767
+  },
+  "gine_layer_audit": {
+    "started": true
+  },
+  "r2_global_only": {
+    "observed": {
+      "check_rmse_change_ab_mean": 0.0011073244110356706,
+      "check_rmse_change_g_mean": -0.011960399099963048,
+      "check_rmse_change_h_block_mean": 0.47690632083180895,
+      "h_block_dependence_is_weak": false
+    },
+    "rule": "start only if the frozen h-block dependence is weak or the a/b/g bypass explains most of the prediction",
+    "started": false
+  },
+  "r2_unbind": {
+    "gate": {
+      "block_multisets_preserved": true,
+      "graph_mean_preserved": true,
+      "molecule_fraction_changed_overall": 1.0,
+      "passes": true,
+      "root_fraction_changed_overall": 0.7063404244266085,
+      "verdict": "ROOT_BINDING_STRONG"
+    }
+  },
+  "recursive_key_audit": {
+    "started": true
+  },
+  "rice_cum_low": {
+    "observed": {
+      "delta_raw_minus_cum": 0.037401214339509936,
+      "rice_cum_check": 0.7378984659730924,
+      "rice_raw_check": 0.7752996803126023
+    },
+    "rule": "start only if CUM beats RAW by >= 0.02 D_check RMSE and the frozen high-order block interventions are non-trivial",
+    "started": true
+  }
+}

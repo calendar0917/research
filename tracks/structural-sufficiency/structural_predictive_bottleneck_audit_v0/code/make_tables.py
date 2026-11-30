@@ -90,8 +90,8 @@ def paired_contrasts() -> dict[str, Any]:
                     "status": "not_executed", "base": base, "candidate": cand,
                     "reason": "arm not trained (conditional branch not started)"}
                 continue
-            pb = C.predict_all(base)[idx]
-            pc = C.predict_all(cand)[idx]
+            pb = C.predict_full(base)[idx]
+            pc = C.predict_full(cand)[idx]
             out["contrasts"].setdefault(name, {})[split] = C.paired_scaffold_bootstrap(
                 y[idx], pb, pc, inv.astype(np.int64), k, W)
     return out
@@ -160,6 +160,7 @@ def branch_decisions() -> dict[str, Any]:
         out["extra_seeds"]["unbind_minus_real_check"] = unbind - real
     gate = (C.read_json(C.ANALYSIS / "local_binding_audit.json")["unbind_gate"]
             if (C.ANALYSIS / "local_binding_audit.json").is_file() else None)
+    out.setdefault("r2_unbind", {})
     if gate:
         out["r2_unbind"]["gate"] = {k: gate[k] for k in
                                     ("verdict", "passes",

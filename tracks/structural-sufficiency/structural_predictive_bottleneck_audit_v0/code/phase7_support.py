@@ -154,9 +154,16 @@ def general_diagnostics() -> dict[str, Any]:
     Bf = B[fit]
     pcf = pc[fit]
     tan = np.zeros(n)
+    self_pos = {int(row): j for j, row in enumerate(fit.tolist())}
     for s in range(0, n, 512):
         part = B[s:s + 512]
         inter = part @ Bf.T
+        # a D_fit molecule is its own nearest neighbour; exclude the self column so
+        # that thresholds are computed on "nearest *other* training molecule"
+        for i in range(part.shape[0]):
+            j = self_pos.get(s + i)
+            if j is not None:
+                inter[i, j] = -1.0
         union = pc[s:s + 512][:, None] + pcf[None, :] - inter
         tan[s:s + 512] = (inter / np.maximum(union, 1.0)).max(axis=1)
     X, meta = C.count_design_norm()
@@ -169,6 +176,10 @@ def general_diagnostics() -> dict[str, Any]:
     cos = np.zeros(n)
     for s in range(0, n, 512):
         K = np.asarray((Sn[s:s + 512] @ Sf.T).todense())
+        for i in range(K.shape[0]):
+            j = self_pos.get(s + i)
+            if j is not None:
+                K[i, j] = -1.0
         cos[s:s + 512] = K.max(axis=1)
     return {
         "n_atoms": lip.n_atoms.astype(np.float64),
@@ -234,7 +245,9 @@ def main() -> None:
     scaf = C.scaffolds()
     fit_mask = np.zeros(C.lipo().n, bool)
     fit_mask[r["fit"]] = True
-    rows_all = np.sort(np.union1d(r["train"], r["valid"]))
+    # primary research evaluation rows: D_check + Official Valid (Official Test never
+    # enters; Official Train is reported separately as a monitoring split)
+    rows_all = np.sort(np.union1d(r["check"], r["valid"]))
     mu_fit = float(np.mean(y[r["fit"]]))
     baseline = float(np.sqrt(np.mean((y[rows_all] - mu_fit) ** 2)))
 
