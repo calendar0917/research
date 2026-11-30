@@ -117,7 +117,9 @@ optimisation trajectory — so any single-run comparison near 0.03 is inside tha
 
 **Limitation.** Device and torch build still differ from TDSS's CPU run and cannot be
 reproduced here; the "≈0.005 at matched epoch" is therefore an upper bound on the
-implementation difference, not a measurement of it.
+implementation difference, not a measurement of it. Steps (3)–(4) were run *after* the
+main sweep, as an explanatory diagnostic (`phase0c_batch_order.py`); they are not part of
+the frozen arm set and nothing downstream depends on them.
 
 **Decision.** Do not treat historical cross-implementation gaps below ~0.03 as signal. The
 round uses the raw NORM design with no per-column z-score, and the historical 0.03 is
