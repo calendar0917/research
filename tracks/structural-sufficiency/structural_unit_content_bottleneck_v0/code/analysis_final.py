@@ -305,6 +305,13 @@ def main() -> None:
                       "note": "A-INV/A-ALL/C-FREE/vector arms measured from report.json; "
                               "ridge/verification are CPU-local and cost 0 GPU-h"},
         "runs": runs,
+        "failed_launches": [{
+            "experiment": "sucb-all-norm",
+            "run_id": "sucb-all-norm-20261130-163437-0ba7ec24",
+            "reason": "NameError in the cached ALL-SEEN loader before any training step; "
+                      "fixed in commit 9f3ecf58 and the formal run is "
+                      "sucb-all-norm-20261130-163654-f7e323ea",
+            "gpu_cost": "negligible (failed during design construction)"}],
         "assets": {
             "inventory": {"path": "tracks/structural-sufficiency/local_structural_compositional_function_learning_v0/data/inventory.npz",
                           "sha256": ver["checks"]["frozen_inventory"]["inventory_sha256"]},

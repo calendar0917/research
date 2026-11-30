@@ -26,6 +26,7 @@ is *not* established at the pre-registered 0.04 threshold.
 | formal seed | 0, one run per arm |
 | Official Test | structures filtered out on load; no label read/predicted/scored |
 | verification | `analysis/verification.json`, all assertions passed |
+| failed launch | one A-ALL-NORM launch aborted in the cache loader before training (NameError); fixed, no result used, formal run recorded |
 
 Verified before any model: 3780 allowed rows, D_fit 2659 / D_check 701 / Train
 3360 / Valid 420, folds 886/886/887; size-1 occurrences = 101,981 atoms; size-2 =
