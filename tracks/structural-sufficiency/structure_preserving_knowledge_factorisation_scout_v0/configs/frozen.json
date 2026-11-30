@@ -1,0 +1,88 @@
+{
+  "round_id": "structure_preserving_knowledge_factorisation_scout_v0",
+  "track": "structural-sufficiency",
+  "base_commit": "a7afb45b",
+  "seed": 0,
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "allowed_rows": 3780,
+    "splits": {"fit": 2659, "check": 701, "official_train": 3360, "official_valid": 420},
+    "label_asset": "tracks/structural-sufficiency/structural_predictive_bottleneck_audit_v0/data/labels_allowed.npz",
+    "test_policy": "official Test labels/structure NOT read, predicted or scored",
+    "development_evidence": "D_check and Official Valid are repeatedly used development sets, not blind tests"
+  },
+  "frozen_inventory": {
+    "path": "tracks/structural-sufficiency/local_structural_compositional_function_learning_v0/data/inventory.npz",
+    "n_columns": 1431,
+    "n_primitive_types": 636,
+    "n_size34_types": 795,
+    "normalisation": "count / sqrt(max(n_atoms,1))",
+    "eval_only_zeroing": "columns with zero D_fit occurrence are zeroed in every design"
+  },
+  "all_seen_inventory": {
+    "path": "tracks/structural-sufficiency/structural_unit_content_bottleneck_v0/data/all_seen_counts.npz",
+    "n_columns": 10976,
+    "n_size34_types": 10340,
+    "tail_size34_types": 9545,
+    "definition": "every size-3/4 type seen in D_fit molecules; key-aligned to FROZEN, not column-index aligned"
+  },
+  "teacher_models": {
+    "main_a1": "A-INV-MEAN",
+    "supplementary_a1": "A-INV-NORM",
+    "a2_teacher": "A-INV-NORM",
+    "checkpoints": "tracks/structural-sufficiency/structural_unit_content_bottleneck_v0/runs/<tag>/best.pt",
+    "predictions": "tracks/structural-sufficiency/structural_unit_content_bottleneck_v0/runs/<tag>/predictions.npz"
+  },
+  "a1_factorisation": {
+    "split": "real type order k in {1,2,3,4}",
+    "centering": "D_fit mean of Z_k = X_k W_k^T",
+    "basis": "top-r right singular vectors of D_fit-centred Z_k",
+    "ranks": [128, 32, 8],
+    "control": "W-SVD32 (rank-32 truncated SVD of W_k, no data weighting)",
+    "size_pathway": "never compressed",
+    "selection": "no rank or projection is chosen using D_check/Valid labels"
+  },
+  "a2_families": {
+    "types": "795 FROZEN FULL size-3/4 types",
+    "parent": "coarse atom columns (0,3,7) + bond column (0), re-canonicalised",
+    "random_controls": [0, 1, 2],
+    "stratification": "size x attribute-erased topology x D_fit scaffold support bin",
+    "support_bins": [[1, 2], [3, 5], [6, 15], [16, null]],
+    "ridge": {"feature_centering": "D_fit", "intercept": "unpenalised",
+              "lambda": "1e-4 x mean non-zero centred-Gram eigenvalue",
+              "lambda_selection": "fixed, identical for real and random, never tuned on evaluation"},
+    "exception_budget": 159,
+    "exception_rule": "top-159 largest norms of the centred count column's normalised correlation with the family-only D_fit activation residual",
+    "compressed_path": "motif (size-3/4) first-layer contribution only; primitive and size pathways plus the whole downstream reader stay frozen"
+  },
+  "oof": {
+    "folds": "frozen 3-fold D_fit scaffold partition (SPBA-v0)",
+    "recipe": {"optimizer": "AdamW", "peak_lr": 3e-4, "min_lr": 1e-5, "weight_decay": 1e-4,
+               "batch_molecules": 64, "warmup_epochs": 5, "schedule": "cosine",
+               "epochs": 240, "gradient_clip": 5.0, "dropout": 0.1, "seed": 0},
+    "checkpoint": "min Official Valid RMSE per fold",
+    "fold_local": ["target scaler", "unsupported input column zeroing"],
+    "heldout_rule": "held-out fold labels never enter the loss or the checkpoint selection"
+  },
+  "tail_correction": {
+    "base_predictions": ["p_ensemble (mean of the 3 fold models)", "p_full (SUCB full-D_fit A-INV-NORM)"],
+    "calibration": "affine a + b*p_oof fitted on D_fit OOF predictions only",
+    "residual_target": "r_oof = y - (a + b*p_oof)",
+    "kernels": {"CORE": "1431 FROZEN counts + the 2 size features",
+                "TAIL": "9545 truncated size-3/4 counts",
+                "JOINT": "0.5 K_CORE + 0.5 K_TAIL"},
+    "kernel_rule": "each kernel fit-centred and trace-normalised separately, fixed effective df 300",
+    "selection": "no df or mixing-weight search"
+  },
+  "bootstrap": {"n_boot": 1000, "cluster": "scaffold", "seed": 0, "paired": true},
+  "budget": {"target_wall_minutes": 60, "hard_deadline_minutes": 65, "gpu_hours_cap": 2.0,
+             "no_new_formal_training_after_minutes": 45},
+  "route_thresholds": {
+    "a1_recoverable_pred_rmse": 0.05,
+    "a1_recoverable_label_degradation": 0.02,
+    "a2_structured_sharing_rel_gain": 0.10,
+    "a2_structured_sharing_abs_gain": 0.01,
+    "b_tail_gain_vs_core": 0.015,
+    "semantic_null_weak_fraction_changed": 0.10
+  }
+}
