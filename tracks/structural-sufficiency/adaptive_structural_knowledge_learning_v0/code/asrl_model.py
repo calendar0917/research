@@ -300,6 +300,7 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
     hist: list[dict] = []
     best = {"epoch": 0, "score": -np.inf if name == "hiv" else np.inf}
     best_pred: dict[str, np.ndarray] = {}
+    sel_state: dict | None = None  # parameters of the selected epoch, not the last one
     fixed = set(K.FIXED_EPOCHS[name]) | set(int(e) for e in spec.get("save_epochs", []))
     recorded: dict[str, dict[str, np.ndarray]] = {}
     mask_audit = {"retained_mass_frac": [], "fine_visible_mass_frac": []}
@@ -422,6 +423,11 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
             if improved or best["epoch"] == 0:
                 best = {"epoch": ep, "score": float(score)}
                 best_pred = {tag: preds[tag].copy() for tag in preds}
+                if not spec.get("frozen_epoch"):
+                    # the frozen (refit) epoch owns the saved parameters
+                    sel_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+        if spec.get("frozen_epoch") and int(spec["frozen_epoch"]) == ep:
+            sel_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
         # recording must not depend on a selection split: the full-Train refit has
         # an empty D_check, and its frozen epoch still has to be captured.
         if ep in fixed or best["epoch"] == ep:
@@ -468,7 +474,8 @@ def train_arm(b: D.Bundle, spec: dict[str, Any], out_dir=None, verbose: bool = T
             for tag, p in d.items():
                 allrec[f"{ep}_{tag}"] = to_raw(p)
         np.savez_compressed(out_dir / "epoch_predictions.npz", **allrec)
-        torch.save({"state_dict": model.state_dict(), "spec": spec, "dataset": name,
+        torch.save({"state_dict": sel_state if sel_state is not None else model.state_dict(),
+                    "spec": spec, "dataset": name,
                     "best_epoch": int(best["epoch"]), "y_mu": y_mu, "y_sd": y_sd},
                    out_dir / "model.pt")
         K.write_json(out_dir / "summary.json", summary)
