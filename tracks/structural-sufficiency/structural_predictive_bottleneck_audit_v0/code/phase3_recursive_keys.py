@@ -528,11 +528,13 @@ def main() -> None:
 
     # ---- 3.5 discrete count reader ---------------------------------------
     full_counts, meta = C.count_design_norm()
-    Xfull = sp.csr_matrix(full_counts[:, 2:])
+    Xfull = sp.csr_matrix(full_counts[rows][:, 2:])   # allowed rows only
+    fit_pos = np.array([{int(r): i for i, r in enumerate(rows.tolist())}[int(r)]
+                        for r in fit], np.int64)
     bags: dict[str, Any] = {}
 
-    Kf, _ = C.sparse_center_kernel(Xfull, fit)
-    tr = float(np.trace(Kf[np.ix_(fit, fit)]) / fit.size)
+    Kf, _ = C.sparse_center_kernel(Xfull, fit_pos)
+    tr = float(np.trace(Kf[np.ix_(fit_pos, fit_pos)]) / fit.size)
     bags["FULL+COARSE"] = (Kf / tr, {"n_columns": int(Xfull.shape[1]),
                                      "kernel_trace": tr,
                                      "rank_upper_bound": int(min(Xfull.shape))})
@@ -544,8 +546,8 @@ def main() -> None:
         layer_meta[l] = {"n_columns": int(M.shape[1]),
                          "nnz": int(M.nnz),
                          "density": float(M.nnz / (M.shape[0] * M.shape[1]))}
-        Kl, mu = C.sparse_center_kernel(M, fit)
-        t = float(np.trace(Kl[np.ix_(fit, fit)]) / fit.size)
+        Kl, mu = C.sparse_center_kernel(M, fit_pos)
+        t = float(np.trace(Kl[np.ix_(fit_pos, fit_pos)]) / fit.size)
         layer_kernels[l] = Kl / t
         layer_meta[l]["kernel_trace"] = t
         bags[f"recursive_key_l{l}"] = (layer_kernels[l],
