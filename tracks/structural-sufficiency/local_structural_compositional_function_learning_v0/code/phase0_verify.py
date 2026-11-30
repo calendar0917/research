@@ -18,7 +18,7 @@ def data_checks() -> dict:
     y = L.labels()
     allowed = L.allowed_rows()
     scaf = L.scaffolds()
-    asset = L.DATA.parent / "data" / "labels_allowed.npz"
+    asset = L.SPBA / "data" / "labels_allowed.npz"
     out = {
         "n_graphs": int(C.lipo().n),
         "splits": {k: int(r[k].size) for k in ("fit", "check", "train", "valid", "test")},
@@ -33,10 +33,10 @@ def data_checks() -> dict:
         "fold_sizes": {str(k): int(np.sum(L.fit_folds() == k)) for k in range(3)},
         "target_mean_fit": float(y[r["fit"]].mean()),
         "target_std_fit": float(y[r["fit"]].std()),
-        "label_asset": L.rel(L.DATA / "labels_allowed.npz"),
-        "label_asset_sha256": L.sha256_file(L.DATA / "labels_allowed.npz"),
+        "label_asset": L.rel(L.SPBA / "data" / "labels_allowed.npz"),
+        "label_asset_sha256": L.sha256_file(L.SPBA / "data" / "labels_allowed.npz"),
     }
-    with np.load(L.DATA / "labels_allowed.npz") as z:
+    with np.load(L.SPBA / "data" / "labels_allowed.npz") as z:
         rid = np.asarray(z["row_id"], np.int64)
     out["label_asset_rows"] = int(rid.size)
     out["label_asset_equals_allowed"] = bool(np.array_equal(rid, allowed))
