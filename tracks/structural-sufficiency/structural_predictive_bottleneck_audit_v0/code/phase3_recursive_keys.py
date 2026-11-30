@@ -419,10 +419,10 @@ def main() -> None:
             "n_keys_with_1_scaffold": int(sum(1 for s in sup.values() if len(s) == 1)),
             "molecules_with_any_unseen": int(np.sum(np.asarray(mol_unseen) > 0)),
             "per_split_unseen_mass": {
-                s: float(np.mean(np.concatenate([
-                    (1.0 - np.isin(ids[l][int(node_ptr[m]):int(node_ptr[m + 1])],
-                                   key_fit).mean())
-                    for m in np.nonzero(np.isin(rows, rowset[s]))[0]])))
+                s: float(np.mean([
+                    float(1.0 - np.isin(ids[l][int(node_ptr[m]):int(node_ptr[m + 1])],
+                                        key_fit).mean())
+                    for m in np.nonzero(np.isin(rows, rowset[s]))[0]]))
                 for s in ("fit", "check", "train", "valid")},
         }
         coverage[f"layer{l}"]["molecule_unseen_mass"] = mol_unseen
