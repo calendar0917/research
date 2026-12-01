@@ -1,0 +1,56 @@
+{
+  "round": "partial-structural-supervision-transfer-v0",
+  "track": "structural-sufficiency",
+  "protocol": "tracks/structural-sufficiency/partial_structural_supervision_transfer_v0/PROTOCOL.md",
+  "seed": 0,
+  "part_a": {
+    "checkpoints": ["SOURCE", "TARGET", "REAL"],
+    "variants": ["NATIVE", "H_ZERO", "H_PERM"],
+    "h_addresses": [205, 289, 319, 323, 428, 473, 485, 654],
+    "n_valid_with_h": 9163,
+    "scoreable_rule": ">=20 positives and >=20 negatives inside the H-containing Valid molecules",
+    "training": false
+  },
+  "part_b": {
+    "h_keys": 90,
+    "q_target": 350,
+    "q_background": 650,
+    "m": 1000,
+    "u_f_minus": 7549,
+    "part_pool_frac": 0.25,
+    "control_pool_frac": 0.50,
+    "n_pairs": 451,
+    "b0": 6647,
+    "f_part": 7098,
+    "f_control": 7098,
+    "gates": {
+      "min_evaluable_keys": 30,
+      "min_q_target_covered": 150,
+      "min_median_ratio": 1.20,
+      "min_fraction_ratio_gt1": 0.60,
+      "max_median_abs_smd": 0.10,
+      "max_abs_smd": 0.35
+    },
+    "recipe": {
+      "model": "zinc_recipe_trunk_v2/ad2_models.P3NullModel",
+      "parameters": 413505,
+      "ssl_encoder": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/pretrain_encoder_s0.pt",
+      "batch_size": 128,
+      "steps_per_epoch": 56,
+      "epochs": 600,
+      "updates": 33600,
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "min_lr": 1e-05,
+      "warmup_steps": 500,
+      "weight_decay": 1e-05,
+      "betas": [0.9, 0.999],
+      "eps": 1e-08,
+      "grad_clip": 5.0,
+      "loss": "raw-y L1",
+      "selector": "best M MAE, strict <, earlier epoch on tie"
+    },
+    "decision_thresholds": {"delta_target": -0.010, "did": -0.007},
+    "bootstrap": {"n": 2000, "seed": 0, "unit": "paired molecule"}
+  }
+}
