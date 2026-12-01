@@ -385,6 +385,7 @@ the 75 min cap. No extra training was run for any outcome.
 | `analysis/pcba_readonly.json`, `analysis/pcba_per_task.csv` | part A (A.1–A.3) |
 | `analysis/partial_definitions.json` | k1/k2 verification, partial-key definition per target key, `DF_U` |
 | `analysis/support_audit.json` | score, pools, donors, matching, `R_h`, all 7 gates, structural-support deltas |
+| `analysis/donor_pairs.csv` | PART/CONTROL pool ranges + the 451 selected pairs with scores and match distance |
 | `analysis/predictions_freeze.json`, `analysis/predictions/*.npz` | frozen aligned predictions + checkpoint hashes |
 | `analysis/analysis.json`, `analysis/analysis_mechanical_mapping.json` | pre-declared statistics and the preserved first label mapping |
 | `analysis/main_metrics.csv`, `analysis/per_key_metrics.csv` | flat result tables |

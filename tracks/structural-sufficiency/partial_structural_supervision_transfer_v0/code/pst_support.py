@@ -449,13 +449,40 @@ def load_selection() -> tuple[dict, dict]:
     return d, C.json_load(path)
 
 
+def export_tables() -> dict[str, Any]:
+    """Write the candidate pools and the final donor pairs as a committed CSV."""
+    d, audit = load_selection()
+    score = np.asarray(d["score"], dtype=np.float64)
+    part_pool = np.asarray(d["part_pool"], dtype=np.int64)
+    ctrl_pool = np.asarray(d["control_pool"], dtype=np.int64)
+    lines = [
+        f"# PART pool size={part_pool.size} score_range=[{score[part_pool].min():.8f},{score[part_pool].max():.8f}]",
+        f"# CONTROL pool size={ctrl_pool.size} score_range=[{score[ctrl_pool].min():.8f},{score[ctrl_pool].max():.8f}]",
+        "# selection: U ordered by score desc, row id asc; PART = first floor(0.25*7549); "
+        "CONTROL = last floor(0.50*7549); greedy nearest-unused standardised Euclidean match",
+        "pair_index,part_row,part_score,control_row,control_score,match_distance",
+    ]
+    for i, (pr, cr, dist) in enumerate(zip(np.asarray(d["d_part"]).tolist(),
+                                           np.asarray(d["d_control"]).tolist(),
+                                           np.asarray(d["match_distance"]).tolist())):
+        lines.append(f"{i},{pr},{score[pr]:.8f},{cr},{score[cr]:.8f},{dist:.8f}")
+    path = C.ANALYSIS / "donor_pairs.csv"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    C.log(f"[support] wrote {C.repo_rel(path)} ({len(lines) - 4} pairs)")
+    return {"path": C.repo_rel(path), "sha256": C.sha256_file(path),
+            "n_pairs": int(np.asarray(d["d_part"]).size)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=["build"], nargs="?", default="build")
+    ap.add_argument("command", choices=["build", "export"], nargs="?", default="build")
     ap.add_argument("--cache-only", action="store_true",
                     help="write only the git-ignored cache (remote rebuild)")
     args = ap.parse_args(argv)
-    build(cache_only=args.cache_only)
+    if args.command == "export":
+        export_tables()
+    else:
+        build(cache_only=args.cache_only)
     return 0
 
 
