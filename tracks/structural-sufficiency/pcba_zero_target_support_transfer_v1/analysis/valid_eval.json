@@ -1,0 +1,2760 @@
+{
+  "boundary": {
+    "datasets": [
+      "ogbg-molpcba"
+    ],
+    "test_policy": "official Test rows are never read, predicted or evaluated",
+    "test_rows_used": 0,
+    "valid_role": "development evaluation only"
+  },
+  "checks": {
+    "all_mechanism_gates_pass": true,
+    "dense_forward_matches_all_arms": true,
+    "frozen_rows_unchanged_real": true,
+    "frozen_rows_unchanged_target": true,
+    "h_row_multiset_real_equals_null": true,
+    "h_rows_real_equal_e_source_h": true,
+    "h_rows_target_equal_e_init_h": true,
+    "h_rows_zero_exact": true,
+    "no_h_valid_outputs_identical": true,
+    "non_h_tensors_bitwise_identical_real_null_zero": true,
+    "pi_bijective_on_H": true,
+    "pi_maps_H_to_H": true,
+    "pi_no_fixed_point_on_H": true,
+    "primary_support_sufficient": true,
+    "same_batch_order": true,
+    "same_frozen_row_set": true,
+    "same_head_initialisation": true,
+    "same_supervision_mask": true,
+    "same_update_count": true,
+    "training_function_identical_on_pool": true,
+    "variants_audit_h_multiset": true,
+    "variants_audit_non_h_identical": true,
+    "zero_h_support_in_pool": true,
+    "zero_h_target_supervision": true
+  },
+  "created_utc": "2026-12-01T08:23:20Z",
+  "dense_forward": {
+    "H_NULL": {
+      "matches": true,
+      "max_abs_diff": 1.9073486328125e-06,
+      "rows": [
+        4,
+        19,
+        28,
+        59,
+        2,
+        21,
+        23,
+        31
+      ]
+    },
+    "H_REAL": {
+      "matches": true,
+      "max_abs_diff": 1.9073486328125e-06,
+      "rows": [
+        4,
+        19,
+        28,
+        59,
+        2,
+        21,
+        23,
+        31
+      ]
+    },
+    "H_TARGET": {
+      "matches": true,
+      "max_abs_diff": 1.430511474609375e-06,
+      "rows": [
+        4,
+        19,
+        28,
+        59,
+        2,
+        21,
+        23,
+        31
+      ]
+    },
+    "H_ZERO": {
+      "matches": true,
+      "max_abs_diff": 1.9073486328125e-06,
+      "rows": [
+        4,
+        19,
+        28,
+        59,
+        2,
+        21,
+        23,
+        31
+      ]
+    }
+  },
+  "eval_seconds": 1.9359344288241118,
+  "groups": {
+    "FULL": {
+      "arms": {
+        "H_NULL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_NULL/final.pt",
+          "checkpoint_sha256": "432b66a9318e71f61f7c50ccf557a82381c6f63fb5682395cbaf71756110bead",
+          "e_sha256": "78a35db475a213030830c7cae8cf579e016dd7730f47e7613d5e1adf885af1a5",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.09568396151872037,
+          "macro_fixed_task_subset": 0.10025615566006266,
+          "masked_bce": 0.0876160320316706,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.027101049398586135,
+              "constant_prevalence_ap": 0.010763980047256498,
+              "n_negative": 11304,
+              "n_observed": 11427,
+              "n_positive": 123,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.08159281404549042,
+              "constant_prevalence_ap": 0.021359870092018153,
+              "n_negative": 23504,
+              "n_observed": 24017,
+              "n_positive": 513,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.1896438565965624,
+              "constant_prevalence_ap": 0.04221487603305785,
+              "n_negative": 28973,
+              "n_observed": 30250,
+              "n_positive": 1277,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004744333428280812,
+              "constant_prevalence_ap": 0.0025825050298789827,
+              "n_negative": 33215,
+              "n_observed": 33301,
+              "n_positive": 86,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.005622993525171864,
+              "constant_prevalence_ap": 0.0032258064516129032,
+              "n_negative": 25338,
+              "n_observed": 25420,
+              "n_positive": 82,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.22242545683194248,
+              "constant_prevalence_ap": 0.0605874777702827,
+              "n_negative": 30638,
+              "n_observed": 32614,
+              "n_positive": 1976,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.13657501501573,
+              "constant_prevalence_ap": 0.028442233777978748,
+              "n_negative": 21486,
+              "n_observed": 22115,
+              "n_positive": 629,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07315401937772151,
+              "constant_prevalence_ap": 0.01172543409352296,
+              "n_negative": 35231,
+              "n_observed": 35649,
+              "n_positive": 418,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3587018326187556,
+              "constant_prevalence_ap": 0.08436699810448604,
+              "n_negative": 27534,
+              "n_observed": 30071,
+              "n_positive": 2537,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.0801231857504172,
+              "constant_prevalence_ap": 0.005770209877241614,
+              "n_negative": 35150,
+              "n_observed": 35354,
+              "n_positive": 204,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.05434891981358215,
+              "constant_prevalence_ap": 0.016044218703316404,
+              "n_negative": 32933,
+              "n_observed": 33470,
+              "n_positive": 537,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04004199207661979,
+              "constant_prevalence_ap": 0.013782542113323124,
+              "n_negative": 25760,
+              "n_observed": 26120,
+              "n_positive": 360,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.14790870962564376,
+              "constant_prevalence_ap": 0.042918882978723406,
+              "n_negative": 28789,
+              "n_observed": 30080,
+              "n_positive": 1291,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.05925343604683703,
+              "constant_prevalence_ap": 0.013964016933207903,
+              "n_negative": 33541,
+              "n_observed": 34016,
+              "n_positive": 475,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.04161794975090496,
+              "constant_prevalence_ap": 0.007344557868222193,
+              "n_negative": 37438,
+              "n_observed": 37715,
+              "n_positive": 277,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.00808782039727966,
+              "constant_prevalence_ap": 0.004805408878831056,
+              "n_negative": 35621,
+              "n_observed": 35793,
+              "n_positive": 172,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.05919931042908826,
+            "18": 0.09737388765858986,
+            "24": 0.1527938909916518,
+            "29": 0.01780075698984597,
+            "4": 0.021766462183305982,
+            "49": 0.20854753341710144,
+            "5": 0.11060819130469458,
+            "56": 0.057842697848287064,
+            "60": 0.22669163579870075,
+            "66": 0.0317922105083089,
+            "67": 0.07572529911766124,
+            "7": 0.0678668987109132,
+            "81": 0.15551406232092546,
+            "84": 0.0663061882794477,
+            "86": 0.03901792575374546,
+            "98": 0.030260385329977067
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_REAL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_REAL/final.pt",
+          "checkpoint_sha256": "5811b373964e489479701b65605c11727294d7a575e6cf135e39766186a5ab8a",
+          "e_sha256": "f74e4896af65533da1fcf8bd3226640301ab8556712ba92ec02ed61201d8990c",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.09565822896468806,
+          "macro_fixed_task_subset": 0.1002016750026198,
+          "masked_bce": 0.08761377307433152,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.02750653839571232,
+              "constant_prevalence_ap": 0.010763980047256498,
+              "n_negative": 11304,
+              "n_observed": 11427,
+              "n_positive": 123,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.08160320691225657,
+              "constant_prevalence_ap": 0.021359870092018153,
+              "n_negative": 23504,
+              "n_observed": 24017,
+              "n_positive": 513,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.18960571836125464,
+              "constant_prevalence_ap": 0.04221487603305785,
+              "n_negative": 28973,
+              "n_observed": 30250,
+              "n_positive": 1277,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004709492716108463,
+              "constant_prevalence_ap": 0.0025825050298789827,
+              "n_negative": 33215,
+              "n_observed": 33301,
+              "n_positive": 86,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.005669792153231987,
+              "constant_prevalence_ap": 0.0032258064516129032,
+              "n_negative": 25338,
+              "n_observed": 25420,
+              "n_positive": 82,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.2223418584180913,
+              "constant_prevalence_ap": 0.0605874777702827,
+              "n_negative": 30638,
+              "n_observed": 32614,
+              "n_positive": 1976,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.13611388130634008,
+              "constant_prevalence_ap": 0.028442233777978748,
+              "n_negative": 21486,
+              "n_observed": 22115,
+              "n_positive": 629,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07352232195536336,
+              "constant_prevalence_ap": 0.01172543409352296,
+              "n_negative": 35231,
+              "n_observed": 35649,
+              "n_positive": 418,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3592041043153883,
+              "constant_prevalence_ap": 0.08436699810448604,
+              "n_negative": 27534,
+              "n_observed": 30071,
+              "n_positive": 2537,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.07991639739857186,
+              "constant_prevalence_ap": 0.005770209877241614,
+              "n_negative": 35150,
+              "n_observed": 35354,
+              "n_positive": 204,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.05440395140538795,
+              "constant_prevalence_ap": 0.016044218703316404,
+              "n_negative": 32933,
+              "n_observed": 33470,
+              "n_positive": 537,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.0394823213940825,
+              "constant_prevalence_ap": 0.013782542113323124,
+              "n_negative": 25760,
+              "n_observed": 26120,
+              "n_positive": 360,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.1477483635485532,
+              "constant_prevalence_ap": 0.042918882978723406,
+              "n_negative": 28789,
+              "n_observed": 30080,
+              "n_positive": 1291,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.059520788178927926,
+              "constant_prevalence_ap": 0.013964016933207903,
+              "n_negative": 33541,
+              "n_observed": 34016,
+              "n_positive": 475,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.04101638840286399,
+              "constant_prevalence_ap": 0.007344557868222193,
+              "n_negative": 37438,
+              "n_observed": 37715,
+              "n_positive": 277,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008166538572874546,
+              "constant_prevalence_ap": 0.004805408878831056,
+              "n_negative": 35621,
+              "n_observed": 35793,
+              "n_positive": 172,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.05902805831094417,
+            "18": 0.09734190997615279,
+            "24": 0.15280799229831213,
+            "29": 0.017813517964744514,
+            "4": 0.021784746979456742,
+            "49": 0.20851904303595706,
+            "5": 0.11063467611132838,
+            "56": 0.05780999362312393,
+            "60": 0.22658020315549923,
+            "66": 0.031817216286700076,
+            "67": 0.07573108990707214,
+            "7": 0.06798804626042793,
+            "81": 0.15555580461350854,
+            "84": 0.06623403024324133,
+            "86": 0.039073083028587724,
+            "98": 0.0302622513385428
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_TARGET": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_TARGET/final.pt",
+          "checkpoint_sha256": "600ee6c4132b52d885cc57de05f49623af168b3a63d2a8000ff36e22421deaa9",
+          "e_sha256": "3640ef76baceb5c76345dda549efb8310c8e220df705b7d93cc1316e3761451e",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.09184559838297886,
+          "macro_fixed_task_subset": 0.0961330055839445,
+          "masked_bce": 0.08806080907587345,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.027534490368494268,
+              "constant_prevalence_ap": 0.010763980047256498,
+              "n_negative": 11304,
+              "n_observed": 11427,
+              "n_positive": 123,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.080666051837332,
+              "constant_prevalence_ap": 0.021359870092018153,
+              "n_negative": 23504,
+              "n_observed": 24017,
+              "n_positive": 513,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.19278865850236893,
+              "constant_prevalence_ap": 0.04221487603305785,
+              "n_negative": 28973,
+              "n_observed": 30250,
+              "n_positive": 1277,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.005481044841757109,
+              "constant_prevalence_ap": 0.0025825050298789827,
+              "n_negative": 33215,
+              "n_observed": 33301,
+              "n_positive": 86,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.005279331993480378,
+              "constant_prevalence_ap": 0.0032258064516129032,
+              "n_negative": 25338,
+              "n_observed": 25420,
+              "n_positive": 82,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.21743035343495065,
+              "constant_prevalence_ap": 0.0605874777702827,
+              "n_negative": 30638,
+              "n_observed": 32614,
+              "n_positive": 1976,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.12973398448271495,
+              "constant_prevalence_ap": 0.028442233777978748,
+              "n_negative": 21486,
+              "n_observed": 22115,
+              "n_positive": 629,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.059860507140432326,
+              "constant_prevalence_ap": 0.01172543409352296,
+              "n_negative": 35231,
+              "n_observed": 35649,
+              "n_positive": 418,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3497890038051666,
+              "constant_prevalence_ap": 0.08436699810448604,
+              "n_negative": 27534,
+              "n_observed": 30071,
+              "n_positive": 2537,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.054951839125713525,
+              "constant_prevalence_ap": 0.005770209877241614,
+              "n_negative": 35150,
+              "n_observed": 35354,
+              "n_positive": 204,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.052745203019742885,
+              "constant_prevalence_ap": 0.016044218703316404,
+              "n_negative": 32933,
+              "n_observed": 33470,
+              "n_positive": 537,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04039701701266285,
+              "constant_prevalence_ap": 0.013782542113323124,
+              "n_negative": 25760,
+              "n_observed": 26120,
+              "n_positive": 360,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.145173189317344,
+              "constant_prevalence_ap": 0.042918882978723406,
+              "n_negative": 28789,
+              "n_observed": 30080,
+              "n_positive": 1291,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.059287008156545445,
+              "constant_prevalence_ap": 0.013964016933207903,
+              "n_negative": 33541,
+              "n_observed": 34016,
+              "n_positive": 475,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.04245781465844691,
+              "constant_prevalence_ap": 0.007344557868222193,
+              "n_negative": 37438,
+              "n_observed": 37715,
+              "n_positive": 277,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.0059540764305089765,
+              "constant_prevalence_ap": 0.004805408878831056,
+              "n_negative": 35621,
+              "n_observed": 35793,
+              "n_positive": 172,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.058930741183111944,
+            "18": 0.0973454521183988,
+            "24": 0.15138613491830005,
+            "29": 0.01751673082633469,
+            "4": 0.02197107414977927,
+            "49": 0.2099515971684629,
+            "5": 0.1117210003171934,
+            "56": 0.05874183066637356,
+            "60": 0.22817221951300237,
+            "66": 0.0331165526372299,
+            "67": 0.07593811441268088,
+            "7": 0.06802313553286092,
+            "81": 0.15634574378655516,
+            "84": 0.06609967086001223,
+            "86": 0.03920535213245175,
+            "98": 0.03117878550067273
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_ZERO": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_ZERO/final.pt",
+          "checkpoint_sha256": "e03d9e95600c7f2d3056828736027ad7d8d664b98e30648b1fb572afc3512a6b",
+          "e_sha256": "0c6858519de8c1ed03be265ebb3f27c00f185beee4de87257155799e5689dfdb",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.09517515033542509,
+          "macro_fixed_task_subset": 0.09971553253248942,
+          "masked_bce": 0.08759574593182504,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.02706941737945999,
+              "constant_prevalence_ap": 0.010763980047256498,
+              "n_negative": 11304,
+              "n_observed": 11427,
+              "n_positive": 123,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.08258566097022595,
+              "constant_prevalence_ap": 0.021359870092018153,
+              "n_negative": 23504,
+              "n_observed": 24017,
+              "n_positive": 513,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.19004894198218072,
+              "constant_prevalence_ap": 0.04221487603305785,
+              "n_negative": 28973,
+              "n_observed": 30250,
+              "n_positive": 1277,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004711179390433846,
+              "constant_prevalence_ap": 0.0025825050298789827,
+              "n_negative": 33215,
+              "n_observed": 33301,
+              "n_positive": 86,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.005646162771743444,
+              "constant_prevalence_ap": 0.0032258064516129032,
+              "n_negative": 25338,
+              "n_observed": 25420,
+              "n_positive": 82,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.2232023353985895,
+              "constant_prevalence_ap": 0.0605874777702827,
+              "n_negative": 30638,
+              "n_observed": 32614,
+              "n_positive": 1976,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.1340341004091919,
+              "constant_prevalence_ap": 0.028442233777978748,
+              "n_negative": 21486,
+              "n_observed": 22115,
+              "n_positive": 629,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07291397550460293,
+              "constant_prevalence_ap": 0.01172543409352296,
+              "n_negative": 35231,
+              "n_observed": 35649,
+              "n_positive": 418,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3552025849640693,
+              "constant_prevalence_ap": 0.08436699810448604,
+              "n_negative": 27534,
+              "n_observed": 30071,
+              "n_positive": 2537,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.07945375864128881,
+              "constant_prevalence_ap": 0.005770209877241614,
+              "n_negative": 35150,
+              "n_observed": 35354,
+              "n_positive": 204,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.054032216442050904,
+              "constant_prevalence_ap": 0.016044218703316404,
+              "n_negative": 32933,
+              "n_observed": 33470,
+              "n_positive": 537,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.039247196136873094,
+              "constant_prevalence_ap": 0.013782542113323124,
+              "n_negative": 25760,
+              "n_observed": 26120,
+              "n_positive": 360,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.1470881084603759,
+              "constant_prevalence_ap": 0.042918882978723406,
+              "n_negative": 28789,
+              "n_observed": 30080,
+              "n_positive": 1291,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.058354291712576445,
+              "constant_prevalence_ap": 0.013964016933207903,
+              "n_negative": 33541,
+              "n_observed": 34016,
+              "n_positive": 475,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.04104815733484586,
+              "constant_prevalence_ap": 0.007344557868222193,
+              "n_negative": 37438,
+              "n_observed": 37715,
+              "n_positive": 277,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008164317868292765,
+              "constant_prevalence_ap": 0.004805408878831056,
+              "n_negative": 35621,
+              "n_observed": 35793,
+              "n_positive": 172,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.05927663489510282,
+            "18": 0.09712238452723139,
+            "24": 0.15237700384252803,
+            "29": 0.01780724231439555,
+            "4": 0.021794753865471125,
+            "49": 0.20789016480175843,
+            "5": 0.11088437688791204,
+            "56": 0.05785211907649185,
+            "60": 0.226933410352271,
+            "66": 0.0318143122602501,
+            "67": 0.07576320681411433,
+            "7": 0.06804698959403666,
+            "81": 0.15573912066733953,
+            "84": 0.06634460394645239,
+            "86": 0.03905216837588558,
+            "98": 0.030225486149562178
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        }
+      },
+      "n_molecules": 43793,
+      "n_observed_cells": 477412
+    },
+    "NO_H": {
+      "arms": {
+        "H_NULL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_NULL/final.pt",
+          "checkpoint_sha256": "432b66a9318e71f61f7c50ccf557a82381c6f63fb5682395cbaf71756110bead",
+          "e_sha256": "78a35db475a213030830c7cae8cf579e016dd7730f47e7613d5e1adf885af1a5",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.10121367270381265,
+          "macro_fixed_task_subset": 0.10588603005887878,
+          "masked_bce": 0.08480231958030443,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.03112831237782093,
+              "constant_prevalence_ap": 0.011699707507312317,
+              "n_negative": 9123,
+              "n_observed": 9231,
+              "n_positive": 108,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.07952505136687635,
+              "constant_prevalence_ap": 0.019495984491830518,
+              "n_negative": 17703,
+              "n_observed": 18055,
+              "n_positive": 352,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.18261567431436757,
+              "constant_prevalence_ap": 0.036088425193483556,
+              "n_negative": 22543,
+              "n_observed": 23387,
+              "n_positive": 844,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004467128445232522,
+              "constant_prevalence_ap": 0.0019751915935845776,
+              "n_negative": 25264,
+              "n_observed": 25314,
+              "n_positive": 50,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.0068603177664853,
+              "constant_prevalence_ap": 0.002926829268292683,
+              "n_negative": 19418,
+              "n_observed": 19475,
+              "n_positive": 57,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.23615782002802344,
+              "constant_prevalence_ap": 0.059291683247115,
+              "n_negative": 23640,
+              "n_observed": 25130,
+              "n_positive": 1490,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.1534874862836878,
+              "constant_prevalence_ap": 0.028861061419200956,
+              "n_negative": 16286,
+              "n_observed": 16770,
+              "n_positive": 484,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07967566632936113,
+              "constant_prevalence_ap": 0.012846958346904065,
+              "n_negative": 27278,
+              "n_observed": 27633,
+              "n_positive": 355,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.377613232269548,
+              "constant_prevalence_ap": 0.07956765203802578,
+              "n_negative": 21204,
+              "n_observed": 23037,
+              "n_positive": 1833,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.08519677353150269,
+              "constant_prevalence_ap": 0.00625644045340792,
+              "n_negative": 27002,
+              "n_observed": 27172,
+              "n_positive": 170,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.05861987380168657,
+              "constant_prevalence_ap": 0.016867562675703777,
+              "n_negative": 25529,
+              "n_observed": 25967,
+              "n_positive": 438,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04401631565922745,
+              "constant_prevalence_ap": 0.014113211392469557,
+              "n_negative": 19350,
+              "n_observed": 19627,
+              "n_positive": 277,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.15353474875617812,
+              "constant_prevalence_ap": 0.042241938974248,
+              "n_negative": 22129,
+              "n_observed": 23105,
+              "n_positive": 976,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.06809532623888512,
+              "constant_prevalence_ap": 0.014577259475218658,
+              "n_negative": 26026,
+              "n_observed": 26411,
+              "n_positive": 385,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.05019678915141816,
+              "constant_prevalence_ap": 0.007646039351615863,
+              "n_negative": 29202,
+              "n_observed": 29427,
+              "n_positive": 225,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008228246940701296,
+              "constant_prevalence_ap": 0.005006711896382832,
+              "n_negative": 27425,
+              "n_observed": 27563,
+              "n_positive": 138,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.06285390120836742,
+            "18": 0.09035525343934894,
+            "24": 0.13273382387872182,
+            "29": 0.014108072383558599,
+            "4": 0.01963989468866764,
+            "49": 0.20071014502795237,
+            "5": 0.1091621767647598,
+            "56": 0.06228745458968691,
+            "60": 0.21106826842790874,
+            "66": 0.0338882777569327,
+            "67": 0.078393320159243,
+            "7": 0.06868986668772663,
+            "81": 0.15191750583875221,
+            "84": 0.06727938640425081,
+            "86": 0.04015331482126102,
+            "98": 0.031257280818656474
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_REAL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_REAL/final.pt",
+          "checkpoint_sha256": "5811b373964e489479701b65605c11727294d7a575e6cf135e39766186a5ab8a",
+          "e_sha256": "f74e4896af65533da1fcf8bd3226640301ab8556712ba92ec02ed61201d8990c",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.10121367270381265,
+          "macro_fixed_task_subset": 0.10588603005887878,
+          "masked_bce": 0.08480231958030443,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.03112831237782093,
+              "constant_prevalence_ap": 0.011699707507312317,
+              "n_negative": 9123,
+              "n_observed": 9231,
+              "n_positive": 108,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.07952505136687635,
+              "constant_prevalence_ap": 0.019495984491830518,
+              "n_negative": 17703,
+              "n_observed": 18055,
+              "n_positive": 352,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.18261567431436757,
+              "constant_prevalence_ap": 0.036088425193483556,
+              "n_negative": 22543,
+              "n_observed": 23387,
+              "n_positive": 844,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004467128445232522,
+              "constant_prevalence_ap": 0.0019751915935845776,
+              "n_negative": 25264,
+              "n_observed": 25314,
+              "n_positive": 50,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.0068603177664853,
+              "constant_prevalence_ap": 0.002926829268292683,
+              "n_negative": 19418,
+              "n_observed": 19475,
+              "n_positive": 57,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.23615782002802344,
+              "constant_prevalence_ap": 0.059291683247115,
+              "n_negative": 23640,
+              "n_observed": 25130,
+              "n_positive": 1490,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.1534874862836878,
+              "constant_prevalence_ap": 0.028861061419200956,
+              "n_negative": 16286,
+              "n_observed": 16770,
+              "n_positive": 484,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07967566632936113,
+              "constant_prevalence_ap": 0.012846958346904065,
+              "n_negative": 27278,
+              "n_observed": 27633,
+              "n_positive": 355,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.377613232269548,
+              "constant_prevalence_ap": 0.07956765203802578,
+              "n_negative": 21204,
+              "n_observed": 23037,
+              "n_positive": 1833,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.08519677353150269,
+              "constant_prevalence_ap": 0.00625644045340792,
+              "n_negative": 27002,
+              "n_observed": 27172,
+              "n_positive": 170,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.05861987380168657,
+              "constant_prevalence_ap": 0.016867562675703777,
+              "n_negative": 25529,
+              "n_observed": 25967,
+              "n_positive": 438,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04401631565922745,
+              "constant_prevalence_ap": 0.014113211392469557,
+              "n_negative": 19350,
+              "n_observed": 19627,
+              "n_positive": 277,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.15353474875617812,
+              "constant_prevalence_ap": 0.042241938974248,
+              "n_negative": 22129,
+              "n_observed": 23105,
+              "n_positive": 976,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.06809532623888512,
+              "constant_prevalence_ap": 0.014577259475218658,
+              "n_negative": 26026,
+              "n_observed": 26411,
+              "n_positive": 385,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.05019678915141816,
+              "constant_prevalence_ap": 0.007646039351615863,
+              "n_negative": 29202,
+              "n_observed": 29427,
+              "n_positive": 225,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008228246940701296,
+              "constant_prevalence_ap": 0.005006711896382832,
+              "n_negative": 27425,
+              "n_observed": 27563,
+              "n_positive": 138,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.06285390120836742,
+            "18": 0.09035525343934894,
+            "24": 0.13273382387872182,
+            "29": 0.014108072383558599,
+            "4": 0.01963989468866764,
+            "49": 0.20071014502795237,
+            "5": 0.1091621767647598,
+            "56": 0.06228745458968691,
+            "60": 0.21106826842790874,
+            "66": 0.0338882777569327,
+            "67": 0.078393320159243,
+            "7": 0.06868986668772663,
+            "81": 0.15191750583875221,
+            "84": 0.06727938640425081,
+            "86": 0.04015331482126102,
+            "98": 0.031257280818656474
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_TARGET": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_TARGET/final.pt",
+          "checkpoint_sha256": "600ee6c4132b52d885cc57de05f49623af168b3a63d2a8000ff36e22421deaa9",
+          "e_sha256": "3640ef76baceb5c76345dda549efb8310c8e220df705b7d93cc1316e3761451e",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.09779151464733099,
+          "macro_fixed_task_subset": 0.10226329766824298,
+          "masked_bce": 0.08533232170242225,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.030714769333651158,
+              "constant_prevalence_ap": 0.011699707507312317,
+              "n_negative": 9123,
+              "n_observed": 9231,
+              "n_positive": 108,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.07728236841614683,
+              "constant_prevalence_ap": 0.019495984491830518,
+              "n_negative": 17703,
+              "n_observed": 18055,
+              "n_positive": 352,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.18082617884074928,
+              "constant_prevalence_ap": 0.036088425193483556,
+              "n_negative": 22543,
+              "n_observed": 23387,
+              "n_positive": 844,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.005092484112903692,
+              "constant_prevalence_ap": 0.0019751915935845776,
+              "n_negative": 25264,
+              "n_observed": 25314,
+              "n_positive": 50,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.006144068209609082,
+              "constant_prevalence_ap": 0.002926829268292683,
+              "n_negative": 19418,
+              "n_observed": 19475,
+              "n_positive": 57,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.23097742971791804,
+              "constant_prevalence_ap": 0.059291683247115,
+              "n_negative": 23640,
+              "n_observed": 25130,
+              "n_positive": 1490,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.14717580968428248,
+              "constant_prevalence_ap": 0.028861061419200956,
+              "n_negative": 16286,
+              "n_observed": 16770,
+              "n_positive": 484,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.06971285524235912,
+              "constant_prevalence_ap": 0.012846958346904065,
+              "n_negative": 27278,
+              "n_observed": 27633,
+              "n_positive": 355,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3697081824763713,
+              "constant_prevalence_ap": 0.07956765203802578,
+              "n_negative": 21204,
+              "n_observed": 23037,
+              "n_positive": 1833,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.05973591574179231,
+              "constant_prevalence_ap": 0.00625644045340792,
+              "n_negative": 27002,
+              "n_observed": 27172,
+              "n_positive": 170,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.059010641497605376,
+              "constant_prevalence_ap": 0.016867562675703777,
+              "n_negative": 25529,
+              "n_observed": 25967,
+              "n_positive": 438,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04730084175007865,
+              "constant_prevalence_ap": 0.014113211392469557,
+              "n_negative": 19350,
+              "n_observed": 19627,
+              "n_positive": 277,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.1514708819644092,
+              "constant_prevalence_ap": 0.042241938974248,
+              "n_negative": 22129,
+              "n_observed": 23105,
+              "n_positive": 976,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.07073860335674442,
+              "constant_prevalence_ap": 0.014577259475218658,
+              "n_negative": 26026,
+              "n_observed": 26411,
+              "n_positive": 385,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.052454912678430485,
+              "constant_prevalence_ap": 0.007646039351615863,
+              "n_negative": 29202,
+              "n_observed": 29427,
+              "n_positive": 225,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.006318291334244323,
+              "constant_prevalence_ap": 0.005006711896382832,
+              "n_negative": 27425,
+              "n_observed": 27563,
+              "n_positive": 138,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.06267011779595809,
+            "18": 0.09062761501642722,
+            "24": 0.13347895231566576,
+            "29": 0.013954911747226729,
+            "4": 0.019706382570027756,
+            "49": 0.20221838906556275,
+            "5": 0.10998032440290077,
+            "56": 0.06285567389414086,
+            "60": 0.2128820021088356,
+            "66": 0.035239594275543004,
+            "67": 0.07846765572277699,
+            "7": 0.06863810957644383,
+            "81": 0.15255443469998456,
+            "84": 0.06680021104172866,
+            "86": 0.0401257309534251,
+            "98": 0.03229556841465512
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        },
+        "H_ZERO": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_ZERO/final.pt",
+          "checkpoint_sha256": "e03d9e95600c7f2d3056828736027ad7d8d664b98e30648b1fb572afc3512a6b",
+          "e_sha256": "0c6858519de8c1ed03be265ebb3f27c00f185beee4de87257155799e5689dfdb",
+          "epoch": 15,
+          "fixed_task_subset": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ],
+          "macro_all_scorable": 0.10121367270381265,
+          "macro_fixed_task_subset": 0.10588603005887878,
+          "masked_bce": 0.08480231958030443,
+          "n_scorable": 16,
+          "per_task": {
+            "116": {
+              "ap": 0.03112831237782093,
+              "constant_prevalence_ap": 0.011699707507312317,
+              "n_negative": 9123,
+              "n_observed": 9231,
+              "n_positive": 108,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.07952505136687635,
+              "constant_prevalence_ap": 0.019495984491830518,
+              "n_negative": 17703,
+              "n_observed": 18055,
+              "n_positive": 352,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.18261567431436757,
+              "constant_prevalence_ap": 0.036088425193483556,
+              "n_negative": 22543,
+              "n_observed": 23387,
+              "n_positive": 844,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.004467128445232522,
+              "constant_prevalence_ap": 0.0019751915935845776,
+              "n_negative": 25264,
+              "n_observed": 25314,
+              "n_positive": 50,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.0068603177664853,
+              "constant_prevalence_ap": 0.002926829268292683,
+              "n_negative": 19418,
+              "n_observed": 19475,
+              "n_positive": 57,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.23615782002802344,
+              "constant_prevalence_ap": 0.059291683247115,
+              "n_negative": 23640,
+              "n_observed": 25130,
+              "n_positive": 1490,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.1534874862836878,
+              "constant_prevalence_ap": 0.028861061419200956,
+              "n_negative": 16286,
+              "n_observed": 16770,
+              "n_positive": 484,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.07967566632936113,
+              "constant_prevalence_ap": 0.012846958346904065,
+              "n_negative": 27278,
+              "n_observed": 27633,
+              "n_positive": 355,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.377613232269548,
+              "constant_prevalence_ap": 0.07956765203802578,
+              "n_negative": 21204,
+              "n_observed": 23037,
+              "n_positive": 1833,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.08519677353150269,
+              "constant_prevalence_ap": 0.00625644045340792,
+              "n_negative": 27002,
+              "n_observed": 27172,
+              "n_positive": 170,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.05861987380168657,
+              "constant_prevalence_ap": 0.016867562675703777,
+              "n_negative": 25529,
+              "n_observed": 25967,
+              "n_positive": 438,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.04401631565922745,
+              "constant_prevalence_ap": 0.014113211392469557,
+              "n_negative": 19350,
+              "n_observed": 19627,
+              "n_positive": 277,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.15353474875617812,
+              "constant_prevalence_ap": 0.042241938974248,
+              "n_negative": 22129,
+              "n_observed": 23105,
+              "n_positive": 976,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.06809532623888512,
+              "constant_prevalence_ap": 0.014577259475218658,
+              "n_negative": 26026,
+              "n_observed": 26411,
+              "n_positive": 385,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.05019678915141816,
+              "constant_prevalence_ap": 0.007646039351615863,
+              "n_negative": 29202,
+              "n_observed": 29427,
+              "n_positive": 225,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008228246940701296,
+              "constant_prevalence_ap": 0.005006711896382832,
+              "n_negative": 27425,
+              "n_observed": 27563,
+              "n_positive": 138,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.06285390120836742,
+            "18": 0.09035525343934894,
+            "24": 0.13273382387872182,
+            "29": 0.014108072383558599,
+            "4": 0.01963989468866764,
+            "49": 0.20071014502795237,
+            "5": 0.1091621767647598,
+            "56": 0.06228745458968691,
+            "60": 0.21106826842790874,
+            "66": 0.0338882777569327,
+            "67": 0.078393320159243,
+            "7": 0.06868986668772663,
+            "81": 0.15191750583875221,
+            "84": 0.06727938640425081,
+            "86": 0.04015331482126102,
+            "98": 0.031257280818656474
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98,
+            116
+          ]
+        }
+      },
+      "n_molecules": 34630,
+      "n_observed_cells": 367304
+    },
+    "PRIMARY": {
+      "arms": {
+        "H_NULL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_NULL/final.pt",
+          "checkpoint_sha256": "432b66a9318e71f61f7c50ccf557a82381c6f63fb5682395cbaf71756110bead",
+          "e_sha256": "78a35db475a213030830c7cae8cf579e016dd7730f47e7613d5e1adf885af1a5",
+          "epoch": 15,
+          "macro_all_scorable": 0.08732949898235827,
+          "masked_bce": 0.09700216054400948,
+          "n_scorable": 15,
+          "per_task": {
+            "116": {
+              "ap": 0.012965512291951784,
+              "constant_prevalence_ap": 0.006830601092896175,
+              "n_negative": 2181,
+              "n_observed": 2196,
+              "n_positive": 15,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.10644593818624497,
+              "constant_prevalence_ap": 0.027004360952700437,
+              "n_negative": 5801,
+              "n_observed": 5962,
+              "n_positive": 161,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.21415656918996737,
+              "constant_prevalence_ap": 0.06309194229928602,
+              "n_negative": 6430,
+              "n_observed": 6863,
+              "n_positive": 433,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.0061332798451027605,
+              "constant_prevalence_ap": 0.0045073244021535,
+              "n_negative": 7951,
+              "n_observed": 7987,
+              "n_positive": 36,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.0043805125708167875,
+              "constant_prevalence_ap": 0.004205214465937763,
+              "n_negative": 5920,
+              "n_observed": 5945,
+              "n_positive": 25,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.1814560649981448,
+              "constant_prevalence_ap": 0.06493853554249064,
+              "n_negative": 6998,
+              "n_observed": 7484,
+              "n_positive": 486,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.0858981098445501,
+              "constant_prevalence_ap": 0.027128157156220765,
+              "n_negative": 5200,
+              "n_observed": 5345,
+              "n_positive": 145,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.05503454081513966,
+              "constant_prevalence_ap": 0.007859281437125748,
+              "n_negative": 7953,
+              "n_observed": 8016,
+              "n_positive": 63,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.31477254886925954,
+              "constant_prevalence_ap": 0.10008529997156668,
+              "n_negative": 6330,
+              "n_observed": 7034,
+              "n_positive": 704,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.06818691509830886,
+              "constant_prevalence_ap": 0.004155463211928624,
+              "n_negative": 8148,
+              "n_observed": 8182,
+              "n_positive": 34,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.040263789567422104,
+              "constant_prevalence_ap": 0.013194722111155539,
+              "n_negative": 7404,
+              "n_observed": 7503,
+              "n_positive": 99,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.03076692953450544,
+              "constant_prevalence_ap": 0.012782997073771753,
+              "n_negative": 6410,
+              "n_observed": 6493,
+              "n_positive": 83,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.13314722869727577,
+              "constant_prevalence_ap": 0.04516129032258064,
+              "n_negative": 6660,
+              "n_observed": 6975,
+              "n_positive": 315,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.030973892938950764,
+              "constant_prevalence_ap": 0.011834319526627219,
+              "n_negative": 7515,
+              "n_observed": 7605,
+              "n_positive": 90,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.029374642038011538,
+              "constant_prevalence_ap": 0.006274131274131274,
+              "n_negative": 8236,
+              "n_observed": 8288,
+              "n_positive": 52,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.008951522541673954,
+              "constant_prevalence_ap": 0.004131227217496963,
+              "n_negative": 8196,
+              "n_observed": 8230,
+              "n_positive": 34,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.0438370483691949,
+            "18": 0.11862874187334914,
+            "24": 0.22115244986825008,
+            "29": 0.02950435259815429,
+            "4": 0.028732803976086775,
+            "49": 0.23486415156505944,
+            "5": 0.11514507883223545,
+            "56": 0.042520596671253394,
+            "60": 0.27785960766690315,
+            "66": 0.024831279283717665,
+            "67": 0.06649159228216166,
+            "7": 0.06537923623117851,
+            "81": 0.1674278168041675,
+            "84": 0.06292642027495395,
+            "86": 0.03498666440121401,
+            "98": 0.02692169391388102
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ]
+        },
+        "H_REAL": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_REAL/final.pt",
+          "checkpoint_sha256": "5811b373964e489479701b65605c11727294d7a575e6cf135e39766186a5ab8a",
+          "e_sha256": "f74e4896af65533da1fcf8bd3226640301ab8556712ba92ec02ed61201d8990c",
+          "epoch": 15,
+          "macro_all_scorable": 0.0872661450375488,
+          "masked_bce": 0.0969923660391491,
+          "n_scorable": 15,
+          "per_task": {
+            "116": {
+              "ap": 0.01434072108685412,
+              "constant_prevalence_ap": 0.006830601092896175,
+              "n_negative": 2181,
+              "n_observed": 2196,
+              "n_positive": 15,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.10650764502340938,
+              "constant_prevalence_ap": 0.027004360952700437,
+              "n_negative": 5801,
+              "n_observed": 5962,
+              "n_positive": 161,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.2141954770785453,
+              "constant_prevalence_ap": 0.06309194229928602,
+              "n_negative": 6430,
+              "n_observed": 6863,
+              "n_positive": 433,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.0062566437770056665,
+              "constant_prevalence_ap": 0.0045073244021535,
+              "n_negative": 7951,
+              "n_observed": 7987,
+              "n_positive": 36,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.004519039028897049,
+              "constant_prevalence_ap": 0.004205214465937763,
+              "n_negative": 5920,
+              "n_observed": 5945,
+              "n_positive": 25,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.1809188601300261,
+              "constant_prevalence_ap": 0.06493853554249064,
+              "n_negative": 6998,
+              "n_observed": 7484,
+              "n_positive": 486,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.08402875288746854,
+              "constant_prevalence_ap": 0.027128157156220765,
+              "n_negative": 5200,
+              "n_observed": 5345,
+              "n_positive": 145,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.05680262151681978,
+              "constant_prevalence_ap": 0.007859281437125748,
+              "n_negative": 7953,
+              "n_observed": 8016,
+              "n_positive": 63,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3152085691830874,
+              "constant_prevalence_ap": 0.10008529997156668,
+              "n_negative": 6330,
+              "n_observed": 7034,
+              "n_positive": 704,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.06733900342085067,
+              "constant_prevalence_ap": 0.004155463211928624,
+              "n_negative": 8148,
+              "n_observed": 8182,
+              "n_positive": 34,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.04111830383279037,
+              "constant_prevalence_ap": 0.013194722111155539,
+              "n_negative": 7404,
+              "n_observed": 7503,
+              "n_positive": 99,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.029423115333361755,
+              "constant_prevalence_ap": 0.012782997073771753,
+              "n_negative": 6410,
+              "n_observed": 6493,
+              "n_positive": 83,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.13264044738642303,
+              "constant_prevalence_ap": 0.04516129032258064,
+              "n_negative": 6660,
+              "n_observed": 6975,
+              "n_positive": 315,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.031161519531414168,
+              "constant_prevalence_ap": 0.011834319526627219,
+              "n_negative": 7515,
+              "n_observed": 7605,
+              "n_positive": 90,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.029094618326087753,
+              "constant_prevalence_ap": 0.006274131274131274,
+              "n_negative": 8236,
+              "n_observed": 8288,
+              "n_positive": 52,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.00977755910704505,
+              "constant_prevalence_ap": 0.004131227217496963,
+              "n_negative": 8196,
+              "n_observed": 8230,
+              "n_positive": 34,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.04294592908229481,
+            "18": 0.11849992469805709,
+            "24": 0.22121460410495045,
+            "29": 0.029557558210411262,
+            "4": 0.02881098724238657,
+            "49": 0.234739995326331,
+            "5": 0.11525466002937429,
+            "56": 0.04237515344235611,
+            "60": 0.2773832228199154,
+            "66": 0.024939327962432083,
+            "67": 0.06651742431222732,
+            "7": 0.06586658783957602,
+            "81": 0.16760783231110635,
+            "84": 0.06260366843279801,
+            "86": 0.03523766061509871,
+            "98": 0.02692980935064813
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ]
+        },
+        "H_TARGET": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_TARGET/final.pt",
+          "checkpoint_sha256": "600ee6c4132b52d885cc57de05f49623af168b3a63d2a8000ff36e22421deaa9",
+          "e_sha256": "3640ef76baceb5c76345dda549efb8310c8e220df705b7d93cc1316e3761451e",
+          "epoch": 15,
+          "macro_all_scorable": 0.08552770816829974,
+          "masked_bce": 0.09716263933541973,
+          "n_scorable": 15,
+          "per_task": {
+            "116": {
+              "ap": 0.019293649347578868,
+              "constant_prevalence_ap": 0.006830601092896175,
+              "n_negative": 2181,
+              "n_observed": 2196,
+              "n_positive": 15,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.09712903034859738,
+              "constant_prevalence_ap": 0.027004360952700437,
+              "n_negative": 5801,
+              "n_observed": 5962,
+              "n_positive": 161,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.2218258225281433,
+              "constant_prevalence_ap": 0.06309194229928602,
+              "n_negative": 6430,
+              "n_observed": 6863,
+              "n_positive": 433,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.00682669826108075,
+              "constant_prevalence_ap": 0.0045073244021535,
+              "n_negative": 7951,
+              "n_observed": 7987,
+              "n_positive": 36,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.0043243150216063005,
+              "constant_prevalence_ap": 0.004205214465937763,
+              "n_negative": 5920,
+              "n_observed": 5945,
+              "n_positive": 25,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.17439409728324654,
+              "constant_prevalence_ap": 0.06493853554249064,
+              "n_negative": 6998,
+              "n_observed": 7484,
+              "n_positive": 486,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.08998078757272225,
+              "constant_prevalence_ap": 0.027128157156220765,
+              "n_negative": 5200,
+              "n_observed": 5345,
+              "n_positive": 145,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.04322914272690127,
+              "constant_prevalence_ap": 0.007859281437125748,
+              "n_negative": 7953,
+              "n_observed": 8016,
+              "n_positive": 63,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3103219002140266,
+              "constant_prevalence_ap": 0.10008529997156668,
+              "n_negative": 6330,
+              "n_observed": 7034,
+              "n_positive": 704,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.07256419251329548,
+              "constant_prevalence_ap": 0.004155463211928624,
+              "n_negative": 8148,
+              "n_observed": 8182,
+              "n_positive": 34,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.03684639761654431,
+              "constant_prevalence_ap": 0.013194722111155539,
+              "n_negative": 7404,
+              "n_observed": 7503,
+              "n_positive": 99,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.026989852946412204,
+              "constant_prevalence_ap": 0.012782997073771753,
+              "n_negative": 6410,
+              "n_observed": 6493,
+              "n_positive": 83,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.13194279144437024,
+              "constant_prevalence_ap": 0.04516129032258064,
+              "n_negative": 6660,
+              "n_observed": 6975,
+              "n_positive": 315,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.03083060335995514,
+              "constant_prevalence_ap": 0.011834319526627219,
+              "n_negative": 7515,
+              "n_observed": 7605,
+              "n_positive": 90,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.030306028264267003,
+              "constant_prevalence_ap": 0.006274131274131274,
+              "n_negative": 8236,
+              "n_observed": 8288,
+              "n_positive": 52,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.005403962423327083,
+              "constant_prevalence_ap": 0.004131227217496963,
+              "n_negative": 8196,
+              "n_observed": 8230,
+              "n_positive": 34,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.04321207747036935,
+            "18": 0.11768938852834457,
+            "24": 0.21240832339678015,
+            "29": 0.028805561196753995,
+            "4": 0.02938989139379287,
+            "49": 0.23591839562194775,
+            "5": 0.11718239135230796,
+            "56": 0.044560464659276024,
+            "60": 0.27824909445468415,
+            "66": 0.0260660408557286,
+            "67": 0.06718366963069158,
+            "7": 0.06616419582033951,
+            "81": 0.1689046249973385,
+            "84": 0.06366680212374498,
+            "86": 0.03593749648998276,
+            "98": 0.02743858046323693
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ]
+        },
+        "H_ZERO": {
+          "checkpoint": "tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/runs/H_ZERO/final.pt",
+          "checkpoint_sha256": "e03d9e95600c7f2d3056828736027ad7d8d664b98e30648b1fb572afc3512a6b",
+          "e_sha256": "0c6858519de8c1ed03be265ebb3f27c00f185beee4de87257155799e5689dfdb",
+          "epoch": 15,
+          "macro_all_scorable": 0.08753040698538458,
+          "masked_bce": 0.09691420301595077,
+          "n_scorable": 15,
+          "per_task": {
+            "116": {
+              "ap": 0.014223132701046162,
+              "constant_prevalence_ap": 0.006830601092896175,
+              "n_negative": 2181,
+              "n_observed": 2196,
+              "n_positive": 15,
+              "task": 116
+            },
+            "18": {
+              "ap": 0.10818877719523486,
+              "constant_prevalence_ap": 0.027004360952700437,
+              "n_negative": 5801,
+              "n_observed": 5962,
+              "n_positive": 161,
+              "task": 18
+            },
+            "24": {
+              "ap": 0.21050977210554964,
+              "constant_prevalence_ap": 0.06309194229928602,
+              "n_negative": 6430,
+              "n_observed": 6863,
+              "n_positive": 433,
+              "task": 24
+            },
+            "29": {
+              "ap": 0.006025050088284825,
+              "constant_prevalence_ap": 0.0045073244021535,
+              "n_negative": 7951,
+              "n_observed": 7987,
+              "n_positive": 36,
+              "task": 29
+            },
+            "4": {
+              "ap": 0.004379830495635354,
+              "constant_prevalence_ap": 0.004205214465937763,
+              "n_negative": 5920,
+              "n_observed": 5945,
+              "n_positive": 25,
+              "task": 4
+            },
+            "49": {
+              "ap": 0.18295692786268253,
+              "constant_prevalence_ap": 0.06493853554249064,
+              "n_negative": 6998,
+              "n_observed": 7484,
+              "n_positive": 486,
+              "task": 49
+            },
+            "5": {
+              "ap": 0.0824922844085418,
+              "constant_prevalence_ap": 0.027128157156220765,
+              "n_negative": 5200,
+              "n_observed": 5345,
+              "n_positive": 145,
+              "task": 5
+            },
+            "56": {
+              "ap": 0.054533649499319915,
+              "constant_prevalence_ap": 0.007859281437125748,
+              "n_negative": 7953,
+              "n_observed": 8016,
+              "n_positive": 63,
+              "task": 56
+            },
+            "60": {
+              "ap": 0.3130885823816241,
+              "constant_prevalence_ap": 0.10008529997156668,
+              "n_negative": 6330,
+              "n_observed": 7034,
+              "n_positive": 704,
+              "task": 60
+            },
+            "66": {
+              "ap": 0.07740804026316865,
+              "constant_prevalence_ap": 0.004155463211928624,
+              "n_negative": 8148,
+              "n_observed": 8182,
+              "n_positive": 34,
+              "task": 66
+            },
+            "67": {
+              "ap": 0.0416232782908107,
+              "constant_prevalence_ap": 0.013194722111155539,
+              "n_negative": 7404,
+              "n_observed": 7503,
+              "n_positive": 99,
+              "task": 67
+            },
+            "7": {
+              "ap": 0.029125545464580276,
+              "constant_prevalence_ap": 0.012782997073771753,
+              "n_negative": 6410,
+              "n_observed": 6493,
+              "n_positive": 83,
+              "task": 7
+            },
+            "81": {
+              "ap": 0.13229827547572692,
+              "constant_prevalence_ap": 0.04516129032258064,
+              "n_negative": 6660,
+              "n_observed": 6975,
+              "n_positive": 315,
+              "task": 81
+            },
+            "84": {
+              "ap": 0.030519623478657436,
+              "constant_prevalence_ap": 0.011834319526627219,
+              "n_negative": 7515,
+              "n_observed": 7605,
+              "n_positive": 90,
+              "task": 84
+            },
+            "86": {
+              "ap": 0.030334078378573787,
+              "constant_prevalence_ap": 0.006274131274131274,
+              "n_negative": 8236,
+              "n_observed": 8288,
+              "n_positive": 52,
+              "task": 86
+            },
+            "98": {
+              "ap": 0.009472389392378008,
+              "constant_prevalence_ap": 0.004131227217496963,
+              "n_negative": 8196,
+              "n_observed": 8230,
+              "n_positive": 34,
+              "task": 98
+            }
+          },
+          "per_task_bce": {
+            "116": 0.044239410242213256,
+            "18": 0.11761560019172607,
+            "24": 0.2193149391206188,
+            "29": 0.029531392512117685,
+            "4": 0.028853775306723943,
+            "49": 0.23199945086746462,
+            "5": 0.11628779991228308,
+            "56": 0.04256249504503987,
+            "60": 0.27889321622539215,
+            "66": 0.02492677981392162,
+            "67": 0.06666069405482385,
+            "7": 0.0661037047152667,
+            "81": 0.16839839100633738,
+            "84": 0.06309824766862017,
+            "86": 0.03514248733726792,
+            "98": 0.026769914282703606
+          },
+          "scorable_tasks": [
+            4,
+            5,
+            7,
+            18,
+            24,
+            29,
+            49,
+            56,
+            60,
+            66,
+            67,
+            81,
+            84,
+            86,
+            98
+          ]
+        }
+      },
+      "n_molecules": 9163,
+      "n_observed_cells": 110108
+    }
+  },
+  "holdout": {
+    "block_index": 2,
+    "bucket": 14,
+    "descriptions": [
+      "C-[SINGLE]-N-[SINGLE]-N:open",
+      "C_aromatic-[AROMATIC]-C_aromatic-[SINGLE]-N_aromatic:open",
+      "C_aromatic-[SINGLE]-N_aromatic-[AROMATIC]-C_aromatic:open",
+      "C_aromatic-[AROMATIC]-N_aromatic-[SINGLE]-C_aromatic:open",
+      "N-[SINGLE]-N-[SINGLE]-C:open",
+      "N_aromatic-[SINGLE]-C_aromatic-[AROMATIC]-C_aromatic:open",
+      "N_aromatic-[AROMATIC]-C_aromatic-[SINGLE]-S:open",
+      "S-[SINGLE]-C_aromatic-[AROMATIC]-N_aromatic:open"
+    ],
+    "full_primary_task_subset": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98
+    ],
+    "full_tasks_all": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98,
+      116
+    ],
+    "h_addresses": [
+      205,
+      289,
+      319,
+      323,
+      428,
+      473,
+      485,
+      654
+    ],
+    "n_noh_molecules": 34630,
+    "n_primary_molecules": 9163,
+    "n_primary_with_any_positive": 1923,
+    "noh_primary_task_subset": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98
+    ],
+    "noh_tasks_all": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98,
+      116
+    ],
+    "primary_macro_task_set": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98
+    ],
+    "primary_status": "OK",
+    "primary_tasks": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98
+    ]
+  },
+  "mask_gates": {
+    "budget_inside_negative": [
+      3104,
+      3174,
+      3402,
+      3201,
+      4028,
+      5978,
+      5456,
+      5899,
+      4957,
+      6134,
+      5431,
+      4326,
+      5239,
+      5236,
+      5198,
+      1890
+    ],
+    "budget_inside_positive": [
+      22,
+      94,
+      32,
+      68,
+      257,
+      30,
+      229,
+      59,
+      429,
+      9,
+      79,
+      178,
+      47,
+      21,
+      18,
+      36
+    ],
+    "gates": {
+      "all_h_counts_zero_in_pool": true,
+      "all_h_target_supervision_zero": true,
+      "masked_cells_match_selection": true,
+      "pool_is_train_only": true,
+      "remaining_negative_ge_500": true,
+      "remaining_positive_ge_25": true,
+      "valid_rows_in_pool_is_zero": true
+    },
+    "h_molecules_in_pool": 0,
+    "holdout_mask_npz_sha256": "6b9d6300395d8114ee064e8d549984077c1c4f926f6cdf7bf07cf497b8ca8943",
+    "holdout_selection_sha256": "91ec8ba1a0c7ef8948fc71844a3383953ca8d26e3fed332dc0093e466f4e4369",
+    "mask_rows_sha256": "7721dde3dc1c3f3d8622f7281eddd2e8f6b7163be8b6adb9de779efe624e5ba6",
+    "masked_cells_per_task": [
+      3126,
+      3268,
+      3434,
+      3269,
+      4285,
+      6008,
+      5685,
+      5958,
+      5386,
+      6143,
+      5510,
+      4504,
+      5286,
+      5257,
+      5216,
+      1926
+    ],
+    "masked_cells_total": 74261,
+    "new_negative_per_task": [
+      11859,
+      11392,
+      11987,
+      10905,
+      16957,
+      23261,
+      22423,
+      24862,
+      19844,
+      24698,
+      22877,
+      18268,
+      22455,
+      22969,
+      21954,
+      7298
+    ],
+    "new_positive_per_task": [
+      33,
+      356,
+      127,
+      169,
+      544,
+      62,
+      1055,
+      198,
+      1569,
+      77,
+      303,
+      552,
+      227,
+      90,
+      78,
+      118
+    ],
+    "per_type_target_support_new": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pool_h_occurrence_max": 0.0,
+    "pool_h_occurrence_total": 0.0,
+    "pool_rows": 181388,
+    "pool_rows_sha256": "14c1c6f094543f06c0a06cf896c043ec9b2a3314b018cb49cd90f8f4c6830b69",
+    "status": "OK",
+    "supervision_sha256": "4564e9a72f53a0851aa7dfc16cb5ad68b60085730423df5d766fb22dbf68b2d6",
+    "supervision_target_h_sha256": "cdab8ef466b49c6486bb98ca719ae734f89363629f2f36abf538c14d52f908dc",
+    "tasks": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98,
+      116
+    ],
+    "valid_rows_in_pool": 0
+  },
+  "primary_prediction_differences": {
+    "H_REAL-H_NULL": {
+      "max_abs": 0.6125259399414062,
+      "mean_abs": 0.06859156489372253,
+      "n_cells": 146608,
+      "n_differing_cells": 146575,
+      "per_task_mean_abs": {
+        "116": 0.08461973816156387,
+        "18": 0.033037394285202026,
+        "24": 0.04450635984539986,
+        "29": 0.04667282477021217,
+        "4": 0.07728015631437302,
+        "49": 0.03164994344115257,
+        "5": 0.0888812467455864,
+        "56": 0.041331592947244644,
+        "60": 0.0578044094145298,
+        "66": 0.10283360630273819,
+        "67": 0.060363203287124634,
+        "7": 0.0948895812034607,
+        "81": 0.06918855011463165,
+        "84": 0.10100529342889786,
+        "86": 0.0815487653017044,
+        "98": 0.08185236155986786
+      }
+    },
+    "H_REAL-H_TARGET": {
+      "max_abs": 3.1952590942382812,
+      "mean_abs": 0.2930365204811096,
+      "n_cells": 146608,
+      "n_differing_cells": 146608,
+      "per_task_mean_abs": {
+        "116": 0.24321679770946503,
+        "18": 0.22539690136909485,
+        "24": 0.25799062848091125,
+        "29": 0.3192064166069031,
+        "4": 0.4365912973880768,
+        "49": 0.19158390164375305,
+        "5": 0.2871328890323639,
+        "56": 0.32282692193984985,
+        "60": 0.34755074977874756,
+        "66": 0.547844409942627,
+        "67": 0.2241821140050888,
+        "7": 0.19783571362495422,
+        "81": 0.14221175014972687,
+        "84": 0.30332428216934204,
+        "86": 0.29397153854370117,
+        "98": 0.34771764278411865
+      }
+    },
+    "H_REAL-H_ZERO": {
+      "max_abs": 0.9100589752197266,
+      "mean_abs": 0.10966160148382187,
+      "n_cells": 146608,
+      "n_differing_cells": 146608,
+      "per_task_mean_abs": {
+        "116": 0.0965312048792839,
+        "18": 0.05366577208042145,
+        "24": 0.08289501070976257,
+        "29": 0.050927333533763885,
+        "4": 0.06786329299211502,
+        "49": 0.12276548892259598,
+        "5": 0.15907824039459229,
+        "56": 0.08188022673130035,
+        "60": 0.20452792942523956,
+        "66": 0.21549449861049652,
+        "67": 0.09390807896852493,
+        "7": 0.0643121674656868,
+        "81": 0.10465062409639359,
+        "84": 0.13212180137634277,
+        "86": 0.07054800540208817,
+        "98": 0.15341590344905853
+      }
+    }
+  },
+  "run_checks": {
+    "H_REAL": {
+      "first_step_delta": {
+        "free_rows_max_abs": 0.00010514259338378906,
+        "frozen_rows_max_abs": 0.0,
+        "head_bias_max_abs": 0.00010505616228329018,
+        "head_weight_max_abs": 0.00010508298873901367
+      },
+      "frozen_rows_bitwise_unchanged_every_epoch": true,
+      "frozen_rows_init_sha256": "be8d5e025d669f1aa002740c75cec58695853d9f2b53b54d986d4e11eff4ff29",
+      "h_feature_hits_in_batches": 0,
+      "max_abs_frozen_free_row": 0.0,
+      "max_abs_frozen_grad": 0.0,
+      "n_batches": 2670
+    },
+    "H_REAL_train_seconds": 21.63771219109185,
+    "H_REAL_updates": 2670,
+    "H_TARGET": {
+      "first_step_delta": {
+        "free_rows_max_abs": 0.00010508298873901367,
+        "frozen_rows_max_abs": 0.0,
+        "head_bias_max_abs": 0.00010505614773137495,
+        "head_weight_max_abs": 0.00010508298873901367
+      },
+      "frozen_rows_bitwise_unchanged_every_epoch": true,
+      "frozen_rows_init_sha256": "658ba93b209dc3306d06d74fa50fefb5f68eb02a594f9388af0dc472923eda5d",
+      "h_feature_hits_in_batches": 0,
+      "max_abs_frozen_free_row": 0.0,
+      "max_abs_frozen_grad": 0.0,
+      "n_batches": 2670
+    },
+    "H_TARGET_train_seconds": 21.267748950980604,
+    "H_TARGET_updates": 2670,
+    "same_batch_order_sha256": "382287cc2aa84f0f823c48b501769be7ed791b1cc61e6fcceffcb1ff677d28bf"
+  },
+  "schema": "pcba-zst-valid-eval-v1",
+  "target_tasks": [
+    4,
+    5,
+    7,
+    18,
+    24,
+    29,
+    49,
+    56,
+    60,
+    66,
+    67,
+    81,
+    84,
+    86,
+    98,
+    116
+  ],
+  "valid_rows": 43793,
+  "valid_rows_sha256": "d7ff5ba8b135960b8809b0bf8f60bf190e0d926a922fd0d226cb88c268e13b69"
+}

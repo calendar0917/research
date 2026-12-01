@@ -1,0 +1,131 @@
+{
+  "all_gates": true,
+  "boundary": {
+    "datasets": [
+      "ogbg-molpcba"
+    ],
+    "test_policy": "official Test rows are never read, predicted or evaluated",
+    "test_rows_used": 0,
+    "valid_role": "development evaluation only"
+  },
+  "created_utc": "2026-12-01T08:23:24Z",
+  "decision_label": "NO_CLEAR_ZERO_SUPPORT_TRANSFER",
+  "gates": {
+    "asset_identity": {
+      "e_init_sha256": true,
+      "e_null_equals_e_source_permuted": true,
+      "e_null_sha256": true,
+      "e_source_file_sha256": true,
+      "e_source_sha256": true,
+      "label_artifact_sha256": true,
+      "label_budget_per_task_rows_identical": true,
+      "label_budget_rows_sha256": true,
+      "model_init_tensors_identical": true,
+      "permutation_blocks_identical": true,
+      "permutation_sha256": true,
+      "rows_npz_sha256": true,
+      "scaler_sha256": true,
+      "split_json_sha256": true,
+      "struct_csr_file_sha256": true,
+      "struct_csr_identity_sha256": true,
+      "struct_csr_shape": true,
+      "supervision_source_sha256": true,
+      "supervision_target_sha256": true,
+      "target_tasks_identical": true,
+      "vocab_family_keys_sha256": true
+    },
+    "mechanism": {
+      "all_mechanism_gates_pass": true,
+      "dense_forward_matches_all_arms": true,
+      "frozen_rows_unchanged_real": true,
+      "frozen_rows_unchanged_target": true,
+      "h_row_multiset_real_equals_null": true,
+      "h_rows_real_equal_e_source_h": true,
+      "h_rows_target_equal_e_init_h": true,
+      "h_rows_zero_exact": true,
+      "no_h_valid_outputs_identical": true,
+      "non_h_tensors_bitwise_identical_real_null_zero": true,
+      "pi_bijective_on_H": true,
+      "pi_maps_H_to_H": true,
+      "pi_no_fixed_point_on_H": true,
+      "primary_support_sufficient": true,
+      "same_batch_order": true,
+      "same_frozen_row_set": true,
+      "same_head_initialisation": true,
+      "same_supervision_mask": true,
+      "same_update_count": true,
+      "training_function_identical_on_pool": true,
+      "variants_audit_h_multiset": true,
+      "variants_audit_non_h_identical": true,
+      "zero_h_support_in_pool": true,
+      "zero_h_target_supervision": true
+    },
+    "prep_mask": {
+      "all_h_counts_zero_in_pool": true,
+      "all_h_target_supervision_zero": true,
+      "masked_cells_match_selection": true,
+      "pool_is_train_only": true,
+      "remaining_negative_ge_500": true,
+      "remaining_positive_ge_25": true,
+      "valid_rows_in_pool_is_zero": true
+    }
+  },
+  "holdout_selection": {
+    "n_candidates": 76,
+    "n_eligible": 3,
+    "selected": {
+      "block_index": 2,
+      "bucket": 14,
+      "frac_M": 0.18748769063460666,
+      "median_h_mass_ratio": 0.05357142857142857,
+      "size": 8
+    },
+    "status": "OK"
+  },
+  "run_checks": {
+    "H_REAL": {
+      "first_step_delta": {
+        "free_rows_max_abs": 0.00010514259338378906,
+        "frozen_rows_max_abs": 0.0,
+        "head_bias_max_abs": 0.00010505616228329018,
+        "head_weight_max_abs": 0.00010508298873901367
+      },
+      "frozen_rows_bitwise_unchanged_every_epoch": true,
+      "frozen_rows_init_sha256": "be8d5e025d669f1aa002740c75cec58695853d9f2b53b54d986d4e11eff4ff29",
+      "h_feature_hits_in_batches": 0,
+      "max_abs_frozen_free_row": 0.0,
+      "max_abs_frozen_grad": 0.0,
+      "n_batches": 2670
+    },
+    "H_REAL_train_seconds": 21.63771219109185,
+    "H_REAL_updates": 2670,
+    "H_TARGET": {
+      "first_step_delta": {
+        "free_rows_max_abs": 0.00010508298873901367,
+        "frozen_rows_max_abs": 0.0,
+        "head_bias_max_abs": 0.00010505614773137495,
+        "head_weight_max_abs": 0.00010508298873901367
+      },
+      "frozen_rows_bitwise_unchanged_every_epoch": true,
+      "frozen_rows_init_sha256": "658ba93b209dc3306d06d74fa50fefb5f68eb02a594f9388af0dc472923eda5d",
+      "h_feature_hits_in_batches": 0,
+      "max_abs_frozen_free_row": 0.0,
+      "max_abs_frozen_grad": 0.0,
+      "n_batches": 2670
+    },
+    "H_TARGET_train_seconds": 21.267748950980604,
+    "H_TARGET_updates": 2670,
+    "same_batch_order_sha256": "382287cc2aa84f0f823c48b501769be7ed791b1cc61e6fcceffcb1ff677d28bf"
+  },
+  "schema": "pcba-zst-checks-v1",
+  "status": "OK",
+  "variant_audit_checks": {
+    "h_real_rows_equal_e_source_h": true,
+    "h_row_multiset_real_differs_from_zero": true,
+    "h_row_multiset_real_equals_null": true,
+    "non_h_tensors_bitwise_identical": true,
+    "pi_bijective_on_H": true,
+    "pi_maps_H_to_H": true,
+    "pi_no_fixed_point_on_H": true
+  }
+}
