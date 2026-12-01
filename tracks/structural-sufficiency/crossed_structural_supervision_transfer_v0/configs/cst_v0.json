@@ -1,0 +1,116 @@
+{
+  "round": "crossed-structural-supervision-transfer-v0",
+  "track": "structural-sufficiency",
+  "protocol": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/PROTOCOL.md",
+  "seed": 0,
+  "preceding_rounds": {
+    "partial_structural_supervision_transfer_v0": "fe4dc2e8",
+    "partial_structural_supervision_confirmation_v1": "9378a988926d6dc63449b776be2f25c3e2523368"
+  },
+  "reused_assets": {
+    "keys_npz_sha256": "5c5e21721e9c397cd379697bfdcbfd7b0feb128e180ae03ae7bd611408b80d9e",
+    "support_sets_sha256": "075a89fcdf047a92da9d755b3809c9a73682bd7aff01b508c16f67c11f9bffdd",
+    "support_manifest_sha256": "6f0ae4073f688290b8e4e7c7e42d3747b4d8d609788938938fbe0316de6b2d82",
+    "partial_envs_sha256": "6789015386662da564152a32b805c5669835aead7c18b9a3b575e7376a60923f",
+    "ssl_encoder_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+    "train_labels_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "seed0_initial_state_sha256": "21963b431329532f7b2411845c06e00eece54d0ddbb64774a63719b791716a30",
+    "parameter_count": 413505
+  },
+  "candidate_rules": {
+    "not_in_H_old": true,
+    "root_degree_min": 2,
+    "train_molecule_df": [5, 25],
+    "u_old_molecule_support_min": 5,
+    "root_k1_train_molecule_support_min": 50,
+    "not_in_M": true
+  },
+  "pairing": {
+    "n_target_pairs": 40,
+    "max_pairs_per_root": 4,
+    "support_ratio_max": 2.0,
+    "partial_disjoint": true,
+    "pair_seed_base": 20261201,
+    "max_attempts": 8,
+    "background_seed_base": 20261301
+  },
+  "sets": {
+    "q_size_lo": 150,
+    "q_size_hi": 400,
+    "q_ratio_max": 1.5,
+    "q_background": 500,
+    "n_donor_pairs": 451,
+    "donor_pool_size": 650,
+    "min_donor_pool": 451,
+    "min_evaluable_keys": 25,
+    "min_eval_coverage": 0.80,
+    "min_f_train": 6000,
+    "search_budget_seconds": 900
+  },
+  "intervention": {
+    "median_R_min": 1.2,
+    "fraction_R_gt1_min": 0.70
+  },
+  "matching": {
+    "smd_median_max": 0.10,
+    "smd_max": 0.35,
+    "k2_type_rel_diff_F_max": 0.03,
+    "k2_type_rel_diff_D_max": 0.15,
+    "query_coverage_mean_abs_diff_max": 0.02
+  },
+  "recipe": {
+    "model": "zinc_recipe_trunk_v2/ad2_models.P3NullModel",
+    "parameters": 413505,
+    "ssl_encoder": "frozen seed-0 masked-SSL encoder",
+    "batch_size": 128,
+    "steps_per_epoch": 58,
+    "epochs": 600,
+    "updates": 34800,
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "warmup_steps": 500,
+    "weight_decay": 1e-05,
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "grad_clip": 5.0,
+    "loss": "raw-y L1",
+    "selector": "best M MAE, strict <, earlier epoch on tie",
+    "final_checkpoint_epoch": 600
+  },
+  "evaluation": {
+    "primary_checkpoint": "best_M",
+    "stability_checkpoint": "final",
+    "groups": ["q_a", "q_b", "q_background", "monitor", "valid_all",
+               "valid_has_A_not_B", "valid_has_B_not_A", "valid_both", "valid_neither"],
+    "bootstrap": {"n": 2000, "seed_d_a": 0, "seed_d_b": 13,
+                  "seed_cross": 1, "seed_background": 29,
+                  "unit": "paired molecule; CROSS resamples the two groups independently"}
+  },
+  "decisions": {
+    "promising": {
+      "d_a": -0.005,
+      "d_b": -0.005,
+      "cross": -0.007,
+      "cross_ci_excludes_zero": true,
+      "top5_removal_both_negative": true,
+      "final_both_negative": true,
+      "all_intervention_and_execution_checks": true
+    },
+    "labels": ["CROSSED_TRANSFER_PROMISING", "ONE_SIDED_TRANSFER",
+               "GENERIC_DONOR_ADVANTAGE", "NO_CLEAR_CROSSED_TRANSFER",
+               "INCONCLUSIVE", "CROSSED_INTERVENTION_INFEASIBLE"],
+    "annotations": ["BACKGROUND_IMBALANCE", "VALID_GENERALIZATION_UNSUPPORTED",
+                    "VALID_SUPPORT_INSUFFICIENT"],
+    "background_imbalance_threshold": 0.005,
+    "valid_subgroup_min": 30
+  },
+  "budget": {
+    "gpu": "2 x A100-SXM4-40GB, one run each, parallel",
+    "gpu_hours_max": 1.2,
+    "wall_minutes_target": [45, 60],
+    "wall_minutes_hard_max": 75,
+    "new_formal_runs": 2,
+    "seeds": [0]
+  }
+}

@@ -1,0 +1,28 @@
+# Round-local ignore rules.  The repository root ignores *.npy / *.npz globally;
+# committed evidence is re-included explicitly below.
+
+cache/
+analysis/*.npy
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# selected molecular sets and query coverage are committed evidence
+!analysis/crossed_sets.npz
+!analysis/query_coverage.npz
+
+# the two trained checkpoints, their run records and the frozen aligned
+# predictions are the evidence of the conditional GPU stage: committed.
+runs/
+!runs/A_s0/
+!runs/B_s0/
+runs/A_s0/*
+!runs/A_s0/train.json
+!runs/A_s0/best_M.pt
+!runs/A_s0/final.pt
+runs/B_s0/*
+!runs/B_s0/train.json
+!runs/B_s0/best_M.pt
+!runs/B_s0/final.pt
+analysis/predictions/
+!analysis/predictions/*.npz
