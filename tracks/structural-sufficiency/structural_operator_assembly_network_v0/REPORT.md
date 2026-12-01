@@ -281,6 +281,22 @@ this gap.
 
 ---
 
+## Protocol compliance
+
+* Exactly two formal runs, seed 0 only; full 10,000 Train / 1,000 Valid; no
+  additional seeds, radii, layers, learning-rate searches or PCBA experiments.
+* Official Test was never read (`test_split_read: false` in the frozen catalog
+  and cache metadata); all reported numbers are Train/Valid.
+* No historical weights, no SSL/pretraining, no ensemble/EMA/distillation, no
+  RDKit or label-formula features, and no GNN backbone.
+* Architecture fixed as pre-registered: pair width 96, contraction rank 48,
+  FFN hidden 192, four untied relation blocks, embeddings atom 32 / bond 8 /
+  distance 16 / shell 8, one shared `PairEncoder`, unified six-group readout
+  1160→192→128→1; 512,753 parameters, below the 800k cap.
+* Local type reuse is within-batch only; there is no cross-step cache.
+
+---
+
 ## Decision
 
 **`NO_PERFORMANCE_ADVANCE`.** SOAN did not reach 0.073, is not better than FLAT,
