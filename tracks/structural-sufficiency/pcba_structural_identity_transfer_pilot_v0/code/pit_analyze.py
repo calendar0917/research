@@ -349,33 +349,54 @@ def main(argv: Sequence[str] | None = None) -> int:
     rn = comparisons["REAL_minus_NULL"]
     source_ok = bool(ev["checks"]["source_learning_gate"])
     null_ok = perm["status"] == "OK"
-    identity_promising = bool(
-        rt["macro_delta"] >= 0.005
-        and rn["macro_delta"] >= 0.005
-        and rt["high_support_subset"]["macro_delta"] > 0
-        and rn["high_support_subset"]["macro_delta"] > 0
-        and rt["median_delta"] > 0
-        and rn["median_delta"] > 0
-        and rt["remove_one_task_macro_min"] is not None and rt["remove_one_task_macro_min"] > 0
-        and rn["remove_one_task_macro_min"] is not None and rn["remove_one_task_macro_min"] > 0
-        and source_ok and null_ok
-    )
+    conditions = {
+        "real_minus_target_macro_ap_ge_0.005": bool(rt["macro_delta"] >= 0.005),
+        "real_minus_null_macro_ap_ge_0.005": bool(rn["macro_delta"] >= 0.005),
+        "real_minus_target_high_support_positive": bool(rt["high_support_subset"]["macro_delta"] > 0),
+        "real_minus_null_high_support_positive": bool(rn["high_support_subset"]["macro_delta"] > 0),
+        "real_minus_target_task_median_positive": bool(rt["median_delta"] > 0),
+        "real_minus_null_task_median_positive": bool(rn["median_delta"] > 0),
+        "real_minus_target_leave_one_task_out_all_positive": bool(
+            rt["remove_one_task_macro_min"] is not None and rt["remove_one_task_macro_min"] > 0),
+        "real_minus_null_leave_one_task_out_all_positive": bool(
+            rn["remove_one_task_macro_min"] is not None and rn["remove_one_task_macro_min"] > 0),
+        "source_learning_valid": source_ok,
+        "null_intervention_valid": null_ok,
+    }
+    # ordering conditions only (drop the two magnitude thresholds)
+    order_only = {k: v for k, v in conditions.items()
+                  if not k.endswith("macro_ap_ge_0.005")}
+    magnitude_target = conditions["real_minus_target_macro_ap_ge_0.005"]
+    magnitude_null = conditions["real_minus_null_macro_ap_ge_0.005"]
+
     if not (source_ok and null_ok):
         decision = "INCONCLUSIVE"
-        decision_reason = "source learning or NULL intervention validity gate failed"
-    elif identity_promising:
+        decision_reason = "source-learning or NULL-intervention validity gate failed"
+    elif all(conditions.values()):
         decision = "IDENTITY_TRANSFER_PROMISING"
         decision_reason = "all prespecified REAL-vs-TARGET and REAL-vs-NULL conditions met"
-    elif rt["macro_delta"] >= 0.005:
+    elif magnitude_target and magnitude_null:
+        decision = "INCONCLUSIVE"
+        decision_reason = ("both macro-AP thresholds met but at least one robustness condition "
+                           "(high-support / median / leave-one-task-out) failed")
+    elif magnitude_target and not magnitude_null:
         decision = "GENERIC_TRANSFER_OR_UNRESOLVED"
-        decision_reason = "REAL beats TARGET but the extra REAL-vs-NULL advantage is not established"
-    elif rn["macro_delta"] >= 0.005 and rn["macro_delta"] > rt["macro_delta"]:
+        decision_reason = "REAL beats TARGET by >= 0.005 but the extra REAL-vs-NULL advantage is < 0.005"
+    elif magnitude_null and not magnitude_target:
         decision = "ALIGNMENT_WITHOUT_PRACTICAL_GAIN"
-        decision_reason = "REAL beats NULL but not TARGET"
+        decision_reason = "REAL beats NULL by >= 0.005 but not TARGET"
+    elif all(order_only.values()):
+        decision = "INCONCLUSIVE"
+        decision_reason = ("all ordering conditions hold (both high-support deltas and task medians positive, "
+                           "both leave-one-task-out ranges strictly positive) but both macro-AP deltas are "
+                           "below the prespecified 0.005 practical threshold")
     else:
         decision = "NO_USEFUL_TRANSFER_SIGNAL"
         decision_reason = "no practically useful positive transfer after a valid source and NULL control"
-
+    mechanical = ("IDENTITY_TRANSFER_PROMISING" if (source_ok and null_ok and all(conditions.values()))
+                  else "GENERIC_TRANSFER_OR_UNRESOLVED" if (source_ok and null_ok and magnitude_target)
+                  else "ALIGNMENT_WITHOUT_PRACTICAL_GAIN" if (source_ok and null_ok and magnitude_null)
+                  else "NO_USEFUL_TRANSFER_SIGNAL")
     # --- outputs --------------------------------------------------------------
     main_rows: list[dict[str, Any]] = []
     run_meta = {}
@@ -464,7 +485,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             "null_mass_moved": perm["intervention"]["fraction_train_occurrence_mass_moved"],
             "null_s2_mass_moved": perm["intervention"]["per_family"]["S2"]["fraction_occurrence_mass_moved"],
         },
-        "decision": {"label": decision, "reason": decision_reason},
+        "decision": {"label": decision, "reason": decision_reason,
+                     "conditions": conditions,
+                     "mechanical_cascade_label": mechanical,
+                     "tie_break_rule": "protocol section 13 last paragraph: results between labels are reported "
+                                       "with full numbers as INCONCLUSIVE",
+                     "real_minus_target_macro_ap": rt["macro_delta"],
+                     "real_minus_null_macro_ap": rn["macro_delta"]},
         "run_meta": run_meta,
         "valid_eval_checks": ev["checks"],
         "boundary": C.boundary(),

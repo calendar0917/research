@@ -264,8 +264,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     csr = S.StructureCSR.load(C.CACHE / "struct_csr.npz", int(vocab["dim"]))
     rows = np.arange(64, dtype=np.int64)
     X = torch.from_numpy(csr.dense_blocks(rows))
-    X_perm = torch.zeros_like(X)
-    X_perm[:, torch.from_numpy(pi)] = X
+    # synchronous reorder: X'[:, s] = X[:, pi(s)]
+    X_perm = X[:, torch.from_numpy(pi)]
     h1 = X @ E_source
     h2 = X_perm @ E_null
     matches = bool(torch.allclose(h1, h2, atol=1e-4, rtol=1e-4))
