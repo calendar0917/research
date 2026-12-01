@@ -569,10 +569,13 @@ def analyze() -> dict[str, Any]:
 
     out["runtime_seconds"] = float(time.perf_counter() - t0)
     C.json_dump(C.ANALYSIS / "analysis.json", out)
-    C.log(f"[analyze] best_M d_a={b['d_a']:+.6f} d_b={b['d_b']:+.6f} "
-          f"cross={b['cross']:+.6f} CI=[{ci['ci_low']:+.6f},{ci['ci_high']:+.6f}] "
-          f"d_bg={b['d_background']:+.6f} final=({f['d_a']:+.6f},{f['d_b']:+.6f}) "
-          f"label={label} annotations={annotations}")
+    bm = primary["best_M"]
+    fi = primary["final"]
+    C.log(f"[analyze] best_M d_a={bm['d_a']:+.6f} d_b={bm['d_b']:+.6f} "
+          f"cross={bm['cross']:+.6f} "
+          f"CI=[{bm['cross_bootstrap']['ci_low']:+.6f},{bm['cross_bootstrap']['ci_high']:+.6f}] "
+          f"d_bg={bm['d_background']:+.6f} final=({fi['d_a']:+.6f},{fi['d_b']:+.6f}) "
+          f"label={decisions['label']} annotations={decisions['annotations']}")
     return out
 
 
