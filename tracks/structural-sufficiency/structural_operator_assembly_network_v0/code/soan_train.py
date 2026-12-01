@@ -351,6 +351,7 @@ def run_training(
     variant: str,
     run_dir: Path,
     cache: Mapping[str, Any],
+    valid_cache: Mapping[str, Any],
     catalog: Mapping[str, Any],
     init_state: Mapping[str, Any],
     a_r: torch.Tensor,
@@ -364,7 +365,12 @@ def run_training(
 ) -> dict:
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
-    C.log(f"[train {variant}] device={device} epochs={epochs} run={run_dir}")
+    if str(valid_cache.get("split")) != "valid":
+        raise RuntimeError("validation cache is not the official Valid split")
+    C.log(
+        f"[train {variant}] device={device} epochs={epochs} "
+        f"train={cache['n_molecules']} valid={valid_cache['n_molecules']} run={run_dir}"
+    )
     result: dict[str, Any] = {}
     model = M.build_model(
         variant, seed=SEED, device=device, init_state=init_state
@@ -410,10 +416,10 @@ def run_training(
             raise RuntimeError("global step drift")
         val_pred, val_mae, val_cost = evaluate(
             model,
-            cache,
+            valid_cache,
             catalog,
             a_r,
-            np.arange(int(cache["n_molecules"]), dtype=np.int64),
+            np.arange(int(valid_cache["n_molecules"]), dtype=np.int64),
             device,
             batch_size=VALID_BATCH,
             reuse_types=reuse_types,
@@ -508,6 +514,8 @@ def run_training(
         "peak_memory_bytes": peak_mem,
         "peak_memory_mib": float(peak_mem / (1 << 20)),
         "reuse_types": bool(reuse_types),
+        "validation_split": "valid",
+        "n_valid_molecules": int(valid_cache["n_molecules"]),
         "resume": resume_doc,
         "parameter_audit": M.parameter_audit(model),
         "timing_only": bool(timing),

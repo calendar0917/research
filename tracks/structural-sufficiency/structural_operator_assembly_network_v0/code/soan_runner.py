@@ -182,7 +182,7 @@ def score_checkpoints(
         np.savez(
             pred_dir / f"valid_{tag}.npz",
             row=valid_rows,
-            y=np.asarray(valid_cache["labels"], dtype=np.float64),
+            y=np.asarray(valid_cache["labels"].detach().cpu(), dtype=np.float64),
             pred=vp,
         )
         entry = {
@@ -204,7 +204,7 @@ def score_checkpoints(
             np.savez(
                 pred_dir / f"train_{tag}.npz",
                 row=train_rows,
-                y=np.asarray(cache["labels"], dtype=np.float64),
+                y=np.asarray(cache["labels"].detach().cpu(), dtype=np.float64),
                 pred=tp,
             )
             entry["train_mae_eval_mode"] = float(tmae)
@@ -253,6 +253,7 @@ def train_command(args) -> int:
         variant=arm,
         run_dir=run,
         cache=train_dev,
+        valid_cache=valid_dev,
         catalog=catalog_dev,
         init_state=init_state,
         a_r=a_r_dev,
