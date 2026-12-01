@@ -40,6 +40,7 @@ def replay(dataset: str, arm: str, seed: int) -> dict:
     model.load_state_dict(ck["state_dict"])
     size = M.size_block(b, b.fit)
     z = np.load(d / "chosen_predictions.npz")
+    ez = np.load(d / "epoch_predictions.npz")
     out = {"run_dir": K.rel(d), "summary_commit": summ.get("git", {}).get("commit"),
            "summary_dirty": summ.get("git", {}).get("dirty"),
            "spec": summ.get("spec"), "selected_epoch": int(ck["best_epoch"])}
@@ -51,6 +52,21 @@ def replay(dataset: str, arm: str, seed: int) -> dict:
         out[tag] = {"max_abs_diff_vs_saved_predictions": errs,
                     "saved_prediction_used": "raw" if errs["raw"] < 1e-5 else
                     ("detail" if errs["detail"] < 1e-5 else "unknown")}
+        if out[tag]["saved_prediction_used"] == "unknown":
+            # checkpoints written before commit 41d060bf store the *last* epoch,
+            # not the selected one; verify the evaluation parameterisation there.
+            last = f"ep{summ['epochs']}_{tag}"
+            if last in ez:
+                e = {("raw" if raw else "detail"):
+                     float(np.max(np.abs(M.predict(model, b.xF, size, rows, "cpu",
+                                                   kind="detail", raw=raw) - ez[last])))
+                     for raw in (True, False)}
+                out[tag]["final_epoch_replay"] = {"max_abs_diff": e,
+                                                  "saved_prediction_used":
+                                                  "raw" if e["raw"] < 1e-3 else
+                                                  ("detail" if e["detail"] < 1e-3 else "unknown")}
+                out[tag]["note"] = ("model.pt predates the selected-epoch fix "
+                                    "(41d060bf) and stores the last epoch")
         if arm == "B-RAW":
             # training-consistent DETAIL evaluation of the *same* checkpoint
             p = M.predict(model, b.xF, size, rows, "cpu", kind="detail", raw=False)
@@ -71,19 +87,19 @@ def main():
                 rec = replay(dataset, arm, seed)
                 rec["code_at_commit"] = code_evidence(rec["summary_commit"]) \
                     if rec["summary_commit"] else {"available": False}
-                if arm == "B-RAW":
-                    rec["verdict"] = "TRAIN_DETAIL_EVAL_RAW"
-                else:
-                    rec["verdict"] = "TRAIN_DETAIL_EVAL_DETAIL"
+                rec["verdict"] = ("TRAIN_DETAIL_EVAL_RAW" if arm == "B-RAW"
+                                  else "TRAIN_DETAIL_EVAL_DETAIL")
                 runs[key] = rec
     payload = {
         "question": "Did historical B-RAW train in DETAIL parameterisation and evaluate in RAW?",
         "method": "checkpoint replay under both parameterisations against the saved "
-                  "chosen-epoch predictions + committed source at the recorded SHA",
+                  "chosen-epoch predictions + committed source at the recorded SHA; "
+                  "for pre-41d060bf checkpoints (which stored the last epoch) against "
+                  "the saved final-epoch predictions",
         "runs": runs,
         "historical_execution": "HISTORICAL_EXECUTION_NOT_FULLY_VERIFIABLE",
         "historical_execution_detail": (
-            "every recorded run has git.dirty=true, so the exact executed source "
+            "most recorded runs carry git.dirty=true, so the exact executed source "
             "cannot be reconstructed byte-for-byte.  The committed revision at each "
             "recorded SHA, the saved checkpoints and the saved predictions are all "
             "mutually consistent: B-RAW training called eff_weights() without the raw "

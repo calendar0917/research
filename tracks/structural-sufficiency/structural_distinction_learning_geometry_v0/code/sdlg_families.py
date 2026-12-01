@@ -200,4 +200,5 @@ if __name__ == "__main__":
     dataset = sys.argv[1] if len(sys.argv) > 1 else "lipo"
     use = sys.argv[2] if len(sys.argv) > 2 else ("all" if dataset == "lipo" else "core")
     a = build(dataset, use)
+    K.write_json(K.ANALYSIS / f"family_audit_{dataset}.json", a)
     print(json.dumps(a, indent=2, default=float))

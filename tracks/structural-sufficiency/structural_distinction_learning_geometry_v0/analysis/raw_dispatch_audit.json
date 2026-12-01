@@ -1,7 +1,7 @@
 {
   "historical_execution": "HISTORICAL_EXECUTION_NOT_FULLY_VERIFIABLE",
-  "historical_execution_detail": "most recorded runs carry git.dirty=true (one is clean), so the exact executed source cannot be reconstructed byte-for-byte.  The committed revision at each recorded SHA, the saved checkpoints and the saved predictions are all mutually consistent: B-RAW training called eff_weights() without the raw flag (DETAIL formula) while evaluation passed raw=True (RAW formula).",
-  "method": "checkpoint replay under both parameterisations against the saved chosen-epoch predictions + committed source at the recorded SHA",
+  "historical_execution_detail": "most recorded runs carry git.dirty=true, so the exact executed source cannot be reconstructed byte-for-byte.  The committed revision at each recorded SHA, the saved checkpoints and the saved predictions are all mutually consistent: B-RAW training called eff_weights() without the raw flag (DETAIL formula) while evaluation passed raw=True (RAW formula).",
+  "method": "checkpoint replay under both parameterisations against the saved chosen-epoch predictions + committed source at the recorded SHA; for pre-41d060bf checkpoints (which stored the last epoch) against the saved final-epoch predictions",
   "question": "Did historical B-RAW train in DETAIL parameterisation and evaluate in RAW?",
   "runs": {
     "hiv/B-DETAIL_seed0": {
@@ -41,10 +41,18 @@
     },
     "hiv/B-DETAIL_seed1": {
       "check": {
+        "final_epoch_replay": {
+          "max_abs_diff": {
+            "detail": 1.1444091796875e-05,
+            "raw": 124.44765853881836
+          },
+          "saved_prediction_used": "detail"
+        },
         "max_abs_diff_vs_saved_predictions": {
           "detail": 90.5628170967102,
           "raw": 151.3091761469841
         },
+        "note": "model.pt predates the selected-epoch fix (41d060bf) and stores the last epoch",
         "saved_prediction_used": "unknown"
       },
       "code_at_commit": {
@@ -66,10 +74,18 @@
       "summary_commit": "0d22d680014fcc2f66554262fc1703d79a4dee83",
       "summary_dirty": true,
       "valid": {
+        "final_epoch_replay": {
+          "max_abs_diff": {
+            "detail": 1.1444091796875e-05,
+            "raw": 131.15905751287937
+          },
+          "saved_prediction_used": "detail"
+        },
         "max_abs_diff_vs_saved_predictions": {
           "detail": 77.48826694488525,
           "raw": 132.45573496818542
         },
+        "note": "model.pt predates the selected-epoch fix (41d060bf) and stores the last epoch",
         "saved_prediction_used": "unknown"
       },
       "verdict": "TRAIN_DETAIL_EVAL_DETAIL"
@@ -129,10 +145,18 @@
     },
     "hiv/B-RAW_seed1": {
       "check": {
+        "final_epoch_replay": {
+          "max_abs_diff": {
+            "detail": 112.09962177276611,
+            "raw": 2.288818359375e-05
+          },
+          "saved_prediction_used": "raw"
+        },
         "max_abs_diff_vs_saved_predictions": {
           "detail": 66.38835859298706,
           "raw": 127.67365789413452
         },
+        "note": "model.pt predates the selected-epoch fix (41d060bf) and stores the last epoch",
         "saved_prediction_used": "unknown",
         "train_consistent_detail_eval": {
           "ap": 0.14850151042603754,
@@ -163,10 +187,18 @@
       "summary_commit": "93a9aed45480f9ba09fd6f0207e85ca8a0efd9fd",
       "summary_dirty": true,
       "valid": {
+        "final_epoch_replay": {
+          "max_abs_diff": {
+            "detail": 114.35358810424805,
+            "raw": 2.288818359375e-05
+          },
+          "saved_prediction_used": "raw"
+        },
         "max_abs_diff_vs_saved_predictions": {
           "detail": 66.07544803619385,
           "raw": 123.55075335502625
         },
+        "note": "model.pt predates the selected-epoch fix (41d060bf) and stores the last epoch",
         "saved_prediction_used": "unknown",
         "train_consistent_detail_eval": {
           "ap": 0.19784979253503865,
