@@ -123,7 +123,7 @@ def mini_cache_from_row(
     nodes = np.concatenate(nodes) if nodes else np.zeros(0, np.int64)
     roots = np.asarray(cache["inst_root"][i0:i1], dtype=np.int64)
     roots = perm[roots]
-    inst_ptr = np.concatenate([[0], np.cumsum(sizes)]).astype(np.int64)
+    inst_ptr = np.asarray([0, len(types)], dtype=np.int64)
     inst_node_ptr = np.concatenate([[0], np.cumsum(sizes)]).astype(np.int64)
     return {
         "split": "mini",
