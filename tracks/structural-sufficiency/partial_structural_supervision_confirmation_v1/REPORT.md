@@ -313,6 +313,10 @@ below the 60 min hard cap. No extra training, seed, split or diagnosis was run.
    memory. This changes no label value or analysis formula.
 4. There were no other protocol deviations: recipe, seeds, sets, donors,
    evaluation groups, bootstrap RNG and thresholds were not changed.
+5. `analysis/run_manifest.json` and `analysis/checks.json` record the local Git
+   state at generation time, when the evidence files were written but not yet
+   committed (`git_dirty: true`). The tracked revision of every artefact is the
+   commit that contains it, not that generation-time field.
 
 **Limits.**
 
@@ -361,5 +365,6 @@ read-only by hash.
 
 Execution: host `res` (`a100-2`), driver 550.163.01, torch 2.5.1+cu124.
 Code/design/preflight commit deployed for the formal runs: `cd2949d6`.
-Final artifact commit: recorded in the commit that adds this line (see
-`git log` for `REPORT.md`).
+Artifact commit (runs, frozen predictions, analyses, checks, manifest, this
+report): `880f3818`. The final provenance commit adds this note; see `git log`
+for its own SHA.
