@@ -69,8 +69,9 @@ H-REAL = H-NULL = H-ZERO，而 H-TARGET 更低（0.097792 vs 0.101214，Δ=+0.00
 `[156070, 206480, 224516, 226430, 476020, 524516, 526520, 780566]`）。
 
 全部 76 个候选的支持度、条件与选择结果保存在 `analysis/holdout_selection.json`
-（含未通过候选）。21 个 block 的 `frac` 落在 10%–30%，其中 9 个因 H mass 中位数
-< 5% 被淘汰，另一些因 frac > 30% 被淘汰；最终只有上述 3 个通过全部条件。
+（含未通过候选）。21 个 block 的 `frac` ≥ 10%，其中 11 个因 `frac > 30%` 被淘汰；
+在 10%–30% 区间的 10 个候选里，7 个因 H mass 中位数 < 5% 被淘汰，其余 3 个
+通过全部条件。
 
 ### H 的可读结构定义与支持
 
@@ -107,7 +108,7 @@ Train 分子屏蔽 **全部 16 个任务标签**：
 * 每个 H 类型的“pool 中带目标监督的分子”支持数：**0**；
 * 新 mask 下 pool 内 H occurrence 总数 0，`pool ⊆ Train`（Valid 行 0 个）；
 * 全部目标实验共用同一个 `supervision_target_h.npz`，SHA256
-  `2045b0a7…`（见 `analysis/holdout_mask.json`）。
+  `cdab8ef4…`（见 `analysis/holdout_mask.json`）。
 
 逐任务剩余正/负例（全部 ≥25 / ≥500）：
 
@@ -373,5 +374,6 @@ python tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/code/z
 本地测试：`python -m pytest -q tracks/structural-sufficiency/pcba_zero_target_support_transfer_v1/tests`
 （7 passed）。
 
-**最终 commit SHA**：本报告与全部正式产物所在 commit 见紧随本文件的下一个
-commit；该 commit 的 SHA 也记录在交付消息中。
+**最终 commit SHA**：正式产物与报告 commit = `58d1a5da9ccda9088371687a37dbd2df409c1988`。紧随其后的
+元数据 commit（HEAD）更新本行并修正一处候选计数表述，不改变任何实验数字、
+判读或结论；交付消息中同时给出该 HEAD 的 SHA。
