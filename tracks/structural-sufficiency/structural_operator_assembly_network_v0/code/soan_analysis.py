@@ -281,30 +281,44 @@ def traceability(
             }
         )
     # same seen type in two different molecules: identical operator content/numerics
+    def rows_with_type(cache, tid, max_rows=100000):
+        found = []
+        ip = np.asarray(cache["inst_ptr"])
+        it = np.asarray(cache["inst_type"])
+        for r in range(min(int(cache["n_molecules"]), max_rows)):
+            a0, a1 = int(ip[r]), int(ip[r + 1])
+            if int(tid) in it[a0:a1].tolist():
+                found.append(r)
+            if len(found) >= 2:
+                break
+        return found
+
     same_type = None
     if out_rows:
-        for inst in out_rows[0]["instances"]:
-            tid = int(inst["type_id"])
-            if not bool(catalog["type_seen_train"][tid]):
-                continue
-            found = []
-            for r in range(int(valid_cache["n_molecules"])):
-                a0 = int(valid_cache["inst_ptr"][r])
-                a1 = int(valid_cache["inst_ptr"][r + 1])
-                ts = np.asarray(valid_cache["inst_type"][a0:a1])
-                if int(tid) in ts.tolist():
-                    found.append(r)
-                if len(found) >= 2:
-                    break
+        candidate_tids = []
+        for out in out_rows:
+            for inst in out["instances"]:
+                tid = int(inst["type_id"])
+                if bool(catalog["type_seen_train"][tid]) and tid not in candidate_tids:
+                    candidate_tids.append(tid)
+        for tid in candidate_tids:
+            found = rows_with_type(valid_cache, tid)
             if len(found) >= 2:
-                same_type = (tid, found[:2])
+                same_type = ("valid", tid, found[:2])
                 break
+        if same_type is None:
+            for tid in candidate_tids:
+                found = rows_with_type(train_cache, tid)
+                if len(found) >= 2:
+                    same_type = ("train", tid, found[:2])
+                    break
     same_type_doc = None
     if same_type is not None:
-        tid, two_rows = same_type
+        dataset, tid, two_rows = same_type
+        src_cache = valid_cache if dataset == "valid" else train_cache
         vals = []
         for r in two_rows:
-            mini = D.cache_to_device(K.mini_cache_from_row(valid_cache, catalog, int(r)), device)
+            mini = D.cache_to_device(K.mini_cache_from_row(src_cache, catalog, int(r)), device)
             batch = B.make_batch(mini, catalog, [0], a_r=a_r)
             with torch.no_grad():
                 _, aux = model(batch, return_aux=True)
@@ -318,6 +332,7 @@ def traceability(
             vals.append({"row": int(r), "K": kk.detach().cpu()})
         if len(vals) == 2:
             same_type_doc = {
+                "dataset": dataset,
                 "type_id": int(tid),
                 "rows": [v["row"] for v in vals],
                 "train_support": int(catalog["type_support_train"][tid]),
@@ -426,6 +441,7 @@ def main(argv=None) -> int:
     train = D.load_cache("train", tag)
     valid = D.load_cache("valid", tag)
     catalog = D.load_catalog(tag)
+    catalog_dev = D.catalog_to_device(catalog, device)
     stats = C.read_json(C.ANALYSIS / (f"frozen_stats_{tag}.json" if tag else "frozen_stats.json"))
     a_r = torch.tensor([stats["a_r"][g] for g in D.GROUP_NAMES], dtype=torch.float32)
     runs = {arm: load_run(arm, tag) for arm in ARMS}
@@ -516,7 +532,7 @@ def main(argv=None) -> int:
         C.ANALYSIS / "curves.png", curves, {arm: runs[arm]["train"]["best"] for arm in ARMS}
     )
     # traceability
-    trace = traceability(valid, train, catalog, a_r, runs["SOAN"], device=device, n_rows=3)
+    trace = traceability(valid, train, catalog_dev, a_r, runs["SOAN"], device=device, n_rows=3)
     C.write_json(C.ANALYSIS / "traceability.json", trace)
     # summary
     best = {arm: runs[arm]["train"]["best"] for arm in ARMS}
