@@ -1,5 +1,13 @@
+# Round-local ignore rules.  The repository root ignores *.npy / *.npz / *.pt
+# globally; the small, content-addressed evidence files this round ships are
+# re-included explicitly below (their sha256 are recorded in
+# analysis/run_manifest.json and analysis/prep_identity.json).
 cache/
 runs/
 analysis/*.npy
 analysis/*.npz
 analysis/*.pt
+!analysis/label_budget_rows.npz
+!analysis/checkpoints/*.pt
+!analysis/checkpoints/*.npy
+!analysis/predictions/*.npz

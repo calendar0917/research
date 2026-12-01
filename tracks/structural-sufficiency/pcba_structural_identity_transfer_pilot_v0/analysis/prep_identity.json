@@ -1,0 +1,212 @@
+{
+  "artifacts": {
+    "label_artifact": {
+      "path": "tracks/structural-sufficiency/lcrc_pcba_scale_pilot_v1/analysis/pcba_labels_trainvalid.npy",
+      "sha256": "5c3b5fbe642d80113522832fe01090097b860010868c59f8696bc247d5027d01"
+    },
+    "label_budget_rows": {
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/analysis/label_budget_rows.npz",
+      "sha256": "9f28c1448578515ec02b109f9e7d0c035173093c74ca8183a007a145778a5e8c"
+    },
+    "rows": {
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/cache/rows.npz",
+      "sha256": "59c88e62dd7e6484a9b47e5262dad8e89a6165fb82f98d71149169b86ded462c"
+    },
+    "scaler": {
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/analysis/scaler.json",
+      "sha256": "20451a133a7420d8cf71e683e5e0f631948a739ef14da6eb595336775b00c35f"
+    },
+    "split_json": {
+      "path": "tracks/structural-sufficiency/lcrc_pcba_scale_pilot_v1/analysis/pcba_split.json",
+      "sha256": "581712293885237e3acd63f03680b13c405029ae9f9963674a5477749f576263"
+    },
+    "struct_csr": {
+      "dim": 716,
+      "identity": {
+        "dim": 716,
+        "n_rows": 394136,
+        "nnz": 18840243,
+        "sha256": "b4434bf09407e243a730b9a4b0c9e7d1ce594f377976804d432b2816a8a32e8b"
+      },
+      "n_rows": 394136,
+      "nnz": 18840243,
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/cache/struct_csr.npz",
+      "sha256": "436afca1b9f005978d86de2e5c3712ed3bb9944325ea356dadb7272e9baa58a0"
+    },
+    "supervision_source": {
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/cache/supervision_source.npz",
+      "sha256": "ede4add76feb6e92e3d2fa998795d648c967d98ed2a12637e982e8a2f02f0713"
+    },
+    "supervision_target": {
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/cache/supervision_target.npz",
+      "sha256": "43e847092a73c84e780bb958defa8fac3d78f4124b349f1994d95e49bc4c8219"
+    },
+    "vocab": {
+      "dim": 716,
+      "families": {
+        "A": {
+          "base": 0,
+          "keys_sha256": "f23d672bb9b341f9afa8498423b75deb80e726145969391d4b9392464c2298ee",
+          "size": 16
+        },
+        "S1": {
+          "base": 16,
+          "keys_sha256": "9bcc7f1955ffff329762bc991a9887a7ce517d4320596982f1bf7971d02bdd49",
+          "size": 131
+        },
+        "S2": {
+          "base": 147,
+          "keys_sha256": "e9110946cb66c7dc71ea54251098c1bc7d4933746d8491fa8465460f8aa54d87",
+          "size": 569
+        }
+      },
+      "path": "tracks/structural-sufficiency/pcba_structural_identity_transfer_pilot_v0/analysis/vocab.json",
+      "sha256": "ab71844f3c2492067e1ad2c06f0186cf28df6eda570049984a417f7767a7fdfd"
+    }
+  },
+  "boundary": {
+    "datasets": [
+      "ogbg-molpcba"
+    ],
+    "test_policy": "official Test rows are never read, predicted or evaluated",
+    "test_rows_used": 0,
+    "valid_role": "development evaluation only"
+  },
+  "created_utc": "2026-12-01T06:01:58Z",
+  "env": {
+    "cuda_available": true,
+    "cuda_device_count": 2,
+    "cuda_devices": [
+      {
+        "capability": [
+          8,
+          0
+        ],
+        "index": 0,
+        "name": "NVIDIA A100-SXM4-40GB"
+      },
+      {
+        "capability": [
+          8,
+          0
+        ],
+        "index": 1,
+        "name": "NVIDIA A100-SXM4-40GB"
+      }
+    ],
+    "cudnn": 90100,
+    "hostname": "a100-2",
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "python_executable": "/home/hxy/cy/research/.venv/bin/python3",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+  },
+  "feature_spec": {
+    "exactness_note": "collision-free within the discrete attributes stored by the historical cache; not a full OGB-attribute graph identity",
+    "hash": "7270f7677b349a46bb193174381abcb84f14d1b4f83bd1362d4aa20389a515ee",
+    "historical_spec": "tracks/structural-sufficiency/lcrc_pcba_scale_pilot_v1/analysis/pcba_spec.json",
+    "historical_spec_sha256": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c",
+    "key_formulas": {
+      "A": "atom_type",
+      "S1": "(root_atom_type, nbr_code) with nbr_code = atom_type[nbr]*5 + (bond_type-1)",
+      "S2": "(root_atom_type, path_cat, path_end63, path_closure)"
+    },
+    "n_atom_types": 16,
+    "n_bond_types": 5,
+    "n_nbr_codes": 80,
+    "n_path_codes": 400,
+    "name": "lipo_v1"
+  },
+  "git": {
+    "git_branch": "main",
+    "git_commit": "5181c99d75a47230b69d80a1ca4efef390cba8c1",
+    "git_dirty": true,
+    "git_subject": "pit-v0: protocol, fixed pipeline and CPU tests for PCBA structural identity transfer pilot"
+  },
+  "prep_seconds": 23.70385286095552,
+  "round_id": "pcba-structural-identity-transfer-pilot-v0",
+  "schema": "pcba-pit-prep-identity-v1",
+  "vocab_build": {
+    "created_utc": "2026-12-01T06:01:47Z",
+    "matrix": {
+      "dim": 716,
+      "n_rows": 394136,
+      "nnz": 18840243,
+      "sha256": "b4434bf09407e243a730b9a4b0c9e7d1ce594f377976804d432b2816a8a32e8b"
+    },
+    "matrix_vocab_consistency": {
+      "gates": {
+        "no_truncated_types": true,
+        "train_counts_match_vocab": true,
+        "train_unrecorded_explains_remainder": true
+      },
+      "status": "OK",
+      "train": {
+        "A": {
+          "counts_bag_matches_pointer_total": true,
+          "csr_recorded_occurrences": 9001316,
+          "csr_unrecorded_occurrences": 0.0,
+          "mass_coverage": 1.0,
+          "matches_vocab": true,
+          "vocab_recorded_occurrences": 9001316,
+          "vocab_train_occurrence_total": 9001316
+        },
+        "S1": {
+          "counts_bag_matches_pointer_total": true,
+          "csr_recorded_occurrences": 19416140,
+          "csr_unrecorded_occurrences": 202.0,
+          "mass_coverage": 0.9999895963925646,
+          "matches_vocab": true,
+          "vocab_recorded_occurrences": 19416140,
+          "vocab_train_occurrence_total": 19416342
+        },
+        "S2": {
+          "counts_bag_matches_pointer_total": true,
+          "csr_recorded_occurrences": 27059950,
+          "csr_unrecorded_occurrences": 1210.0,
+          "mass_coverage": 0.9999552864696118,
+          "matches_vocab": true,
+          "vocab_recorded_occurrences": 27059950,
+          "vocab_train_occurrence_total": 27061160
+        }
+      },
+      "valid": {
+        "A": {
+          "csr_recorded_occurrences": 1185291,
+          "csr_unrecorded_occurrences": 0.0,
+          "mass_coverage": 1.0,
+          "total_occurrences": 1185291.0
+        },
+        "S1": {
+          "csr_recorded_occurrences": 2594902,
+          "csr_unrecorded_occurrences": 86.0,
+          "mass_coverage": 0.9999668591916417,
+          "total_occurrences": 2594988.0
+        },
+        "S2": {
+          "csr_recorded_occurrences": 3642020,
+          "csr_unrecorded_occurrences": 574.0,
+          "mass_coverage": 0.9998424199897107,
+          "total_occurrences": 3642594.0
+        }
+      }
+    },
+    "n_train_molecules": 350343,
+    "row_order": "concat(official Train rows ascending, official Valid rows ascending); cache row == OGB row",
+    "schema": "pcba-pit-vocab-build-v1",
+    "stage_seconds": 9.201057340949774,
+    "train_occurrences": {
+      "A": 9001316,
+      "S1": 19416342,
+      "S2": 27061160
+    },
+    "train_seen_types": {
+      "A": 16,
+      "S1": 176,
+      "S2": 810
+    },
+    "vocab_dim": 716
+  }
+}

@@ -1,0 +1,2481 @@
+{
+  "block_rule": "bucket = floor(log2(Train DF)); sort by mean normalised count then canonical key; consecutive blocks of 8; a trailing single-element block merges into the previous block",
+  "checks": {
+    "df_bucket_preserved": true,
+    "family_not_mixed": true,
+    "frobenius_norm_identical": true,
+    "is_bijection": true,
+    "no_fixed_point_outside_singletons": true,
+    "parameter_count_identical": true,
+    "row_multiset_identical": true,
+    "singleton_rule_applied": true,
+    "synchronous_column_reorder_reproduces_source_forward": true
+  },
+  "created_utc": "2026-12-01T06:25:22Z",
+  "cycle_rule": "within each block the permuted order is composed into one cycle, so no non-singleton address is fixed",
+  "dim": 716,
+  "distribution_shift": {
+    "df_abs_delta": {
+      "max": 111979.0,
+      "mean": 3753.486033519553,
+      "median": 36.0,
+      "n_rows_df_changed": 595,
+      "p95": 19771.0
+    },
+    "embedding_row_change_after_permutation": {
+      "max": 3.8898608684539795,
+      "mean": 1.435231328010559,
+      "median": 1.32309889793396,
+      "p95": 2.690809726715088
+    },
+    "mean_normalised_count_ratio": {
+      "median": 1.0,
+      "p05": 0.6375165737215097,
+      "p95": 1.5665796055818968
+    },
+    "note": "the applied permutation moves whole rows, so the multiset of row norms is identical by construction; the reported deltas are the per-address changes induced by the address remapping",
+    "row_norm_null": {
+      "mean": 1.1919900178909302,
+      "median": 1.076906681060791
+    },
+    "row_norm_source": {
+      "mean": 1.1919898986816406,
+      "median": 1.076906681060791
+    }
+  },
+  "e_null_sha256": "d605cba6514f5c069fe8dba723fbf538bdcf548f861f3fdd14a99ff897f5a4de",
+  "e_source_sha256": "7743bdd30d9be91b3681269f0ce980f029aa40ee65fe5087b6d07f2c35125822",
+  "families": {
+    "A": {
+      "base": 0,
+      "block_sizes_hist": {
+        "1": 6,
+        "2": 1,
+        "4": 2
+      },
+      "blocks": [
+        {
+          "block_index": 0,
+          "bucket": 7,
+          "global_addresses": [
+            6,
+            15
+          ],
+          "local_addresses": [
+            6,
+            15
+          ],
+          "size": 2
+        },
+        {
+          "block_index": 0,
+          "bucket": 15,
+          "global_addresses": [
+            10,
+            13,
+            4,
+            5
+          ],
+          "local_addresses": [
+            10,
+            13,
+            4,
+            5
+          ],
+          "size": 4
+        },
+        {
+          "block_index": 0,
+          "bucket": 18,
+          "global_addresses": [
+            7,
+            9,
+            2,
+            3
+          ],
+          "local_addresses": [
+            7,
+            9,
+            2,
+            3
+          ],
+          "size": 4
+        }
+      ],
+      "fraction_addresses_moved": 0.625,
+      "n_addresses_moved": 10,
+      "n_blocks": 9,
+      "n_multi_blocks": 3,
+      "n_singleton_blocks": 6,
+      "n_singleton_types": 6,
+      "size": 16
+    },
+    "S1": {
+      "base": 16,
+      "block_sizes_hist": {
+        "2": 1,
+        "3": 5,
+        "4": 2,
+        "8": 11,
+        "9": 2
+      },
+      "blocks": [
+        {
+          "block_index": 0,
+          "bucket": 4,
+          "global_addresses": [
+            61,
+            140,
+            85,
+            129,
+            90,
+            79,
+            107,
+            112
+          ],
+          "local_addresses": [
+            45,
+            124,
+            69,
+            113,
+            74,
+            63,
+            91,
+            96
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 4,
+          "global_addresses": [
+            141,
+            66,
+            144
+          ],
+          "local_addresses": [
+            125,
+            50,
+            128
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 5,
+          "global_addresses": [
+            93,
+            106,
+            16,
+            41,
+            122,
+            133,
+            29,
+            70
+          ],
+          "local_addresses": [
+            77,
+            90,
+            0,
+            25,
+            106,
+            117,
+            13,
+            54
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 5,
+          "global_addresses": [
+            138,
+            18,
+            97,
+            40,
+            142,
+            39,
+            139,
+            17,
+            67
+          ],
+          "local_addresses": [
+            122,
+            2,
+            81,
+            24,
+            126,
+            23,
+            123,
+            1,
+            51
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 6,
+          "global_addresses": [
+            123,
+            134,
+            62,
+            143,
+            114,
+            146,
+            135,
+            113
+          ],
+          "local_addresses": [
+            107,
+            118,
+            46,
+            127,
+            98,
+            130,
+            119,
+            97
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 6,
+          "global_addresses": [
+            145,
+            65,
+            102
+          ],
+          "local_addresses": [
+            129,
+            49,
+            86
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 7,
+          "global_addresses": [
+            49,
+            71
+          ],
+          "local_addresses": [
+            33,
+            55
+          ],
+          "size": 2
+        },
+        {
+          "block_index": 0,
+          "bucket": 8,
+          "global_addresses": [
+            83,
+            119,
+            57,
+            118
+          ],
+          "local_addresses": [
+            67,
+            103,
+            41,
+            102
+          ],
+          "size": 4
+        },
+        {
+          "block_index": 0,
+          "bucket": 9,
+          "global_addresses": [
+            95,
+            130,
+            26,
+            44,
+            92,
+            105,
+            36,
+            117
+          ],
+          "local_addresses": [
+            79,
+            114,
+            10,
+            28,
+            76,
+            89,
+            20,
+            101
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 9,
+          "global_addresses": [
+            19,
+            21,
+            78
+          ],
+          "local_addresses": [
+            3,
+            5,
+            62
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 10,
+          "global_addresses": [
+            51,
+            76,
+            109,
+            121,
+            110,
+            131,
+            24,
+            108,
+            120
+          ],
+          "local_addresses": [
+            35,
+            60,
+            93,
+            105,
+            94,
+            115,
+            8,
+            92,
+            104
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 11,
+          "global_addresses": [
+            80,
+            89,
+            59,
+            127,
+            96,
+            137,
+            27,
+            63
+          ],
+          "local_addresses": [
+            64,
+            73,
+            43,
+            111,
+            80,
+            121,
+            11,
+            47
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 0,
+          "bucket": 13,
+          "global_addresses": [
+            38,
+            125,
+            32,
+            74,
+            94,
+            116,
+            28,
+            68
+          ],
+          "local_addresses": [
+            22,
+            109,
+            16,
+            58,
+            78,
+            100,
+            12,
+            52
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 0,
+          "bucket": 14,
+          "global_addresses": [
+            52,
+            87,
+            82,
+            104,
+            20,
+            42,
+            81,
+            103
+          ],
+          "local_addresses": [
+            36,
+            71,
+            66,
+            88,
+            4,
+            26,
+            65,
+            87
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 14,
+          "global_addresses": [
+            31,
+            73,
+            77
+          ],
+          "local_addresses": [
+            15,
+            57,
+            61
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 15,
+          "global_addresses": [
+            84,
+            128,
+            33,
+            86,
+            48,
+            69,
+            55,
+            101
+          ],
+          "local_addresses": [
+            68,
+            112,
+            17,
+            70,
+            32,
+            53,
+            39,
+            85
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 15,
+          "global_addresses": [
+            47,
+            64,
+            37,
+            124,
+            56,
+            115,
+            60,
+            136
+          ],
+          "local_addresses": [
+            31,
+            48,
+            21,
+            108,
+            40,
+            99,
+            44,
+            120
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 15,
+          "global_addresses": [
+            45,
+            23,
+            91
+          ],
+          "local_addresses": [
+            29,
+            7,
+            75
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 16,
+          "global_addresses": [
+            58,
+            126,
+            111,
+            132
+          ],
+          "local_addresses": [
+            42,
+            110,
+            95,
+            116
+          ],
+          "size": 4
+        },
+        {
+          "block_index": 0,
+          "bucket": 17,
+          "global_addresses": [
+            50,
+            75,
+            54,
+            100,
+            34,
+            98,
+            53,
+            88
+          ],
+          "local_addresses": [
+            34,
+            59,
+            38,
+            84,
+            18,
+            82,
+            37,
+            72
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 0,
+          "bucket": 18,
+          "global_addresses": [
+            35,
+            99,
+            25,
+            43,
+            30,
+            72,
+            22,
+            46
+          ],
+          "local_addresses": [
+            19,
+            83,
+            9,
+            27,
+            14,
+            56,
+            6,
+            30
+          ],
+          "size": 8
+        }
+      ],
+      "fraction_addresses_moved": 1.0,
+      "n_addresses_moved": 131,
+      "n_blocks": 21,
+      "n_multi_blocks": 21,
+      "n_singleton_blocks": 0,
+      "n_singleton_types": 0,
+      "size": 131
+    },
+    "S2": {
+      "base": 147,
+      "block_sizes_hist": {
+        "3": 6,
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 2,
+        "8": 60,
+        "9": 4
+      },
+      "blocks": [
+        {
+          "block_index": 0,
+          "bucket": 3,
+          "global_addresses": [
+            191,
+            413,
+            276,
+            642,
+            317,
+            556,
+            318,
+            668
+          ],
+          "local_addresses": [
+            44,
+            266,
+            129,
+            495,
+            170,
+            409,
+            171,
+            521
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 3,
+          "global_addresses": [
+            370,
+            407,
+            433,
+            628,
+            516,
+            709,
+            464,
+            592
+          ],
+          "local_addresses": [
+            223,
+            260,
+            286,
+            481,
+            369,
+            562,
+            317,
+            445
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 3,
+          "global_addresses": [
+            148,
+            688,
+            240,
+            679,
+            584,
+            686,
+            365,
+            392
+          ],
+          "local_addresses": [
+            1,
+            541,
+            93,
+            532,
+            437,
+            539,
+            218,
+            245
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 3,
+          "global_addresses": [
+            414,
+            540,
+            449,
+            234,
+            715,
+            152,
+            360,
+            394
+          ],
+          "local_addresses": [
+            267,
+            393,
+            302,
+            87,
+            568,
+            5,
+            213,
+            247
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 3,
+          "global_addresses": [
+            357,
+            553,
+            254,
+            376,
+            595,
+            375
+          ],
+          "local_addresses": [
+            210,
+            406,
+            107,
+            229,
+            448,
+            228
+          ],
+          "size": 6
+        },
+        {
+          "block_index": 0,
+          "bucket": 4,
+          "global_addresses": [
+            200,
+            607,
+            306,
+            495,
+            554,
+            665,
+            411,
+            623
+          ],
+          "local_addresses": [
+            53,
+            460,
+            159,
+            348,
+            407,
+            518,
+            264,
+            476
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 4,
+          "global_addresses": [
+            613,
+            703,
+            496,
+            664,
+            224,
+            704,
+            669,
+            670
+          ],
+          "local_addresses": [
+            466,
+            556,
+            349,
+            517,
+            77,
+            557,
+            522,
+            523
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 4,
+          "global_addresses": [
+            678,
+            683,
+            215,
+            444,
+            368,
+            635,
+            419,
+            646
+          ],
+          "local_addresses": [
+            531,
+            536,
+            68,
+            297,
+            221,
+            488,
+            272,
+            499
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 4,
+          "global_addresses": [
+            366,
+            522,
+            164,
+            387,
+            415,
+            652,
+            151,
+            256
+          ],
+          "local_addresses": [
+            219,
+            375,
+            17,
+            240,
+            268,
+            505,
+            4,
+            109
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 4,
+          "global_addresses": [
+            579,
+            677,
+            185,
+            384,
+            351,
+            685,
+            371,
+            535
+          ],
+          "local_addresses": [
+            432,
+            530,
+            38,
+            237,
+            204,
+            538,
+            224,
+            388
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 5,
+          "bucket": 4,
+          "global_addresses": [
+            206,
+            429,
+            666,
+            230,
+            567,
+            364,
+            380,
+            621
+          ],
+          "local_addresses": [
+            59,
+            282,
+            519,
+            83,
+            420,
+            217,
+            233,
+            474
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 6,
+          "bucket": 4,
+          "global_addresses": [
+            293,
+            711,
+            248,
+            463,
+            367,
+            618,
+            233,
+            712
+          ],
+          "local_addresses": [
+            146,
+            564,
+            101,
+            316,
+            220,
+            471,
+            86,
+            565
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 7,
+          "bucket": 4,
+          "global_addresses": [
+            591,
+            687,
+            173,
+            713,
+            251,
+            356,
+            325,
+            498
+          ],
+          "local_addresses": [
+            444,
+            540,
+            26,
+            566,
+            104,
+            209,
+            178,
+            351
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 8,
+          "bucket": 4,
+          "global_addresses": [
+            252,
+            594,
+            253
+          ],
+          "local_addresses": [
+            105,
+            447,
+            106
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 5,
+          "global_addresses": [
+            460,
+            512,
+            316,
+            436,
+            450,
+            675,
+            543,
+            605
+          ],
+          "local_addresses": [
+            313,
+            365,
+            169,
+            289,
+            303,
+            528,
+            396,
+            458
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 5,
+          "global_addresses": [
+            544,
+            695,
+            335,
+            448,
+            244,
+            510,
+            321,
+            705
+          ],
+          "local_addresses": [
+            397,
+            548,
+            188,
+            301,
+            97,
+            363,
+            174,
+            558
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 5,
+          "global_addresses": [
+            409,
+            471,
+            565,
+            614,
+            532,
+            650,
+            189,
+            622
+          ],
+          "local_addresses": [
+            262,
+            324,
+            418,
+            467,
+            385,
+            503,
+            42,
+            475
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 5,
+          "global_addresses": [
+            386,
+            480,
+            246,
+            632,
+            359,
+            599,
+            456,
+            681
+          ],
+          "local_addresses": [
+            239,
+            333,
+            99,
+            485,
+            212,
+            452,
+            309,
+            534
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 5,
+          "global_addresses": [
+            172,
+            710,
+            247,
+            684,
+            442,
+            557,
+            355,
+            708
+          ],
+          "local_addresses": [
+            25,
+            563,
+            100,
+            537,
+            295,
+            410,
+            208,
+            561
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 5,
+          "bucket": 5,
+          "global_addresses": [
+            345,
+            680,
+            328,
+            566,
+            443,
+            147,
+            281,
+            572
+          ],
+          "local_addresses": [
+            198,
+            533,
+            181,
+            419,
+            296,
+            0,
+            134,
+            425
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 6,
+          "bucket": 5,
+          "global_addresses": [
+            676,
+            583,
+            255,
+            517,
+            631,
+            166,
+            203,
+            390
+          ],
+          "local_addresses": [
+            529,
+            436,
+            108,
+            370,
+            484,
+            19,
+            56,
+            243
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 7,
+          "bucket": 5,
+          "global_addresses": [
+            597,
+            518,
+            149,
+            250,
+            377
+          ],
+          "local_addresses": [
+            450,
+            371,
+            2,
+            103,
+            230
+          ],
+          "size": 5
+        },
+        {
+          "block_index": 0,
+          "bucket": 6,
+          "global_addresses": [
+            469,
+            638,
+            528,
+            639,
+            432,
+            552,
+            446,
+            501
+          ],
+          "local_addresses": [
+            322,
+            491,
+            381,
+            492,
+            285,
+            405,
+            299,
+            354
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 6,
+          "global_addresses": [
+            610,
+            659,
+            199,
+            486,
+            484,
+            625,
+            438,
+            561
+          ],
+          "local_addresses": [
+            463,
+            512,
+            52,
+            339,
+            337,
+            478,
+            291,
+            414
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 6,
+          "global_addresses": [
+            237,
+            451,
+            342,
+            452,
+            358,
+            596,
+            574,
+            682
+          ],
+          "local_addresses": [
+            90,
+            304,
+            195,
+            305,
+            211,
+            449,
+            427,
+            535
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 6,
+          "global_addresses": [
+            598,
+            600,
+            294,
+            714,
+            453,
+            235,
+            549
+          ],
+          "local_addresses": [
+            451,
+            453,
+            147,
+            567,
+            306,
+            88,
+            402
+          ],
+          "size": 7
+        },
+        {
+          "block_index": 0,
+          "bucket": 7,
+          "global_addresses": [
+            311,
+            315,
+            426,
+            608,
+            187,
+            470,
+            502,
+            564
+          ],
+          "local_addresses": [
+            164,
+            168,
+            279,
+            461,
+            40,
+            323,
+            355,
+            417
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 7,
+          "global_addresses": [
+            229,
+            507,
+            395,
+            467,
+            397,
+            619,
+            178,
+            647
+          ],
+          "local_addresses": [
+            82,
+            360,
+            248,
+            320,
+            250,
+            472,
+            31,
+            500
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 7,
+          "global_addresses": [
+            404,
+            418,
+            308,
+            627,
+            245,
+            580,
+            201,
+            697
+          ],
+          "local_addresses": [
+            257,
+            271,
+            161,
+            480,
+            98,
+            433,
+            54,
+            550
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 7,
+          "global_addresses": [
+            298,
+            657,
+            232,
+            673,
+            527,
+            620,
+            336,
+            630
+          ],
+          "local_addresses": [
+            151,
+            510,
+            85,
+            526,
+            380,
+            473,
+            189,
+            483
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 7,
+          "global_addresses": [
+            343,
+            569,
+            236,
+            340,
+            259,
+            362,
+            155,
+            476
+          ],
+          "local_addresses": [
+            196,
+            422,
+            89,
+            193,
+            112,
+            215,
+            8,
+            329
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 5,
+          "bucket": 7,
+          "global_addresses": [
+            454,
+            570,
+            431,
+            169,
+            226,
+            520,
+            209,
+            626
+          ],
+          "local_addresses": [
+            307,
+            423,
+            284,
+            22,
+            79,
+            373,
+            62,
+            479
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 6,
+          "bucket": 7,
+          "global_addresses": [
+            341,
+            287,
+            388
+          ],
+          "local_addresses": [
+            194,
+            140,
+            241
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 8,
+          "global_addresses": [
+            475,
+            694,
+            267,
+            274,
+            337,
+            674,
+            503,
+            672
+          ],
+          "local_addresses": [
+            328,
+            547,
+            120,
+            127,
+            190,
+            527,
+            356,
+            525
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 8,
+          "global_addresses": [
+            264,
+            617,
+            437,
+            441,
+            410,
+            530,
+            270,
+            648
+          ],
+          "local_addresses": [
+            117,
+            470,
+            290,
+            294,
+            263,
+            383,
+            123,
+            501
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 8,
+          "global_addresses": [
+            275,
+            400,
+            660,
+            700,
+            461,
+            582,
+            213,
+            439
+          ],
+          "local_addresses": [
+            128,
+            253,
+            513,
+            553,
+            314,
+            435,
+            66,
+            292
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 8,
+          "global_addresses": [
+            175,
+            273,
+            153,
+            181,
+            455,
+            577,
+            312,
+            440
+          ],
+          "local_addresses": [
+            28,
+            126,
+            6,
+            34,
+            308,
+            430,
+            165,
+            293
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 8,
+          "global_addresses": [
+            344,
+            576,
+            170,
+            616,
+            640,
+            383,
+            636,
+            291,
+            624
+          ],
+          "local_addresses": [
+            197,
+            429,
+            23,
+            469,
+            493,
+            236,
+            489,
+            144,
+            477
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 9,
+          "global_addresses": [
+            548,
+            699,
+            434,
+            663,
+            427,
+            698,
+            506,
+            707
+          ],
+          "local_addresses": [
+            401,
+            552,
+            287,
+            516,
+            280,
+            551,
+            359,
+            560
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 9,
+          "global_addresses": [
+            212,
+            314,
+            349,
+            511,
+            219,
+            497,
+            539,
+            644
+          ],
+          "local_addresses": [
+            65,
+            167,
+            202,
+            364,
+            72,
+            350,
+            392,
+            497
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 9,
+          "global_addresses": [
+            472,
+            537,
+            157,
+            689,
+            156,
+            601,
+            207,
+            494
+          ],
+          "local_addresses": [
+            325,
+            390,
+            10,
+            542,
+            9,
+            454,
+            60,
+            347
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 9,
+          "global_addresses": [
+            350,
+            581,
+            374,
+            692,
+            193,
+            271,
+            214,
+            559
+          ],
+          "local_addresses": [
+            203,
+            434,
+            227,
+            545,
+            46,
+            124,
+            67,
+            412
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 9,
+          "global_addresses": [
+            239,
+            575,
+            184,
+            369,
+            327,
+            671,
+            198,
+            295
+          ],
+          "local_addresses": [
+            92,
+            428,
+            37,
+            222,
+            180,
+            524,
+            51,
+            148
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 5,
+          "bucket": 9,
+          "global_addresses": [
+            231,
+            629,
+            459,
+            515,
+            238,
+            568,
+            513,
+            589
+          ],
+          "local_addresses": [
+            84,
+            482,
+            312,
+            368,
+            91,
+            421,
+            366,
+            442
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 6,
+          "bucket": 9,
+          "global_addresses": [
+            150,
+            158,
+            326,
+            563,
+            571,
+            363
+          ],
+          "local_addresses": [
+            3,
+            11,
+            179,
+            416,
+            424,
+            216
+          ],
+          "size": 6
+        },
+        {
+          "block_index": 0,
+          "bucket": 10,
+          "global_addresses": [
+            221,
+            667,
+            354,
+            514,
+            468,
+            525,
+            645,
+            651
+          ],
+          "local_addresses": [
+            74,
+            520,
+            207,
+            367,
+            321,
+            378,
+            498,
+            504
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 10,
+          "global_addresses": [
+            425,
+            487,
+            179,
+            192,
+            296,
+            424,
+            332,
+            706
+          ],
+          "local_addresses": [
+            278,
+            340,
+            32,
+            45,
+            149,
+            277,
+            185,
+            559
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 10,
+          "global_addresses": [
+            208,
+            550,
+            509,
+            162,
+            361,
+            585,
+            590,
+            382
+          ],
+          "local_addresses": [
+            61,
+            403,
+            362,
+            15,
+            214,
+            438,
+            443,
+            235
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 10,
+          "global_addresses": [
+            523,
+            573,
+            578
+          ],
+          "local_addresses": [
+            376,
+            426,
+            431
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 11,
+          "global_addresses": [
+            606,
+            655,
+            228,
+            447,
+            422,
+            604,
+            217,
+            310
+          ],
+          "local_addresses": [
+            459,
+            508,
+            81,
+            300,
+            275,
+            457,
+            70,
+            163
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 11,
+          "global_addresses": [
+            220,
+            555,
+            190,
+            641,
+            412,
+            643,
+            474,
+            482
+          ],
+          "local_addresses": [
+            73,
+            408,
+            43,
+            494,
+            265,
+            496,
+            327,
+            335
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 11,
+          "global_addresses": [
+            373,
+            479,
+            489,
+            658,
+            334,
+            324,
+            445,
+            163,
+            378
+          ],
+          "local_addresses": [
+            226,
+            332,
+            342,
+            511,
+            187,
+            177,
+            298,
+            16,
+            231
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 12,
+          "global_addresses": [
+            547,
+            609,
+            243,
+            457,
+            656,
+            696,
+            280,
+            691
+          ],
+          "local_addresses": [
+            400,
+            462,
+            96,
+            310,
+            509,
+            549,
+            133,
+            544
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 12,
+          "global_addresses": [
+            272,
+            417,
+            398,
+            637,
+            305,
+            430,
+            180,
+            416
+          ],
+          "local_addresses": [
+            125,
+            270,
+            251,
+            490,
+            158,
+            283,
+            33,
+            269
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 12,
+          "global_addresses": [
+            211,
+            216,
+            188,
+            529,
+            483,
+            542,
+            347,
+            304,
+            160
+          ],
+          "local_addresses": [
+            64,
+            69,
+            41,
+            382,
+            336,
+            395,
+            200,
+            157,
+            13
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 13,
+          "global_addresses": [
+            262,
+            466,
+            309,
+            662,
+            339,
+            508,
+            320,
+            500
+          ],
+          "local_addresses": [
+            115,
+            319,
+            162,
+            515,
+            192,
+            361,
+            173,
+            353
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 13,
+          "global_addresses": [
+            396,
+            524,
+            268,
+            406,
+            279,
+            603,
+            218,
+            435
+          ],
+          "local_addresses": [
+            249,
+            377,
+            121,
+            259,
+            132,
+            456,
+            71,
+            288
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 13,
+          "global_addresses": [
+            265,
+            634,
+            331,
+            615,
+            186,
+            399,
+            492,
+            612
+          ],
+          "local_addresses": [
+            118,
+            487,
+            184,
+            468,
+            39,
+            252,
+            345,
+            465
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 13,
+          "global_addresses": [
+            176,
+            405,
+            401,
+            408,
+            403,
+            649,
+            526,
+            258
+          ],
+          "local_addresses": [
+            29,
+            258,
+            254,
+            261,
+            256,
+            502,
+            379,
+            111
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 13,
+          "global_addresses": [
+            241,
+            249,
+            586,
+            505,
+            260,
+            379,
+            381
+          ],
+          "local_addresses": [
+            94,
+            102,
+            439,
+            358,
+            113,
+            232,
+            234
+          ],
+          "size": 7
+        },
+        {
+          "block_index": 0,
+          "bucket": 14,
+          "global_addresses": [
+            423,
+            693,
+            223,
+            499,
+            307,
+            551,
+            313,
+            560
+          ],
+          "local_addresses": [
+            276,
+            546,
+            76,
+            352,
+            160,
+            404,
+            166,
+            413
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 14,
+          "global_addresses": [
+            558,
+            562,
+            197,
+            690,
+            183,
+            266,
+            493,
+            702
+          ],
+          "local_addresses": [
+            411,
+            415,
+            50,
+            543,
+            36,
+            119,
+            346,
+            555
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 14,
+          "global_addresses": [
+            319,
+            323,
+            205,
+            428,
+            485,
+            654,
+            289,
+            473
+          ],
+          "local_addresses": [
+            172,
+            176,
+            58,
+            281,
+            338,
+            507,
+            142,
+            326
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 14,
+          "global_addresses": [
+            154,
+            282,
+            393
+          ],
+          "local_addresses": [
+            7,
+            135,
+            246
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 15,
+          "global_addresses": [
+            348,
+            458,
+            242,
+            346,
+            297,
+            545,
+            196,
+            602
+          ],
+          "local_addresses": [
+            201,
+            311,
+            95,
+            199,
+            150,
+            398,
+            49,
+            455
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 15,
+          "global_addresses": [
+            263,
+            521,
+            167,
+            465,
+            171,
+            633,
+            421,
+            481
+          ],
+          "local_addresses": [
+            116,
+            374,
+            20,
+            318,
+            24,
+            486,
+            274,
+            334
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 15,
+          "global_addresses": [
+            278,
+            478,
+            488,
+            546,
+            210,
+            661,
+            302,
+            701
+          ],
+          "local_addresses": [
+            131,
+            331,
+            341,
+            399,
+            63,
+            514,
+            155,
+            554
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 3,
+          "bucket": 15,
+          "global_addresses": [
+            222,
+            322,
+            462,
+            588,
+            352,
+            587,
+            338,
+            301
+          ],
+          "local_addresses": [
+            75,
+            175,
+            315,
+            441,
+            205,
+            440,
+            191,
+            154
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 4,
+          "bucket": 15,
+          "global_addresses": [
+            611,
+            353,
+            330,
+            504,
+            286,
+            385,
+            285,
+            372
+          ],
+          "local_addresses": [
+            464,
+            206,
+            183,
+            357,
+            139,
+            238,
+            138,
+            225
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 5,
+          "bucket": 15,
+          "global_addresses": [
+            174,
+            182,
+            277,
+            284
+          ],
+          "local_addresses": [
+            27,
+            35,
+            130,
+            137
+          ],
+          "size": 4
+        },
+        {
+          "block_index": 0,
+          "bucket": 16,
+          "global_addresses": [
+            531,
+            538,
+            269,
+            534,
+            195,
+            477,
+            227,
+            333
+          ],
+          "local_addresses": [
+            384,
+            391,
+            122,
+            387,
+            48,
+            330,
+            80,
+            186
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 16,
+          "global_addresses": [
+            161,
+            257,
+            593,
+            292,
+            653,
+            168,
+            519,
+            225,
+            491
+          ],
+          "local_addresses": [
+            14,
+            110,
+            446,
+            145,
+            506,
+            21,
+            372,
+            78,
+            344
+          ],
+          "size": 9
+        },
+        {
+          "block_index": 0,
+          "bucket": 17,
+          "global_addresses": [
+            261,
+            391,
+            402,
+            536,
+            177,
+            533,
+            204,
+            303
+          ],
+          "local_addresses": [
+            114,
+            244,
+            255,
+            389,
+            30,
+            386,
+            57,
+            156
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 1,
+          "bucket": 17,
+          "global_addresses": [
+            288,
+            420,
+            300,
+            490,
+            165,
+            389,
+            290,
+            541
+          ],
+          "local_addresses": [
+            141,
+            273,
+            153,
+            343,
+            18,
+            242,
+            143,
+            394
+          ],
+          "size": 8
+        },
+        {
+          "block_index": 2,
+          "bucket": 17,
+          "global_addresses": [
+            329,
+            202,
+            159
+          ],
+          "local_addresses": [
+            182,
+            55,
+            12
+          ],
+          "size": 3
+        },
+        {
+          "block_index": 0,
+          "bucket": 18,
+          "global_addresses": [
+            194,
+            283,
+            299
+          ],
+          "local_addresses": [
+            47,
+            136,
+            152
+          ],
+          "size": 3
+        }
+      ],
+      "fraction_addresses_moved": 1.0,
+      "n_addresses_moved": 569,
+      "n_blocks": 76,
+      "n_multi_blocks": 76,
+      "n_singleton_blocks": 0,
+      "n_singleton_types": 0,
+      "size": 569
+    }
+  },
+  "gates": {
+    "all_mass_fraction_ge_0.50": true,
+    "bijection": true,
+    "bucket_preserved": true,
+    "family_not_mixed": true,
+    "frobenius_identical": true,
+    "multiset_identical": true,
+    "s2_mass_fraction_ge_0.70": true,
+    "source_forward_reproduced": true
+  },
+  "input_statistics": "official Train only (document frequency and mean normalised count)",
+  "intervention": {
+    "fraction_train_occurrence_mass_moved": 0.9901298917977528,
+    "fraction_types_moved": 0.9916201117318436,
+    "n_moved_types": 710,
+    "n_singleton_fixed_types": 6,
+    "n_types": 716,
+    "per_family": {
+      "A": {
+        "fraction_occurrence_mass_moved": 0.9391680061004413,
+        "fraction_types_moved": 0.625,
+        "n_moved_types": 10,
+        "n_types": 16,
+        "train_occurrence_mass": 9001316.0,
+        "train_occurrence_mass_moved": 8453748.0
+      },
+      "S1": {
+        "fraction_occurrence_mass_moved": 1.0,
+        "fraction_types_moved": 1.0,
+        "n_moved_types": 131,
+        "n_types": 131,
+        "train_occurrence_mass": 19416140.0,
+        "train_occurrence_mass_moved": 19416140.0
+      },
+      "S2": {
+        "fraction_occurrence_mass_moved": 1.0,
+        "fraction_types_moved": 1.0,
+        "n_moved_types": 569,
+        "n_types": 569,
+        "train_occurrence_mass": 27059950.0,
+        "train_occurrence_mass_moved": 27059950.0
+      }
+    },
+    "train_occurrence_mass_moved": 54929838.0,
+    "train_occurrence_mass_total": 55477406.0
+  },
+  "n_fixed_points": 6,
+  "n_singleton_types_total": 6,
+  "permutation_sha256": "826894a5d5198eece9cdee92b8f1bce69c71abce04010bfd9e783e65f63aaf46",
+  "rng": "numpy.random.default_rng(0), consumed in family order A,S1,S2 and ascending bucket / block index",
+  "schema": "pcba-pit-permutation-audit-v1",
+  "status": "OK",
+  "uses_target_labels": false,
+  "uses_valid_information": false
+}

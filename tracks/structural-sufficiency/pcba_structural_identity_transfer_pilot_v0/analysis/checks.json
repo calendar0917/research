@@ -1,0 +1,571 @@
+{
+  "analysis": {
+    "decision": "INCONCLUSIVE",
+    "decision_reason": "all ordering conditions hold (both high-support deltas and task medians positive, both leave-one-task-out ranges strictly positive) but both macro-AP deltas are below the prespecified 0.005 practical threshold",
+    "provenance_checks": {
+      "all_arms_same_param_count": true,
+      "e_source_differs_from_random_init": true,
+      "null_is_permuted_E_source": true,
+      "real_initialised_from_final_E_source": true,
+      "target_arms_same_head_init": true,
+      "target_arms_same_head_init_and_target_differs_from_its_init": true,
+      "target_arms_same_recipe_hash": true
+    },
+    "selftest_status": "OK",
+    "status": "OK",
+    "structure_support_task_coverage_OTHER": 1.0,
+    "structure_support_task_coverage_TARGET_RARE": 0.0,
+    "target_arms_same_mask": true
+  },
+  "boundary": {
+    "datasets": [
+      "ogbg-molpcba"
+    ],
+    "test_policy": "official Test rows are never read, predicted or evaluated",
+    "test_rows_used": 0,
+    "valid_role": "development evaluation only"
+  },
+  "cache": {
+    "atom_ptr_total": 11373137,
+    "bond_ptr_total": 12309186,
+    "cache_row_order": "identity: cache row r == official OGB row r (gids == arange)",
+    "feature_spec_hash": "7270f7677b349a46bb193174381abcb84f14d1b4f83bd1362d4aa20389a515ee",
+    "feature_spec_hash_matches_expected": true,
+    "feature_spec_name": "lipo_v1",
+    "field_shapes_consistent": true,
+    "fields": {
+      "atom_ptr": {
+        "dtype": "int64",
+        "sha256": "34ccf1e1bb914dcb2e5e7ebf05f6719584fbb82c47dc19c8904ce621224045b9",
+        "shape": [
+          437930
+        ]
+      },
+      "atom_type": {
+        "dtype": "int64",
+        "sha256": "8fa3db5ffccc2ba6fbdcea03d941945d94f66524673ef3fe45ea78496ae52746",
+        "shape": [
+          11373137
+        ]
+      },
+      "bond_index": {
+        "dtype": "int64",
+        "sha256": "7991ab98381eb737e9c1bb73c86c3019bc753b1c4f4522b77b8ff9027dd103f1",
+        "shape": [
+          12309186,
+          2
+        ]
+      },
+      "bond_ptr": {
+        "dtype": "int64",
+        "sha256": "43d66d6e8bcb2cb2d012ee4894d5bf885847d6353ae3f4084c72ecfe94163275",
+        "shape": [
+          437930
+        ]
+      },
+      "bond_type": {
+        "dtype": "int64",
+        "sha256": "2df7964de30127f8f6e18bd46997c554e040a8bc535d00d4cc782959062782b8",
+        "shape": [
+          12309186
+        ]
+      },
+      "gids": {
+        "dtype": "int64",
+        "sha256": "13ff48c10da67ae366f863684614b892ec3c7c13cbbc1279a874969a43cb60e3",
+        "shape": [
+          437929
+        ]
+      },
+      "nbr_code": {
+        "dtype": "int32",
+        "sha256": "2bbb82d81558dcbea58310197fb7c8f0ee1c98ca12c681055e62c3a7ad749f8a",
+        "shape": [
+          24618372
+        ]
+      },
+      "nbr_ptr": {
+        "dtype": "int64",
+        "sha256": "55aef12a996b5dfdb18d39426393165fba13c725dbf4c71ef3c84b343d1f83a9",
+        "shape": [
+          11373138
+        ]
+      },
+      "path_cat": {
+        "dtype": "int32",
+        "sha256": "2c6dcaa7dead3f8df474245b5be4272df8318bf6704276b5bd4fdb83cf400587",
+        "shape": [
+          34369144
+        ]
+      },
+      "path_closure": {
+        "dtype": "int8",
+        "sha256": "a050ba9a3043117e1dd8aa5bb60cf1d6be5899863d0ddd65b652076fb8b2019d",
+        "shape": [
+          34369144
+        ]
+      },
+      "path_end": {
+        "dtype": "int64",
+        "sha256": "b0dd864b6da3cd6b8578b345cf127e5cba18e68bff433086eac93d67ee82bf5e",
+        "shape": [
+          34369144
+        ]
+      },
+      "path_end63": {
+        "dtype": "int32",
+        "sha256": "af9422592d70af79e5418e48dd79ff0368e2d12c005002d6aef0bacb6638accc",
+        "shape": [
+          34369144
+        ]
+      },
+      "path_ptr": {
+        "dtype": "int64",
+        "sha256": "4e46cb3f59d05b12b90411f9c3d9f52eed0230dc29e2a790eab3e9f32d82d7be",
+        "shape": [
+          11373138
+        ]
+      }
+    },
+    "format": "npy-directory-v1",
+    "gids_is_identity_arange": true,
+    "meta_dataset": "ogbg-molpcba",
+    "meta_labels_present": false,
+    "meta_split": "all",
+    "n_molecules": 437929,
+    "nbr_ptr_total": 24618372,
+    "path_ptr_total": 34369144,
+    "root": "tracks/structural-sufficiency/lcrc_pcba_scale_pilot_v1/cache/pcba_v1",
+    "spec_n_nbr_codes": 80,
+    "spec_n_path_codes": 400
+  },
+  "created_utc": "2026-12-01T06:01:36Z",
+  "labels": {
+    "artifact": "tracks/structural-sufficiency/lcrc_pcba_scale_pilot_v1/analysis/pcba_labels_trainvalid.npy",
+    "artifact_sha256": "5c3b5fbe642d80113522832fe01090097b860010868c59f8696bc247d5027d01",
+    "artifact_sha256_matches_expected": true,
+    "dtype": "float32",
+    "missing_policy": "NaN = unobserved; a NaN label is never a negative label",
+    "shape": [
+      437929,
+      128
+    ],
+    "test_rows_all_nan": true,
+    "test_rows_inspected_for_nan_only": true,
+    "train_missing_cells": 17681062,
+    "train_observed_cells": 27162842,
+    "valid_observed_cells": 3477656,
+    "values_binary": true
+  },
+  "matrix_consistency": {
+    "gates": {
+      "no_truncated_types": true,
+      "train_counts_match_vocab": true,
+      "train_unrecorded_explains_remainder": true
+    },
+    "status": "OK",
+    "train": {
+      "A": {
+        "counts_bag_matches_pointer_total": true,
+        "csr_recorded_occurrences": 9001316,
+        "csr_unrecorded_occurrences": 0.0,
+        "mass_coverage": 1.0,
+        "matches_vocab": true,
+        "vocab_recorded_occurrences": 9001316,
+        "vocab_train_occurrence_total": 9001316
+      },
+      "S1": {
+        "counts_bag_matches_pointer_total": true,
+        "csr_recorded_occurrences": 19416140,
+        "csr_unrecorded_occurrences": 202.0,
+        "mass_coverage": 0.9999895963925646,
+        "matches_vocab": true,
+        "vocab_recorded_occurrences": 19416140,
+        "vocab_train_occurrence_total": 19416342
+      },
+      "S2": {
+        "counts_bag_matches_pointer_total": true,
+        "csr_recorded_occurrences": 27059950,
+        "csr_unrecorded_occurrences": 1210.0,
+        "mass_coverage": 0.9999552864696118,
+        "matches_vocab": true,
+        "vocab_recorded_occurrences": 27059950,
+        "vocab_train_occurrence_total": 27061160
+      }
+    },
+    "valid": {
+      "A": {
+        "csr_recorded_occurrences": 1185291,
+        "csr_unrecorded_occurrences": 0.0,
+        "mass_coverage": 1.0,
+        "total_occurrences": 1185291.0
+      },
+      "S1": {
+        "csr_recorded_occurrences": 2594902,
+        "csr_unrecorded_occurrences": 86.0,
+        "mass_coverage": 0.9999668591916417,
+        "total_occurrences": 2594988.0
+      },
+      "S2": {
+        "csr_recorded_occurrences": 3642020,
+        "csr_unrecorded_occurrences": 574.0,
+        "mass_coverage": 0.9998424199897107,
+        "total_occurrences": 3642594.0
+      }
+    }
+  },
+  "molecule_identity": {
+    "canonical_id_available": true,
+    "canonical_id_kind": "official OGB SMILES string (historical cache smiles.jsonl)",
+    "molecule_ids_are_row_index": true,
+    "n_unique_smiles_train": 350343,
+    "n_unique_smiles_valid": 43793,
+    "scaffold_audit": "NOT PERFORMED: no scaffold asset is stored in the structure cache; data/ogb/ogbg_molpcba/mapping/mol.csv.gz is not opened because for ogbg-molpcba it contains the task label columns",
+    "scaffold_identity_available": false,
+    "train_internal_duplicate_rows": 0,
+    "valid_rows_with_train_identical_smiles": 0
+  },
+  "panel": {
+    "budget_fraction": 0.1,
+    "budget_union_rows": 225616,
+    "excluded_source_tasks": [
+      26,
+      35,
+      36,
+      48,
+      51,
+      118,
+      122
+    ],
+    "n_candidates": 74,
+    "n_source_tasks": 90,
+    "source_panel_status": "OK",
+    "target_tasks": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98,
+      116
+    ]
+  },
+  "prep_seconds": 23.704330598935485,
+  "schema": "pcba-pit-asset-verify-v1",
+  "split": {
+    "partition_sha256_matches_historical": true,
+    "partitions_all_rows": true,
+    "per_split": {
+      "test": {
+        "index_sha256": "83f5ee15fadaaf0499c21bc621a8bcd266f563571872df287915dba13d085e6c",
+        "matches_historical_split_json": true,
+        "size": 43793
+      },
+      "train": {
+        "index_sha256": "0ead9336175fcc61235d4cdde19e6919cdab86a44b33a361156b5a7a223ec95c",
+        "matches_historical_split_json": true,
+        "size": 350343
+      },
+      "valid": {
+        "index_sha256": "d7ff5ba8b135960b8809b0bf8f60bf190e0d926a922fd0d226cb88c268e13b69",
+        "matches_historical_split_json": true,
+        "size": 43793
+      }
+    },
+    "rows_unique_over_union": true,
+    "sizes": {
+      "test": 43793,
+      "train": 350343,
+      "valid": 43793
+    },
+    "sizes_official": true,
+    "source": "historical analysis/pcba_split.json (OGB GraphPropPredDataset.get_idx_split)",
+    "split_override_used": false
+  },
+  "stage_seconds": 3.2251844990532845,
+  "status": "OK",
+  "structure_precheck": {
+    "gates": {
+      "code_legality": true,
+      "order_invariance": true,
+      "s1_total_identity": true,
+      "s2_end_atom_type_consistency": true,
+      "s2_formula_identity": true,
+      "sample_reenumeration": true
+    },
+    "n_rows_checked": 100,
+    "s1_total": 22011330,
+    "s2_total": 30703754,
+    "status": "OK"
+  },
+  "supervision": {
+    "created_utc": "2026-12-01T06:01:57Z",
+    "gates": {
+      "source_cells_equal_observed_source_entries": true,
+      "source_excludes_all_target_tasks": true,
+      "target_budget_per_task_matches": true,
+      "target_has_both_classes": true,
+      "target_uses_budget_cells_only": true,
+      "task94_absent_from_both": true
+    },
+    "schema": "pcba-pit-supervision-audit-v1",
+    "source_arm": {
+      "last_dim_tasks": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        30,
+        32,
+        33,
+        34,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        45,
+        46,
+        47,
+        50,
+        52,
+        53,
+        58,
+        59,
+        61,
+        63,
+        64,
+        65,
+        68,
+        69,
+        70,
+        71,
+        73,
+        74,
+        75,
+        76,
+        78,
+        79,
+        80,
+        82,
+        83,
+        85,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        95,
+        96,
+        97,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        109,
+        110,
+        111,
+        113,
+        114,
+        115,
+        117,
+        119,
+        120,
+        121,
+        124,
+        126,
+        127
+      ],
+      "n_observed_cells": 18918239,
+      "n_positive": 206159,
+      "pool_rows": 349753,
+      "shape": [
+        350343,
+        90
+      ],
+      "target_task_columns_present": 0,
+      "value_hash": "c3921199df12ef723a770d7ff02ffae233e8cd031782ef15b978ee0578404b46"
+    },
+    "source_tasks": [
+      0,
+      1,
+      2,
+      3,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      30,
+      32,
+      33,
+      34,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      45,
+      46,
+      47,
+      50,
+      52,
+      53,
+      58,
+      59,
+      61,
+      63,
+      64,
+      65,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      78,
+      79,
+      80,
+      82,
+      83,
+      85,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      95,
+      96,
+      97,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      109,
+      110,
+      111,
+      113,
+      114,
+      115,
+      117,
+      119,
+      120,
+      121,
+      124,
+      126,
+      127
+    ],
+    "status": "OK",
+    "target_arm": {
+      "n_budget_cells_expected": 373828,
+      "n_negative": 366662,
+      "n_observed_cells": 373828,
+      "n_positive": 7166,
+      "pool_rows": 225616,
+      "shape": [
+        350343,
+        16
+      ],
+      "value_hash": "bd3e92998e1df9cd506fdac124e2c9baa83c739528f9c78c205e74cd7cea7b31"
+    },
+    "target_tasks": [
+      4,
+      5,
+      7,
+      18,
+      24,
+      29,
+      49,
+      56,
+      60,
+      66,
+      67,
+      81,
+      84,
+      86,
+      98,
+      116
+    ]
+  },
+  "vocab": {
+    "A": {
+      "n_train_seen_types": 16,
+      "n_truncated": 0,
+      "n_unseen": 0,
+      "occurrence_mass_coverage": 1.0,
+      "size": 16
+    },
+    "S1": {
+      "n_train_seen_types": 176,
+      "n_truncated": 0,
+      "n_unseen": 45,
+      "occurrence_mass_coverage": 0.9999895963925646,
+      "size": 131
+    },
+    "S2": {
+      "n_train_seen_types": 810,
+      "n_truncated": 0,
+      "n_unseen": 241,
+      "occurrence_mass_coverage": 0.9999552864696118,
+      "size": 569
+    }
+  }
+}
