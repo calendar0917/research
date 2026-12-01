@@ -7,27 +7,43 @@
   "t0_plus_50_stop_new_long_training": "2026-12-01T03:19:24Z",
   "hard_deadline": "2026-12-01T03:34:24Z",
   "phase_R": {
-    "arms": ["R-RAW", "R-DETAIL"],
+    "arms": [
+      "R-RAW",
+      "R-DETAIL"
+    ],
     "parameterisation_dispatch": "single explicit kwargs {'raw': spec.parameterisation == 'raw'} used by training forward, evaluation, checkpoint replay and refit inference",
     "selection": "CLOSED D_check (fit-visible FULL identities only) for both arms",
-    "hiv_epochs": 10,
-    "lipo_epochs": 80,
-    "short_window_justification": "pre-frozen observation window; original cosine/warmup learning-rate schedule retained at the same epoch indices",
-    "inventory": "ASKL B FULL/MID/COARSE registry; Lipo B pair keeps zero primitive columns"
+    "hiv_epochs": 50,
+    "lipo_epochs": 240,
+    "inventory": "ASKL B FULL/MID/COARSE registry; Lipo B pair keeps zero primitive columns",
+    "budget_note": "full ASKL recipe; a shorter frozen window was permitted but not needed"
   },
   "phase_V": {
-    "arms": ["V-CORE-L2", "V-ALL-L2"],
+    "arms": [
+      "V-CORE-L2",
+      "V-ALL-L2"
+    ],
     "seed": 1,
     "recipe": "ASKL A-series exact n/sqrt(N) counts, 128x2 ReLU, explicit first-layer structural L2 lambda=0.003, AdamW/cosine/warmup5/240 epochs"
   },
   "phase_G": {
-    "arm_selection": {"hiv": "A-CORE-L2 inventory (frozen COARSE + frozen FULL)", "lipo": "A-ALL-L2 inventory (primitives + all fit-visible FULL + COARSE)"},
-    "arms": ["G-ISO", "G-REAL", "G-NULL"],
+    "arm_selection": {
+      "hiv": "A-CORE-L2 inventory (frozen COARSE + frozen FULL)",
+      "lipo": "A-ALL-L2 inventory (primitives + all fit-visible FULL + COARSE)"
+    },
+    "arms": [
+      "G-ISO",
+      "G-REAL",
+      "G-NULL"
+    ],
     "lambda": 0.003,
     "ratio": 3.0,
     "trace": "Omega regulariser trace equals plain L2 on the same p eligible rows",
     "null": "family labels permuted inside (size, attribute-erased topology, D_fit scaffold-support bin) strata, seed 0",
-    "epochs": {"hiv": 50, "lipo": 240},
+    "epochs": {
+      "hiv": 50,
+      "lipo": 240
+    },
     "selection": "D_check"
   },
   "evaluation": {

@@ -11,15 +11,15 @@ $PY $R/code/audit_raw.py
 $PY $R/code/refit_replay.py
 
 # GPU0: HIV phase R (short frozen window), then phase G (full recipe)
-CUDA_VISIBLE_DEVICES=0 $PY $R/code/run_sdlg.py --dataset hiv --arm R-RAW --phase R --epochs 10
-CUDA_VISIBLE_DEVICES=0 $PY $R/code/run_sdlg.py --dataset hiv --arm R-DETAIL --phase R --epochs 10
+$PY $R/code/run_sdlg.py --dataset hiv --arm R-RAW --phase R 
+$PY $R/code/run_sdlg.py --dataset hiv --arm R-DETAIL --phase R 
 for a in G-ISO G-REAL G-NULL; do
-  CUDA_VISIBLE_DEVICES=0 $PY $R/code/run_sdlg.py --dataset hiv --arm $a --phase G
+  $PY $R/code/run_sdlg.py --dataset hiv --arm $a --phase G
 done
 
 # GPU1: Lipo phase R (short frozen window), phase V seed1, phase G (full recipe)
-CUDA_VISIBLE_DEVICES=1 $PY $R/code/run_sdlg.py --dataset lipo --arm R-RAW --phase R --epochs 80
-CUDA_VISIBLE_DEVICES=1 $PY $R/code/run_sdlg.py --dataset lipo --arm R-DETAIL --phase R --epochs 80
+CUDA_VISIBLE_DEVICES=1 $PY $R/code/run_sdlg.py --dataset lipo --arm R-RAW --phase R 
+CUDA_VISIBLE_DEVICES=1 $PY $R/code/run_sdlg.py --dataset lipo --arm R-DETAIL --phase R 
 for a in V-CORE-L2 V-ALL-L2; do
   CUDA_VISIBLE_DEVICES=1 $PY $R/code/run_sdlg.py --dataset lipo --arm $a --phase V --seed 1
 done
