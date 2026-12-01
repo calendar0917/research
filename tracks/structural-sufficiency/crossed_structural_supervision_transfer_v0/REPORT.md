@@ -332,5 +332,5 @@ read-only by hash.
 Execution: host `res` (`a100-2`), driver 550.163.01, torch 2.5.1+cu124.
 Code/design commit: `efda09c6`. CPU-feasibility + preflight commit: `64e1b11`.
 Analysis fix: `9f0dfccf`. Artifact commit (runs, predictions, analyses, checks,
-manifest, this report): `<ARTIFACT_COMMIT>`. The final provenance commit adds
+manifest, this report): `e59227c0`. The final provenance commit adds
 this note; see `git log` for its SHA.
