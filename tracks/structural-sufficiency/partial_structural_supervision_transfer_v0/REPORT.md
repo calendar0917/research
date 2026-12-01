@@ -393,5 +393,12 @@ the 75 min cap. No extra training was run for any outcome.
 | `runs/*/train.json` | curves, initial-state hash, batch signature, forward check |
 | `code/pst_*.py`, `tests/test_pst.py` | reproducible implementation + 8 CPU tests |
 
-Execution: host `res` (`a100-2`), driver 550.163.01, torch 2.5.1+cu124,
-commit `fd7c362cfa17`; report commit SHA is recorded in the final commit.
+Execution: host `res` (`a100-2`), driver 550.163.01, torch 2.5.1+cu124.
+Code/design commit deployed for the formal runs: `fd7c362cfa17`.
+Results/analysis/report commit: `49c16eb7` (artifact-commit note follows in the
+next commit).
+
+Note on `analysis/run_manifest.json`: its `git.git_commit`/`git_dirty` fields are
+the state at generation time (all evidence files written but not yet committed),
+which is why `git_dirty` is `true` there; the tracked revision of every artefact
+is the commit that contains it.
