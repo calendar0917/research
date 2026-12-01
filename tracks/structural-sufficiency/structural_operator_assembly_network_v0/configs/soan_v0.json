@@ -1,0 +1,185 @@
+{
+  "track": "structural_operator_assembly_network_v0",
+  "protocol": "soan-v0",
+  "version": "soan-v0.1-2026-12-02",
+  "created": "2026-12-02",
+  "question": "Does computing real rooted radius-2 induced structures as ordered-pair operators and assembling them at their true graph positions improve full-data ZINC property regression over an equally parameterised direct full-graph relation model?",
+  "scope": {
+    "type": "new independent architecture performance exploration, not an improvement of a historical model and not a mechanism diagnosis",
+    "arms": ["SOAN_s0", "FLAT_s0"],
+    "single_seed": 0,
+    "no_third_arm": true,
+    "no_hyperparameter_search": true,
+    "no_ensemble_stacking_soup_ema_distillation_residual_correction": true,
+    "no_ssl_pretraining": true,
+    "no_historical_model_weights": true,
+    "official_test_status": "not read, not predicted, not scored",
+    "test_used_for_selection": false
+  },
+  "data": {
+    "source": "official PyG ZINC subset=True",
+    "train": 10000,
+    "valid": 1000,
+    "test": "forbidden",
+    "target": "raw y, MAE",
+    "loss": "raw-y L1",
+    "train_transform": "none",
+    "label_used_for_structure": false,
+    "structure": {
+      "radius": 2,
+      "definition": "V(S_v) = {u | shortest_distance_G(u,v) <= 2}; all induced physical edges and bond categories; original atom categories; root identity; graph-distance shell 0/1/2",
+      "root_policy": "all roots, no frequency filter, no sampling, no truncation",
+      "identity": "rooted attributed induced-graph isomorphism, VF2 confirmed; 1-WL used only as a candidate bucket",
+      "type_id_use": "structural identity and within-batch computation reuse only; never an embedding input",
+      "valid_unseen": "content enters the shared PairEncoder; no random OOV embedding, no trainable type table",
+      "local_distance": "shortest path inside the induced local subgraph, bucketed 0..8 / >=9 / unreachable",
+      "shell_source": "original graph distance to the root"
+    },
+    "caches": {
+      "train": "cache/soan_train.pt",
+      "valid": "cache/soan_valid.pt",
+      "catalog": "cache/soan_catalog.pt",
+      "gitignored": true,
+      "built_by": "code/soan_data.py prep"
+    }
+  },
+  "model": {
+    "pair_width": 96,
+    "contraction_rank": 48,
+    "ffn_hidden": 192,
+    "relation_blocks": 4,
+    "block_weight_tying": false,
+    "embeddings": {
+      "atom_width": 32,
+      "bond_width": 8,
+      "distance_width": 16,
+      "shell_width": 8,
+      "atom_values": 21,
+      "bond_values": 4,
+      "distance_values": 11,
+      "shell_values": 4,
+      "no_root_shell_index": 3,
+      "diagonal_scalar": 1
+    },
+    "pair_mlp": "concat(atom1 32, atom2 32, bond 8, distance 16, diagonal 1, shell1 8, shell2 8) -> Linear(105,192) -> SiLU -> Linear(192,96)",
+    "relation_block": {
+      "norm": "LayerNorm(96) over the channel axis only",
+      "L": "Linear(96,48) then SiLU",
+      "R": "Linear(96,48) then SiLU",
+      "contraction": "U[i,j,c] = sum_k L[i,k,c] R[k,j,c] / sqrt(m_real); batched bmm, no m x m x m x r tensor",
+      "merge": "concat(Z,U) 144 -> Linear(144,192) -> SiLU -> Linear(192,96)",
+      "residual": "X_next = X + 0.5 * D",
+      "masking": "invalid intermediate k masked to zero in L and R; padded pair outputs zeroed; denominator uses the true m of each graph"
+    },
+    "positional": "Linear(concat(shared distance embedding 16, log1p(C) 1), 96), identical in both arms",
+    "soan": {
+      "local": "K_S = block2(block1(PairEncoder(real rooted structure S)))",
+      "assembly": "A_flat = index_add over each real instance's ordered local pairs at its true global (i,j); C = number of rooted instances covering (i,j); A_mean = A / max(1,C)",
+      "full_initial": "X0[i,j] = A_mean[i,j] if C[i,j] > 0 else B[i,j]; X0 = X0 + positional",
+      "full_blocks": "blocks 3,4",
+      "no_local_root_pooling": true,
+      "no_dense_P_matrix": true
+    },
+    "flat": {
+      "full_initial": "X0 = B + positional",
+      "full_blocks": "blocks 1,2,3,4",
+      "note": "PPGN-style direct full-graph relation reference, not a reproduction of a published PPGN++ model"
+    },
+    "readout": {
+      "groups": ["diagonal", "distance=1", "distance=2", "distance=3-4", "distance>=5 reachable", "unreachable"],
+      "per_group": "S_r = sum X_final / a_r; M_r = sum X_final^2 / a_r; N_r = log1p(number of true pairs); empty groups exactly zero",
+      "a_r": "mean true pair count per molecule over full Official Train, min 1, frozen before training",
+      "input": "concat(S_1..S_6, M_1..M_6, N_1..N_6, log1p(n_atoms), log1p(n_bonds))",
+      "reader": "Linear(1160,192) -> SiLU -> Linear(192,128) -> SiLU -> Linear(128,1)",
+      "global_count_normalisation": "none beyond the frozen dataset-level a_r and explicit N_r counts"
+    },
+    "parameter_target": "about 500k; hard deployment cap 800k; actual count reported, local components not deleted or frozen",
+    "forbidden": [
+      "GINE/GCN/MPNN on the original graph as the model body",
+      "attention/softmax/message passing/other composer",
+      "atom/bond backbone or a second prediction branch",
+      "historical DCC-L/LCRC/P3/GINE weights",
+      "RDKit properties or ZINC label formulas/composition terms"
+    ]
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "peak_lr": 0.001,
+    "min_lr": 1e-05,
+    "weight_decay": 1e-05,
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "grad_clip": 5.0,
+    "grad_clip_scope": "global L2 norm after backward, before AdamW step"
+  },
+  "schedule": {
+    "seed": 0,
+    "model_init_seed": 0,
+    "batch_size": 128,
+    "drop_last": false,
+    "steps_per_epoch": 79,
+    "epochs": 600,
+    "updates": 47400,
+    "warmup_updates": 500,
+    "decay": "per-step cosine from peak to min over the fixed 47,400-update horizon",
+    "valid_every_epoch": true,
+    "valid_batch_size": 256,
+    "selection": "minimum full Official Valid MAE, strict <, ties keep the earlier epoch",
+    "final_checkpoint": true,
+    "early_stop": null,
+    "dropout": 0.0
+  },
+  "batching": {
+    "graph_size_bucketing": "contiguous size windows; 78 x 128 + one rotating 16-molecule batch per epoch; identical plan for both arms",
+    "local_type_size_bucketing": "exact local size groups; local blocks see no padding",
+    "sample_count_changed": false,
+    "supervision_weight_changed": false
+  },
+  "evaluation": {
+    "primary": "best Valid raw-y MAE",
+    "also": ["final Valid MAE", "Train MAE at frozen best checkpoint in eval mode"],
+    "bootstrap": "2000 paired molecule resamples of Valid rows, seed 0, percentile 95% interval",
+    "valid_groups": {
+      "exact_local": "all local exact induced types seen in Train vs at least one unseen exact type",
+      "historical_k2": "old radius-2 nested-content k2 absent from Train (any atom), supplementary only"
+    },
+    "no_molecule_removal": true,
+    "no_tail_excluded_headline": true
+  },
+  "decision_rules": {
+    "STRONG_ARCHITECTURE_SIGNAL": {
+      "soan_best_valid_mae_max": 0.070,
+      "soan_minus_flat_max": -0.003,
+      "final_direction_consistent": true,
+      "all_checks_pass": true
+    },
+    "PROMISING_ARCHITECTURE": {
+      "soan_best_valid_mae_max": 0.073,
+      "soan_better_than_flat": true,
+      "no_obvious_training_anomaly_or_single_checkpoint_fluke": true
+    },
+    "COMPETITIVE_WITHOUT_ASSEMBLY_ADVANTAGE": {
+      "soan_best_valid_mae_max": 0.073,
+      "flat_equal_or_better": true
+    },
+    "NO_PERFORMANCE_ADVANCE": {
+      "condition": "SOAN best Valid MAE > 0.073 and no other promotion condition"
+    },
+    "note": "development promotion rules, not a statistical significance test"
+  },
+  "compute": {
+    "host": "res",
+    "gpus": "2 x NVIDIA A100-SXM4-40GB in parallel",
+    "formal_runs": 2,
+    "gpu_budget_hours": 4,
+    "gpu_phase_hard_cap_minutes": 120,
+    "timing_pretest_allowed": true,
+    "training_data_reduction_for_speed": false
+  },
+  "historical_references": {
+    "DCC-L_four_seed_valid_mean": 0.07599,
+    "DCC-L_seed1_valid": 0.07384,
+    "LCRC-A_seed0_valid": 0.07658,
+    "note": "read-only historical context; different architectures, SSL/recipes and parameter counts, not a matched causal control"
+  }
+}
