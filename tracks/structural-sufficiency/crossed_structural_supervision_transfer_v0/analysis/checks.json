@@ -1,0 +1,400 @@
+{
+ "all_checks_pass": true,
+ "analysis": {
+  "annotations": [
+   "BACKGROUND_IMBALANCE",
+   "VALID_SUPPORT_INSUFFICIENT"
+  ],
+  "checks": {
+   "best_M_cross_le_-0.007": false,
+   "best_M_d_a_le_-0.005": false,
+   "best_M_d_b_le_-0.005": false,
+   "cross_ci_excludes_zero": false,
+   "final_both_negative": false,
+   "intervention_and_execution_pass": true,
+   "top5_both_negative": false
+  },
+  "decision": "GENERIC_DONOR_ADVANTAGE",
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/analysis.json",
+  "sha256": "517531200df7cdfb1fa2f8c057329a1506ecac5a4a26266a8b7decc5399c15a8"
+ },
+ "asset_verification": {
+  "all_pass": true,
+  "failed": [],
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/asset_verification.json",
+  "sha256": "7a6b9745376445fd2dbfdd5565ff39770ad3102449117d5a3ce10e1819d136cf"
+ },
+ "checkpoint_checks": {
+  "all_seed_0": true,
+  "arms_match": true,
+  "epochs_recorded": true,
+  "files": {
+   "A/best_M": {
+    "checkpoint": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/A_s0/best_M.pt",
+    "epoch": 411,
+    "monitor_mae_at_save": 0.08435463630594313,
+    "sha256": "51124f68bf3803a9142bc293a16fe9c53eac1975bbca867194790c5da86866e9"
+   },
+   "A/final": {
+    "checkpoint": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/A_s0/final.pt",
+    "epoch": 600,
+    "monitor_mae_at_save": 0.08529999722354115,
+    "sha256": "33243895ce7ab66924645f54e70e2f3507f3bc70898088964d033e46d0a82d27"
+   },
+   "B/best_M": {
+    "checkpoint": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/B_s0/best_M.pt",
+    "epoch": 437,
+    "monitor_mae_at_save": 0.08673665272630751,
+    "sha256": "15efb83d68ef1821a017029f30ace6ec8364bc685f5897a89259cc510db2681a"
+   },
+   "B/final": {
+    "checkpoint": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/B_s0/final.pt",
+    "epoch": 600,
+    "monitor_mae_at_save": 0.08754962560348213,
+    "sha256": "4f1fef40d684bfbf622b013955be2455e396be4f8eb1fe7ba98dc2132143e16b"
+   }
+  },
+  "hashes_recomputed_match": true,
+  "n_checkpoints": 4
+ },
+ "created_utc": "2026-12-01T20:58:51+0800",
+ "deviations": {
+  "created_utc": "2026-12-01T20:56:00+0800",
+  "execution_deviations": [
+   {
+    "impact": "No training trajectory was added. Arm B was relaunched unchanged as cst-B2 with --device cuda:0; that is the only B run with a training record. The model, data, seed, recipe, thresholds and evaluation are unchanged.",
+    "resolution": "cst-B2 completed 600 epochs / 34,800 updates.",
+    "stage": "training_B_launch",
+    "what": "The first arm-B launch (experiment cst-B, run cst-B-20261201-203406-1b094760) used --device cuda:1 on pool res-gpu1, which exposes one GPU at ordinal 0. It failed in P3NullModel.to(device) with 'invalid device ordinal' before any batch, optimizer step, checkpoint or train.json was written."
+   },
+   {
+    "impact": "No threshold, metric, decision rule or data set was changed. The fix only constructs the log message; it does not alter any analysis output.",
+    "resolution": "Freeze and analysis were executed at commit 9f0dfccf; training remained at commit 64e1b11.",
+    "stage": "analysis_code",
+    "what": "A variable-shadowing bug in the final log line of cst_evaluate.analyze (the loop variable 'b' shadowed the best-M record) was found in a pre-result dry run against synthetic prediction arrays and fixed in commit 9f0dfccf."
+   },
+   {
+    "impact": "None: every remote file was hash-compared with the local committed copy before removal.",
+    "resolution": "The duplicate untracked files were removed with rr; deploy then succeeded.",
+    "stage": "remote_checkout_hygiene",
+    "what": "Before two deploys the remote checkout contained untracked copies of already-committed artefacts (v1 predictions_freeze.json; then the cst analysis directory produced by cst-build and already pulled/committed). They blocked git merge."
+   },
+   {
+    "impact": "None: no model, data or label was touched by the smoke/hash/status jobs.",
+    "resolution": "Recorded in analysis/rr_jobs.json.",
+    "stage": "smoke_job",
+    "what": "One non-scientific rr smoke job (cst-test, python version print) and read-only hash/status jobs were launched before/around the formal stage."
+   },
+   {
+    "impact": "No artefact, metric or decision changed; the aggregation expression was corrected to require that flag to be false.",
+    "resolution": "cst_manifest regenerated; all_checks_pass=True with the same underlying values.",
+    "stage": "checks_aggregation",
+    "what": "The first cst_manifest run treated the boolean flag prediction_checks.labels_read_during_freeze=False as a failed check, so checks.json reported all_checks_pass=False although every underlying check passed."
+   }
+  ],
+  "schema": "cst-v0-deviations-v1",
+  "scientific_deviations": []
+ },
+ "execution_checks": {
+  "all_execution_checks_pass": true,
+  "checkpoint_hashes_match": true,
+  "different_donors": true,
+  "distinct_epoch_orders": true,
+  "intervention_gates_pass": true,
+  "no_query_or_valid_label_read_during_training": true,
+  "official_test_never_read": true,
+  "prediction_hashes_match": true,
+  "predictions_frozen_before_analysis": true,
+  "preflight_pass": true,
+  "same_B0_and_donor_slots_every_epoch": true,
+  "same_B0_rows": true,
+  "same_initial_state": true,
+  "same_monitor_rows": true,
+  "same_schedule_slots": true,
+  "same_train_labels": true,
+  "same_update_count": true,
+  "train_eval_forward_identical": true,
+  "two_runs_only": true
+ },
+ "matching_audit": {
+  "gates": {
+   "donor_smd": true,
+   "k2_type_balance": true,
+   "query_structure_coverage": true
+  },
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/matching_audit.json",
+  "sha256": "dc73305a70fb92a5a5428d8d4c53b048d4b8be3f0771eeb4fc254d12c1713e75"
+ },
+ "prediction_checks": {
+  "files": {
+   "A/best_M": {
+    "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/predictions/A_best_M.npz",
+    "sha256": "0474093775473ba14553ac48efeb8c0bfd2f6c914faf96228b6fb754c3463839"
+   },
+   "A/final": {
+    "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/predictions/A_final.npz",
+    "sha256": "edf8d016d8008fcc578febe09219128387cfe2d0fb824a157126cb7c4b8763f9"
+   },
+   "B/best_M": {
+    "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/predictions/B_best_M.npz",
+    "sha256": "1144cd1c921b91d7be5931db37f941098ff2be4dae56610fc519af56cae10fce"
+   },
+   "B/final": {
+    "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/predictions/B_final.npz",
+    "sha256": "01e2289fbe438ef6bf847761af3e0951a43d56227d0905c4bc6805bfa1bcca6f"
+   }
+  },
+  "hashes_recomputed_match": true,
+  "labels_read_during_freeze": false,
+  "n_prediction_files": 4
+ },
+ "preflight": {
+  "all_pass": true,
+  "checks": {
+   "asset_record_exists": true,
+   "assets_all_pass": true,
+   "b0_donors_f_sizes": true,
+   "donors_disjoint_and_paired": true,
+   "feasibility_attempts_within_budget": true,
+   "feasibility_hash_matches_gates": true,
+   "feasibility_record_exists": true,
+   "feasibility_verdict_pass": true,
+   "initial_state_reproducible_and_historical": true,
+   "intervention_recomputed": true,
+   "no_overlap_with_q_m": true,
+   "parameter_count": true,
+   "query_sizes": true,
+   "schedule_600_epochs": true,
+   "schedule_steps_updates_slots": true,
+   "selected_all_gates_pass": true,
+   "selected_gates_exist": true,
+   "sets_sha256": true,
+   "ssl_encoder_hash": true,
+   "target_keys_40_40": true,
+   "zero_complete_union_support": true
+  },
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/preflight.json",
+  "sha256": "9a37eb67e565492b27a6e7b4b983d2aec84acb8f41262935623ce238e5e93ac2",
+  "verdict": "PASS"
+ },
+ "protocol": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/PROTOCOL.md",
+ "resource": {
+  "freeze_gpu_hours": 0.001214835339730295,
+  "freeze_wall_seconds": 4.373407223029062,
+  "gpu_budget_hours": 1.2,
+  "total_gpu_hours": 0.4462289280221901,
+  "training_gpu_hours_sum": 0.44501409268245984,
+  "training_wall_seconds_max": 807.1268508150242
+ },
+ "round": "crossed-structural-supervision-transfer-v0",
+ "schema": "cst-v0-checks-v1",
+ "structural_search": {
+  "attempts": [
+   {
+    "attempt": 0,
+    "gates": {
+     "g10_k2_type_balance": true,
+     "g11_query_structure_coverage": true,
+     "g12_train_invariants": true,
+     "g13_all_gates": true,
+     "g1_target_pairs": true,
+     "g2_pair_constraints": true,
+     "g3_query_sizes": true,
+     "g4_training_pool": true,
+     "g5_evaluable_keys": true,
+     "g6_query_coverage": true,
+     "g7_donor_pools": true,
+     "g8_intervention_strength": true,
+     "g9_donor_smd": true
+    },
+    "passed": true,
+    "stopped_at": null
+   }
+  ],
+  "n_attempts_executed": 1,
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/feasibility_attempts.json",
+  "search_budget_seconds": 900.0,
+  "search_seconds": 1.7706843172200024,
+  "selected_all_pass": true,
+  "selected_attempt": 0,
+  "selected_gates": {
+   "g10_k2_type_balance": true,
+   "g11_query_structure_coverage": true,
+   "g12_train_invariants": true,
+   "g13_all_gates": true,
+   "g1_target_pairs": true,
+   "g2_pair_constraints": true,
+   "g3_query_sizes": true,
+   "g4_training_pool": true,
+   "g5_evaluable_keys": true,
+   "g6_query_coverage": true,
+   "g7_donor_pools": true,
+   "g8_intervention_strength": true,
+   "g9_donor_smd": true
+  },
+  "sha256": "d6217bd3eaced93667a1e9d427c81509fc2f2a42d68f356fbde2c536747aa4d0",
+  "verdict": "PASS"
+ },
+ "support_audit": {
+  "fraction_R_A_gt1": 0.975,
+  "fraction_R_B_gt1": 1.0,
+  "median_R_A": 1.6122397088833227,
+  "median_R_B": 1.4962499719823517,
+  "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/analysis/support_audit.json",
+  "sha256": "fa1b11ab144a8319a84a759d5a8574d640794e6aef5fddf0c36d114e9c2173a6"
+ },
+ "training_runs": {
+  "A": {
+   "b0_order_distinct_epochs": 600,
+   "b0_rows": 6930,
+   "batch_signature_all_equal": true,
+   "batch_signature_first": {
+    "b0_concat_sha256": "1e2209b42265ba09c2f7ca17e74ab7b55c5f1f5199061bccc4546c0a53510995",
+    "b0_rows_sha256": "00acae1fef286ae436a37c7c02d5a135e7838eb6352694e3ee0887091c29d8a4",
+    "b0_slots": 6930,
+    "donor_perm_sha256": "40493a759a8e6836d4196701e2c215fb62c38dd418036a7786c4b39f72133acc",
+    "donor_slots": 451,
+    "n_batches": 58,
+    "rows_per_epoch": 7381,
+    "size_sha256": "e331817b46ae13968d72b223b2ec3402b551409d7814fcf807a751932f51bee8"
+   },
+   "best_M": {
+    "epoch": 411,
+    "mae": 0.08435463630594313
+   },
+   "checkpoints": {
+    "best_M": {
+     "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/A_s0/best_M.pt",
+     "sha256": "51124f68bf3803a9142bc293a16fe9c53eac1975bbca867194790c5da86866e9"
+    },
+    "final": {
+     "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/A_s0/final.pt",
+     "sha256": "33243895ce7ab66924645f54e70e2f3507f3bc70898088964d033e46d0a82d27"
+    }
+   },
+   "data": {
+    "base_rows_sha256": "5d02ad3ea99619c737bd843727d16ad59eb5a725bdac5dc4725dc2a3ecc1b287",
+    "donor_rows_sha256": "66c70f1b44af86f66dae63f46f92143551eae3f990e590b13e2f971ee8e8be90",
+    "label_rows_used": "training rows and M only",
+    "monitor_rows_sha256": "e47c45be661a7071edce53c23aad6236c2f63df64da47c39fa8ae697b44072b2",
+    "official_test_read": false,
+    "official_valid_read": false,
+    "q_a_rows_read": false,
+    "q_b_rows_read": false,
+    "q_background_rows_read": false,
+    "train_labels_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "training_rows_sha256": "e19047da0de1946c9904edc42c8500dd2eb64630de7b32910a247c86daa66410"
+   },
+   "donor_permutation_distinct_epochs": 600,
+   "donor_rows": 451,
+   "environment": {
+    "cuda_available": true,
+    "gpu_names": [
+     "NVIDIA A100-SXM4-40GB"
+    ],
+    "hostname": "a100-2",
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+   },
+   "epochs": 600,
+   "feasibility_sha256": "d6217bd3eaced93667a1e9d427c81509fc2f2a42d68f356fbde2c536747aa4d0",
+   "final_M": 0.08529999697767197,
+   "forward_mode_check": {
+    "max_abs_diff_train_vs_eval": 5.364418029785156e-07,
+    "mean_abs_diff_train_vs_eval": 9.505311027169228e-08
+   },
+   "git": {
+    "git_branch": "main",
+    "git_commit": "64e1b11ebd350ecd59280f7a41541d222a0a5b0d",
+    "git_dirty": false,
+    "git_subject": "cst-v0: CPU feasibility search PASS at attempt 0 and pre-training verification PASS"
+   },
+   "gpu_hours": 0.2242019082852898,
+   "init_state_sha256": "21963b431329532f7b2411845c06e00eece54d0ddbb64774a63719b791716a30",
+   "preflight_sha256": "9a37eb67e565492b27a6e7b4b983d2aec84acb8f41262935623ce238e5e93ac2",
+   "rows": 7381,
+   "steps_per_epoch": 58,
+   "updates": 34800,
+   "wall_seconds": 807.1268508150242
+  },
+  "B": {
+   "b0_order_distinct_epochs": 600,
+   "b0_rows": 6930,
+   "batch_signature_all_equal": true,
+   "batch_signature_first": {
+    "b0_concat_sha256": "1e2209b42265ba09c2f7ca17e74ab7b55c5f1f5199061bccc4546c0a53510995",
+    "b0_rows_sha256": "00acae1fef286ae436a37c7c02d5a135e7838eb6352694e3ee0887091c29d8a4",
+    "b0_slots": 6930,
+    "donor_perm_sha256": "40493a759a8e6836d4196701e2c215fb62c38dd418036a7786c4b39f72133acc",
+    "donor_slots": 451,
+    "n_batches": 58,
+    "rows_per_epoch": 7381,
+    "size_sha256": "e331817b46ae13968d72b223b2ec3402b551409d7814fcf807a751932f51bee8"
+   },
+   "best_M": {
+    "epoch": 437,
+    "mae": 0.08673665272630751
+   },
+   "checkpoints": {
+    "best_M": {
+     "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/B_s0/best_M.pt",
+     "sha256": "15efb83d68ef1821a017029f30ace6ec8364bc685f5897a89259cc510db2681a"
+    },
+    "final": {
+     "path": "tracks/structural-sufficiency/crossed_structural_supervision_transfer_v0/runs/B_s0/final.pt",
+     "sha256": "4f1fef40d684bfbf622b013955be2455e396be4f8eb1fe7ba98dc2132143e16b"
+    }
+   },
+   "data": {
+    "base_rows_sha256": "5d02ad3ea99619c737bd843727d16ad59eb5a725bdac5dc4725dc2a3ecc1b287",
+    "donor_rows_sha256": "05eb436b97f7c8355ad3c98f1c76032b33ed63982c9ac5e6173f0761c1d8bf37",
+    "label_rows_used": "training rows and M only",
+    "monitor_rows_sha256": "e47c45be661a7071edce53c23aad6236c2f63df64da47c39fa8ae697b44072b2",
+    "official_test_read": false,
+    "official_valid_read": false,
+    "q_a_rows_read": false,
+    "q_b_rows_read": false,
+    "q_background_rows_read": false,
+    "train_labels_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "training_rows_sha256": "002ab82a5fe9cb1c24253583e3f17629cba91d0202fb123eb43a285f4a9341f8"
+   },
+   "donor_permutation_distinct_epochs": 600,
+   "donor_rows": 451,
+   "environment": {
+    "cuda_available": true,
+    "gpu_names": [
+     "NVIDIA A100-SXM4-40GB"
+    ],
+    "hostname": "a100-2",
+    "numpy": "2.1.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+   },
+   "epochs": 600,
+   "feasibility_sha256": "d6217bd3eaced93667a1e9d427c81509fc2f2a42d68f356fbde2c536747aa4d0",
+   "final_M": 0.0875496287252754,
+   "forward_mode_check": {
+    "max_abs_diff_train_vs_eval": 5.960464477539062e-07,
+    "mean_abs_diff_train_vs_eval": 1.1210795491933823e-07
+   },
+   "git": {
+    "git_branch": "main",
+    "git_commit": "64e1b11ebd350ecd59280f7a41541d222a0a5b0d",
+    "git_dirty": false,
+    "git_subject": "cst-v0: CPU feasibility search PASS at attempt 0 and pre-training verification PASS"
+   },
+   "gpu_hours": 0.22081218439717,
+   "init_state_sha256": "21963b431329532f7b2411845c06e00eece54d0ddbb64774a63719b791716a30",
+   "preflight_sha256": "9a37eb67e565492b27a6e7b4b983d2aec84acb8f41262935623ce238e5e93ac2",
+   "rows": 7381,
+   "steps_per_epoch": 58,
+   "updates": 34800,
+   "wall_seconds": 794.9238457819447
+  }
+ }
+}

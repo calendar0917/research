@@ -1,0 +1,37 @@
+{
+ "schema": "cst-v0-deviations-v1",
+ "created_utc": "2026-12-01T20:56:00+0800",
+ "execution_deviations": [
+  {
+   "stage": "training_B_launch",
+   "what": "The first arm-B launch (experiment cst-B, run cst-B-20261201-203406-1b094760) used --device cuda:1 on pool res-gpu1, which exposes one GPU at ordinal 0. It failed in P3NullModel.to(device) with 'invalid device ordinal' before any batch, optimizer step, checkpoint or train.json was written.",
+   "impact": "No training trajectory was added. Arm B was relaunched unchanged as cst-B2 with --device cuda:0; that is the only B run with a training record. The model, data, seed, recipe, thresholds and evaluation are unchanged.",
+   "resolution": "cst-B2 completed 600 epochs / 34,800 updates."
+  },
+  {
+   "stage": "analysis_code",
+   "what": "A variable-shadowing bug in the final log line of cst_evaluate.analyze (the loop variable 'b' shadowed the best-M record) was found in a pre-result dry run against synthetic prediction arrays and fixed in commit 9f0dfccf.",
+   "impact": "No threshold, metric, decision rule or data set was changed. The fix only constructs the log message; it does not alter any analysis output.",
+   "resolution": "Freeze and analysis were executed at commit 9f0dfccf; training remained at commit 64e1b11."
+  },
+  {
+   "stage": "remote_checkout_hygiene",
+   "what": "Before two deploys the remote checkout contained untracked copies of already-committed artefacts (v1 predictions_freeze.json; then the cst analysis directory produced by cst-build and already pulled/committed). They blocked git merge.",
+   "impact": "None: every remote file was hash-compared with the local committed copy before removal.",
+   "resolution": "The duplicate untracked files were removed with rr; deploy then succeeded."
+  },
+  {
+   "stage": "smoke_job",
+   "what": "One non-scientific rr smoke job (cst-test, python version print) and read-only hash/status jobs were launched before/around the formal stage.",
+   "impact": "None: no model, data or label was touched by the smoke/hash/status jobs.",
+   "resolution": "Recorded in analysis/rr_jobs.json."
+  },
+  {
+   "stage": "checks_aggregation",
+   "what": "The first cst_manifest run treated the boolean flag prediction_checks.labels_read_during_freeze=False as a failed check, so checks.json reported all_checks_pass=False although every underlying check passed.",
+   "impact": "No artefact, metric or decision changed; the aggregation expression was corrected to require that flag to be false.",
+   "resolution": "cst_manifest regenerated; all_checks_pass=True with the same underlying values."
+  }
+ ],
+ "scientific_deviations": []
+}

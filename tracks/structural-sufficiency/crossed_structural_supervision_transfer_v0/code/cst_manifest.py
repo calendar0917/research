@@ -190,7 +190,8 @@ def build(rr_jobs: Path | None = None, deviations: Path | None = None) -> tuple[
         and (analysis is not None and execution.get("all_execution_checks_pass"))
         and matching_ok
         and all(v for k, v in checkpoint_checks.items() if isinstance(v, bool))
-        and all(v for k, v in pred_checks.items() if isinstance(v, bool))
+        and bool(pred_checks.get("hashes_recomputed_match"))
+        and not bool(pred_checks.get("labels_read_during_freeze", True))
     )
     C.json_dump(C.ANALYSIS / "checks.json", checks)
 
