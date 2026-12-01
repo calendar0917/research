@@ -83,7 +83,10 @@ def forward_mode_check(model, cache: Mapping[str, Any], rows: np.ndarray, device
 def train(arm: str, seed: int, device, out: Path, epochs: int = EPOCHS) -> dict[str, Any]:
     if arm not in ARMS:
         raise ValueError(arm)
-    C.require(C.json_load(C.ANALYSIS / "support_audit.json")["verdict"] == "PASS",
+    gate_path = C.CACHE / "support_audit.json"
+    if not gate_path.exists():
+        gate_path = C.ANALYSIS / "support_audit.json"
+    C.require(C.json_load(gate_path)["verdict"] == "PASS",
               "support intervention gate is not PASS; training is forbidden")
     sel, audit = SP.load_selection()
     sup, manifest = ZS.load_support()

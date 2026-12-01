@@ -21,6 +21,7 @@ No label, model error or evaluation value is read anywhere in this file.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import time
 from pathlib import Path
@@ -76,7 +77,7 @@ def covariate_matrix(rows: np.ndarray, train: Mapping[str, Any], keys: Mapping[s
     return f, names
 
 
-def build(verbose: bool = True) -> dict:
+def build(verbose: bool = True, cache_only: bool = False) -> dict:
     t0 = time.perf_counter()
     part, definition = PP.load_partials()
     sup, manifest = ZS.load_support()
@@ -301,8 +302,7 @@ def build(verbose: bool = True) -> dict:
         "COMPONENT_SUPPORT_INTERVENTION_INSUFFICIENT"
 
     path = C.CACHE / "donor_selection.npz"
-    C.atomic_save_npz(
-        path,
+    arrays = dict(
         b0=b0, d_part=d_part_arr, d_control=d_ctrl_arr,
         f_part=f_part, f_control=f_ctrl,
         part_pool=part_pool, control_pool=ctrl_pool,
@@ -310,6 +310,7 @@ def build(verbose: bool = True) -> dict:
         df_part=df_part.astype(np.int64), df_control=df_ctrl.astype(np.int64),
         match_distance=np.asarray(match_dist, dtype=np.float64),
     )
+    C.atomic_save_npz(path, **arrays)
 
     per_key = []
     for i in range(len(target_keys)):
@@ -416,11 +417,22 @@ def build(verbose: bool = True) -> dict:
             "support_manifest_sha256": C.sha256_file(C.ZCT / "analysis" / "support_manifest.json"),
             "npz": C.repo_rel(path),
             "npz_sha256": C.sha256_file(path),
+            "cache_content": C.array_content_hashes(arrays),
         },
         "runtime_seconds": float(time.perf_counter() - t0),
         "git": C.git_state(),
     }
-    C.json_dump(C.ANALYSIS / "support_audit.json", out)
+    if cache_only:
+        committed = C.json_load(C.ANALYSIS / "support_audit.json")
+        C.require(C.array_content_hashes(arrays) == committed["inputs"]["cache_content"],
+                  "rebuilt donor selection differs from the committed build")
+        norm = lambda x: json.loads(json.dumps(x, default=float, sort_keys=True))
+        C.require(norm(out["gates"]) == norm(committed["gates"]), "rebuilt gate values differ")
+        C.require(norm(out["ratios"]["per_key"]) == norm(committed["ratios"]["per_key"]),
+                  "rebuilt R_h values differ")
+        C.json_dump(C.CACHE / "support_audit.json", out)
+    else:
+        C.json_dump(C.ANALYSIS / "support_audit.json", out)
     if verbose:
         C.log(f"[support] verdict={verdict} evaluable={len(evaluable)} q_cov={covered_q} "
               f"medianR={np.median(ratio_vals):.3f} frac>1={(ratio_vals > 1).mean():.3f} "
@@ -431,14 +443,19 @@ def build(verbose: bool = True) -> dict:
 
 def load_selection() -> tuple[dict, dict]:
     d = dict(np.load(C.CACHE / "donor_selection.npz"))
-    return d, C.json_load(C.ANALYSIS / "support_audit.json")
+    path = C.CACHE / "support_audit.json"      # remote cache copy takes precedence
+    if not path.exists():
+        path = C.ANALYSIS / "support_audit.json"
+    return d, C.json_load(path)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=["build"], nargs="?", default="build")
-    ap.parse_args(argv)
-    build()
+    ap.add_argument("--cache-only", action="store_true",
+                    help="write only the git-ignored cache (remote rebuild)")
+    args = ap.parse_args(argv)
+    build(cache_only=args.cache_only)
     return 0
 
 

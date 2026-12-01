@@ -22,6 +22,7 @@ Outputs (``cache/``, git-ignored): ``partial_envs.npz``.
 from __future__ import annotations
 
 import argparse
+import json
 import time
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -91,7 +92,7 @@ def partial_contents(k1: Sequence[tuple], adj: Sequence[Sequence[tuple[int, int]
 # ---------------------------------------------------------------------------
 
 
-def build(verbose: bool = True) -> dict:
+def build(verbose: bool = True, cache_only: bool = False) -> dict:
     t0 = time.perf_counter()
     C.CACHE.mkdir(parents=True, exist_ok=True)
     keys = K.load()
@@ -288,8 +289,7 @@ def build(verbose: bool = True) -> dict:
     h_partial_pid = np.asarray([p for pids in h_partials for p in pids], dtype=np.int32)
 
     path = C.CACHE / "partial_envs.npz"
-    C.atomic_save_npz(
-        path,
+    arrays = dict(
         target_keys=target_keys,
         h_degree=np.asarray(h_degree, dtype=np.int64),
         h_root_k1=np.asarray(h_root_k1, dtype=np.int32),
@@ -303,6 +303,7 @@ def build(verbose: bool = True) -> dict:
         mol_pid=np.asarray(mol_pid, dtype=np.int32),
         df_U=df_U,
     )
+    C.atomic_save_npz(path, **arrays)
 
     per_h = []
     for i, h in enumerate(target_keys.tolist()):
@@ -365,9 +366,20 @@ def build(verbose: bool = True) -> dict:
         "target_keys": per_h,
         "npz": C.repo_rel(path),
         "npz_sha256": C.sha256_file(path),
+        "cache_content": C.array_content_hashes(arrays),
         "runtime_seconds": float(time.perf_counter() - t0),
     }
-    C.json_dump(C.ANALYSIS / "partial_definitions.json", out)
+    if cache_only:
+        # remote rebuild: the cache is byte-identical to the committed build and the
+        # tracked analysis file is never overwritten
+        committed = C.json_load(C.ANALYSIS / "partial_definitions.json")
+        C.require(out["cache_content"] == committed["cache_content"],
+                  "rebuilt partial-environment cache differs from the committed build")
+        norm = lambda x: json.loads(json.dumps(x, default=float, sort_keys=True))
+        C.require(norm(out["counts"]) == norm(committed["counts"]), "rebuilt partial counts differ")
+        C.json_dump(C.CACHE / "partial_definitions.json", out)
+    else:
+        C.json_dump(C.ANALYSIS / "partial_definitions.json", out)
     if verbose:
         C.log(f"[partial] pids={n_pid} instances={len(mol_pid)} "
               f"keys_with_partials={out['counts']['n_target_keys_with_partials']} "
@@ -384,8 +396,10 @@ def load_partials() -> tuple[dict, dict]:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=["build"], nargs="?", default="build")
+    ap.add_argument("--cache-only", action="store_true",
+                    help="write only the git-ignored cache (remote rebuild)")
     args = ap.parse_args(argv)
-    build()
+    build(cache_only=args.cache_only)
     return 0
 
 

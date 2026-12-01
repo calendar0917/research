@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
+
+import numpy as np
 
 ROUND_ID = "partial-structural-supervision-transfer-v0"
 TRACK_ID = "structural-sufficiency"
@@ -159,6 +161,21 @@ def round_paths() -> dict[str, Any]:
         "pcba_zst": repo_rel(PCBA_ZST),
         "zct": repo_rel(ZCT),
     }
+
+
+def array_content_hashes(arrays: Mapping[str, np.ndarray]) -> dict[str, str]:
+    """Deterministic per-array hash (container bytes such as zip timestamps excluded)."""
+    import hashlib
+
+    out: dict[str, str] = {}
+    for name in sorted(arrays):
+        a = np.ascontiguousarray(arrays[name])
+        h = hashlib.sha256()
+        h.update(str(a.dtype).encode())
+        h.update(str(a.shape).encode())
+        h.update(a.tobytes())
+        out[name] = h.hexdigest()
+    return out
 
 
 def require(cond: bool, msg: str) -> None:
