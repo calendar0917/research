@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import os
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -784,7 +785,11 @@ def main(argv=None) -> int:
         "analysis_provenance": {
             "numerical_analysis_job": "soan0-analysis-2",
             "numerical_analysis_commit": "459378fde1eaec506b82c50dcf9f1e3e75a13da9",
-            "manifest_regenerated": "local CPU rerun from the pulled formal caches/checkpoints after adding jobs/timing/anomaly metadata; numeric fields unchanged",
+            "metadata_rerun_job": os.environ.get(
+                "RR_RUN_ID", "see analysis/rr_jobs.json"
+            ),
+            "metadata_rerun_commit": env.get("git_commit", C.git_commit()),
+            "manifest_regenerated": "GPU metadata rerun; numeric analysis fields are from soan0-analysis-2 and are unchanged",
             "official_test_accessed": False,
         },
         "test_policy": "terminal; Official Test not accessed in this round",

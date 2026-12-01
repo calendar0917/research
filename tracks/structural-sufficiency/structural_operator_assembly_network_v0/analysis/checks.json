@@ -1,0 +1,459 @@
+{
+  "cache": {
+    "catalog_sha256": "8e370280d294833c41596b234c74455abd6fd596009f52af5d05462f24c535ca",
+    "init_state_sha256": "25f9944b6cd94ea3d9da3bc73414787aa4577d30030ee3b010483fd8f8c75111",
+    "train_sha256": "9ec16faf14f0f06e328a3c39f86f4e076264027a6694d079c325edf22f7f7356",
+    "valid_sha256": "c9f2543ee80ed3bf7ba75db83e1b8d4728aae35c58a470f3f99688504561ce7f"
+  },
+  "checks": [
+    {
+      "details": {
+        "dataset_rows": 10000,
+        "label_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+        "limited_cache": false,
+        "max_abs_label_diff": 0.0,
+        "n_rows": 10000,
+        "row_ptr_lengths_ok": true,
+        "split": "train"
+      },
+      "name": "data_row_alignment_train",
+      "seconds": 1.3224184771534055,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "dataset_rows": 1000,
+        "label_sha256": "72a9cfc31055ee0931ae9d094bcf605bd7853b6618bdbd62e02a87686959e88f",
+        "limited_cache": false,
+        "max_abs_label_diff": 0.0,
+        "n_rows": 1000,
+        "row_ptr_lengths_ok": true,
+        "split": "valid"
+      },
+      "name": "data_row_alignment_valid",
+      "seconds": 0.11488911602646112,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "max_abs_content_error": 0.0,
+        "n_instances_checked": 580,
+        "n_molecules": 25
+      },
+      "name": "structure_extraction_train",
+      "seconds": 0.1585246881004423,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "max_abs_content_error": 0.0,
+        "n_instances_checked": 609,
+        "n_molecules": 25
+      },
+      "name": "structure_extraction_valid",
+      "seconds": 0.16099833697080612,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "n_hash_merged_isomorphic_pairs": 0,
+        "n_instances_checked": 250,
+        "n_non_isomorphic_type_pairs_confirmed": 135,
+        "n_wl_buckets_sampled": 903,
+        "n_wl_buckets_split_by_exact_vf2": 170,
+        "note": "WL is only a candidate bucket; exact VF2 confirms every type identity"
+      },
+      "name": "exact_type_identity_train",
+      "seconds": 0.5741113531403244,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "n_hash_merged_isomorphic_pairs": 0,
+        "n_instances_checked": 150,
+        "n_non_isomorphic_type_pairs_confirmed": 178,
+        "n_wl_buckets_sampled": 909,
+        "n_wl_buckets_split_by_exact_vf2": 177,
+        "note": "WL is only a candidate bucket; exact VF2 confirms every type identity"
+      },
+      "name": "exact_type_identity_valid",
+      "seconds": 0.4525009519420564,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "P_is_dense_only_in_check": true,
+        "empty_groups_exactly_zero": true,
+        "max_abs_A_error": 4.76837158203125e-07,
+        "max_abs_C_error": 0.0,
+        "max_abs_X0_error": 2.384185791015625e-07,
+        "max_group_count_error": 0.0,
+        "n_empty_groups_in_batch": 4,
+        "n_instances": 27,
+        "readout_features_finite": true,
+        "rows": [
+          2633,
+          9447,
+          9887
+        ]
+      },
+      "name": "local_operator_and_assembly_naive",
+      "seconds": 0.4496493418700993,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "gradient_multiplicity_note": "no-reuse path runs local blocks once per instance; reused path once per type",
+        "max_abs_A_diff": 9.5367431640625e-07,
+        "max_abs_C_diff": 0.0,
+        "max_abs_param_grad_diff": 1.7695128917694092e-08,
+        "max_abs_prediction_diff": 1.4901161193847656e-08,
+        "n_instances_no_reuse": 182,
+        "n_molecules": 8,
+        "n_unique_types_reuse": 134,
+        "parameter_tensors_with_nonzero_grad": 55
+      },
+      "name": "batch_type_reuse_forward_gradient",
+      "seconds": 0.27069615200161934,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "max_abs_prediction_diff": 1.4901161193847656e-08,
+        "n_atoms": 29,
+        "row": 0
+      },
+      "name": "atom_renumbering_invariance",
+      "seconds": 0.06366859097033739,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "max_abs_automorphism_K_error": 5.960464477539063e-08,
+        "n_automorphisms_used": 1,
+        "note": "K is compared at the operator level; any legal assembly mapping is therefore equivalent",
+        "type_id": 4,
+        "type_size": 6
+      },
+      "name": "automorphism_equivariance",
+      "seconds": 0.011137194000184536,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "arms": {
+          "flat": {
+            "large_n": 37,
+            "large_row": 8759,
+            "max_abs_diff_pad_left": 3.725290298461914e-09,
+            "max_abs_diff_pad_right": 3.725290298461914e-09,
+            "small_n": 9,
+            "small_row": 2633
+          },
+          "soan": {
+            "large_n": 37,
+            "large_row": 8759,
+            "max_abs_diff_pad_left": 3.725290298461914e-09,
+            "max_abs_diff_pad_right": 0.0,
+            "small_n": 9,
+            "small_row": 2633
+          }
+        },
+        "max_abs_diff": 3.725290298461914e-09,
+        "note": "full-graph blocks use the true per-graph m in the contraction denominator and mask invalid k"
+      },
+      "name": "padding_invariance",
+      "seconds": 0.10638867714442313,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "arms": {
+          "flat": {
+            "max_abs_diff": 2.9802322387695312e-08,
+            "predictions_individual": [
+              -0.03537172079086304,
+              -0.09497468173503876,
+              -0.18871420621871948
+            ],
+            "predictions_together": [
+              -0.035371724516153336,
+              -0.09497468173503876,
+              -0.1887141764163971
+            ],
+            "rows": [
+              2633,
+              7917,
+              8759
+            ]
+          },
+          "soan": {
+            "max_abs_diff": 3.725290298461914e-09,
+            "predictions_individual": [
+              -0.03588152676820755,
+              -0.09588319808244705,
+              -0.19528436660766602
+            ],
+            "predictions_together": [
+              -0.03588153049349785,
+              -0.09588319808244705,
+              -0.19528436660766602
+            ],
+            "rows": [
+              2633,
+              7917,
+              8759
+            ]
+          }
+        },
+        "max_abs_diff": 2.9802322387695312e-08
+      },
+      "name": "batch_regrouping_invariance",
+      "seconds": 0.1528294540476054,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "coverage_fraction": 0.4882471594847743,
+        "max_coverage_count": 14,
+        "min_diag_coverage": 3,
+        "min_edge_coverage": 3,
+        "n_molecules": 10000,
+        "note": "every atom diagonal and every physical bond has C>=1 by construction (S_v contains v and both endpoints of every incident bond)",
+        "split": "train"
+      },
+      "name": "coverage_train",
+      "seconds": 1.1663883924484253e-05,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "coverage_fraction": 0.48899363956318365,
+        "max_coverage_count": 13,
+        "min_diag_coverage": 3,
+        "min_edge_coverage": 3,
+        "n_molecules": 1000,
+        "note": "every atom diagonal and every physical bond has C>=1 by construction (S_v contains v and both endpoints of every incident bond)",
+        "split": "valid"
+      },
+      "name": "coverage_valid",
+      "seconds": 7.070833817124367e-06,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "n_train_types": 15218,
+        "n_type_id_embeddings": 0,
+        "n_types": 15855,
+        "n_valid_only_types": 637,
+        "note": "type ids are never passed to any embedding; unseen content enters the shared PairEncoder",
+        "same_size_unseen_pair_max_K_diff": 0.7656779289245605,
+        "train_types_positive_support": true,
+        "type_embeddings": [
+          [
+            "pair_encoder.atom_emb",
+            21
+          ],
+          [
+            "pair_encoder.bond_emb",
+            4
+          ],
+          [
+            "pair_encoder.dist_emb",
+            11
+          ],
+          [
+            "pair_encoder.shell_emb",
+            4
+          ]
+        ],
+        "valid_only_types_zero_support": true,
+        "valid_unseen_instance_count": 674,
+        "valid_unseen_type_count": 637
+      },
+      "name": "unseen_content_generator",
+      "seconds": 0.021893640980124474,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "batch_plan": {
+          "plan_sha256": "f78ba4df39bc95ba4d6b5a98f78b245556bf219b97ec72be447a5694d521f077",
+          "verified_epochs": 20
+        },
+        "config_sha256": "89b417a7ee5703591c2a52cf043181d99c143b0ba55661fcd82cb612973e0fc5",
+        "effective_parameter_difference_soan_minus_flat": 24,
+        "effective_parameters_flat": 512729,
+        "effective_parameters_soan": 512753,
+        "keys_equal": true,
+        "lr_checks": {
+          "1": 2e-06,
+          "1000": 0.0009997223941113685,
+          "250": 0.0005,
+          "47400": 1e-05,
+          "500": 0.001,
+          "501": 0.0009999999988894728
+        },
+        "optimizer_config_equal": true,
+        "optimizer_param_order_equal": true,
+        "parameters_flat": 512753,
+        "parameters_soan": 512753,
+        "shapes_equal": true,
+        "shell_params_unused_flat": 24,
+        "shell_params_used_flat": 8,
+        "shell_params_used_soan": 32,
+        "state_dict_sha256_flat": "17c4a34abb79440f275e8bc023b0ea078c6911ee38b9db15c5b710a896fb98fa",
+        "state_dict_sha256_soan": "17c4a34abb79440f275e8bc023b0ea078c6911ee38b9db15c5b710a896fb98fa",
+        "state_dicts_equal": true,
+        "total_updates": 47400,
+        "updates_per_epoch": 79
+      },
+      "name": "arm_initial_state_optimizer_plan_match",
+      "seconds": 0.06934471894055605,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "arms": {
+          "flat": {
+            "all_gradients_finite": true,
+            "assembly_A_grad_norm": null,
+            "block1_nonzero": true,
+            "block2_nonzero": true,
+            "block3_nonzero": true,
+            "block4_nonzero": true,
+            "loss": 1.066263198852539,
+            "module_grad_norms": {
+              "blocks": 0.01476430017830821,
+              "blocks.0": 0.007716536924156013,
+              "blocks.1": 0.007097829130674192,
+              "blocks.2": 0.007129733655713895,
+              "blocks.3": 0.007564875232524465,
+              "pair_encoder": 0.020912228858073645,
+              "pos_linear": 0.012895755952974678,
+              "reader": 0.11806426144063824
+            },
+            "shell_row_grad_sums": [
+              0.0,
+              0.0,
+              0.0,
+              0.000509832869283855
+            ]
+          },
+          "soan": {
+            "all_gradients_finite": true,
+            "assembly_A_grad_norm": 0.0007083155570703919,
+            "block1_nonzero": true,
+            "block2_nonzero": true,
+            "block3_nonzero": true,
+            "block4_nonzero": true,
+            "loss": 1.0661213397979736,
+            "module_grad_norms": {
+              "blocks": 0.01312277697557445,
+              "blocks.0": 0.006468084358495159,
+              "blocks.1": 0.00583579045391613,
+              "blocks.2": 0.006759800845991168,
+              "blocks.3": 0.007114759488737173,
+              "pair_encoder": 0.018457524256356418,
+              "pos_linear": 0.011698439165286862,
+              "reader": 0.10865656823373473
+            },
+            "shell_row_grad_sums": [
+              6.776698864996433e-05,
+              0.0001872805441962555,
+              0.00023051947937346995,
+              0.00026258407160639763
+            ]
+          }
+        }
+      },
+      "name": "real_forward_backward_finite_nonzero",
+      "seconds": 0.22933854395523667,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "marker": 123,
+        "max_abs_prediction_diff": 7.450580596923828e-09,
+        "state_dict_equal": true
+      },
+      "name": "checkpoint_save_reload",
+      "seconds": 0.09569301689043641,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "group_counts_sum_to_n_squared": true,
+        "group_names": [
+          "diag",
+          "d1",
+          "d2",
+          "d34",
+          "d5p",
+          "unreachable"
+        ],
+        "max_abs_group_count_diff": 0.0
+      },
+      "name": "readout_group_partition",
+      "seconds": 0.03374097915366292,
+      "status": "PASS"
+    },
+    {
+      "details": {
+        "a_r": [
+          23.1664,
+          49.8558,
+          68.8278,
+          130.0234,
+          284.9622,
+          1.0
+        ],
+        "fit_split": "train",
+        "max_abs_diff": 0.0,
+        "recomputed_from_train": [
+          23.1664,
+          49.8558,
+          68.8278,
+          130.0234,
+          284.9622,
+          1.0
+        ],
+        "valid_or_test_used": false
+      },
+      "name": "frozen_a_r_train_only",
+      "seconds": 0.0006606921087950468,
+      "status": "PASS"
+    }
+  ],
+  "config_sha256": "89b417a7ee5703591c2a52cf043181d99c143b0ba55661fcd82cb612973e0fc5",
+  "created": "2026-12-02T01:03:09+0800",
+  "device": "cuda:0",
+  "environment": {
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cwd": "/home/hxy/cy/research",
+    "fp32": {
+      "float32_matmul_precision": "highest",
+      "tf32_cudnn": false,
+      "tf32_matmul": false
+    },
+    "git_commit": "459378fde1eaec506b82c50dcf9f1e3e75a13da9",
+    "git_status_short": "",
+    "gpu": [
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "gpu_total_memory_mib": [
+      40326
+    ],
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_geometric": "2.6.1"
+  },
+  "fp32_tolerance_target": 1e-05,
+  "n_checks": 20,
+  "n_fail": 0,
+  "protocol": "soan-v0",
+  "tag": "",
+  "version": "soan-v0.1-2026-12-02"
+}
