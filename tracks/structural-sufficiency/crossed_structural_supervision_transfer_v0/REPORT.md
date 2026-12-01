@@ -50,7 +50,10 @@ At the best-M checkpoints, `d_A = -0.003723` (A better on `Q_A`) but
 target group). `CROSS = +0.002115` with 95 % CI
 `[-0.004436, +0.008838]`. The same model A is also better on
 `Q_background` (`d_background = -0.006176`) and `M` (`-0.002382`). This is the
-pre-declared `GENERIC_DONOR_ADVANTAGE` pattern, not a crossed reversal.
+pre-declared `GENERIC_DONOR_ADVANTAGE` pattern, not a crossed reversal. The
+generic advantage is itself modest: the A-side `Q_A` delta is below the
+pre-declared 0.005 magnitude bar, and all three bootstrap intervals include
+zero; the only effect above the 0.005 flag is the background difference.
 
 **4. Does the result depend on checkpoint choice or a few molecules?**
 Qualitatively no, quantitatively partly. The epoch-600 final checkpoint agrees:
@@ -247,7 +250,11 @@ Pre-declared checks:
 
 **Verdict: `GENERIC_DONOR_ADVANTAGE`.** One and the same model (A) is better on
 both query groups and on the background; there is no reversal of the target
-structure's predictive advantage. Annotations: **`BACKGROUND_IMBALANCE`**
+structure's predictive advantage. The effect is small in absolute terms
+(`d_A = -0.0037`, `d_B = +0.0080`, both CIs include zero) and the background
+difference is larger than either query difference, which is the signature of a
+generic donor-set effect rather than a target-specific one. Annotations:
+**`BACKGROUND_IMBALANCE`**
 (`|d_bg| = 0.00618 > 0.005`) and **`VALID_SUPPORT_INSUFFICIENT`** (Valid
 `H_B`-only subgroup n=24 <30). `VALID_GENERALIZATION_UNSUPPORTED` is not
 mechanically triggered because the two Valid target-subgroup deltas are both
