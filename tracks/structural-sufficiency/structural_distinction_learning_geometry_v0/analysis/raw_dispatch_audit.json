@@ -1,0 +1,344 @@
+{
+  "historical_execution": "HISTORICAL_EXECUTION_NOT_FULLY_VERIFIABLE",
+  "historical_execution_detail": "most recorded runs carry git.dirty=true (one is clean), so the exact executed source cannot be reconstructed byte-for-byte.  The committed revision at each recorded SHA, the saved checkpoints and the saved predictions are all mutually consistent: B-RAW training called eff_weights() without the raw flag (DETAIL formula) while evaluation passed raw=True (RAW formula).",
+  "method": "checkpoint replay under both parameterisations against the saved chosen-epoch predictions + committed source at the recorded SHA",
+  "question": "Did historical B-RAW train in DETAIL parameterisation and evaluate in RAW?",
+  "runs": {
+    "hiv/B-DETAIL_seed0": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 7.152557373046875e-07,
+          "raw": 3.1503456234931946
+        },
+        "saved_prediction_used": "detail"
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/hiv/B-DETAIL_seed0",
+      "selected_epoch": 1,
+      "spec": {
+        "arm": "B-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "seed": 0
+      },
+      "summary_commit": "9a0fa71dc695b75eff8a8218e58aa6e707c86792",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 7.152557373046875e-07,
+          "raw": 2.9763364791870117
+        },
+        "saved_prediction_used": "detail"
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_DETAIL"
+    },
+    "hiv/B-DETAIL_seed1": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 90.5628170967102,
+          "raw": 151.3091761469841
+        },
+        "saved_prediction_used": "unknown"
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/hiv/B-DETAIL_seed1",
+      "selected_epoch": 1,
+      "spec": {
+        "arm": "B-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "seed": 1
+      },
+      "summary_commit": "0d22d680014fcc2f66554262fc1703d79a4dee83",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 77.48826694488525,
+          "raw": 132.45573496818542
+        },
+        "saved_prediction_used": "unknown"
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_DETAIL"
+    },
+    "hiv/B-RAW_seed0": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 3.28082612156868,
+          "raw": 9.5367431640625e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "ap": 0.2729692044150017,
+          "bce": 0.38135586324398724,
+          "bce_balanced": 0.38135586324398724,
+          "logit_mean": -0.9476584240964088,
+          "logit_std": 0.8302666721702859,
+          "pred_mean": 0.29238373086528974,
+          "roc_auc": 0.7461500738995102
+        }
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/hiv/B-RAW_seed0",
+      "selected_epoch": 1,
+      "spec": {
+        "arm": "B-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "seed": 0
+      },
+      "summary_commit": "41d060bf4135a55348b7f305c01f10de82716293",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 2.832641839981079,
+          "raw": 7.152557373046875e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "ap": 0.3637248815214092,
+          "bce": 0.3494530363123587,
+          "bce_balanced": 0.3494530363123587,
+          "logit_mean": -1.0451778523893853,
+          "logit_std": 0.825759978579605,
+          "pred_mean": 0.27727508551799424,
+          "roc_auc": 0.8169795953360768
+        }
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_RAW"
+    },
+    "hiv/B-RAW_seed1": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 66.38835859298706,
+          "raw": 127.67365789413452
+        },
+        "saved_prediction_used": "unknown",
+        "train_consistent_detail_eval": {
+          "ap": 0.14850151042603754,
+          "bce": 0.40281897611620127,
+          "bce_balanced": 0.40281897611620127,
+          "logit_mean": -13.759655721368047,
+          "logit_std": 9.188748118596807,
+          "pred_mean": 0.05500274393323313,
+          "roc_auc": 0.6908763051607059
+        }
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/hiv/B-RAW_seed1",
+      "selected_epoch": 1,
+      "spec": {
+        "arm": "B-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "seed": 1
+      },
+      "summary_commit": "93a9aed45480f9ba09fd6f0207e85ca8a0efd9fd",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 66.07544803619385,
+          "raw": 123.55075335502625
+        },
+        "saved_prediction_used": "unknown",
+        "train_consistent_detail_eval": {
+          "ap": 0.19784979253503865,
+          "bce": 0.3032796893444169,
+          "bce_balanced": 0.3032796893444169,
+          "logit_mean": -12.954704535697557,
+          "logit_std": 9.243243336173798,
+          "pred_mean": 0.07203110605808138,
+          "roc_auc": 0.7844588967274152
+        }
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_RAW"
+    },
+    "lipo/B-DETAIL_seed0": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 3.5762786865234375e-07,
+          "raw": 0.8375552594661713
+        },
+        "saved_prediction_used": "detail"
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/lipo/B-DETAIL_seed0",
+      "selected_epoch": 32,
+      "spec": {
+        "arm": "B-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "seed": 0
+      },
+      "summary_commit": "41d060bf4135a55348b7f305c01f10de82716293",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 4.76837158203125e-07,
+          "raw": 0.9511149227619171
+        },
+        "saved_prediction_used": "detail"
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_DETAIL"
+    },
+    "lipo/B-DETAIL_seed1": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 4.76837158203125e-07,
+          "raw": 0.8909380882978439
+        },
+        "saved_prediction_used": "detail"
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/lipo/B-DETAIL_seed1",
+      "selected_epoch": 37,
+      "spec": {
+        "arm": "B-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "seed": 1
+      },
+      "summary_commit": "a8df9900adbcbe2c88f3970b9dbc6553af773a71",
+      "summary_dirty": false,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 2.980232238769531e-07,
+          "raw": 1.0921761989593506
+        },
+        "saved_prediction_used": "detail"
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_DETAIL"
+    },
+    "lipo/B-RAW_seed0": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 0.8234439194202423,
+          "raw": 4.76837158203125e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "mae": 2.2352696740375393,
+          "rmse": 2.3402307683263626,
+          "spearman": 0.8146239271316255
+        }
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/lipo/B-RAW_seed0",
+      "selected_epoch": 26,
+      "spec": {
+        "arm": "B-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "seed": 0
+      },
+      "summary_commit": "41d060bf4135a55348b7f305c01f10de82716293",
+      "summary_dirty": true,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 0.9071920216083527,
+          "raw": 3.5762786865234375e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "mae": 2.2366759209139717,
+          "rmse": 2.367098015790954,
+          "spearman": 0.7321571093102304
+        }
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_RAW"
+    },
+    "lipo/B-RAW_seed1": {
+      "check": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 0.8738075196743011,
+          "raw": 4.76837158203125e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "mae": 2.2223046596073006,
+          "rmse": 2.3272899917299084,
+          "spearman": 0.8183195295542367
+        }
+      },
+      "code_at_commit": {
+        "available": true,
+        "eff_weights_default_raw_false": true,
+        "eval_raw_for_raw_parameterisation": true,
+        "train_call": "eff_step = model.eff_weights(**kw)",
+        "train_passes_raw_kw": false,
+        "training_call_present": true
+      },
+      "run_dir": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/runs/lipo/B-RAW_seed1",
+      "selected_epoch": 28,
+      "spec": {
+        "arm": "B-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "seed": 1
+      },
+      "summary_commit": "a8df9900adbcbe2c88f3970b9dbc6553af773a71",
+      "summary_dirty": false,
+      "valid": {
+        "max_abs_diff_vs_saved_predictions": {
+          "detail": 1.0088199079036713,
+          "raw": 4.76837158203125e-07
+        },
+        "saved_prediction_used": "raw",
+        "train_consistent_detail_eval": {
+          "mae": 2.241130592292618,
+          "rmse": 2.377515412364352,
+          "spearman": 0.7151880892921993
+        }
+      },
+      "verdict": "TRAIN_DETAIL_EVAL_RAW"
+    }
+  }
+}

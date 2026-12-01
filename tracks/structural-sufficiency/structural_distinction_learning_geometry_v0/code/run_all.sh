@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SDLG-v0 reproduction.  Two GPUs, one independent single model per process.
 set -euo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 R=tracks/structural-sufficiency/structural_distinction_learning_geometry_v0
 PY=uv run python
 $PY $R/code/sdlg_families.py lipo all

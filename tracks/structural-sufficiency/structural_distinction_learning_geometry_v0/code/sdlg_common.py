@@ -21,6 +21,7 @@ import asrl_common as K  # noqa: E402
 import asrl_data as D  # noqa: E402
 
 RUNS = ROUND / "runs"
+ASKL_RUNS = ASKL / "runs"
 ANALYSIS = ROUND / "analysis"
 CONFIGS = ROUND / "configs"
 ROUND_ID = "structural-distinction-learning-geometry-v0"
