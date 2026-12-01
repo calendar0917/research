@@ -1,0 +1,31 @@
+# Round-local ignore rules.  The repository root ignores *.npy / *.npz / *.pt
+# globally; committed evidence files are re-included explicitly below.
+cache/
+analysis/*.npy
+analysis/*.npz
+!analysis/label_budget_rows.npz
+!analysis/holdout_mask.npz
+analysis/checkpoints/*.npy
+analysis/checkpoints/*.pt
+analysis/predictions/*.npz
+runs/*
+!runs/H_REAL/
+!runs/H_TARGET/
+!runs/H_NULL/
+!runs/H_ZERO/
+runs/H_REAL/*
+!runs/H_REAL/run.json
+!runs/H_REAL/final.pt
+!runs/H_REAL/ckpt_epoch*.pt
+runs/H_TARGET/*
+!runs/H_TARGET/run.json
+!runs/H_TARGET/final.pt
+!runs/H_TARGET/ckpt_epoch*.pt
+runs/H_NULL/*
+!runs/H_NULL/final.pt
+runs/H_ZERO/*
+!runs/H_ZERO/final.pt
+!runs/variants.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
