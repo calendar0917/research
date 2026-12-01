@@ -2,11 +2,22 @@
 # globally; committed evidence is re-included explicitly below.
 cache/
 analysis/*.npy
-analysis/predictions/*.npz
-analysis/predictions/
-runs/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-!analysis/*.json
-!analysis/*.csv
+
+# the four trained checkpoints, their run records and the frozen aligned
+# predictions are the evidence of the conditional GPU stage: committed.
+runs/
+!runs/PART_s0/
+!runs/CONTROL_s0/
+runs/PART_s0/*
+!runs/PART_s0/train.json
+!runs/PART_s0/best_M.pt
+!runs/PART_s0/final.pt
+runs/CONTROL_s0/*
+!runs/CONTROL_s0/train.json
+!runs/CONTROL_s0/best_M.pt
+!runs/CONTROL_s0/final.pt
+analysis/predictions/
+!analysis/predictions/*.npz

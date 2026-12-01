@@ -329,7 +329,9 @@ def analyze() -> dict[str, Any]:
                         "bootstrap": _bootstrap_delta(da, db)}
         out["valid"][which] = rec
 
-    # decision
+    # decision (frozen rules of PROTOCOL §B.7; the ``mixed`` branch is the
+    # pre-declared INCONCLUSIVE case: a target-specific improvement is present but
+    # the PROMISING magnitude/robustness package is not met)
     def decide() -> dict[str, Any]:
         b = out["primary"]["best_M"]
         g = out["groups"]
@@ -345,11 +347,30 @@ def analyze() -> dict[str, Any]:
         generic = bool(not promising
                        and b["delta_target"] < 0 and b["delta_background"] < 0
                        and abs(b["delta_target"] - b["delta_background"]) < 0.5 * abs(b["delta_target"]))
+        target_specific = bool(b["delta_target"] < 0 and b["did"] < 0
+                               and checks["target_bootstrap_excludes_zero"])
+        mixed = bool(not promising and not generic and target_specific)
+        no_clear = bool(not promising and not generic and not target_specific)
         label = ("PARTIAL_SUPERVISION_TRANSFER_PROMISING" if promising
                  else "GENERIC_DATA_SELECTION_GAIN" if generic
+                 else "INCONCLUSIVE" if mixed
                  else "NO_CLEAR_PARTIAL_SUPERVISION_TRANSFER")
-        return {"checks": checks, "promising": promising, "generic_data_selection_gain": generic,
-                "label": label, "thresholds": {"delta_target": -0.010, "did": -0.007}}
+        # the first executed version of this function had no ``mixed`` branch and
+        # therefore mapped every non-promising, non-generic outcome to NO_CLEAR;
+        # it is recorded verbatim for auditability (identical thresholds)
+        label_mechanical_v1 = ("PARTIAL_SUPERVISION_TRANSFER_PROMISING" if promising
+                               else "GENERIC_DATA_SELECTION_GAIN" if generic
+                               else "NO_CLEAR_PARTIAL_SUPERVISION_TRANSFER")
+        return {"checks": checks, "n_criteria_met": int(sum(checks.values())),
+                "n_criteria": len(checks), "promising": promising,
+                "generic_data_selection_gain": generic,
+                "target_specific_improvement": target_specific, "mixed_result": mixed,
+                "no_clear_improvement": no_clear,
+                "label": label, "label_mechanical_v1": label_mechanical_v1,
+                "label_note": "label_mechanical_v1 was produced by the first executed decide(); "
+                              "the mixed branch (INCONCLUSIVE) is the pre-declared rule for a "
+                              "target-specific improvement that misses the PROMISING magnitude",
+                "thresholds": {"delta_target": -0.010, "did": -0.007}}
     out["decisions"] = decide()
     out["runtime_seconds"] = float(time.perf_counter() - t0)
     C.json_dump(C.ANALYSIS / "analysis.json", out)
