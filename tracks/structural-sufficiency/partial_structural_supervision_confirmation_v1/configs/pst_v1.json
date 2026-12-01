@@ -1,0 +1,85 @@
+{
+  "round": "partial-structural-supervision-confirmation-v1",
+  "track": "structural-sufficiency",
+  "protocol": "tracks/structural-sufficiency/partial_structural_supervision_confirmation_v1/PROTOCOL.md",
+  "historical_round": "tracks/structural-sufficiency/partial_structural_supervision_transfer_v0",
+  "seed": 1,
+  "historical_seed": 0,
+  "reused_assets": {
+    "donor_selection_npz_sha256": "147d8d5f9b49f425de7a1805649c60c9663e6932d12152dddbf18efaaaf9a413",
+    "partial_envs_npz_sha256": "6789015386662da564152a32b805c5669835aead7c18b9a3b575e7376a60923f",
+    "support_audit_canonical_sha256": "4fdc2b8e78e0ae00116b62d71a725f7bc78b9c21d4c911060c237eb9f4d18504",
+    "ssl_encoder_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+    "train_labels_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "seed0_initial_state_sha256": "21963b431329532f7b2411845c06e00eece54d0ddbb64774a63719b791716a30",
+    "seed1_initial_state_sha256": "750be5617519904b9cacf3df6168f29a50cf47cb2e8417ff620a8d477d0e3694"
+  },
+  "sets": {
+    "b0": 6647,
+    "pairs": 451,
+    "f_part": 7098,
+    "f_control": 7098,
+    "q_target": 350,
+    "q_background": 650,
+    "m": 1000,
+    "official_valid": 1000,
+    "official_valid_with_h": 53,
+    "target_keys": 90,
+    "evaluable_keys": 85,
+    "median_rh": 1.7779712842516162,
+    "fraction_rh_gt1": 0.9882352941176471
+  },
+  "recipe": {
+    "model": "zinc_recipe_trunk_v2/ad2_models.P3NullModel",
+    "parameters": 413505,
+    "ssl_encoder": "frozen seed-0 masked-SSL encoder",
+    "batch_size": 128,
+    "steps_per_epoch": 56,
+    "epochs": 600,
+    "updates": 33600,
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "warmup_steps": 500,
+    "weight_decay": 1e-05,
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "grad_clip": 5.0,
+    "loss": "raw-y L1",
+    "selector": "best M MAE, strict <, earlier epoch on tie",
+    "final_checkpoint_epoch": 600
+  },
+  "evaluation": {
+    "primary_checkpoint": "best_M",
+    "stability_checkpoint": "final",
+    "groups": ["q_target", "q_background", "monitor", "official_valid", "official_valid_with_h", "official_valid_without_h"],
+    "bootstrap": {"n": 2000, "seed": 0, "did_seed": 1, "unit": "paired molecule"}
+  },
+  "decisions": {
+    "v0_promising": {
+      "delta_target": -0.010,
+      "did": -0.007,
+      "bootstrap_excludes_zero": true,
+      "top5_removal_negative": true,
+      "final_delta_target_negative": true,
+      "all_execution_checks": true
+    },
+    "confirmation_limited_effect": {
+      "delta_target": -0.005,
+      "did": -0.005,
+      "top5_removal_negative": true,
+      "final_delta_target_negative": true,
+      "final_did_negative": true,
+      "all_execution_checks": true
+    },
+    "labels": ["PARTIAL_TRANSFER_REPLICATED", "GENERIC_DATA_SELECTION_SIGNAL", "PARTIAL_TRANSFER_NOT_REPLICATED", "INCONCLUSIVE"],
+    "valid_annotation": "VALID_GENERALIZATION_UNSUPPORTED"
+  },
+  "budget": {
+    "gpu": "2 x A100, one run each, parallel",
+    "gpu_hours_max": 0.8,
+    "wall_minutes_target": [30, 45],
+    "wall_minutes_hard_max": 60,
+    "new_runs": 2
+  }
+}

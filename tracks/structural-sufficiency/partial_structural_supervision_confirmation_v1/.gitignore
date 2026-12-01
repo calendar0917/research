@@ -1,0 +1,25 @@
+# Round-local ignore rules.  The repository root ignores *.npy / *.npz / *.pt
+# globally; committed evidence is re-included explicitly below.
+
+# the read-only v0 cache is referenced in place; no cache is written here
+cache/
+analysis/*.npy
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# the four seed-1 checkpoints, their run records and the frozen aligned
+# predictions are the evidence of the conditional GPU stage: committed.
+runs/
+!runs/PART_s1/
+!runs/CONTROL_s1/
+runs/PART_s1/*
+!runs/PART_s1/train.json
+!runs/PART_s1/best_M.pt
+!runs/PART_s1/final.pt
+runs/CONTROL_s1/*
+!runs/CONTROL_s1/train.json
+!runs/CONTROL_s1/best_M.pt
+!runs/CONTROL_s1/final.pt
+analysis/predictions/
+!analysis/predictions/*.npz
