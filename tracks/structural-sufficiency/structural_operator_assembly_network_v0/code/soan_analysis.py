@@ -482,7 +482,10 @@ def main(argv=None) -> int:
                 "epochs": int(tr["epochs"]),
                 "inference_ms_per_molecule_valid_best": float(sc["best"]["valid_cost"]["ms_per_molecule"]),
                 "peak_memory_mib": float(tr.get("peak_memory_mib", 0.0)),
-                "type_reuse_fraction_mean": float(tr.get("type_reuse_fraction_mean", float("nan"))),
+                "type_reuse_fraction_mean": float(tr.get("type_reuse_fraction_mean", float("nan")))
+                if arm == "SOAN"
+                else "",
+                "local_type_reuse_used": bool(arm == "SOAN"),
                 "best_checkpoint_sha256": sc["best"]["sha256"],
                 "final_checkpoint_sha256": sc["final"]["sha256"],
             }
@@ -585,6 +588,42 @@ def main(argv=None) -> int:
         "definition": "paired molecule bootstrap over the 1,000 Official Valid rows; MAE differences are SOAN-FLAT (negative favours SOAN)",
     }
     C.write_json(C.ANALYSIS / "bootstrap.json", boot_doc)
+    # jobs / timing / anomaly provenance
+    jobs_path = C.ANALYSIS / "rr_jobs.json"
+    jobs = C.read_json(jobs_path)["jobs"] if jobs_path.exists() else []
+    formal_jobs = [j for j in jobs if j.get("experiment") in ("soan0-soan", "soan0-flat")]
+    check_jobs = [j for j in jobs if j.get("experiment", "").startswith("soan0-checks")]
+    formal_start = min(
+        (j["created_at"] for j in formal_jobs if j.get("created_at")), default=None
+    )
+    formal_end = max(
+        (j["completed_at"] for j in formal_jobs if j.get("completed_at")), default=None
+    )
+    formal_phase_seconds = None
+    if formal_start and formal_end:
+        from datetime import datetime
+
+        formal_phase_seconds = (
+            datetime.fromisoformat(formal_end) - datetime.fromisoformat(formal_start)
+        ).total_seconds()
+    timing_docs = {}
+    for arm in ("soan", "flat"):
+        tp = C.ANALYSIS / f"timing_{arm}.json"
+        if tp.exists():
+            td = C.read_json(tp)
+            timing_docs[arm] = {
+                "path": str(tp),
+                "sha256": C.sha256_file(tp),
+                "epochs": int(td.get("epochs", 0)),
+                "best_valid_mae": float(td["best"]["valid_mae"]) if td.get("best") else None,
+                "train_epoch_seconds_mean": float(td.get("train_epoch_seconds_mean", float("nan"))),
+                "valid_seconds_mean": float(td.get("valid_seconds_mean", float("nan"))),
+                "wall_seconds_runner": float(td.get("wall_seconds_runner", float("nan"))),
+                "gpu_hours": float(td.get("gpu_hours", 0.0)),
+                "timing_only": bool(td.get("timing_only", True)),
+            }
+    train_instances = int(catalog["meta"].get("n_train_instances", train["meta"]["n_instances"]))
+    n_train_types = int(catalog["n_train_types"])
     # run manifest
     env = runs["SOAN"]["train"].get("environment", {})
     cache_files = {
@@ -655,7 +694,10 @@ def main(argv=None) -> int:
                 ),
                 "type_reuse_fraction_mean": float(
                     run["train"].get("type_reuse_fraction_mean", float("nan"))
-                ),
+                )
+                if arm == "SOAN"
+                else None,
+                "local_type_reuse_used": bool(arm == "SOAN"),
                 "parameter_audit": run["train"]["parameter_audit"],
             }
             for arm, run in runs.items()
@@ -666,10 +708,63 @@ def main(argv=None) -> int:
             "formal_runs": 2,
             "formal_gpu_hours_sum": float(sum(r["gpu_hours"] for r in main_rows)),
             "formal_wall_seconds_sum": float(sum(r["wall_seconds"] for r in main_rows)),
+            "formal_phase_wall_seconds": formal_phase_seconds,
+            "formal_phase_wall_minutes": (formal_phase_seconds / 60.0)
+            if formal_phase_seconds is not None
+            else None,
             "budget_gpu_hours": 4.0,
             "gpu_phase_hard_cap_minutes": 120,
             "timing_pretest_allowed": True,
+            "timing_pretest": timing_docs,
             "training_data_reduced": False,
+        },
+        "local_type_reuse": {
+            "train_instances": train_instances,
+            "train_types": n_train_types,
+            "dataset_instance_to_type_ratio": float(
+                train_instances / max(n_train_types, 1)
+            ),
+            "within_batch_reuse_fraction_soan_mean": float(
+                runs["SOAN"]["train"].get("type_reuse_fraction_mean", float("nan"))
+            ),
+            "within_batch_unique_types_mean_soan": float(
+                np.mean([float(r.get("unique_types_mean", 0.0)) for r in runs["SOAN"]["train"].get("curve", [])])
+            )
+            if runs["SOAN"]["train"].get("curve")
+            else None,
+            "reuse_scope": "within-batch only; no cross-step cache",
+            "note": "FLAT does not execute local operators; its collator statistic is not a computation-reuse ratio and is reported as N/A in the main table",
+        },
+        "jobs": jobs,
+        "checks_history": check_jobs,
+        "engineering_anomalies": [
+            {
+                "job": "soan0-checks / soan0-checks-2",
+                "issue": "check caches stayed on CPU while the check model was on CUDA; numpy conversion of CUDA tensors also failed",
+                "effect": "check-only; model, data and formal recipe unchanged",
+                "fix": "move check caches/catalog to the selected device; use .detach().cpu() for numpy conversion",
+            },
+            {
+                "job": "soan0-timing-soan / soan0-timing-flat",
+                "issue": "scoring crashed on CUDA label -> numpy conversion; while diagnosing it, run_training was found to evaluate the Train cache as the per-epoch validation split",
+                "effect": "the failed 2-epoch timing 'valid' numbers were train metrics and are not used; formal runs started only after the validation split was fixed to Official Valid",
+                "fix": "explicit valid_cache argument + assertion that the validation cache split is 'valid'; score_checkpoints reloads best.pt and verifies the stored Valid MAE",
+            },
+            {
+                "job": "soan0-analysis",
+                "issue": "the one-molecule traceability mini-cache stored cumulative node sizes in inst_ptr instead of the instance count; only a subset of roots was shown",
+                "effect": "traceability only; formal training/checkpoints/predictions unaffected; analysis re-run as soan0-analysis-2",
+                "fix": "inst_ptr=[0,n_instances], inst_node_ptr=cumsum(sizes); re-run checks and analysis",
+            },
+        ],
+        "checks_gate": {
+            "pre_formal_job": "soan0-checks-4",
+            "pre_formal_commit": "374926dac8b0d507123c0da34ae09c852cfc8103",
+            "pre_formal_n_fail": 0,
+            "post_fix_job": "soan0-checks-5",
+            "post_fix_commit": "459378fde1eaec506b82c50dcf9f1e3e75a13da9",
+            "post_fix_n_fail": 0,
+            "note": "soan0-checks-3 predates the validation-split fix and is not the formal gate; checks-4 is the pre-formal gate on the run commit, checks-5 is the post-run recheck",
         },
         "analysis_artifacts": {
             "main_metrics_csv": str(main_csv),
@@ -686,6 +781,12 @@ def main(argv=None) -> int:
             "representative local node order with VF2 mapping; automorphism equivariance checked",
             "FLAT has 24 unused shell-row parameters, reported as ineffective",
         ],
+        "analysis_provenance": {
+            "numerical_analysis_job": "soan0-analysis-2",
+            "numerical_analysis_commit": "459378fde1eaec506b82c50dcf9f1e3e75a13da9",
+            "manifest_regenerated": "local CPU rerun from the pulled formal caches/checkpoints after adding jobs/timing/anomaly metadata; numeric fields unchanged",
+            "official_test_accessed": False,
+        },
         "test_policy": "terminal; Official Test not accessed in this round",
         "historical_references": cfg.get("historical_references", {}),
     }
