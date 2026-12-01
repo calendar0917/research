@@ -331,7 +331,7 @@ def check_exact_identity(cache, catalog, n_inst: int = 300) -> dict:
 
 def check_local_and_assembly_naive(cache, catalog, a_r, device, n_mol: int = 3) -> dict:
     model = M.build_model("soan", seed=0, device=device).eval()
-    n_atoms = np.asarray(cache["n_atoms"])
+    n_atoms = np.asarray(cache["n_atoms"].detach().cpu())
     order = np.argsort(n_atoms, kind="stable")
     rows = [int(order[i]) for i in range(min(n_mol, len(order)))]
     batch = B.make_batch(cache, catalog, rows, a_r=a_r, reuse_types=True)
@@ -524,7 +524,7 @@ def check_automorphism(catalog, device, n_types: int = 400) -> dict:
 
 
 def check_padding(cache, catalog, a_r, device) -> dict:
-    n_atoms = np.asarray(cache["n_atoms"])
+    n_atoms = np.asarray(cache["n_atoms"].detach().cpu())
     order = np.argsort(n_atoms, kind="stable")
     small = int(order[0])
     large = int(order[-1])
@@ -558,7 +558,7 @@ def check_padding(cache, catalog, a_r, device) -> dict:
 
 
 def check_batch_regrouping(cache, catalog, a_r, device) -> dict:
-    n_atoms = np.asarray(cache["n_atoms"])
+    n_atoms = np.asarray(cache["n_atoms"].detach().cpu())
     order = np.argsort(n_atoms, kind="stable")
     rows = [int(order[0]), int(order[len(order) // 2]), int(order[-1])]
     out = {}
@@ -797,8 +797,13 @@ def check_checkpoint(cache, catalog, a_r, device) -> dict:
         model2.load_state_dict(ck["model"], strict=True)
         with torch.no_grad():
             p1 = model2(batch)
+    state_equal = all(
+        torch.equal(model.state_dict()[k].detach().cpu(), model2.state_dict()[k].detach().cpu())
+        for k in model.state_dict()
+    )
     return {
-        "ok": float((p0 - p1).abs().max()) == 0.0,
+        "ok": state_equal and float((p0 - p1).abs().max()) < 1e-6,
+        "state_dict_equal": bool(state_equal),
         "max_abs_prediction_diff": float((p0 - p1).abs().max().item()),
         "marker": int(ck["marker"]),
     }
