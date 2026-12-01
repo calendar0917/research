@@ -1,0 +1,405 @@
+{
+  "round": "structural-distinction-learning-geometry-v0",
+  "base_revision": {
+    "sha": "d5383b93b977918f6ea0df2a940de6e0711a5164",
+    "note": "clean ASKL-v0 HEAD at round start"
+  },
+  "analysis_head": {
+    "sha": "1b6a71b564131cd3638d977bd73fff8416ab2b5d"
+  },
+  "code_commits_used_by_runs": [
+    "6c28a100427f0aef7bb9f3b837802b724021ec32",
+    "dbe0d278215bbc722f46108bce46840df450e423"
+  ],
+  "code_diff_between_run_commits": ".../code/analyze.py                                | 387 +++++++++++++++++++++\n .../code/audit_raw.py                              |  28 +-\n .../code/gpu0b.sh                                  |   7 +\n .../code/gpu1b.sh                                  |   7 +\n .../code/sdlg_families.py                          |   1 +\n .../code/verify_final.py                           |  93 +++++\n 6 files changed, 517 insertions(+), 6 deletions(-)",
+  "host": {
+    "name": "res",
+    "node": "a100-2",
+    "driver": "550.163.01",
+    "gpu": "2 x NVIDIA A100-SXM4-40GB",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "pools": [
+      "res-gpu0",
+      "res-gpu1"
+    ]
+  },
+  "remote_jobs": [
+    {
+      "experiment": "sdlg-gpu0",
+      "run": "2eef9012",
+      "commit": "dbe0d278215b",
+      "state": "failed_after_G_ISO",
+      "cause": "tracked family assignment npz was git-ignored and absent remotely"
+    },
+    {
+      "experiment": "sdlg-gpu1",
+      "run": "17fcd8a7",
+      "commit": "dbe0d278215b",
+      "state": "failed_after_G_ISO",
+      "cause": "same"
+    },
+    {
+      "experiment": "sdlg-gpu0b",
+      "run": "d76e06a7",
+      "commit": "6c28a100427f",
+      "state": "completed"
+    },
+    {
+      "experiment": "sdlg-gpu1b",
+      "run": "ca527fad",
+      "commit": "6c28a100427f",
+      "state": "completed"
+    }
+  ],
+  "remote_cleanup": {
+    "tracked_file_restored": "tracks/structural-sufficiency/adaptive_structural_knowledge_learning_v0/analysis/refit_hiv.json",
+    "reason": "stale generated artefact dirtied the remote tracked worktree and blocked rr deploy",
+    "untracked_backup_dir": "/home/hxy/cy/research_untracked_backup_20261201"
+  },
+  "data": {
+    "allowed_only": true,
+    "official_test": "not read, not predicted, not evaluated",
+    "splits": {
+      "hiv": {
+        "D_fit": 25534,
+        "D_check": 7367,
+        "Official_Train": 32901,
+        "Official_Valid": 4113
+      },
+      "lipo": {
+        "D_fit": 2659,
+        "D_check": 701,
+        "Official_Train": 3360,
+        "Official_Valid": 420
+      }
+    }
+  },
+  "assets": {
+    "askl_hiv.npz": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617",
+    "askl_lipo.npz": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+  },
+  "family_assignments": {
+    "hiv": {
+      "path": "analysis/group_assignments_hiv.npz",
+      "sha256": "e11cb24b297c5bc03bd28a4c738ba2bcf5982cd32091130eb451d0acb2ed5131"
+    },
+    "lipo": {
+      "path": "analysis/group_assignments_lipo.npz",
+      "sha256": "59fea0fd78ae2036755f5a8d910a64228eaf6fe6f280df7a64a027a3a8babdee"
+    }
+  },
+  "runs": {
+    "hiv/G-ISO_seed0": {
+      "arm": "G-ISO",
+      "dataset": "hiv",
+      "seed": 0,
+      "best_epoch": 21,
+      "n_params": 549505,
+      "seconds": 50.7,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-ISO",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "core"
+      },
+      "group_penalty": {},
+      "asset_sha256": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617"
+    },
+    "hiv/G-NULL_seed0": {
+      "arm": "G-NULL",
+      "dataset": "hiv",
+      "seed": 0,
+      "best_epoch": 21,
+      "n_params": 549505,
+      "seconds": 80.3,
+      "git_commit": "6c28a100427f0aef7bb9f3b837802b724021ec32",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-NULL",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "core"
+      },
+      "group_penalty": {
+        "fam_sha256": "ef7e08186cc2e2ef683ade81f1a71c08571a4aa17f26d421bdab8766ca3f5ff0",
+        "g": 385,
+        "lambda": 0.003,
+        "n_input_full": 3433,
+        "p": 3262,
+        "q": 0.8819742489270386,
+        "ratio": 3.0
+      },
+      "asset_sha256": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617"
+    },
+    "hiv/G-REAL_seed0": {
+      "arm": "G-REAL",
+      "dataset": "hiv",
+      "seed": 0,
+      "best_epoch": 36,
+      "n_params": 549505,
+      "seconds": 83.2,
+      "git_commit": "6c28a100427f0aef7bb9f3b837802b724021ec32",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-REAL",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "core"
+      },
+      "group_penalty": {
+        "fam_sha256": "0306cb28a741ff08d2768e1240c67ff9f6c740e36348fa29a9e07cb9decab81b",
+        "g": 385,
+        "lambda": 0.003,
+        "n_input_full": 3433,
+        "p": 3262,
+        "q": 0.8819742489270386,
+        "ratio": 3.0
+      },
+      "asset_sha256": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617"
+    },
+    "hiv/R-DETAIL_seed0": {
+      "arm": "R-DETAIL",
+      "dataset": "hiv",
+      "seed": 0,
+      "best_epoch": 2,
+      "n_params": 10953217,
+      "seconds": 328.7,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "R-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "phase": "R",
+        "seed": 0,
+        "select": "closed"
+      },
+      "group_penalty": {},
+      "asset_sha256": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617"
+    },
+    "hiv/R-RAW_seed0": {
+      "arm": "R-RAW",
+      "dataset": "hiv",
+      "seed": 0,
+      "best_epoch": 1,
+      "n_params": 10953217,
+      "seconds": 227.0,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "R-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "phase": "R",
+        "seed": 0,
+        "select": "closed"
+      },
+      "group_penalty": {},
+      "asset_sha256": "b74972d4f69b9bf31658b0972024d070de7884b45946f1f11f7fe82736e2b617"
+    },
+    "lipo/G-ISO_seed0": {
+      "arm": "G-ISO",
+      "dataset": "lipo",
+      "seed": 0,
+      "best_epoch": 33,
+      "n_params": 1421953,
+      "seconds": 78.6,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-ISO",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "all"
+      },
+      "group_penalty": {},
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/G-NULL_seed0": {
+      "arm": "G-NULL",
+      "dataset": "lipo",
+      "seed": 0,
+      "best_epoch": 31,
+      "n_params": 1421953,
+      "seconds": 134.1,
+      "git_commit": "6c28a100427f0aef7bb9f3b837802b724021ec32",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-NULL",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "all"
+      },
+      "group_penalty": {
+        "fam_sha256": "37604cae37b03d3ae397ef855edf5c5664f6f15a41a017b85588368a6b814a2e",
+        "g": 639,
+        "lambda": 0.003,
+        "n_input_full": 10340,
+        "p": 9960,
+        "q": 0.935843373493976,
+        "ratio": 3.0
+      },
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/G-REAL_seed0": {
+      "arm": "G-REAL",
+      "dataset": "lipo",
+      "seed": 0,
+      "best_epoch": 31,
+      "n_params": 1421953,
+      "seconds": 133.5,
+      "git_commit": "6c28a100427f0aef7bb9f3b837802b724021ec32",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "G-REAL",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "G",
+        "seed": 0,
+        "use": "all"
+      },
+      "group_penalty": {
+        "fam_sha256": "9f98275293d01a422555b72e1b1b0f08080123fa384404438f7681a2d040e0a3",
+        "g": 639,
+        "lambda": 0.003,
+        "n_input_full": 10340,
+        "p": 9960,
+        "q": 0.935843373493976,
+        "ratio": 3.0
+      },
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/R-DETAIL_seed0": {
+      "arm": "R-DETAIL",
+      "dataset": "lipo",
+      "seed": 0,
+      "best_epoch": 32,
+      "n_params": 2121985,
+      "seconds": 126.3,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "R-DETAIL",
+        "kind": "detail",
+        "parameterisation": "detail",
+        "phase": "R",
+        "seed": 0,
+        "select": "closed"
+      },
+      "group_penalty": {},
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/R-RAW_seed0": {
+      "arm": "R-RAW",
+      "dataset": "lipo",
+      "seed": 0,
+      "best_epoch": 31,
+      "n_params": 2121985,
+      "seconds": 109.9,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "R-RAW",
+        "kind": "detail",
+        "parameterisation": "raw",
+        "phase": "R",
+        "seed": 0,
+        "select": "closed"
+      },
+      "group_penalty": {},
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/V-ALL-L2_seed1": {
+      "arm": "V-ALL-L2",
+      "dataset": "lipo",
+      "seed": 1,
+      "best_epoch": 50,
+      "n_params": 1421953,
+      "seconds": 82.4,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "V-ALL-L2",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "V",
+        "seed": 1,
+        "use": "all"
+      },
+      "group_penalty": {},
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    },
+    "lipo/V-CORE-L2_seed1": {
+      "arm": "V-CORE-L2",
+      "dataset": "lipo",
+      "seed": 1,
+      "best_epoch": 97,
+      "n_params": 200193,
+      "seconds": 82.7,
+      "git_commit": "dbe0d278215bbc722f46108bce46840df450e423",
+      "torch": "2.5.1+cu124",
+      "device": "cuda",
+      "spec": {
+        "arm": "V-CORE-L2",
+        "kind": "flat",
+        "l2_struct": 0.003,
+        "phase": "V",
+        "seed": 1,
+        "use": "core"
+      },
+      "group_penalty": {},
+      "asset_sha256": "24c6dfd1beb87b6d14265a59bcbbc14202f9d098927dd3f7e6f9bb07b9b735e9"
+    }
+  },
+  "budget": {
+    "t0_utc": "2026-12-01T02:29:24Z",
+    "training_complete_utc": "2026-12-01T03:06:18Z",
+    "gpu_seconds_summed": 1517.5,
+    "gpu_hours_summed": 0.422,
+    "gpu_hours_cap": 2.0,
+    "seed_core": 0,
+    "no_new_long_training_after": "2026-12-01T03:19:24Z"
+  },
+  "verification": {
+    "execution_gates_pass": true,
+    "final_replay_pass": true,
+    "worst_replay_maxdiff": 3.814697265625e-06,
+    "historical_execution": "HISTORICAL_EXECUTION_NOT_FULLY_VERIFIABLE"
+  },
+  "deliverable_hashes": {
+    "branch_decisions.json": "09cb0eafec2d8669a99fe8381d9ebf03bd07b790359dc3f15fa69dae6f863148",
+    "family_audit_hiv.json": "63ff13718f0be175d3ea2dbcfb35fe1bb0d03d93c1459b21a84de6b9567edf14",
+    "family_audit_lipo.json": "ad03d8d35366bb66e6b7fa6c9e17546a0304e7612a2116e6f25cf39261eeacff",
+    "final_verification.json": "8f88f48c97273663d476a407b45301638f9fc6326f08dacda1a4d1c31c9f3eb4",
+    "group_prior_audit.json": "a8633ba371d348f137352256859beb0c19ee8175d5d179cce6c2d44bf0a0a26d",
+    "l2_seed_replication.json": "1c6e5afd030d259e305d18333fc9a4b42185d8590fb1d10bdb469dc045b7aea7",
+    "paired_contrasts.json": "308be16d1c6095005063a64faff25cf736be01c2b71aab61b72ec18beba78f2c",
+    "raw_dispatch_audit.json": "d6243a9ac7764eb54a57bc7708178d68516191cb1365d88bcba6c2362d6e05bc",
+    "refit_replay.json": "ae58b5a7092bb5602f8340e1e0bdd8e97d20cf2f176993087983df86e6f47e0b",
+    "verification.json": "45779ccf00d363974e8013d2c3f8dfbe4795f5658e4cc4ace70dbe7ec54ab742"
+  }
+}

@@ -24,6 +24,17 @@ def metric(name, y, p):
     return {"rmse": K.rmse(y, p), "mae": K.mae(y, p), "spearman": K.spearman(y, p)}
 
 
+def improvement(ds, r):
+    """Positive = candidate better (Lipo RMSE decrease, HIV AUC increase)."""
+    return r.get("gain_auc") if ds == "hiv" else -r.get("gain_rmse")
+
+
+def chosen_key(ds, split, mode):
+    if mode == "closed":
+        return f"{split}_closed_logit" if ds == "hiv" else None
+    return f"{split}_logit" if ds == "hiv" else split
+
+
 def load_arm(dataset, arm, tag="seed0", root=NEW):
     d = root / dataset / f"{arm}_{tag}"
     if not (d / "summary.json").exists():
@@ -48,11 +59,7 @@ def arm_numbers(a, b):
     for split in ("check", "valid"):
         rows = getattr(b, split)
         for mode in ("open", "closed"):
-            key = f"{split}_logit" if split in a["chosen"] else None
-            if mode == "closed":
-                key = f"{split}_closed_logit"
-            elif split == "check":
-                key = "check_logit"
+            key = chosen_key(ds, split, mode)
             if key is None or key not in a["chosen"]:
                 continue
             m = metric(ds, y[rows], a["chosen"][key])
@@ -88,12 +95,13 @@ def contrast(ds, b, a, c, split="check", mode="open"):
     rr = getattr(b, split)
     y = b.y[rr]
     boot = K.ClusterBootstrap(b.scaffold[rr], n_boot=K.N_BOOT, seed=K.SEED)
-    base = a["chosen"][f"{split}_logit" if mode == "open" else f"{split}_closed_logit"]
-    cand = c["chosen"][f"{split}_logit" if mode == "open" else f"{split}_closed_logit"]
+    base = a["chosen"][chosen_key(ds, split, mode)]
+    cand = c["chosen"][chosen_key(ds, split, mode)]
     if ds == "hiv":
         r = boot.paired_auc_ap(y, base, cand)
     else:
         r = boot.paired_rmse(y, base, cand)
+    r["improvement"] = improvement(ds, r)
     r.update({"dataset": ds, "split": split, "mode": mode,
               "baseline": a["arm"], "candidate": c["arm"]})
     return r
@@ -138,41 +146,34 @@ def family_data_audit(ds, b):
     fam_r = np.asarray(z["fam_real"])
     fam_n = np.asarray(z["fam_null"])
     ids = np.asarray(z["ids"])
+    support = np.asarray(z["support"])
     z.close()
     X = b.xF[b.fit][:, ids].astype(np.float64)
-    Xb = (X > 0).astype(np.float64)
 
-    def cooc(fam):
-        vals = []
+    def stats(fam):
+        jac_v, cor_v = [], []
         for c in np.unique(fam[fam >= 0]).tolist():
             sel = np.flatnonzero(fam == c)
             if sel.size < 2:
                 continue
-            A = Xb[:, sel]
-            inter = A.T @ A
-            union = A.sum(0)[:, None] + A.sum(0)[None, :] - inter
-            jac = inter / np.maximum(union, 1)
-            vals.append(jac[np.triu_indices(sel.size, 1)])
-        return float(np.mean(np.concatenate(vals))) if vals else float("nan")
+            A = np.asarray(X[:, sel].todense())
+            B = (A > 0).astype(np.float64)
+            inter = B.T @ B
+            counts = B.sum(0)
+            union = counts[:, None] + counts[None, :] - inter
+            jac_v.append((inter / np.maximum(union, 1))[np.triu_indices(sel.size, 1)])
+            A = A - A.mean(0)
+            sd = A.std(0)
+            Z = A / np.maximum(sd, 1e-12)
+            C = (Z.T @ Z) / A.shape[0]
+            cor_v.append(C[np.triu_indices(sel.size, 1)])
+        return (float(np.mean(np.concatenate(jac_v))) if jac_v else float("nan"),
+                float(np.mean(np.concatenate(cor_v))) if cor_v else float("nan"))
 
-    def corr(fam):
-        vals = []
-        Xc = X - X.mean(0)
-        sd = Xc.std(0)
-        for c in np.unique(fam[fam >= 0]).tolist():
-            sel = np.flatnonzero(fam == c)
-            if sel.size < 2:
-                continue
-            Z = Xc[:, sel] / np.maximum(sd[sel], 1e-12)
-            C = (Z.T @ Z) / X.shape[0]
-            vals.append(C[np.triu_indices(sel.size, 1)])
-        return float(np.mean(np.concatenate(vals))) if vals else float("nan")
-
-    support = np.asarray(np.load(K.ANALYSIS / f"group_assignments_{ds}.npz")["support"])
-    return {"real_family_mean_jaccard": cooc(fam_r),
-            "null_family_mean_jaccard": cooc(fam_n),
-            "real_family_mean_feature_corr": corr(fam_r),
-            "null_family_mean_feature_corr": corr(fam_n),
+    jr, cr = stats(fam_r)
+    jn, cn = stats(fam_n)
+    return {"real_family_mean_jaccard": jr, "null_family_mean_jaccard": jn,
+            "real_family_mean_feature_corr": cr, "null_family_mean_feature_corr": cn,
             "real_support_mean": float(support[fam_r >= 0].mean()),
             "null_support_mean": float(support[fam_n >= 0].mean())}
 
@@ -192,9 +193,18 @@ def main():
     for (ds, arm), a in runs.items():
         rows.append(arm_numbers(a, bundles[ds]))
         fixed_out.extend(fixed_rows(a, bundles[ds]))
+    histB = []
+    for ds in ("hiv", "lipo"):
+        for arm in ("B-RAW", "B-DETAIL"):
+            a = load_arm(ds, arm, "seed0", root=ASK)
+            if a is not None:
+                rec = arm_numbers(a, bundles[ds])
+                rec["phase"] = "historical_B"
+                rec["saved_eval_parameterisation"] = "raw" if arm == "B-RAW" else "detail"
+                histB.append(rec)
     K.write_csv(K.ANALYSIS / "corrected_detail_metrics.csv",
                 [r for r in rows if (r["dataset"], r["arm"]) in
-                 {(d, x) for d in ("hiv", "lipo") for x in ("R-RAW", "R-DETAIL")}])
+                 {(d, x) for d in ("hiv", "lipo") for x in ("R-RAW", "R-DETAIL")}] + histB)
     K.write_csv(K.ANALYSIS / "l2_replication.csv",
                 [r for r in rows if r["arm"] in ("V-CORE-L2", "V-ALL-L2", "G-ISO")])
     K.write_csv(K.ANALYSIS / "main_metrics.csv", rows)
@@ -236,8 +246,8 @@ def main():
 
     # seed replication table (seed 0 historical + seed 1 fresh + mean)
     l2 = {}
-    for arm, key in (("CORE-L2", "A-CORE-L2"), ("ALL-L2", "A-ALL-L2")):
-        s0 = arm_numbers(hist[arm], lipo)
+    for arm, key in (("CORE-L2", "CORE"), ("ALL-L2", "ALL")):
+        s0 = arm_numbers(hist[key], lipo)
         s1 = arm_numbers(runs[("lipo", f"V-{arm}")], lipo) \
             if ("lipo", f"V-{arm}") in runs else None
         l2[arm] = {"seed0": s0, "seed1": s1}
@@ -250,8 +260,8 @@ def main():
         gains[seed] = {}
         for split in ("check", "valid"):
             y = lipo.y[getattr(lipo, split)]
-            base = k0["chosen"][f"{split}_logit"]
-            cand = k1["chosen"][f"{split}_logit"]
+            base = k0["chosen"][split]
+            cand = k1["chosen"][split]
             gains[seed][split] = {"gain_rmse_all_minus_core": float(
                 K.rmse(y, base) - K.rmse(y, cand))}
     l2["gains"] = gains
@@ -291,8 +301,9 @@ def main():
             diffs = {}
             for split in ("check", "valid"):
                 y = bundles[ds].y[getattr(bundles[ds], split)]
-                mh = metric(ds, y, h["chosen"][f"{split}_logit"])
-                mg = metric(ds, y, g["chosen"][f"{split}_logit"])
+                key = chosen_key(ds, split, "open")
+                mh = metric(ds, y, h["chosen"][key])
+                mg = metric(ds, y, g["chosen"][key])
                 diffs[split] = {k: float(abs(mh[k] - mg[k])) for k in mh}
             repro[ds] = diffs
     audit["engineering"]["iso_reproduces_askl_seed0_max_metric_diff"] = repro
@@ -304,14 +315,15 @@ def main():
     decision = {"phase_R": {}, "phase_V": {}, "phase_G": {}, "flags": []}
     for ds in ("hiv", "lipo"):
         c = paired.get(f"{ds}/R-DETAIL_vs_R-RAW/check_open")
+        c = paired.get(f"{ds}/R-DETAIL_vs_R-RAW/check_closed") or \
+            paired.get(f"{ds}/R-DETAIL_vs_R-RAW/check_open")
         if c:
-            gain = c.get("gain_auc", c.get("gain_rmse"))
-            decision["phase_R"][ds] = {"check_gain_detail_over_raw": gain,
-                                      "check_ci": c.get("auc_diff_ci", c.get("rmse_diff_ci")),
-                                      "valid_gain": paired.get(
-                                          f"{ds}/R-DETAIL_vs_R-RAW/valid_open", {}).get(
-                                              "gain_auc", paired.get(
-                                                  f"{ds}/R-DETAIL_vs_R-RAW/valid_open", {}).get("gain_rmse"))}
+            v = paired.get(f"{ds}/R-DETAIL_vs_R-RAW/valid_closed") or \
+                paired.get(f"{ds}/R-DETAIL_vs_R-RAW/valid_open")
+            decision["phase_R"][ds] = {
+                "check_improvement_detail_over_raw": improvement(ds, c),
+                "check_ci": c.get("auc_diff_ci", c.get("rmse_diff_ci")),
+                "valid_improvement": improvement(ds, v) if v else None}
     decision["phase_V"] = {"sign_consistent_check": l2["sign_consistent_check"],
                            "sign_consistent_valid": l2["sign_consistent_valid"],
                            "gains": gains}
@@ -335,14 +347,13 @@ def main():
         for other in ("ISO", "NULL"):
             c = paired.get(f"{ds}/G-REAL_vs_G-{other}/check")
             if c:
-                checks[f"real_vs_{other}_{ds}"] = c.get(
-                    "gain_auc", c.get("gain_rmse"))
+                checks[f"real_vs_{other}_{ds}"] = improvement(ds, c)
         c = paired.get(f"{ds}/G-REAL_vs_G-ISO/valid")
         v = paired.get(f"{ds}/G-REAL_vs_G-NULL/valid")
         if c:
-            checks[f"real_vs_ISO_valid_{ds}"] = c.get("gain_auc", c.get("gain_rmse"))
+            checks[f"real_vs_ISO_valid_{ds}"] = improvement(ds, c)
         if v:
-            checks[f"real_vs_NULL_valid_{ds}"] = v.get("gain_auc", v.get("gain_rmse"))
+            checks[f"real_vs_NULL_valid_{ds}"] = improvement(ds, v)
     thr = {"hiv": 0.008, "lipo": 0.02}
     real_beats = {}
     for ds in ("hiv", "lipo"):
@@ -373,6 +384,26 @@ def main():
     else:
         decision["phase_G"]["case"] = "D_UNRESOLVED"
         decision["flags"].append("UNRESOLVED")
+    # phase R interpretation flags (dataset-specific; thresholds from the protocol)
+    rflags = []
+    rh = decision["phase_R"].get("hiv", {})
+    rl = decision["phase_R"].get("lipo", {})
+    if (rh.get("check_improvement_detail_over_raw") or 0) > 0 and \
+            (rh.get("valid_improvement") or 0) > 0:
+        rflags.append("DETAIL_PARAMETERISATION_RETAINS_WEAK_SIGNAL_HIV")
+    if (rl.get("check_improvement_detail_over_raw") is not None and
+            rl["check_improvement_detail_over_raw"] < 0.01 and
+            (rl.get("valid_improvement") or 0) <= 0):
+        rflags.append("HISTORICAL_DETAIL_GAIN_IMPLEMENTATION_CONFOUNDED_LIPO")
+    decision["phase_R"]["flags"] = rflags
+    # phase V replication flags
+    vflags = []
+    if l2["sign_consistent_check"]:
+        vflags.append("LIPO_ALL_L2_CHECK_ADVANTAGE_REPLICATES_ACROSS_SEEDS")
+    if not l2["sign_consistent_valid"]:
+        vflags.append("LIPO_ALL_L2_VALID_ADVANTAGE_NOT_REPLICATED")
+    decision["phase_V"]["flags"] = vflags
+    decision["flags"].extend(rflags + vflags)
     decision["phase_G"]["thresholds"] = thr
     decision["phase_G"]["gains"] = checks
     K.write_json(K.ANALYSIS / "branch_decisions.json", decision)
