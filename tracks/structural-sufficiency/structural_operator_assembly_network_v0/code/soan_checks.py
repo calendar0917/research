@@ -51,10 +51,10 @@ def catalog_type_content(catalog: Mapping[str, Any], tid: int) -> dict:
     p0 = int(catalog["type_pair_ptr"][tid])
     return {
         "s": s,
-        "atom": catalog["type_atom"][a0 : a0 + s].numpy().astype(np.int64),
-        "shell": catalog["type_shell"][a0 : a0 + s].numpy().astype(np.int64),
-        "bond": catalog["type_bond"][p0 : p0 + s * s].reshape(s, s).numpy().astype(np.int64),
-        "dist": catalog["type_dist"][p0 : p0 + s * s].reshape(s, s).numpy().astype(np.int64),
+        "atom": catalog["type_atom"][a0 : a0 + s].detach().cpu().numpy().astype(np.int64),
+        "shell": catalog["type_shell"][a0 : a0 + s].detach().cpu().numpy().astype(np.int64),
+        "bond": catalog["type_bond"][p0 : p0 + s * s].reshape(s, s).detach().cpu().numpy().astype(np.int64),
+        "dist": catalog["type_dist"][p0 : p0 + s * s].reshape(s, s).detach().cpu().numpy().astype(np.int64),
     }
 
 
@@ -459,8 +459,8 @@ def check_renumbering(cache, catalog, a_r, device, row: int = 0) -> dict:
     n = int(cache["n_atoms"][row])
     rng = np.random.default_rng(999)
     perm = rng.permutation(n)
-    mini0 = D.cache_to_device(mini_cache_from_row(cache, catalog, row), device)
-    mini1 = D.cache_to_device(mini_cache_from_row(cache, catalog, row, perm), device)
+    mini0 = D.cache_to_device(mini_cache_from_row(cache, None, row), device)
+    mini1 = D.cache_to_device(mini_cache_from_row(cache, None, row, perm), device)
     b0 = B.make_batch(mini0, catalog, [0], a_r=a_r)
     b1 = B.make_batch(mini1, catalog, [0], a_r=a_r)
     with torch.no_grad():
@@ -852,6 +852,9 @@ def run_all(device_spec: str = "auto", tag: str = "") -> dict:
     init_path = C.CACHE / (f"init_state_{tag}.pt" if tag else "init_state.pt")
     init_doc = torch.load(init_path, map_location="cpu", weights_only=False)
     device = C.get_device(device_spec)
+    train_dev = D.cache_to_device(train, device)
+    catalog_dev = D.catalog_to_device(catalog, device)
+    a_r_dev = a_r.to(device)
     env = C.environment()
     checks = []
     checks.append(_check("data_row_alignment_train", lambda: check_data_alignment(train, "train")))
@@ -860,19 +863,19 @@ def run_all(device_spec: str = "auto", tag: str = "") -> dict:
     checks.append(_check("structure_extraction_valid", lambda: check_structure_extraction(valid, catalog, 25)))
     checks.append(_check("exact_type_identity_train", lambda: check_exact_identity(train, catalog, 250)))
     checks.append(_check("exact_type_identity_valid", lambda: check_exact_identity(valid, catalog, 150)))
-    checks.append(_check("local_operator_and_assembly_naive", lambda: check_local_and_assembly_naive(train, catalog, a_r, device, 3)))
-    checks.append(_check("batch_type_reuse_forward_gradient", lambda: check_reuse_gradients(train, catalog, a_r, device, 8)))
-    checks.append(_check("atom_renumbering_invariance", lambda: check_renumbering(train, catalog, a_r, device, 0)))
+    checks.append(_check("local_operator_and_assembly_naive", lambda: check_local_and_assembly_naive(train_dev, catalog_dev, a_r_dev, device, 3)))
+    checks.append(_check("batch_type_reuse_forward_gradient", lambda: check_reuse_gradients(train_dev, catalog_dev, a_r_dev, device, 8)))
+    checks.append(_check("atom_renumbering_invariance", lambda: check_renumbering(train, catalog_dev, a_r_dev, device, 0)))
     checks.append(_check("automorphism_equivariance", lambda: check_automorphism(catalog, device, 600)))
-    checks.append(_check("padding_invariance", lambda: check_padding(train, catalog, a_r, device)))
-    checks.append(_check("batch_regrouping_invariance", lambda: check_batch_regrouping(train, catalog, a_r, device)))
+    checks.append(_check("padding_invariance", lambda: check_padding(train_dev, catalog_dev, a_r_dev, device)))
+    checks.append(_check("batch_regrouping_invariance", lambda: check_batch_regrouping(train_dev, catalog_dev, a_r_dev, device)))
     checks.append(_check("coverage_train", lambda: check_coverage(train, catalog, prep_doc)))
     checks.append(_check("coverage_valid", lambda: check_coverage(valid, catalog, prep_doc)))
     checks.append(_check("unseen_content_generator", lambda: check_unseen_content(valid, catalog, a_r, device)))
     checks.append(_check("arm_initial_state_optimizer_plan_match", lambda: check_arm_match(catalog, train, init_doc, cfg)))
-    checks.append(_check("real_forward_backward_finite_nonzero", lambda: check_real_gradients(train, catalog, a_r, device, 8)))
-    checks.append(_check("checkpoint_save_reload", lambda: check_checkpoint(train, catalog, a_r, device)))
-    checks.append(_check("readout_group_partition", lambda: check_readout_partition(train, catalog, a_r, device)))
+    checks.append(_check("real_forward_backward_finite_nonzero", lambda: check_real_gradients(train_dev, catalog_dev, a_r_dev, device, 8)))
+    checks.append(_check("checkpoint_save_reload", lambda: check_checkpoint(train_dev, catalog_dev, a_r_dev, device)))
+    checks.append(_check("readout_group_partition", lambda: check_readout_partition(train_dev, catalog_dev, a_r_dev, device)))
     checks.append(_check("frozen_a_r_train_only", lambda: check_frozen_a_r(train, catalog, stats, prep_doc or {})))
     doc = {
         "protocol": C.PROTOCOL,
