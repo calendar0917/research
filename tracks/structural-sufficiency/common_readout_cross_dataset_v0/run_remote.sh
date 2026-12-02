@@ -51,8 +51,10 @@ case "$cmd" in
   unit)
     ds="${1:?dataset required (pcba|zinc)}"
     dev="${2:-cuda:0}"
+    # gates always run fresh in the formal job (cheap) so their record matches
+    # the commit, host and device that train.
     exec "$PYTHON_BIN" "$CODE/cd_run.py" unit \
-      --dataset "$ds" --device "$dev" \
+      --dataset "$ds" --device "$dev" --force-checks \
       --soft-seconds "$SOFT_SECONDS" --hard-seconds "$HARD_SECONDS" "${@:3}"
     ;;
   test)
