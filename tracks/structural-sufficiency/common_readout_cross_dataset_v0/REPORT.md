@@ -11,7 +11,8 @@
 - 数据：`ogbg-molpcba` 官方 scaffold split（350,343/43,793/43,793，128 任务）；PyG ZINC `subset=True`（10,000/1,000/1,000），完整官方 Train
 - 训练前门禁：**20/20 PASS**（PCBA 10/10、ZINC 10/10，见 `analysis/checks.json`）
 - Test 角色：`EXPOSED_TEST_ENGINEERING_COMPARISON_SET`（预测冻结后单次读取，仅描述性）
-- GPU 成本：**1.184 A100·h**（目标 ≤2.2、硬上限 3.0）；GPU 阶段墙钟 **71 分钟**（硬上限 2 小时）
+- GPU 成本：**1.184 A100·h**（目标 ≤2.2、硬上限 3.0）；GPU 阶段墙钟 **71 分钟**（21:10 首个 launch →
+  22:21 Test 作业结束；含 22:30 的 CPU 预测复核作业共 **81 分钟**，硬上限 2 小时）
 
 **一句话结论：** 共同非线性读出在两个数据集上都没有给出正向性能信号。PCBA 上 Best Valid AP
 **0.259657**（比 25-epoch W2 低 **−0.005616**）、Test AP **0.250225**（低 **−0.003392**）；
