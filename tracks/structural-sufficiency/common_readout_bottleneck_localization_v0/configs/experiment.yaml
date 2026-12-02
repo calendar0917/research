@@ -1,0 +1,80 @@
+round_id: common-readout-bottleneck-localization-v0
+protocol_id: cbrl-v0
+dataset: ogbg-mollipo
+seed: 0
+splits: [train, valid]          # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+
+arms:
+  L-COMMON:
+    encoder: LCRC-C1 LocalTrunk (cr_models.LocalTrunk, 64-d)
+    init_seed: 0
+    encoder_params: 213376
+    reader: common
+  GX-COMMON:
+    encoder: GINE-Gx GineTrunk (gr_models.GineTrunk, 5 layers, 128-d)
+    init_seed: 0
+    encoder_params: 340485
+    reader: common
+
+common_readout:
+  public_width: 128
+  lcrc_padding: 64 exact zeros
+  q: SiLU(Linear(128,128)(h_i))
+  pooling: [sum_h, mean_h, mean_h2, sum_q, global42_normalized, n, log1p_n]
+  z_dim: 556
+  predictor: Linear(556,192) -> SiLU -> Dropout(0.10) -> Linear(192,1)
+  reader_params: 123649
+  init: single isolated seed-0 stream, copied bit-for-bit into both arms
+
+recipe: Rf                       # inherited unchanged from gnn_route_clarification_8h_v1
+training:
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  total_steps: 9720
+  loss: mse_on_train_standardised_target
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  warmup_epochs: 5
+  warmup_steps: 135
+  scheduler: per_step_linear_warmup_then_cosine
+  grad_clip: 5.0
+  batch_order: numpy_default_rng_seed0_permutation
+  selection: strict_min_valid_raw_rmse_ties_to_earlier_epoch
+  checkpoints: [best_val, final]
+
+budget:
+  target_gpu_hours: 0.45
+  hard_gpu_hours: 0.65
+  wall_clock_hard_minutes: 25
+  timing_precheck_epochs: 2
+
+historical_reference:            # gnn_route_clarification_8h_v1/analysis/tables/stage1.csv, mollipo/Rf
+  L-native:  {best_valid_rmse: 0.706884841, best_epoch: 124, final_valid_rmse: 0.7334328805,
+              last20_valid_rmse: 0.732574963, n_parameters: 228674, gpu_seconds_total: 566.809227}
+  Gx-native: {best_valid_rmse: 0.6306711243, best_epoch: 128, final_valid_rmse: 0.6507610446,
+              last20_valid_rmse: 0.650291841, n_parameters: 379014, gpu_seconds_total: 520.2994171}
+
+decision_rules:
+  A_READOUT_RELEVANT:
+    gx_regression_max: 0.02
+    l_improvement_min: 0.03
+    d_common_over_d_old_max: 0.5
+    require_final_and_last20_consistent: true
+  B_ENCODER_SIDE_GAP_REMAINS:
+    gx_holds_history: true
+    l_minus_gx_common_min: 0.04
+    require_final_and_last20_consistent: true
+  C_COMMON_INTERFACE_NOT_VALIDATED:
+    gx_regression_over: 0.02
+  D_MIXED_OR_UNRESOLVED: otherwise
+
+bootstrap:
+  cluster: bemis_murcko_scaffold
+  n_resamples: 2000
+  seed: 1703
+  split: valid
