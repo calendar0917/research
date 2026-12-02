@@ -84,7 +84,14 @@ def _checkpoint(unit: str, run_name: str, kind: str, run: Mapping[str, Any]) -> 
     payload = torch.load(path, map_location="cpu", weights_only=False)
     if payload.get("unit") != unit:
         raise RuntimeError(f"{C.track_rel(path)} is not {unit}")
-    return {"kind": kind, "path": C.track_rel(path), "sha256": sha, "payload": payload}
+    return {
+        "kind": kind,
+        "path": C.track_rel(path),
+        "sha256": sha,
+        "state_dict_sha256": C.state_fingerprint(payload["state_dict"]),
+        "epoch": int(payload["epoch"]),
+        "payload": payload,
+    }
 
 
 def _save_npy(path: Path, arr: np.ndarray) -> str:
@@ -138,6 +145,7 @@ def pcba_predictions(device: torch.device) -> dict[str, Any]:
             "epoch": int(ckpt["payload"]["epoch"]),
             "checkpoint": ckpt["path"],
             "checkpoint_sha256": ckpt["sha256"],
+            "state_dict_sha256": ckpt["state_dict_sha256"],
             "parameters": int(audit["parameters"]["n_parameters"]),
             "valid_ap_recorded": recorded_valid,
             "valid_ap_replay": float(valid["ap"]),
@@ -193,8 +201,9 @@ def zinc_predictions(device: torch.device) -> dict[str, Any]:
         )
         path = C.RESULTS / C.ZINC["run_name"] / f"test_predictions_{kind}.npz"
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        np.savez(tmp, row=rows, pred=pred.astype(np.float32))
+        tmp = path.with_name(path.name + ".tmp")
+        with open(tmp, "wb") as fh:  # a handle stops numpy appending a second .npz
+            np.savez(fh, row=rows, pred=pred.astype(np.float32))
         tmp.replace(path)
         sha = C.sha256_file(path)
         recorded_valid = (
@@ -207,6 +216,7 @@ def zinc_predictions(device: torch.device) -> dict[str, Any]:
             "epoch": int(ckpt["payload"]["epoch"]),
             "checkpoint": ckpt["path"],
             "checkpoint_sha256": ckpt["sha256"],
+            "state_dict_sha256": ckpt["state_dict_sha256"],
             "parameters": int(audit["parameters"]["n_parameters"]),
             "valid_mae_recorded": recorded_valid,
             "valid_mae_replay": float(valid["mae"]),
@@ -241,6 +251,7 @@ def write_freeze(
     zinc: Mapping[str, Any],
     selection_path: Path,
     freeze_path: Path,
+    device: str = "cpu",
 ) -> dict[str, Any]:
     logical: dict[str, Any] = {}
     predictions: dict[str, Any] = {}
@@ -252,6 +263,7 @@ def write_freeze(
                 "unit": info["run"]["unit"],
                 "epoch": int(rec["epoch"]),
                 "checkpoint_sha256": rec["checkpoint_sha256"],
+                "state_dict_sha256": rec["state_dict_sha256"],
                 "parameters": int(rec["parameters"]),
             }
             payload = {
@@ -260,6 +272,7 @@ def write_freeze(
                 "epoch": int(rec["epoch"]),
                 "checkpoint": rec["checkpoint"],
                 "checkpoint_sha256": rec["checkpoint_sha256"],
+                "state_dict_sha256": rec["state_dict_sha256"],
                 "valid_metric_recorded": rec.get("valid_ap_recorded", rec.get("valid_mae_recorded")),
                 "valid_metric_replay": rec.get("valid_ap_replay", rec.get("valid_mae_replay")),
                 "parameters": int(rec["parameters"]),
@@ -300,6 +313,11 @@ def write_freeze(
         "test_labels_read_before_freeze": False,
         "selection_manifest": C.track_rel(selection_path),
         "selection_manifest_sha256": C.sha256_file(selection_path),
+        "inference_device": str(device),
+        "determinism": (
+            "Test predictions are computed on CPU from the frozen checkpoints so that "
+            "they are bit-reproducible; CUDA index_add_ atomics would add a ~1e-5 AP band."
+        ),
         "test_rows_sha256": pcba["test_rows_sha256"],
         "test_rows_sha256_by_dataset": {
             "pcba": pcba["test_rows_sha256"],
@@ -319,6 +337,10 @@ def write_freeze(
                 "best_valid_ap": float(pcba["run"]["best_valid_ap"]),
                 "epochs_completed": int(pcba["run"]["epochs_run"]),
                 "parameters": int(pcba["run"]["parameters"]),
+                "best_final_state_identical": bool(
+                    pcba["models"]["best"]["state_dict_sha256"]
+                    == pcba["models"]["final"]["state_dict_sha256"]
+                ),
                 "test_labels_source": "data/ogb/ogbg_molpcba/raw/graph-label.csv.gz (post-freeze)",
             },
             "zinc": {
@@ -328,6 +350,10 @@ def write_freeze(
                 "best_valid_mae": float(zinc["run"]["best_valid_mae"]),
                 "epochs_completed": int(zinc["run"]["epochs_run"]),
                 "parameters": int(zinc["run"]["parameters"]),
+                "best_final_state_identical": bool(
+                    zinc["models"]["best"]["state_dict_sha256"]
+                    == zinc["models"]["final"]["state_dict_sha256"]
+                ),
                 "test_labels_source": "official PyG ZINC subset=True test split (post-freeze)",
             },
         },

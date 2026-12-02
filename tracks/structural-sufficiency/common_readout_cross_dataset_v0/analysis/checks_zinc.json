@@ -1,0 +1,357 @@
+{
+  "all_passed": true,
+  "created_utc": "2026-12-02T13:26:46Z",
+  "dataset": "zinc",
+  "environment": {
+    "autocast_enabled": false,
+    "cuda_available": true,
+    "cuda_device_capability": [
+      8,
+      0
+    ],
+    "cuda_device_count": 1,
+    "cuda_device_index": 0,
+    "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+    "cuda_device_total_memory_bytes": 42285268992,
+    "cuda_visible_devices": "1",
+    "cudnn_allow_tf32": true,
+    "deterministic_algorithms": false,
+    "float32_matmul_precision": "highest",
+    "git_commit": "1a7783fa6940244a83407ab8ca55ba948a8af9cb",
+    "git_dirty": false,
+    "hostname": "a100-2",
+    "matmul_allow_tf32": false,
+    "numpy": "2.1.3",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+  },
+  "gates": [
+    {
+      "detail": {
+        "caches": {
+          "test": {
+            "content_sha256": "c1d7a4aba19b8825ff9926636380c67e358b80cf2c02d90fe3cfb41a83fbbf3f",
+            "labels_loaded": false,
+            "n_molecules": 1000,
+            "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_test.pt",
+            "sha256": "626b14bca1cf4de053e8ef6bb96e206a64d69ada0fa70b24a86799b1f0d77b47"
+          },
+          "train": {
+            "content_sha256": "ded004e8a0c03af31413b0f8d0e8223d80c6ba424a2cbd34db42e16c9b85459b",
+            "labels_loaded": true,
+            "n_molecules": 10000,
+            "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_train.pt",
+            "sha256": "1aef7f2135dbf320ee0751a03eae357fe0d6d527b80f6204fab78b02a0450c4e"
+          },
+          "valid": {
+            "content_sha256": "f28a0ceed34444c39523e1d301a02350a67087c15b3de725850e45976212aef9",
+            "labels_loaded": true,
+            "n_molecules": 1000,
+            "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_valid.pt",
+            "sha256": "514e8c723dbd3d88adea8cfe176c3b8c37c849a0812e31c53ae434e4554c4cf3"
+          }
+        },
+        "checks": {
+          "feature_version": true,
+          "global_dim": true,
+          "norm_fit_split_is_train": true,
+          "norm_uses_valid_or_test": true,
+          "scalar_dim": true,
+          "test_cache_label_free": true,
+          "test_feature_version": true,
+          "test_molecules": true,
+          "train_labels": true,
+          "train_labels_loaded": true,
+          "train_molecules": true,
+          "valid_labels": true,
+          "valid_labels_loaded": true,
+          "valid_molecules": true
+        },
+        "dataset": "zinc_subset_official",
+        "feature_version": "lcrc-v1-atom108-s1joint-s2typedpath",
+        "labels": {
+          "train_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+          "valid_sha256": "72a9cfc31055ee0931ae9d094bcf605bd7853b6618bdbd62e02a87686959e88f"
+        },
+        "n_test": 1000,
+        "n_train": 10000,
+        "n_valid": 1000,
+        "norm_fingerprint": "8c3e88137f18ca6841758b5779b57d7362d9dd57c2c29db2067f822cafd1c89f",
+        "norm_source": "frozen_p3_prep_train10k",
+        "test_cache_present": true,
+        "valid_rows": 1000
+      },
+      "name": "1_official_split_counts_labels_inputs",
+      "passed": true
+    },
+    {
+      "detail": {
+        "builder_is_deterministic": true,
+        "differing_tensors": 0,
+        "historical_lcrc_parameters": 237519,
+        "historical_state_sha256": "ba1ce5531cb6b2e15678d7798febef386b053138106c7616d1fc38645869a1a3",
+        "new_encoder_parameters": 222797,
+        "new_encoder_state_sha256": "cec1ef9d1bdd32f3187e6cb62e0be574f8254253e3eb251737a1cd0e77a109fc",
+        "reader_state_sha256": "c1dde935bfe62c11fd22be342dfcd29926295f7dbd437e76a483cd20728057e0",
+        "relation_head_built": null,
+        "removed_are_exactly_prediction_heads": true,
+        "shared_state_tensors": 27,
+        "ssl_checkpoint": {
+          "junction_path_loaded": false,
+          "keys_available": [
+            "atom_encoder",
+            "bond_encoder",
+            "junction_encoder"
+          ],
+          "loaded_modules": [
+            "atom_encoder",
+            "bond_encoder"
+          ],
+          "sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+          "source": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/pretrain_encoder_s0.pt"
+        },
+        "tensors_removed_from_encoder": [
+          "f.lins.0.bias",
+          "f.lins.0.weight",
+          "f.lins.1.bias",
+          "f.lins.1.weight",
+          "rho.lins.0.bias",
+          "rho.lins.0.weight",
+          "rho.lins.1.bias",
+          "rho.lins.1.weight"
+        ]
+      },
+      "name": "2_encoder_init_matches_historical_builder",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bitwise_equal": false,
+        "eval_mode": true,
+        "local_state_shape": [
+          182,
+          64
+        ],
+        "max_abs_diff": 7.152557373046875e-07,
+        "padded_state_shape": [
+          182,
+          128
+        ],
+        "padding_is_zeros_no_projection": true,
+        "padding_width": 64,
+        "worst_tolerance_excess": -1.9866673028445803e-05
+      },
+      "name": "3_eval_local_state_identical_old_vs_new",
+      "passed": true
+    },
+    {
+      "detail": {
+        "channel_widths": {
+          "g": 33,
+          "m1": 128,
+          "m2": 128,
+          "s1": 128,
+          "sq": 128
+        },
+        "expected_z_dim": 547,
+        "max_abs_diff": 9.5367431640625e-07,
+        "n_counts": [
+          29.0,
+          26.0,
+          16.0,
+          27.0,
+          21.0,
+          28.0,
+          19.0,
+          16.0
+        ],
+        "worst_tolerance_excess": -0.00018621733761392534,
+        "z_dim": 547
+      },
+      "name": "4_reader_matches_per_graph_reference",
+      "passed": true
+    },
+    {
+      "detail": {
+        "encoder_parameters": 222797,
+        "encoder_plus_reader": 344718,
+        "module_calls": {
+          "atom_encoder": 1,
+          "bond_encoder": 1,
+          "local": 1,
+          "reader.predictor": 1,
+          "reader.q": 1
+        },
+        "n_parameters": 344718,
+        "parameter_tensors": 29,
+        "reader": {
+          "common_width": 128,
+          "dropout": 0.0,
+          "global_rng_unchanged": true,
+          "global_widthdim": 33,
+          "init": "torch.manual_seed(seed) + nn.Linear default (isolated stream)",
+          "n_out": 1,
+          "parameters": 121921,
+          "predictor_hidden": 192,
+          "seed": 0,
+          "state_sha256": "c1dde935bfe62c11fd22be342dfcd29926295f7dbd437e76a483cd20728057e0",
+          "z_dim": 547
+        },
+        "reader_parameters": 121921,
+        "readout_containers": [
+          "reader"
+        ],
+        "relation_head_parameters_present": false,
+        "removed_head_parameters_present": [],
+        "removed_modules": {
+          "f": {
+            "class": "MLP",
+            "parameters": 4225
+          },
+          "rho": {
+            "class": "MLP",
+            "parameters": 10497
+          }
+        }
+      },
+      "name": "5_single_property_readout",
+      "passed": true
+    },
+    {
+      "detail": {
+        "atom_renumbering_max_abs_diff": 2.384185791015625e-07,
+        "atom_renumbering_ok": true,
+        "batch_reversal_max_abs_diff": 4.76837158203125e-07,
+        "batch_reversal_ok": true,
+        "single_vs_multi_graph_max_abs_diff": 3.5762786865234375e-07,
+        "single_vs_multi_graph_ok": true,
+        "tolerance_atol": 5e-05,
+        "tolerance_rtol": 0.0002
+      },
+      "name": "6_batch_reversal_renumbering_single_vs_multi",
+      "passed": true
+    },
+    {
+      "detail": {
+        "all_grads_finite": true,
+        "encoder_grad_present": true,
+        "grad_tensors": 29,
+        "loss": 1.4292998313903809,
+        "loss_finite": true,
+        "model_parameters": 344718,
+        "model_tensors": 29,
+        "nonzero_grad_tensors": 29,
+        "optimizer_parameters": 344718,
+        "optimizer_tensors": 29,
+        "pred_finite": true,
+        "pred_shape": [
+          8
+        ],
+        "reader_grad_present": true,
+        "ssl_encoder_grad_present": true
+      },
+      "name": "7_forward_loss_backward_finite_optimizer_coverage",
+      "passed": true
+    },
+    {
+      "detail": {
+        "formal_run_rebuilds_from_scratch": true,
+        "fresh_state_sha256": "dfb95a7a32cf0f1389e8a1c389f5cc58cdbefea9f60740d52f498c3c6983ac48",
+        "init_state_sha256": "dfb95a7a32cf0f1389e8a1c389f5cc58cdbefea9f60740d52f498c3c6983ac48",
+        "losses_finite": true,
+        "rebuild_returns_initial_state": true,
+        "smoke_counted_in_training": false,
+        "smoke_losses": [
+          1.4292995929718018,
+          1.4126954078674316,
+          1.379503846168518
+        ],
+        "smoke_steps": 3,
+        "weights_changed_by_smoke": true
+      },
+      "name": "8_smoke_steps_then_reinitialisation",
+      "passed": true
+    },
+    {
+      "detail": {
+        "batch_size": 128,
+        "epochs": 600,
+        "expected_total_updates": 47400,
+        "generator_seed": 101,
+        "last_partial_batch_kept": true,
+        "last_partial_batch_size": 16,
+        "loss": "raw-y L1",
+        "lr": {
+          "step1": 2e-06,
+          "step47400": 1e-05,
+          "step500": 0.001,
+          "step501": 0.0009999999988894728
+        },
+        "n_train_rows": 10000,
+        "optimizer": "AdamW",
+        "order_is_a_permutation": true,
+        "steps_per_epoch": 79,
+        "total_updates": 47400,
+        "warmup_steps": 500
+      },
+      "name": "9_batch_order_lr_schedule_data_scale",
+      "passed": true
+    },
+    {
+      "detail": {
+        "aggregation_channels": 4,
+        "common_width": 128,
+        "dropout": 0.0,
+        "local_width": 64,
+        "padding": "zero right-pad, no learned projection",
+        "predictor_hidden": 192,
+        "predictor_out": 1,
+        "q_has_bias": true,
+        "q_width": 128,
+        "z_dim": 547,
+        "z_dim_formula": 547
+      },
+      "name": "A_readout_definition_conformance",
+      "passed": true
+    }
+  ],
+  "git_commit": "1a7783fa6940244a83407ab8ca55ba948a8af9cb",
+  "git_state": {
+    "branch": "main",
+    "commit": "1a7783fa6940244a83407ab8ca55ba948a8af9cb",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "host_facts": {
+    "cpu_count": 104,
+    "cuda_available": true,
+    "cuda_capability": [
+      [
+        8,
+        0
+      ]
+    ],
+    "cudnn": 90100,
+    "git": {
+      "branch": "main",
+      "commit": "1a7783fa6940244a83407ab8ca55ba948a8af9cb",
+      "dirty": false,
+      "dirty_files": []
+    },
+    "gpu_names": [
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "hostname": "a100-2",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+  },
+  "n_gates": 10,
+  "n_passed": 10,
+  "protocol_id": "l-common-cross-dataset-v0",
+  "round_id": "common-readout-cross-dataset-v0",
+  "schema": "cd-checks-v1",
+  "seconds": 3.5165777548681945
+}
