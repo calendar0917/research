@@ -1,0 +1,170 @@
+{
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "created": "2026-12-02",
+  "status": "frozen before the first formal run",
+  "data": {
+    "source": "official PyG ZINC subset=True train/valid cache (ad-v1-root-r1-t-p-b)",
+    "n_train": 10000,
+    "n_valid": 1000,
+    "official_test_loaded": false,
+    "test_policy": "never construct or read; the round has no test stage"
+  },
+  "reference": {
+    "candidate": "DCC_L (dcc_models.DualChannel organized_local=True)",
+    "initial_state_sha256": "f5c34c285c98b4d8a88361cb7dc1043b5abf07799f4f6121b25a59c904166e33",
+    "parameters": 494193,
+    "recipe_source": "zinc_performance_search_v1 B-R0 / zinc_dual_channel_composer_v1 L_s0",
+    "seed": 0,
+    "best_valid": 0.07853714964160463,
+    "best_epoch": 489,
+    "final_valid": 0.07907641661533853,
+    "four_seed_best_mean": 0.075990,
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "min_lr": 1e-05,
+      "weight_decay": 1e-05,
+      "warmup_steps": 500,
+      "epochs": 600,
+      "batch_size": 128,
+      "valid_batch_size": 256,
+      "dropout": 0.0,
+      "grad_clip": 5.0,
+      "loss": "raw-y L1",
+      "steps_per_epoch": 79,
+      "updates": 47400
+    }
+  },
+  "prefix": {
+    "epochs": 60,
+    "global_step": 4740,
+    "batch_plan_seed": 101,
+    "note": "full 600-epoch cosine is used from step 1; the prefix stops after epoch 60 and is never tuned on Valid"
+  },
+  "split": {
+    "name": "A/B/C molecular partition for rule discovery only",
+    "seed": 20261202,
+    "fractions": [0.4, 0.4, 0.2],
+    "label_blind": true,
+    "usage": {
+      "A": "G_A only",
+      "B": "G_B only",
+      "C": "single fixed-norm probe gate only"
+    }
+  },
+  "candidate_library": {
+    "train_only": true,
+    "families": [
+      "bond_type",
+      "endpoint_pair",
+      "junction_exists_j1",
+      "junction_exists_j2",
+      "junction_exists_j3",
+      "junction_exists_j3c",
+      "junction_count_ge"
+    ],
+    "junction_types": {
+      "j1": "(unordered raw bond-type pair, raw centre atom type)",
+      "j2": "j1 + unordered raw atom types of the two non-centre endpoints",
+      "j3": "raw bond type of the junction's partner bond",
+      "j3c": "raw centre atom type + raw partner-bond type"
+    },
+    "min_side_bond_fraction": 0.15,
+    "min_side_molecules": 500,
+    "max_candidates": 32,
+    "dedupe": "identical bond mask keeps the smaller canonical key",
+    "complement": "of {q, not q} keep the smaller canonical key",
+    "ranking": "smaller-side molecule support desc, canonical key asc",
+    "forbidden_inputs": [
+      "labels", "predictions", "errors", "molecule ids", "embedding clusters", "graph hidden states"
+    ]
+  },
+  "model_change": {
+    "base": "c_b = B z_b + bias",
+    "sfd": "c_b = B z_b + bias + t_b D z_b",
+    "D_shape": [96, 80],
+    "D_initial": "exact zero",
+    "added_parameters": 7680,
+    "sfd_parameters": 501873,
+    "p": "Train positive-bond fraction of the selected predicate, frozen",
+    "t": "(q_b - p) / sqrt(p (1-p))",
+    "other_changes": "none; all encoders, grouping, readers, loss and recipe inherited"
+  },
+  "discovery": {
+    "state": "epoch-60 prefix, eval mode",
+    "loss": "raw-y L1 on the A/B molecular halves",
+    "gradient": "G(q) = (1/N) sum_b (dL/dc_b) outer (t_b z_b), validated against autograd",
+    "score": "dot(G_A, G_B) / (max(||G_A||, ||G_B||) + 1e-12)",
+    "tie_break": "canonical key ascending",
+    "selection_inputs": ["A gradients", "B gradients"],
+    "valid_used_for_selection": false,
+    "probe": {
+      "D_probe": "-0.01 * ||B||_F * G_AB / ||G_AB||_F",
+      "G_AB": "(|A| G_A + |B| G_B) / (|A| + |B|)",
+      "evaluation": "full C raw-L1 in a temporary copy; no training state change",
+      "gate": "reject if all candidate scores <= 0, or if C loss does not strictly decrease"
+    },
+    "stop_label": "NO_SPLIT_PROPOSAL_SIGNAL"
+  },
+  "control": {
+    "source": "same frozen candidate library",
+    "forbidden": ["q* complement", "Jaccard(q*, q) >= 0.95", "differently initialised prefix"],
+    "hard_eligibility": "|positive bond fraction difference| <= 0.05",
+    "rank": [
+      "abs positive bond fraction difference",
+      "both-side molecule support L1",
+      "rule family mismatch",
+      "per-molecule hit-count distribution L1",
+      "canonical key ascending"
+    ],
+    "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute"
+  },
+  "units": {
+    "prefix": "native DCC-L, complete Train, seed 0, 60 epochs",
+    "BASE": "prefix + native DCC-L to epoch 600",
+    "SFD": "prefix + q*, D zero-initialised, to epoch 600",
+    "CTRL": "prefix + matched q_ctrl, identical structure, to epoch 600",
+    "run_order": ["BASE", "SFD", "CTRL if and only if the BASE-vs-SFD gate passes"],
+    "gpu_plan": "BASE and SFD concurrently on res-gpu0/res-gpu1; CTRL starts from the original prefix"
+  },
+  "thresholds": {
+    "best_improvement": 0.004,
+    "final_improvement": 0.003,
+    "last20_improvement": 0.003,
+    "ctrl_practical_best": 0.003,
+    "ctrl_same_direction": "final > 0 and last20 > 0",
+    "group_improvement": "strictly positive absolute MAE improvement in both pre-declared groups"
+  },
+  "mechanism": {
+    "S_b": "(raw centre bond type, unordered raw endpoint atom types, sorted multiset of incident J2 records)",
+    "seen_min_molecules": 3,
+    "low_support_max_molecules": 2,
+    "k2_ordinary_y_threshold": -3.0,
+    "groups": [
+      "fully_seen",
+      "low_support",
+      "unseen_structure_function_seen",
+      "k2_unseen_ordinary"
+    ],
+    "tail_removal": false
+  },
+  "bootstrap": {
+    "n": 10000,
+    "seed": 0,
+    "ci": [2.5, 97.5],
+    "unit": "Valid molecule"
+  },
+  "decision_labels": [
+    "NO_MATERIAL_FUNCTION_SPLIT_GAIN",
+    "GENERIC_FUNCTION_SPECIALIZATION_ONLY",
+    "PREDICTIVE_STRUCTURAL_DIFFERENTIATION_SIGNAL",
+    "NO_SPLIT_PROPOSAL_SIGNAL",
+    "CONTROL_BLOCKER"
+  ],
+  "budget": {
+    "first_stage_a100_hours": 0.75,
+    "hard_cap_a100_hours_including_ctrl": 1.2,
+    "timing_precheck": "bounded optimizer-step cap, recorded in analysis/timing.json"
+  }
+}
