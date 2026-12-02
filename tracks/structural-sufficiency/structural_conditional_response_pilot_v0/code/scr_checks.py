@@ -45,6 +45,18 @@ def _maxdiff(a: torch.Tensor, b: torch.Tensor) -> float:
     return float((a.float() - b.float()).abs().max().item()) if a.numel() else 0.0
 
 
+def _close(a: torch.Tensor, b: torch.Tensor, *, atol: float = 1e-6, rtol: float = 1e-5) -> tuple[bool, float, float]:
+    """fp32 invariance criterion: absolute OR scale-relative agreement.
+
+    The historical round uses ``|a-b| <= atol + rtol*|b|``; we additionally
+    floor the scale at 1 so tiny tensors cannot get an artificially loose
+    threshold.  Returns ``(passed, max_abs_diff, relative_error)``.
+    """
+    md = _maxdiff(a, b)
+    scale = max(1.0, float(b.float().abs().max().item())) if b.numel() else 1.0
+    return bool(md <= atol + rtol * scale), md, md / scale
+
+
 def _allfinite(state: Mapping[str, Any]) -> bool:
     return all(bool(torch.isfinite(v).all().item()) for v in state.values() if torch.is_tensor(v))
 
@@ -376,19 +388,27 @@ def run_data_checks(task: Any) -> dict[str, Any]:
         )
         de_h1 = _maxdiff(h1_0, h1_1)
         de_h2 = _maxdiff(h2_0, h2_1)
+    p_logits, r_logits = _close(logits1, logits0)
+    p_h2, r_h2 = _close(st1["h2"], st0["h2"][p])
     checks["3a_atom_renumbering"] = {
-        "passed": bool(dp_logits <= 1e-6 and dp_h2 <= 1e-6),
+        "passed": bool(p_logits and p_h2),
         "max_abs_logits_diff": dp_logits,
         "max_abs_permuted_h2_diff": dp_h2,
+        "relative_error_logits": r_logits,
+        "relative_error_h2": r_h2,
         "n_atoms": int(batch["atom_feat"].shape[0]),
-        "tolerance": 1e-6,
+        "criterion": "atol=1e-6, rtol=1e-5 of max(1,|reference|_max)",
     }
+    p_h1e, r_h1e = _close(h1_1, h1_0)
+    p_h2e, r_h2e = _close(h2_1, h2_0)
     checks["3b_edge_order_invariance"] = {
-        "passed": bool(de_h1 <= 1e-6 and de_h2 <= 1e-6),
+        "passed": bool(p_h1e and p_h2e),
         "max_abs_h1_diff": de_h1,
         "max_abs_h2_diff": de_h2,
+        "relative_error_h1": r_h1e,
+        "relative_error_h2": r_h2e,
         "n_directed_edges": int(src_e.numel()),
-        "tolerance": 1e-6,
+        "criterion": "atol=1e-6, rtol=1e-5 of max(1,|reference|_max)",
     }
 
     with torch.inference_mode():
@@ -399,12 +419,16 @@ def run_data_checks(task: Any) -> dict[str, Any]:
         lall = cond(batch)
         db_a = _maxdiff(lall[:3], la)
         db_b = _maxdiff(lall[3:8], lb)
+    p_a, r_a = _close(la, lall[:3])
+    p_b, r_b = _close(lb, lall[3:8])
     checks["3c_batch_isolation"] = {
-        "passed": bool(db_a <= 1e-6 and db_b <= 1e-6),
+        "passed": bool(p_a and p_b),
         "max_abs_logits_diff_split_0_3": db_a,
         "max_abs_logits_diff_split_3_8": db_b,
+        "relative_error_split_0_3": r_a,
+        "relative_error_split_3_8": r_b,
         "molecules_checked": 8,
-        "tolerance": 1e-6,
+        "criterion": "atol=1e-6, rtol=1e-5 of max(1,|reference|_max)",
     }
 
     # check 4 on the real batch
