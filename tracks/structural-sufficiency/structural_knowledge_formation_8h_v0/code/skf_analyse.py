@@ -167,22 +167,46 @@ def main(argv=None) -> int:
                                                    "horizon_epochs": {a: runs[a]["epochs_requested"] for a in arms}})
 
     # ---- matched comparisons -------------------------------------------
+    def grid_to(arm: str, horizon: int) -> dict:
+        """Best / endpoint over the arm's own grid *up to* ``horizon`` epochs."""
+        grid = [c for c in runs[arm]["curve"] if c["epoch"] <= horizon]
+        if not grid:
+            return {"best": None, "best_epoch": None, "endpoint": None}
+        best = min(grid, key=lambda c: (c["valid_mae"], c["epoch"]))
+        return {"best": best["valid_mae"], "best_epoch": best["epoch"],
+                "endpoint": grid[-1]["valid_mae"], "endpoint_epoch": grid[-1]["epoch"]}
+
     pairs = [("I-G", "E-G"), ("I-R", "E-R"), ("I-N", "E-N"), ("I-R", "I-N"), ("E-R", "E-N"),
              ("I-RC", "I-R"), ("I-NC", "I-N"), ("I-RC", "E-R"), ("I-RC", "I-NC"),
-             ("I-G", "BASE"), ("E-R", "BASE"), ("I-R", "BASE"), ("BASE", "BASE")]
+             ("I-RC", "I-RC-NULLREF"), ("I-G", "BASE"), ("E-R", "BASE"), ("I-R", "BASE"),
+             ("E-G", "BASE"), ("I-N", "BASE"), ("E-N", "BASE")]
     comparison = []
     for a, b in pairs:
-        if a not in runs or b not in runs or a == b:
+        if a not in runs or a not in runs or a == b:
+            continue
+        if b == "I-RC-NULLREF":
+            b = "I-NC"
+            if b not in runs:
+                continue
+        if b not in runs:
             continue
         ra, rb = runs[a], runs[b]
+        h = int(ra["epochs_requested"])
+        ga, gb = grid_to(a, h), grid_to(b, h)
         comparison.append({
             "a": a, "b": b,
+            "horizon": h,
             "a_best": ra["best_valid"], "b_best": rb["best_valid"],
             "gain_best": float(rb["best_valid"] - ra["best_valid"]),
             "a_endpoint": ra["endpoint_valid"], "b_endpoint": rb["endpoint_valid"],
             "gain_end": float((rb["endpoint_valid"] or 0) - (ra["endpoint_valid"] or 0)),
             "same_horizon": ra["epochs_requested"] == rb["epochs_requested"],
-            "horizon": ra["epochs_requested"],
+            "a_best_up_to_H": ga["best"], "b_best_up_to_H": gb["best"],
+            "gain_best_up_to_H": (None if ga["best"] is None or gb["best"] is None
+                                  else float(gb["best"] - ga["best"])),
+            "a_endpoint_up_to_H": ga["endpoint"], "b_endpoint_up_to_H": gb["endpoint"],
+            "gain_end_up_to_H": (None if ga["endpoint"] is None or gb["endpoint"] is None
+                                 else float(gb["endpoint"] - ga["endpoint"])),
         })
     with open(S.ANALYSIS / "matched_comparisons.csv", "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(comparison[0].keys()) if comparison else [])
@@ -271,10 +295,15 @@ def main(argv=None) -> int:
     for i_arm, e_arm in (("I-G", "E-G"), ("I-R", "E-R"), ("I-N", "E-N"),
                          ("I-RC", "E-R"), ("I-NC", "E-N")):
         if i_arm in runs and e_arm in runs:
-            gb = float(runs[e_arm]["best_valid"] - runs[i_arm]["best_valid"])
-            ge = float((runs[e_arm]["endpoint_valid"] or 0) - (runs[i_arm]["endpoint_valid"] or 0))
-            screen.append({"infer": i_arm, "erm": e_arm, "gain_best": gb, "gain_end": ge,
-                           "passes": bool(gb >= 0.003 and ge > 0)})
+            h = int(runs[i_arm]["epochs_requested"])
+            gi, ge_ = grid_to(i_arm, h), grid_to(e_arm, h)
+            gb = float(ge_["best"] - gi["best"])
+            gend = float(ge_["endpoint"] - gi["endpoint"])
+            screen.append({"infer": i_arm, "erm": e_arm, "horizon": h,
+                           "gain_best": gb, "gain_end": gend,
+                           "gain_best_full_horizon": float(runs[e_arm]["best_valid"]
+                                                           - runs[i_arm]["best_valid"]),
+                           "passes": bool(gb >= 0.003 and gend > 0)})
     decisions["performance_screen"] = screen
     if "I-R" in runs and "I-N" in runs:
         decisions["structural_specificity_reference"] = {

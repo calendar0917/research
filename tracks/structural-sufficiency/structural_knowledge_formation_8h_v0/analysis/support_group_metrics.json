@@ -1,1 +1,206 @@
-{}
+{
+  "r1_historical_adjusted": [
+    {
+      "group": "r1_fully_supported",
+      "n": 987,
+      "fraction": 0.987,
+      "models": {
+        "BASE": {
+          "mae": 0.07410888891970728,
+          "ae_share": 0.9596817279155659
+        },
+        "E-G": {
+          "mae": 0.08013005458612775,
+          "ae_share": 0.9701589246936101
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 987,
+          "mean_delta": 0.006021165666420469,
+          "ci95": [
+            -0.0010696343713125784,
+            0.014488698730081044
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    },
+    {
+      "group": "r1_low_support",
+      "n": 13,
+      "fraction": 0.013,
+      "models": {
+        "BASE": {
+          "mae": 0.2363843866982139,
+          "ae_share": 0.04031827208443409
+        },
+        "E-G": {
+          "mae": 0.18712888264025634,
+          "ae_share": 0.02984107530638987
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 13,
+          "mean_delta": -0.049255504057957575,
+          "ci95": [
+            -0.11263261110736773,
+            0.018147207567325005
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    }
+  ],
+  "r2_exact_identity": [
+    {
+      "group": "r2_all_atoms_seen",
+      "n": 686,
+      "fraction": 0.686,
+      "models": {
+        "BASE": {
+          "mae": 0.0474279418759253,
+          "ae_share": 0.42687248851952936
+        },
+        "E-G": {
+          "mae": 0.05615036857561154,
+          "ae_share": 0.4725056641770683
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 686,
+          "mean_delta": 0.008722426699686241,
+          "ci95": [
+            0.0018486411495707148,
+            0.019617969311370557
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    },
+    {
+      "group": "r2_partial",
+      "n": 314,
+      "fraction": 0.314,
+      "models": {
+        "BASE": {
+          "mae": 0.13911752313357678,
+          "ae_share": 0.5731275114804706
+        },
+        "E-G": {
+          "mae": 0.13694868314637548,
+          "ae_share": 0.5274943358229317
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 314,
+          "mean_delta": -0.0021688399872012956,
+          "ci95": [
+            -0.01691055209375918,
+            0.01186500926810511
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    }
+  ],
+  "r2_occurrence_tercile": [
+    {
+      "group": "r2_occ_low",
+      "n": 334,
+      "fraction": 0.334,
+      "models": {
+        "BASE": {
+          "mae": 0.0857489074783924,
+          "ae_share": 0.3757637085987705
+        },
+        "E-G": {
+          "mae": 0.09417735142661203,
+          "ae_share": 0.38585419944314797
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 334,
+          "mean_delta": 0.008428443948219635,
+          "ci95": [
+            0.00039876222409709487,
+            0.018834895585401495
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    },
+    {
+      "group": "r2_occ_mid",
+      "n": 333,
+      "fraction": 0.333,
+      "models": {
+        "BASE": {
+          "mae": 0.06956587036702412,
+          "ae_share": 0.30393465932119734
+        },
+        "E-G": {
+          "mae": 0.067625525794845,
+          "ae_share": 0.27623911899319664
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 333,
+          "mean_delta": -0.0019403445721791314,
+          "ci95": [
+            -0.014244796776467257,
+            0.007152502196868904
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    },
+    {
+      "group": "r2_occ_high",
+      "n": 333,
+      "fraction": 0.333,
+      "models": {
+        "BASE": {
+          "mae": 0.07331201339587318,
+          "ae_share": 0.3203016320800321
+        },
+        "E-G": {
+          "mae": 0.08272223388786672,
+          "ae_share": 0.33790668156365544
+        }
+      },
+      "contrasts": {
+        "E-G_minus_BASE": {
+          "n": 333,
+          "mean_delta": 0.009410220491993535,
+          "ci95": [
+            -0.004979601889490723,
+            0.03176500004780543
+          ],
+          "draws": 2000,
+          "seed": 0
+        }
+      }
+    }
+  ],
+  "thresholds": {
+    "r1_fully_supported": "fraction of atoms whose exact rooted R1 key occurs in Train >= 0.999",
+    "r2_all_atoms_seen": "fraction of atoms whose exact rooted R2 key occurs in Train >= 0.999",
+    "r2_occurrence_cuts": [
+      807.3076923076923,
+      1530.4
+    ],
+    "note": "R1 is an adapted version of the historical support\u53e3\u5f84 (DCC-L used its own radius-2 environment vocabulary); R2 is this round's exact induced identity."
+  }
+}
