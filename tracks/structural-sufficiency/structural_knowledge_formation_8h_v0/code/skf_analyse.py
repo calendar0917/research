@@ -163,8 +163,56 @@ def main(argv=None) -> int:
         if main_rows:
             writer.writeheader()
             writer.writerows(main_rows)
-    S.write_json(S.ANALYSIS / "main_metrics.json", {"rows": main_rows,
-                                                   "horizon_epochs": {a: runs[a]["epochs_requested"] for a in arms}})
+    # ---- MolLipo rows ---------------------------------------------------
+    lipo_rows = []
+    lipo_runs = {}
+    for path in sorted((S.RUNS).glob("lipo_*/train.json")):
+        r = S.read_json(path)
+        lipo_runs[r["arm"]] = r
+        p = r.get("parameters", {})
+        lipo_rows.append({
+            "dataset": "mollipo", "arm": r["arm"], "seed": r["seed"],
+            "training_scope": "official_train_3360", "train_unique_labels": 3360,
+            "parameters_theta": p.get("parameters_theta"), "parameters_state": p.get("parameters_state"),
+            "parameters_coupling": p.get("parameters_coupling"),
+            "deployment_parameter_count": (p.get("parameters_theta") or 0)
+            + (p.get("parameters_coupling") or 0)
+            + (p.get("parameters_state") or 0),
+            "completed_epochs": r["epochs_completed"], "completed_outer_updates": r["global_step"],
+            "best_epoch": r["best_epoch"], "best_valid": r["best_valid"],
+            "endpoint_valid": r["endpoint_valid"], "tail3_valid": r["mean_last3_grid_valid"],
+            "train_metric_at_best": r["train_metric_at_best"],
+            "train_metric_at_final": r["train_metric_at_final"],
+            "wall_seconds": r["wall_seconds"], "gpu_hours": r["wall_seconds"] / 3600.0,
+            "grouping": r["grouping"], "coupling": r["coupling"],
+        })
+    main_rows_all = main_rows + lipo_rows
+    with open(S.ANALYSIS / "main_metrics.csv", "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(main_rows_all[0].keys()))
+        writer.writeheader()
+        writer.writerows(main_rows_all)
+    S.write_json(S.ANALYSIS / "main_metrics.json",
+                 {"rows": main_rows_all,
+                  "horizon_epochs": {a: runs[a]["epochs_requested"] for a in arms}})
+    lipo_comparison = []
+    for a, b in (("L-I-R", "L-E-R"), ("L-I-R", "L-BASE"), ("L-E-R", "L-BASE"),
+                 ("L-I-N", "L-BASE"), ("L-I-R", "L-I-N"), ("L-I-RC", "L-I-R"),
+                 ("L-I-NC", "L-I-N"), ("L-I-RC", "L-I-NC")):
+        if a in lipo_runs and b in lipo_runs:
+            ra, rb = lipo_runs[a], lipo_runs[b]
+            lipo_comparison.append({
+                "a": a, "b": b, "a_best": ra["best_valid"], "b_best": rb["best_valid"],
+                "gain_best": float(rb["best_valid"] - ra["best_valid"]),
+                "a_endpoint": ra["endpoint_valid"], "b_endpoint": rb["endpoint_valid"],
+                "gain_end": float(rb["endpoint_valid"] - ra["endpoint_valid"]),
+            })
+    with open(S.ANALYSIS / "matched_comparisons_lipo.csv", "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(lipo_comparison[0].keys())
+                                if lipo_comparison else [])
+        if lipo_comparison:
+            writer.writeheader()
+            writer.writerows(lipo_comparison)
+    S.write_json(S.ANALYSIS / "matched_comparisons_lipo.json", {"rows": lipo_comparison})
 
     # ---- matched comparisons -------------------------------------------
     def grid_to(arm: str, horizon: int) -> dict:
