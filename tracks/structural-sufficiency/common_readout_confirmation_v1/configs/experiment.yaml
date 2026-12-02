@@ -1,0 +1,99 @@
+round_id: common_readout_confirmation_v1
+protocol_id: crc-v1
+dataset: ogbg-mollipo
+splits: [train, valid]            # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+reused_unit: L-COMMON-s0          # previous round, correctness unchanged, not retrained
+reused_reference: common_readout_bottleneck_localization_v0
+
+data_isolation:
+  isolated_cache: data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  contains_test_rows: false
+  contains_full_label_array: false
+  training_process_reads_only_this_file: true
+  crosscheck: analysis/prepare_crosscheck.json
+
+units:
+  L-native-s1:
+    readout: native LCRC f/rho (cr_models.ArmA, unchanged)
+    seed: 1
+    init_family: c1 canonical (seed 1)
+    encoder_params: 213376
+    reader_params: 15298
+  L-COMMON-s1:
+    readout: common reader (previous round definition)
+    seed: 1
+    init_family: same c1 canonical state as L-native-s1 (bitwise encoder identity)
+    reader_seed: 1
+    encoder_params: 213376
+    reader_params: 123649
+  GX-COMMON-FIXED-s0:
+    readout: common reader
+    seed: 0
+    init_family: historical Gx seed-0 state (g0 convs inherited)
+    reader_seed: 0
+    encoder_params: 340485
+    reader_params: 123649
+
+edge_repair:
+  symptom: encode_edges used cat([bond_feat, bond_feat]) while collate orders directed edges per graph as [u->v block, v->u block]
+  fix: explicit directed-edge -> physical-bond index gather on bond_feat
+  parameters_changed: 0
+  layers_changed: 0
+  normalisation_changed: 0
+  dropout_changed: 0
+  readout_changed: 0
+  init_changed: 0
+
+recipe: Rf                         # inherited unchanged
+training:
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  total_steps: 9720
+  loss: mse_on_train_standardised_target
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  warmup_epochs: 5
+  warmup_steps: 135
+  scheduler: per_step_linear_warmup_then_cosine
+  grad_clip: 5.0
+  batch_order: numpy_default_rng_seed{seed}_permutation
+  selection: strict_min_valid_raw_rmse_ties_to_earlier_epoch
+  checkpoints: [best_val, final]
+
+budget:
+  target_gpu_hours: 0.50
+  hard_gpu_hours: 0.70
+  wall_clock_hard_minutes: 25
+  max_training_units: 3
+
+history:                            # frozen comparison rows
+  L-native-s0:  {best: 0.7068848410, final: 0.7334328805, last20: 0.7325749630, gpu_h: 0.1574470075}
+  Gx-native-s0: {best: 0.6306711243, final: 0.6507610446, last20: 0.6502918410, gpu_h: 0.1445276159}
+  L-COMMON-s0:  {best: 0.6295718323, final: 0.6553327185, last20: 0.6557871707, gpu_h: 0.1336876511}
+  GX-COMMON-s0: {best: 0.6084224786, final: 0.6390926778, last20: 0.6365494333, gpu_h: 0.1573738121}
+
+decision:
+  readout_gain_replicated:
+    seed: 1
+    best_gain_min: 0.03
+    final_gain_min: 0.02
+    last20_gain_min: 0.02
+    all_correctness_checks_pass: true
+  otherwise: UNCONFIRMED_OR_MIXED_READOUT_GAIN
+  gx_gap_report:                     # development scale, not an equivalence test
+    continue_independent_structure_if_gap_at_most: 0.02
+    clear_gap_if_gap_over: 0.04
+    middle_band: unresolved
+
+bootstrap:
+  cluster: bemis_murcko_scaffold
+  n_resamples: 2000
+  seed: 1703
+  split: valid
+  note: paired resampling of aligned Valid rows for data uncertainty only; seed variability is reported as the spread of the two seed point estimates, never as a bootstrap

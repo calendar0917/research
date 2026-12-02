@@ -1,0 +1,315 @@
+{
+ "access_log": {
+  "graph_cache": {
+   "container_members_present": [
+    "dataset",
+    "cache_version",
+    "node_ptr",
+    "bond_ptr",
+    "atom_feat",
+    "degree",
+    "min_ring",
+    "in_cycle",
+    "bond_u",
+    "bond_v",
+    "bond_feat",
+    "labels",
+    "graph_n_components",
+    "graph_cycle_rank",
+    "graph_n_bonds",
+    "graph_n_atoms",
+    "smiles",
+    "row_ids",
+    "train_idx",
+    "valid_idx",
+    "test_idx"
+   ],
+   "label_member": "read at container level, then indexed ONLY by train_idx/valid_idx",
+   "label_rows_discarded": 420,
+   "label_rows_retained": {
+    "train": 3360,
+    "valid": 420
+   },
+   "members_read": [
+    "node_ptr",
+    "bond_ptr",
+    "atom_feat",
+    "degree",
+    "min_ring",
+    "bond_u",
+    "bond_v",
+    "bond_feat",
+    "labels",
+    "train_idx",
+    "valid_idx"
+   ],
+   "test_index_key_read": false
+  },
+  "lipo_raw": {
+   "container_members_present": [
+    "dataset",
+    "version",
+    "atom_ptr",
+    "edge_ptr",
+    "atom_class",
+    "atom_charge",
+    "atom_h",
+    "edge_u",
+    "edge_v",
+    "edge_class",
+    "edge_stereo",
+    "n_components",
+    "smiles",
+    "parse_failed"
+   ],
+   "members_read": [
+    "atom_ptr",
+    "edge_ptr",
+    "atom_class",
+    "atom_charge",
+    "atom_h",
+    "edge_u",
+    "edge_v",
+    "edge_class",
+    "edge_stereo",
+    "n_components",
+    "smiles"
+   ],
+   "rows_retained": {
+    "train": 3360,
+    "valid": 420
+   }
+  },
+  "note": "File-container access is distinguished from data-row access: the isolated cache stores only the 3360 + 420 permitted rows; the training process never opens the frozen public caches and never materialises any full label array."
+ },
+ "caches": {
+  "train": {
+   "digest": "0021dc9383cc4200995c28db9a1916dbcfb7fab816bff23bfa2fbc80a938a380",
+   "gine_digest": "d41067cf379fa5ac6b9994645290dad6a565ded7d4279170bc39acdf818f8159",
+   "n_atoms": 90514,
+   "n_bonds": 98561,
+   "n_molecules": 3360
+  },
+  "valid": {
+   "digest": "10811ef538cd656fc38c948add6642ae772e238e04939558f502574e83b96290",
+   "gine_digest": "761964a1844b418e91fe421a216a3781d549b8b5b312a6e56b223f49716151c8",
+   "n_atoms": 11467,
+   "n_bonds": 12585,
+   "n_molecules": 420
+  }
+ },
+ "category_attainment": {
+  "atom_0": {
+   "frozen": 53,
+   "pass": true,
+   "train_valid_attained": 53
+  },
+  "atom_1": {
+   "frozen": 3,
+   "pass": true,
+   "train_valid_attained": 3
+  },
+  "atom_2": {
+   "frozen": 5,
+   "pass": true,
+   "train_valid_attained": 5
+  },
+  "atom_3": {
+   "frozen": 7,
+   "pass": true,
+   "train_valid_attained": 7
+  },
+  "atom_4": {
+   "frozen": 4,
+   "pass": true,
+   "train_valid_attained": 4
+  },
+  "atom_5": {
+   "frozen": 1,
+   "pass": true,
+   "train_valid_attained": 1
+  },
+  "atom_6": {
+   "frozen": 3,
+   "pass": true,
+   "train_valid_attained": 3
+  },
+  "atom_7": {
+   "frozen": 2,
+   "pass": true,
+   "train_valid_attained": 2
+  },
+  "atom_8": {
+   "frozen": 2,
+   "pass": true,
+   "train_valid_attained": 2
+  },
+  "bond_0": {
+   "frozen": 4,
+   "pass": true,
+   "train_valid_attained": 4
+  },
+  "bond_1": {
+   "frozen": 3,
+   "pass": true,
+   "train_valid_attained": 3
+  },
+  "bond_2": {
+   "frozen": 2,
+   "pass": true,
+   "train_valid_attained": 2
+  },
+  "degree": {
+   "frozen": 5,
+   "pass": true,
+   "train_valid_attained": 5
+  },
+  "ring": {
+   "frozen": 10,
+   "pass": true,
+   "train_valid_attained": 10
+  }
+ },
+ "category_counts": {
+  "atom_0": 53,
+  "atom_1": 3,
+  "atom_2": 5,
+  "atom_3": 7,
+  "atom_4": 4,
+  "atom_5": 1,
+  "atom_6": 3,
+  "atom_7": 2,
+  "atom_8": 2,
+  "bond_0": 4,
+  "bond_1": 3,
+  "bond_2": 2,
+  "degree": 5,
+  "ring": 10
+ },
+ "dataset": "ogbg-mollipo",
+ "environment": {
+  "cuda": "12.4",
+  "cuda_available": false,
+  "cwd": "/home/calendar/code/research",
+  "device": null,
+  "hostname": "main",
+  "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+  "python": "3.12.15",
+  "torch": "2.5.1+cu124",
+  "torch_geometric": "2.6.1"
+ },
+ "feature_spec": {
+  "hash": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c",
+  "name": "lipo_v1"
+ },
+ "frozen_sources": {
+  "graph_cache": {
+   "actual_sha256": "fe002287fa9c581278bc5430f5b4a5b26b35d9d4d5207d138f15956d93123c7c",
+   "bytes": 451095,
+   "expected_sha256": "fe002287fa9c581278bc5430f5b4a5b26b35d9d4d5207d138f15956d93123c7c",
+   "match": true,
+   "path": "tracks/structural-query-learning/data/ogbg_mollipo_sq-pilot-cache-v1.npz"
+  },
+  "lipo_raw": {
+   "actual_sha256": "3005aa55e766d83a237b1659ad2cabb51b8702eef6d82c203fdecf9cb3c42cc3",
+   "bytes": 406134,
+   "expected_sha256": "3005aa55e766d83a237b1659ad2cabb51b8702eef6d82c203fdecf9cb3c42cc3",
+   "match": true,
+   "path": "tracks/structural-query-learning/data/ogbg_mollipo_sq-pilot-lipo-raw-v1.npz"
+  }
+ },
+ "generated_at": "2026-12-02T05:08:30Z",
+ "git": {
+  "branch": "main",
+  "commit": "83594a468d7d6d0055f24a64b1378e0d16df1479",
+  "dirty": true
+ },
+ "isolated_cache": {
+  "bytes": 631242,
+  "contains_full_label_array": false,
+  "contains_test_rows": false,
+  "dataset": "ogbg-mollipo",
+  "members": [
+   "dataset",
+   "digest_gine_train",
+   "digest_gine_valid",
+   "digest_lcrc_train",
+   "digest_lcrc_valid",
+   "format",
+   "gine_train_atom_feat",
+   "gine_train_bond_feat",
+   "gine_train_bond_ptr",
+   "gine_train_bond_u",
+   "gine_train_bond_v",
+   "gine_train_degree",
+   "gine_train_min_ring",
+   "gine_train_node_ptr",
+   "gine_valid_atom_feat",
+   "gine_valid_bond_feat",
+   "gine_valid_bond_ptr",
+   "gine_valid_bond_u",
+   "gine_valid_bond_v",
+   "gine_valid_degree",
+   "gine_valid_min_ring",
+   "gine_valid_node_ptr",
+   "label_sha256_train",
+   "label_sha256_valid",
+   "labels_train",
+   "labels_valid",
+   "raw_train_atom_charge",
+   "raw_train_atom_class",
+   "raw_train_atom_h",
+   "raw_train_atom_ptr",
+   "raw_train_edge_class",
+   "raw_train_edge_ptr",
+   "raw_train_edge_stereo",
+   "raw_train_edge_u",
+   "raw_train_edge_v",
+   "raw_train_n_components",
+   "raw_train_smiles",
+   "raw_valid_atom_charge",
+   "raw_valid_atom_class",
+   "raw_valid_atom_h",
+   "raw_valid_atom_ptr",
+   "raw_valid_edge_class",
+   "raw_valid_edge_ptr",
+   "raw_valid_edge_stereo",
+   "raw_valid_edge_u",
+   "raw_valid_edge_v",
+   "raw_valid_n_components",
+   "raw_valid_smiles",
+   "row_id_sha256_train",
+   "row_id_sha256_valid",
+   "row_ids_train",
+   "row_ids_valid",
+   "source_graph_sha256",
+   "source_lipo_sha256",
+   "split_names"
+  ],
+  "path": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+  "schema": "crc-prepare-v1-manifest",
+  "sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+  "splits": {
+   "train": 3360,
+   "valid": 420
+  }
+ },
+ "norm_fingerprint": "3c87249a325b1a59cba819d49dfca10df5004690efa7cc2ee22945aa548db4da",
+ "round_id": "common_readout_confirmation_v1",
+ "scaler": {
+  "fit_split": "train",
+  "mean": 2.1621607144740187,
+  "n": 3360,
+  "std": 1.211539840098397
+ },
+ "schema": "crc-prepare-v1",
+ "split_sizes": {
+  "train": 3360,
+  "valid": 420
+ },
+ "splits_used": [
+  "train",
+  "valid"
+ ],
+ "test_accessed": false
+}
