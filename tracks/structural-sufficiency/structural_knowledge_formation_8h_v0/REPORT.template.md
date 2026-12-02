@@ -391,6 +391,8 @@ is essentially saturated at the R1 level), 686 / {{R2_PARTIAL}} / {{R2_NONE}} fo
 
 {{SUPPORT_GROUP_TABLE}}
 
+{{SUPPORT_READING}}
+
 Paired 95 % intervals are per-molecule paired bootstrap (2,000 draws, seed 0) and describe
 evaluation-sample uncertainty only — not training-seed uncertainty. No subgroup is used to
 declare success when the overall model is not better.

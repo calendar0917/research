@@ -475,12 +475,16 @@ is essentially saturated at the R1 level), 686 / 314 / 0 for definition B.
 | definition | group | n | share | `BASE` | `E-R` | `E-N` | `I-N` | `I-RC` | best vs `BASE` |
 |---|---|---|---|---|---|---|---|---|---|
 | **A** R1 historical | `r1_fully_supported` | 987 | 0.987 | 0.0741 | 0.0775 | 0.0819 | 0.0779 | 0.0760 | `BASE` (+0.0000) |
-| **A** R1 historical | `r1_low_support` | 13 | 0.013 | 0.2364 | 0.2278 | 0.2094 | 0.2451 | 0.3192 | `E-N` (-0.0270) |
+| **A** R1 historical | `r1_low_support`* | 13 | 0.013 | 0.2364 | 0.2278 | 0.2094 | 0.2451 | 0.3192 | `E-N` (-0.0270) |
 | **B** R2 exact identity | `r2_all_atoms_seen` | 686 | 0.686 | 0.0474 | 0.0500 | 0.0570 | 0.0543 | 0.0513 | `BASE` (+0.0000) |
 | **B** R2 exact identity | `r2_partial` | 314 | 0.314 | 0.1391 | 0.1436 | 0.1416 | 0.1364 | 0.1399 | `I-N` (-0.0028) |
 | **B′** R2 Train-occurrence tercile | `r2_occ_low` | 334 | 0.334 | 0.0857 | 0.0916 | 0.0900 | 0.0869 | 0.0802 | `I-RC` (-0.0055) |
 | **B′** R2 Train-occurrence tercile | `r2_occ_mid` | 333 | 0.333 | 0.0696 | 0.0698 | 0.0704 | 0.0657 | 0.0685 | `I-N` (-0.0039) |
 | **B′** R2 Train-occurrence tercile | `r2_occ_high` | 333 | 0.333 | 0.0733 | 0.0768 | 0.0904 | 0.0875 | 0.0887 | `BASE` (+0.0000) |
+
+`*` n < 30: shown for completeness, too small to read.
+
+The REAL-vs-NULL gap is **not uniform**, and that is the most informative thing in this table: `E-R` is better by +0.0137 on the high-occurrence R2 tercile (n = 333) and +0.0070 on the all-atoms-seen subset (n = 686), but *worse* by -0.0016 on the low-occurrence tercile (n = 334) and -0.0020 on the partially-seen subset (n = 314). The 64-number REAL freedom is therefore usable exactly where the group identity is well estimated by Train, and costs a little where it is not — which is what a structural parameterisation should look like, and is much more specific than the aggregate +0.0042. It also comes with an anti-memorisation signature: `E-N` fits Train far harder (0.00296 vs 0.01166) and still generalises worse. These are descriptive per-subgroup numbers from one seed — they motivate a replication, they do not establish one.
 
 Paired 95 % intervals are per-molecule paired bootstrap (2,000 draws, seed 0) and describe
 evaluation-sample uncertainty only — not training-seed uncertainty. No subgroup is used to
@@ -532,7 +536,11 @@ declare success when the overall model is not better.
     0.6290 vs 0.6407 for its matched ERM arm
     and 0.6627 for the NULL arm. The mechanism is task-dependent, so
     neither task's sign generalises.
-11. **Nothing here is a candidate base model.** The best arm of the round is `BASE`.
+11. **The REAL advantage is localised where the structure is identifiable.** `E-R` beats `E-N` by
+    +0.0137 on the high-occurrence R2 tercile but loses -0.0016 on the low-occurrence one,
+    and `E-N` fits Train 3.9× harder while generalising worse. A 64-number freedom
+    that pays only where the grouping is estimable is exactly what the hypothesis predicts.
+12. **Nothing here is a candidate base model.** The best arm of the round is `BASE`.
 
 ---
 

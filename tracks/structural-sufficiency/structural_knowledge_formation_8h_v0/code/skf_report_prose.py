@@ -118,12 +118,51 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
     labels = ["`COUPLING_MARGINAL`" if out["COUPLING_LABEL"] == "`COUPLING_MARGINAL`" else out["COUPLING_LABEL"]]
     out["EXTRA_LABELS"] = ", ".join(labels) + ", `TASK_DEPENDENT_SIGNAL` (MolLipo)"
 
+    out["SUPPORT_READING"] = support_reading(M)
     out["OBSERVATIONS"] = observations(M, PR, SI, IV, L, c_ir, c_in, t)
     return out
 
 
+def _grp() -> dict:
+    import csv
+    import skf_common as S
+    by = {}
+    for r in csv.DictReader(open(S.ANALYSIS / "support_group_metrics.csv")):
+        by.setdefault(r["group"], {})[r["arm"]] = (float(r["mae"]), int(r["n"]))
+    return by
+
+
+def support_reading(M) -> str:
+    g = _grp()
+
+    def adv(name):
+        return g[name]["E-N"][0] - g[name]["E-R"][0], g[name]["E-R"][1]
+
+    hi, nhi = adv("r2_occ_high")
+    lo, nlo = adv("r2_occ_low")
+    seen, nseen = adv("r2_all_atoms_seen")
+    part, npart = adv("r2_partial")
+    return (
+        f"The REAL-vs-NULL gap is **not uniform**, and that is the most informative thing in this "
+        f"table: `E-R` is better by {hi:+.4f} on the high-occurrence R2 tercile (n = {nhi}) and "
+        f"{seen:+.4f} on the all-atoms-seen subset (n = {nseen}), but *worse* by {lo:+.4f} on the "
+        f"low-occurrence tercile (n = {nlo}) and {part:+.4f} on the partially-seen subset "
+        f"(n = {npart}). The 64-number REAL freedom is therefore usable exactly where the group "
+        f"identity is well estimated by Train, and costs a little where it is not — which is what "
+        f"a structural parameterisation should look like, and is much more specific than the "
+        f"aggregate {F(M['E-N']['best_valid'])-F(M['E-R']['best_valid']):+.4f}. It also comes with "
+        f"an anti-memorisation signature: `E-N` fits Train far harder "
+        f"({F(M['E-N']['train_metric_at_best']):.5f} vs {F(M['E-R']['train_metric_at_best']):.5f}) "
+        f"and still generalises worse. These are descriptive per-subgroup numbers from one seed — "
+        f"they motivate a replication, they do not establish one.")
+
+
 def observations(M, PR, SI, IV, L, c_ir, c_in, t) -> str:
     v = {a: F(r["best_valid"]) for a, r in M.items()}
+    _g = _grp()
+    g_hi = _g["r2_occ_high"]["E-N"][0] - _g["r2_occ_high"]["E-R"][0]
+    g_lo = _g["r2_occ_low"]["E-N"][0] - _g["r2_occ_low"]["E-R"][0]
+    tr_ratio = F(M["E-R"]["train_metric_at_best"]) / F(M["E-N"]["train_metric_at_best"])
     return f"""1. **The native model is intact.** `BASE` = {v['BASE']:.6f}, i.e. the historical
    seed-0 LCRC-A scale on this round's coarser selection grid. Nothing in this round beats it.
 2. **Every block-modulated ERM arm pays a price for its freedom.** `E-G` {v['E-G']:.6f}
@@ -166,7 +205,11 @@ def observations(M, PR, SI, IV, L, c_ir, c_in, t) -> str:
     {F(L['L-I-R']['best_valid']):.4f} vs {F(L['L-E-R']['best_valid']):.4f} for its matched ERM arm
     and {F(L['L-I-N']['best_valid']):.4f} for the NULL arm. The mechanism is task-dependent, so
     neither task's sign generalises.
-11. **Nothing here is a candidate base model.** The best arm of the round is `BASE`."""
+11. **The REAL advantage is localised where the structure is identifiable.** `E-R` beats `E-N` by
+    {g_hi:+.4f} on the high-occurrence R2 tercile but loses {g_lo:+.4f} on the low-occurrence one,
+    and `E-N` fits Train {tr_ratio:.1f}× harder while generalising worse. A 64-number freedom
+    that pays only where the grouping is estimable is exactly what the hypothesis predicts.
+12. **Nothing here is a candidate base model.** The best arm of the round is `BASE`."""
 
 
 def support_table(rg, M) -> str:
@@ -191,9 +234,12 @@ def support_table(rg, M) -> str:
                 continue
             best = min(vals, key=vals.get)
             delta = vals[best] - vals.get("BASE", vals[best])
-            lines.append(f"| {name[d]} | `{k[1]}` | {row['_n']} | {F(row['_f']):.3f} | "
+            nflag = "*" if int(row["_n"]) < 30 else ""
+            lines.append(f"| {name[d]} | `{k[1]}`{nflag} | {row['_n']} | {F(row['_f']):.3f} | "
                          + " | ".join(f"{vals[a]:.4f}" if a in vals else "–" for a in arms)
                          + f" | `{best}` ({delta:+.4f}) |")
+    lines.append("")
+    lines.append("`*` n < 30: shown for completeness, too small to read.")
     return "\n".join(lines)
 
 
