@@ -1,0 +1,459 @@
+{
+  "round": "structural-contrast-supervision-v0",
+  "generated": "2026-12-02T10:02:11+0800",
+  "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+  "arms": {
+    "BASE": {
+      "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+      "status": "completed",
+      "horizon_epochs": 600
+    },
+    "SCS": {
+      "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+      "status": "completed",
+      "horizon_epochs": 600
+    }
+  },
+  "main_metrics": [
+    {
+      "model": "LCRC-A BASE",
+      "arm": "BASE",
+      "best_valid_mae": 0.07890349164133659,
+      "best_epoch": 439,
+      "final_valid_mae": 0.07935256763821234,
+      "eval_train_mae_best": 0.008033025058801286,
+      "eval_train_mae_final": 0.0013319600951159374,
+      "gpu_hours": 0.40501053116032076,
+      "parameters": 237519,
+      "epochs_completed": 600,
+      "status": "completed",
+      "last20_valid_mae_mean": 0.07935652403602143,
+      "W20": 0.079328566056618,
+      "T100": 0.0793710740757524
+    },
+    {
+      "model": "LCRC-A SCS",
+      "arm": "SCS",
+      "best_valid_mae": 0.07969020344218006,
+      "best_epoch": 460,
+      "final_valid_mae": 0.08012379549717298,
+      "eval_train_mae_best": 0.008549202093842904,
+      "eval_train_mae_final": 0.0014687812396790832,
+      "gpu_hours": 0.4143251786430806,
+      "parameters": 237519,
+      "epochs_completed": 600,
+      "status": "completed",
+      "last20_valid_mae_mean": 0.08009357787346234,
+      "W20": 0.08005701766622951,
+      "T100": 0.08009430689265719
+    }
+  ],
+  "best_valid_mae_recomputed_from_predictions": {
+    "BASE": 0.0789035010812222,
+    "SCS": 0.07969021026691189,
+    "aligned_rows": 1000
+  },
+  "deltas": {
+    "best": 0.0007867118008434704,
+    "final": 0.0007712278589606381,
+    "last20_mean": 0.0007370538374409097
+  },
+  "bootstrap": {
+    "best": {
+      "n_molecules": 1000,
+      "n_boot": 2000,
+      "seed": 20261202,
+      "delta_mean": 0.0007867091856896877,
+      "delta_median": -2.9534101486206055e-05,
+      "ci95_low": -0.005011146024148911,
+      "ci95_high": 0.008989693722687661,
+      "frac_bootstrap_scs_better": 0.445,
+      "n_molecules_scs_better": 502,
+      "n_molecules_base_better": 498,
+      "n_molecules_tied": 0
+    },
+    "final": {
+      "n_molecules": 1000,
+      "n_boot": 2000,
+      "seed": 20261202,
+      "delta_mean": 0.0007712278589606285,
+      "delta_median": -0.00014784932136535645,
+      "ci95_low": -0.004887389189843089,
+      "ci95_high": 0.008505797263421114,
+      "frac_bootstrap_scs_better": 0.442,
+      "n_molecules_scs_better": 505,
+      "n_molecules_base_better": 495,
+      "n_molecules_tied": 0
+    }
+  },
+  "scs_intervention": {
+    "per_epoch_cos_uv": {
+      "mean": 0.9926149863106088,
+      "min": 0.990664434909,
+      "max": 0.9956570593771871,
+      "n": 590,
+      "mean_last20": 0.9925206974380621,
+      "epochs_non_finite": 10
+    },
+    "per_epoch_sign_change_frac": {
+      "mean": 7.207412572409354e-06,
+      "min": 0.0,
+      "max": 0.00019778481012658228,
+      "n": 590,
+      "mean_last20": 4.9446202531645576e-05,
+      "epochs_with_any_sign_change": 40,
+      "n_epochs": 600
+    },
+    "per_epoch_norm_ratio_v_over_u": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "n": 590
+    },
+    "k_centred_scale_per_batch": {
+      "epoch_min_of_min": 0.5193539812462404,
+      "epoch_max_of_max": 0.7611478032595187
+    },
+    "removed_mean_residual_max": 1.97758476261356e-16,
+    "fallback_batches_total": 10,
+    "fallback_epochs": [
+      8,
+      72,
+      75,
+      122,
+      134,
+      159,
+      181,
+      307,
+      315,
+      414
+    ],
+    "fallback_diagnosis": {
+      "n_fallback_epochs": 10,
+      "fallback_epochs": [
+        8,
+        72,
+        75,
+        122,
+        134,
+        159,
+        181,
+        307,
+        315,
+        414
+      ],
+      "scale_floor": 1e-08,
+      "min_batch_k_centred_scale_over_fallback_epochs": 0.5995390252890231,
+      "scale_branch_excluded": true,
+      "partial_batch_k_centred_scale_min": 0.5995390252890231,
+      "partial_batch_k_centred_scale_median": 0.6625529879158927,
+      "per_epoch": [
+        {
+          "epoch": 8,
+          "min_batch_k_centred_scale": 0.5995390252890231,
+          "min_batch_start": 9984,
+          "min_batch_size": 16
+        },
+        {
+          "epoch": 72,
+          "min_batch_k_centred_scale": 0.6272548722130715,
+          "min_batch_start": 9984,
+          "min_batch_size": 16
+        },
+        {
+          "epoch": 75,
+          "min_batch_k_centred_scale": 0.658262473221296,
+          "min_batch_start": 8192,
+          "min_batch_size": 128
+        },
+        {
+          "epoch": 122,
+          "min_batch_k_centred_scale": 0.6217378084335523,
+          "min_batch_start": 9984,
+          "min_batch_size": 16
+        },
+        {
+          "epoch": 134,
+          "min_batch_k_centred_scale": 0.6628527805223268,
+          "min_batch_start": 8832,
+          "min_batch_size": 128
+        },
+        {
+          "epoch": 159,
+          "min_batch_k_centred_scale": 0.6574690627239306,
+          "min_batch_start": 4224,
+          "min_batch_size": 128
+        },
+        {
+          "epoch": 181,
+          "min_batch_k_centred_scale": 0.6604687429705683,
+          "min_batch_start": 6656,
+          "min_batch_size": 128
+        },
+        {
+          "epoch": 307,
+          "min_batch_k_centred_scale": 0.6027241070562884,
+          "min_batch_start": 9984,
+          "min_batch_size": 16
+        },
+        {
+          "epoch": 315,
+          "min_batch_k_centred_scale": 0.638947648662274,
+          "min_batch_start": 9344,
+          "min_batch_size": 128
+        },
+        {
+          "epoch": 414,
+          "min_batch_k_centred_scale": 0.6543708621682456,
+          "min_batch_start": 8320,
+          "min_batch_size": 128
+        }
+      ],
+      "interpretation": "no batch of those epochs is structurally degenerate (the smallest K-centred scale is far above the 1e-8 floor), so the recorded fallbacks are the ||uc|| <= 1e-8 branch: every L1 sign in that single batch was identical, and the frozen rule then uses v = u. That branch depends on the model state and cannot be replayed after training; the recording is one fallback per affected epoch (10 of 47,400 batches, 0.02%)."
+    },
+    "offline_measurement_at_best_checkpoint": {
+      "u_mean": 0.28125,
+      "mean_component_energy_frac": 0.08184814453125,
+      "cos_u_v": 0.9926008483615081,
+      "cos_uc_w": 0.9919416855204048,
+      "rel_centred_change": 0.24081300870139044,
+      "sign_change_frac": 0.0,
+      "per_coord_scale_min": 0.6033522148928873,
+      "per_coord_scale_max": 1.4289346629068453,
+      "per_coord_scale_cv": 0.14572843178661887,
+      "torch_vs_numpy_max_abs_diff": 5.877017364430692e-08,
+      "n_batches": 8,
+      "checkpoint": "tracks/structural-sufficiency/structural_contrast_supervision_v0/runs/sc_base_s0/best.pt",
+      "device": "cpu",
+      "note": "real Train batches, predictions of the pulled BASE best checkpoint; the rule sees u only through these gradients"
+    },
+    "note": "v keeps the mean and the centred L2 norm of u; the cosine and the sign-change fraction measure how far the preconditioned direction moved, and AdamW's coordinate-wise normalisation removes part of the reweighting. Non-finite per-epoch cos values belong to the epoch(s) whose batch hit the frozen scale floor and fell back to plain L1 (v = u)."
+  },
+  "groups": {
+    "all": {
+      "n": 1000,
+      "mae": {
+        "LCRC-A BASE": 0.0789035010812222,
+        "LCRC-A SCS": 0.07969021026691189
+      },
+      "delta_scs_minus_base": 0.0007867091856896963,
+      "mean_abs_error_base": 0.0789035010812222,
+      "mean_abs_error_scs": 0.07969021026691189
+    },
+    "r2_seen": {
+      "n": 749,
+      "mae": {
+        "LCRC-A BASE": 0.054229313246479935,
+        "LCRC-A SCS": 0.058605006877230345
+      },
+      "delta_scs_minus_base": 0.00437569363075041,
+      "mean_abs_error_base": 0.054229313246479935,
+      "mean_abs_error_scs": 0.058605006877230345
+    },
+    "r2_unseen": {
+      "n": 251,
+      "mae": {
+        "LCRC-A BASE": 0.15253285043668818,
+        "LCRC-A SCS": 0.14260980125843173
+      },
+      "delta_scs_minus_base": -0.009923049178256454,
+      "mean_abs_error_base": 0.15253285043668818,
+      "mean_abs_error_scs": 0.14260980125843173
+    },
+    "ordinary_y_gt_-3": {
+      "n": 935,
+      "mae": {
+        "LCRC-A BASE": 0.06421349168435128,
+        "LCRC-A SCS": 0.06279780920389492
+      },
+      "delta_scs_minus_base": -0.0014156824804563567,
+      "mean_abs_error_base": 0.06421349168435128,
+      "mean_abs_error_scs": 0.06279780920389492
+    },
+    "tail_y_le_-3": {
+      "n": 65,
+      "mae": {
+        "LCRC-A BASE": 0.2902136362515963,
+        "LCRC-A SCS": 0.3226809024810791
+      },
+      "delta_scs_minus_base": 0.032467266229482816,
+      "mean_abs_error_base": 0.2902136362515963,
+      "mean_abs_error_scs": 0.3226809024810791
+    },
+    "r2_unseen_ordinary": {
+      "n": 225,
+      "mae": {
+        "LCRC-A BASE": 0.13560338478535414,
+        "LCRC-A SCS": 0.1282658257211248
+      },
+      "delta_scs_minus_base": -0.007337559064229338,
+      "mean_abs_error_base": 0.13560338478535414,
+      "mean_abs_error_scs": 0.1282658257211248
+    },
+    "r2_unseen_tail": {
+      "n": 26,
+      "mae": {
+        "LCRC-A BASE": 0.2990378416501559,
+        "LCRC-A SCS": 0.2667403587928185
+      },
+      "delta_scs_minus_base": -0.03229748285733741,
+      "mean_abs_error_base": 0.2990378416501559,
+      "mean_abs_error_scs": 0.2667403587928185
+    },
+    "unseen_low": {
+      "n": 88,
+      "mae": {
+        "LCRC-A BASE": 0.10292718297039921,
+        "LCRC-A SCS": 0.0828325714577328
+      },
+      "delta_scs_minus_base": -0.020094611512666408
+    },
+    "unseen_mid": {
+      "n": 81,
+      "mae": {
+        "LCRC-A BASE": 0.10784310806128714,
+        "LCRC-A SCS": 0.09807728888627923
+      },
+      "delta_scs_minus_base": -0.009765819175007906
+    },
+    "unseen_high": {
+      "n": 82,
+      "mae": {
+        "LCRC-A BASE": 0.2499129464054798,
+        "LCRC-A SCS": 0.2507504076560641
+      },
+      "delta_scs_minus_base": 0.0008374612505842871
+    }
+  },
+  "anomalies": {
+    "BASE": {
+      "n_epochs": 600,
+      "all_valid_finite": true,
+      "max_abs_epoch_to_epoch_valid_change": 0.16324064229708163,
+      "best_epoch": 439,
+      "final_vs_best_gap": 0.0004490759968757557,
+      "gradient_audit_first_batch": {
+        "grad_tensors": 31,
+        "all_grad_finite": true,
+        "nonzero_grad_tensors": 31,
+        "direction": "BASE"
+      },
+      "seconds_per_epoch_mean": 2.4290122784266712,
+      "seconds_per_epoch_last100": 2.3269699500035497
+    },
+    "SCS": {
+      "n_epochs": 600,
+      "all_valid_finite": true,
+      "max_abs_epoch_to_epoch_valid_change": 0.217114213871886,
+      "best_epoch": 460,
+      "final_vs_best_gap": 0.0004335920549929234,
+      "gradient_audit_first_batch": {
+        "grad_tensors": 31,
+        "all_grad_finite": true,
+        "nonzero_grad_tensors": 31,
+        "direction": "SCS",
+        "cos_uv": 0.9912189963625206,
+        "sign_change_frac": 0.0,
+        "scale": 0.6842662580457386,
+        "ratio_norm_v_over_u": 1.0,
+        "v_mean": 0.515625,
+        "u_mean": 0.515625
+      },
+      "seconds_per_epoch_mean": 2.484279216741367,
+      "seconds_per_epoch_last100": 2.4401155632198788
+    },
+    "scs_fallback_batches": 10,
+    "nan_or_inf_observed": false,
+    "note": "no non-finite gradient or Valid MAE in either arm"
+  },
+  "cost": {
+    "gpu_hours": {
+      "BASE": 0.40501053116032076,
+      "SCS": 0.4143251786430806,
+      "formal_total": 0.8193357098034013
+    },
+    "wall_minutes": {
+      "BASE": 24.300631869619245,
+      "SCS": 24.859510718584836
+    },
+    "scs_extra_seconds_per_epoch": 0.05526693831469576,
+    "scs_extra_fraction": 0.022752844357992963,
+    "parameters": {
+      "BASE": 237519,
+      "SCS": 237519
+    },
+    "non_formal_gpu_seconds": {
+      "prep_failed_first_attempt": 38.2,
+      "prep_checks": 39.0,
+      "base_frozen_determinism_diagnostic": 31.0,
+      "total": 108.2,
+      "source": "rr job wall times (measured, not in the run records)"
+    },
+    "non_formal_gpu_hours": 0.030055555555555558,
+    "total_gpu_hours_used": 0.8493912653589568,
+    "wall_minutes_gpu_stage": 35.2,
+    "wall_minutes_formal_training": 25.3,
+    "budget_target_gpu_hours": 0.9,
+    "budget_hard_cap_gpu_hours": 1.35,
+    "wall_hard_cap_minutes": 40.0
+  },
+  "checks_all_pass": true,
+  "decision": {
+    "gates": {
+      "promising_best_valid": 0.073,
+      "promising_delta_best": -0.005,
+      "strong_best_valid": 0.07
+    },
+    "scs_best_valid_mae": 0.07969020344218006,
+    "delta_best": 0.0007867118008434704,
+    "delta_final": 0.0007712278589606381,
+    "delta_last20": 0.0007370538374409097,
+    "direction_final_agrees": false,
+    "direction_last20_agrees": false,
+    "all_checks_pass": true,
+    "verdict": "NO_MATERIAL_ADVANCE"
+  },
+  "historical": {
+    "lcrc_A_seed0_valid_mae": 0.076582,
+    "dccl_4seed_mean_valid_mae": 0.07599
+  },
+  "baseline_reproduction": {
+    "available": true,
+    "historical_run": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/runs/lcrcA_s0/train.json",
+    "historical_commit": "42c01a3c7011b9caf90e6aa7ec1c3059d3734096",
+    "initial_state_sha256_identical": true,
+    "recipe_identical": true,
+    "data_order_seed_identical": true,
+    "valid_mae_first3": {
+      "this_round": [
+        0.6003844369509607,
+        0.5307609168430208,
+        0.5493056307685911
+      ],
+      "historical": [
+        0.6003844830104499,
+        0.5307617685188889,
+        0.5493084055734216
+      ],
+      "max_abs_diff": 2.77480483057424e-06
+    },
+    "first_epoch_with_abs_diff_gt_1e-4": 5,
+    "curve_pearson_r": 0.9690495421279194,
+    "best_valid_mae": {
+      "this_round": 0.07890349164133659,
+      "historical": 0.07658163924043765,
+      "difference": 0.0023218524008989383
+    },
+    "seconds_per_epoch_last100": {
+      "this_round": 2.3269699500035497,
+      "historical": 2.1280083472444677
+    },
+    "note": "same commit-level code, same seed, bit-identical initial state, identical data order: the Valid curves agree to ~1e-6 for the first three epochs and then diverge at the level of fp32 GPU kernel nondeterminism (measured floor: two identical 1-epoch runs differ by ~4e-7 in parameters). A single historical number is therefore not a deterministic reproduction target; within this round BASE and SCS share machine, commit, initial state and batch plan.",
+    "historical_same_recipe_seed_spread": {
+      "lcrcA_s0": 0.07658163924043765,
+      "lcrcA_s1": 0.08050378037145128,
+      "abs_difference": 0.0039221411310136345
+    }
+  },
+  "official_test_loaded": false
+}

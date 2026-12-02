@@ -1,0 +1,256 @@
+{
+  "round": "structural-contrast-supervision-v0",
+  "created": "2026-12-02T10:02:11+0800",
+  "code_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+  "protocol": "tracks/structural-sufficiency/structural_contrast_supervision_v0/PROTOCOL.md",
+  "config": "tracks/structural-sufficiency/structural_contrast_supervision_v0/configs/scs_v0.json",
+  "seed": 0,
+  "data": {
+    "train": {
+      "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_train.pt",
+      "file_sha256": "1aef7f2135dbf320ee0751a03eae357fe0d6d527b80f6204fab78b02a0450c4e",
+      "content_sha256": "ded004e8a0c03af31413b0f8d0e8223d80c6ba424a2cbd34db42e16c9b85459b",
+      "n_molecules": 10000,
+      "atom_type_sha256": "b5dfcacee3a8ec3acfe37761935ca9682a9d7bab429e4edcd406920d84c83435",
+      "bond_type_sha256": "287fcd7b4a91fef2fdfdad95f74a923b5002b9b1e18e0c49aa1aabe455475841",
+      "bond_index_sha256": "76f52580c9bd98cf159747c4ddfd0acc982ac444c16664e6481987d37d0a8ae4",
+      "feature_version": "lcrc-v1-atom108-s1joint-s2typedpath"
+    },
+    "valid": {
+      "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_valid.pt",
+      "file_sha256": "514e8c723dbd3d88adea8cfe176c3b8c37c849a0812e31c53ae434e4554c4cf3",
+      "content_sha256": "f28a0ceed34444c39523e1d301a02350a67087c15b3de725850e45976212aef9",
+      "n_molecules": 1000,
+      "atom_type_sha256": "f8dece3a733cf26e0190003546c2e73b24d7f9f6e689f90bff376a99228f7b55",
+      "bond_type_sha256": "12038ae6ffc54ccf8398f145f49f7be6703a08f013d8191681baeacb6a697f90",
+      "bond_index_sha256": "a046559bb3e2c01fa879a61970ebc5e93d739ead03dc3b655b7eb4c2b0340744",
+      "feature_version": "lcrc-v1-atom108-s1joint-s2typedpath"
+    },
+    "official_test_loaded": false
+  },
+  "gram": {
+    "train_only": true,
+    "x_artifact": "tracks/structural-sufficiency/structural_contrast_supervision_v0/gram/sc_x_train.npz",
+    "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+    "gram_sha256": "e078fb98459b7bb59143996323c85a6ab85c0a62411ef5165b9d6cbb9ca57051",
+    "same_gram_for_both_arms": true,
+    "n_k1_types": 476,
+    "n_k2_types": 12108
+  },
+  "runs": {
+    "BASE": {
+      "run_dir": "tracks/structural-sufficiency/structural_contrast_supervision_v0/runs/sc_base_s0",
+      "commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+      "status": "completed",
+      "horizon_epochs": 600,
+      "gpu_hours": 0.40501053116032076,
+      "checkpoint_sha256": {
+        "best": "9f57ef765572ce4623c2d682731679dd2db2a679eed62909c2b223e1f8b2c38e",
+        "final": "8a91cb9e16b147f499cf00b75b54f7b47ca861785e5d3559af42fef3e9fe0e57"
+      },
+      "environment": {
+        "python": "3.12.14",
+        "torch": "2.5.1+cu124",
+        "torch_cuda": "12.4",
+        "torch_geometric": "2.6.1",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_names": [
+          "NVIDIA A100-SXM4-40GB"
+        ],
+        "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+        "git_dirty_tracked": false,
+        "round_id": "zinc-arch-discovery-v1",
+        "timestamp": "2026-12-02T09:51:24+0800"
+      },
+      "gram": {
+        "gram_path": "tracks/structural-sufficiency/structural_contrast_supervision_v0/cache/gram_train_f32.npy",
+        "gram_sha256": "e078fb98459b7bb59143996323c85a6ab85c0a62411ef5165b9d6cbb9ca57051",
+        "gram_shape": [
+          10000,
+          10000
+        ],
+        "gram_dtype": "float32",
+        "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+        "built_by_commit": "e1b4457e0e6e81ccdeebe2e591307812094654b7",
+        "diag_max_abs_error": 4.76837158203125e-07,
+        "symmetry_max_abs_error": 0.0,
+        "reference_rows_max_abs_error": 2.624644943605148e-07
+      }
+    },
+    "SCS": {
+      "run_dir": "tracks/structural-sufficiency/structural_contrast_supervision_v0/runs/sc_scs_s0",
+      "commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+      "status": "completed",
+      "horizon_epochs": 600,
+      "gpu_hours": 0.4143251786430806,
+      "checkpoint_sha256": {
+        "best": "5e12dc980962cf067e5aa1874f45653f4a4a90cf96d41290fd48be62bf757120",
+        "final": "01cad7655dad083e9c798f0de92c5618f558cbc0559294db4cd1797e5e0e3853"
+      },
+      "environment": {
+        "python": "3.12.14",
+        "torch": "2.5.1+cu124",
+        "torch_cuda": "12.4",
+        "torch_geometric": "2.6.1",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_names": [
+          "NVIDIA A100-SXM4-40GB"
+        ],
+        "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+        "git_dirty_tracked": false,
+        "round_id": "zinc-arch-discovery-v1",
+        "timestamp": "2026-12-02T09:52:11+0800"
+      },
+      "gram": {
+        "gram_path": "tracks/structural-sufficiency/structural_contrast_supervision_v0/cache/gram_train_f32.npy",
+        "gram_sha256": "e078fb98459b7bb59143996323c85a6ab85c0a62411ef5165b9d6cbb9ca57051",
+        "gram_shape": [
+          10000,
+          10000
+        ],
+        "gram_dtype": "float32",
+        "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+        "built_by_commit": "e1b4457e0e6e81ccdeebe2e591307812094654b7",
+        "diag_max_abs_error": 4.76837158203125e-07,
+        "symmetry_max_abs_error": 0.0,
+        "reference_rows_max_abs_error": 2.624644943605148e-07
+      },
+      "scs_config": {
+        "mix": 0.5,
+        "scale_floor": 1e-08,
+        "norm_floor": 1e-08,
+        "dtype": "float64"
+      }
+    }
+  },
+  "checks": {
+    "path": "analysis/checks.json",
+    "all_pass": true,
+    "n_checks": 8,
+    "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a"
+  },
+  "timing_precheck": {
+    "runs": {
+      "BASE": {
+        "parameters": 237519,
+        "epoch_seconds": [
+          2.464011069852859,
+          2.511405557161197
+        ],
+        "steady_seconds_per_epoch": 2.511405557161197,
+        "steps_per_epoch": 79,
+        "projected_gpu_hours_600ep": 0.49801939845589605
+      },
+      "SCS": {
+        "parameters": 237519,
+        "epoch_seconds": [
+          3.05876153614372,
+          3.0538422020617872
+        ],
+        "steady_seconds_per_epoch": 3.0538422020617872,
+        "steps_per_epoch": 79,
+        "projected_gpu_hours_600ep": 0.6019864220618426
+      }
+    },
+    "projected_total_gpu_hours": 1.1000058205177385,
+    "projected_parallel_wall_minutes": 36.11918532371055,
+    "budget_target_gpu_hours": 0.9,
+    "budget_hard_cap_gpu_hours": 1.35,
+    "wall_hard_cap_minutes": 40.0,
+    "within_target": false,
+    "within_hard_cap": true,
+    "within_wall_cap": true,
+    "method": "600 * steady_epoch_seconds * 1.15 + 60 s, frozen LCRC projection heuristic"
+  },
+  "results": {
+    "BASE": {
+      "best_valid_mae": 0.07890349164133659,
+      "best_epoch": 439,
+      "final_valid_mae": 0.07935256763821234,
+      "gpu_hours": 0.40501053116032076
+    },
+    "SCS": {
+      "best_valid_mae": 0.07969020344218006,
+      "best_epoch": 460,
+      "final_valid_mae": 0.08012379549717298,
+      "gpu_hours": 0.4143251786430806
+    }
+  },
+  "deltas": {
+    "best": 0.0007867118008434704,
+    "final": 0.0007712278589606381,
+    "last20_mean": 0.0007370538374409097
+  },
+  "verdict": "NO_MATERIAL_ADVANCE",
+  "cost": {
+    "gpu_hours": {
+      "BASE": 0.40501053116032076,
+      "SCS": 0.4143251786430806,
+      "formal_total": 0.8193357098034013
+    },
+    "wall_minutes": {
+      "BASE": 24.300631869619245,
+      "SCS": 24.859510718584836
+    },
+    "scs_extra_seconds_per_epoch": 0.05526693831469576,
+    "scs_extra_fraction": 0.022752844357992963,
+    "parameters": {
+      "BASE": 237519,
+      "SCS": 237519
+    },
+    "non_formal_gpu_seconds": {
+      "prep_failed_first_attempt": 38.2,
+      "prep_checks": 39.0,
+      "base_frozen_determinism_diagnostic": 31.0,
+      "total": 108.2,
+      "source": "rr job wall times (measured, not in the run records)"
+    },
+    "non_formal_gpu_hours": 0.030055555555555558,
+    "total_gpu_hours_used": 0.8493912653589568,
+    "wall_minutes_gpu_stage": 35.2,
+    "wall_minutes_formal_training": 25.3,
+    "budget_target_gpu_hours": 0.9,
+    "budget_hard_cap_gpu_hours": 1.35,
+    "wall_hard_cap_minutes": 40.0
+  },
+  "baseline_reproduction": {
+    "available": true,
+    "historical_run": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/runs/lcrcA_s0/train.json",
+    "historical_commit": "42c01a3c7011b9caf90e6aa7ec1c3059d3734096",
+    "initial_state_sha256_identical": true,
+    "recipe_identical": true,
+    "data_order_seed_identical": true,
+    "valid_mae_first3": {
+      "this_round": [
+        0.6003844369509607,
+        0.5307609168430208,
+        0.5493056307685911
+      ],
+      "historical": [
+        0.6003844830104499,
+        0.5307617685188889,
+        0.5493084055734216
+      ],
+      "max_abs_diff": 2.77480483057424e-06
+    },
+    "first_epoch_with_abs_diff_gt_1e-4": 5,
+    "curve_pearson_r": 0.9690495421279194,
+    "best_valid_mae": {
+      "this_round": 0.07890349164133659,
+      "historical": 0.07658163924043765,
+      "difference": 0.0023218524008989383
+    },
+    "seconds_per_epoch_last100": {
+      "this_round": 2.3269699500035497,
+      "historical": 2.1280083472444677
+    },
+    "note": "same commit-level code, same seed, bit-identical initial state, identical data order: the Valid curves agree to ~1e-6 for the first three epochs and then diverge at the level of fp32 GPU kernel nondeterminism (measured floor: two identical 1-epoch runs differ by ~4e-7 in parameters). A single historical number is therefore not a deterministic reproduction target; within this round BASE and SCS share machine, commit, initial state and batch plan.",
+    "historical_same_recipe_seed_spread": {
+      "lcrcA_s0": 0.07658163924043765,
+      "lcrcA_s1": 0.08050378037145128,
+      "abs_difference": 0.0039221411310136345
+    }
+  }
+}

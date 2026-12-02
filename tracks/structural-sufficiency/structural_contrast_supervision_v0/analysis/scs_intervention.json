@@ -1,0 +1,143 @@
+{
+  "per_epoch_cos_uv": {
+    "mean": 0.9926149863106088,
+    "min": 0.990664434909,
+    "max": 0.9956570593771871,
+    "n": 590,
+    "mean_last20": 0.9925206974380621,
+    "epochs_non_finite": 10
+  },
+  "per_epoch_sign_change_frac": {
+    "mean": 7.207412572409354e-06,
+    "min": 0.0,
+    "max": 0.00019778481012658228,
+    "n": 590,
+    "mean_last20": 4.9446202531645576e-05,
+    "epochs_with_any_sign_change": 40,
+    "n_epochs": 600
+  },
+  "per_epoch_norm_ratio_v_over_u": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "n": 590
+  },
+  "k_centred_scale_per_batch": {
+    "epoch_min_of_min": 0.5193539812462404,
+    "epoch_max_of_max": 0.7611478032595187
+  },
+  "removed_mean_residual_max": 1.97758476261356e-16,
+  "fallback_batches_total": 10,
+  "fallback_epochs": [
+    8,
+    72,
+    75,
+    122,
+    134,
+    159,
+    181,
+    307,
+    315,
+    414
+  ],
+  "fallback_diagnosis": {
+    "n_fallback_epochs": 10,
+    "fallback_epochs": [
+      8,
+      72,
+      75,
+      122,
+      134,
+      159,
+      181,
+      307,
+      315,
+      414
+    ],
+    "scale_floor": 1e-08,
+    "min_batch_k_centred_scale_over_fallback_epochs": 0.5995390252890231,
+    "scale_branch_excluded": true,
+    "partial_batch_k_centred_scale_min": 0.5995390252890231,
+    "partial_batch_k_centred_scale_median": 0.6625529879158927,
+    "per_epoch": [
+      {
+        "epoch": 8,
+        "min_batch_k_centred_scale": 0.5995390252890231,
+        "min_batch_start": 9984,
+        "min_batch_size": 16
+      },
+      {
+        "epoch": 72,
+        "min_batch_k_centred_scale": 0.6272548722130715,
+        "min_batch_start": 9984,
+        "min_batch_size": 16
+      },
+      {
+        "epoch": 75,
+        "min_batch_k_centred_scale": 0.658262473221296,
+        "min_batch_start": 8192,
+        "min_batch_size": 128
+      },
+      {
+        "epoch": 122,
+        "min_batch_k_centred_scale": 0.6217378084335523,
+        "min_batch_start": 9984,
+        "min_batch_size": 16
+      },
+      {
+        "epoch": 134,
+        "min_batch_k_centred_scale": 0.6628527805223268,
+        "min_batch_start": 8832,
+        "min_batch_size": 128
+      },
+      {
+        "epoch": 159,
+        "min_batch_k_centred_scale": 0.6574690627239306,
+        "min_batch_start": 4224,
+        "min_batch_size": 128
+      },
+      {
+        "epoch": 181,
+        "min_batch_k_centred_scale": 0.6604687429705683,
+        "min_batch_start": 6656,
+        "min_batch_size": 128
+      },
+      {
+        "epoch": 307,
+        "min_batch_k_centred_scale": 0.6027241070562884,
+        "min_batch_start": 9984,
+        "min_batch_size": 16
+      },
+      {
+        "epoch": 315,
+        "min_batch_k_centred_scale": 0.638947648662274,
+        "min_batch_start": 9344,
+        "min_batch_size": 128
+      },
+      {
+        "epoch": 414,
+        "min_batch_k_centred_scale": 0.6543708621682456,
+        "min_batch_start": 8320,
+        "min_batch_size": 128
+      }
+    ],
+    "interpretation": "no batch of those epochs is structurally degenerate (the smallest K-centred scale is far above the 1e-8 floor), so the recorded fallbacks are the ||uc|| <= 1e-8 branch: every L1 sign in that single batch was identical, and the frozen rule then uses v = u. That branch depends on the model state and cannot be replayed after training; the recording is one fallback per affected epoch (10 of 47,400 batches, 0.02%)."
+  },
+  "offline_measurement_at_best_checkpoint": {
+    "u_mean": 0.28125,
+    "mean_component_energy_frac": 0.08184814453125,
+    "cos_u_v": 0.9926008483615081,
+    "cos_uc_w": 0.9919416855204048,
+    "rel_centred_change": 0.24081300870139044,
+    "sign_change_frac": 0.0,
+    "per_coord_scale_min": 0.6033522148928873,
+    "per_coord_scale_max": 1.4289346629068453,
+    "per_coord_scale_cv": 0.14572843178661887,
+    "torch_vs_numpy_max_abs_diff": 5.877017364430692e-08,
+    "n_batches": 8,
+    "checkpoint": "tracks/structural-sufficiency/structural_contrast_supervision_v0/runs/sc_base_s0/best.pt",
+    "device": "cpu",
+    "note": "real Train batches, predictions of the pulled BASE best checkpoint; the rule sees u only through these gradients"
+  },
+  "note": "v keeps the mean and the centred L2 norm of u; the cosine and the sign-change fraction measure how far the preconditioned direction moved, and AdamW's coordinate-wise normalisation removes part of the reweighting. Non-finite per-epoch cos values belong to the epoch(s) whose batch hit the frozen scale floor and fell back to plain L1 (v = u)."
+}

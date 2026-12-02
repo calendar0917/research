@@ -1,0 +1,297 @@
+{
+  "round": "structural-contrast-supervision-v0",
+  "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+  "environment": {
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_names": [
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "git_commit": "87c97da6ed57892fcd51b748ae115a7712253a5a",
+    "git_dirty_tracked": false,
+    "round_id": "zinc-arch-discovery-v1",
+    "timestamp": "2026-12-02T09:24:37+0800"
+  },
+  "created": "2026-12-02T09:24:37+0800",
+  "device": "cuda:0",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "gram": {
+    "gram_path": "tracks/structural-sufficiency/structural_contrast_supervision_v0/cache/gram_train_f32.npy",
+    "gram_sha256": "e078fb98459b7bb59143996323c85a6ab85c0a62411ef5165b9d6cbb9ca57051",
+    "gram_shape": [
+      10000,
+      10000
+    ],
+    "gram_dtype": "float32",
+    "x_artifact": "tracks/structural-sufficiency/structural_contrast_supervision_v0/gram/sc_x_train.npz",
+    "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+    "n_k1_types": 476,
+    "n_k2_types": 12108,
+    "vocabulary_source": "official Train split only (10000 molecules)",
+    "row_ids": "official Train row order of the frozen LCRC train cache (0..9999)",
+    "diag_max_abs_error": 4.76837158203125e-07,
+    "symmetry_max_abs_error": 0.0,
+    "reference_rows_max_abs_error": 2.624644943605148e-07,
+    "reference_rows_used": 16,
+    "gram_build_seconds": 1.2942266259342432,
+    "gram_min": 0.0,
+    "gram_max": 1.0000004768371582,
+    "gram_mean": 0.2996816671150245,
+    "built_by_commit": "e1b4457e0e6e81ccdeebe2e591307812094654b7",
+    "built_at": "2026-12-02T09:17:11+0800"
+  },
+  "x_artifact": {
+    "artifact": "tracks/structural-sufficiency/structural_contrast_supervision_v0/gram/sc_x_train.npz",
+    "artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+    "n_molecules": 10000,
+    "n_k1_types": 476,
+    "n_k2_types": 12108,
+    "n_atom_occurrences_train": 231664,
+    "nnz": {
+      "k1": 148039,
+      "k2": 203130
+    },
+    "normalisation": "per-block L2, concat / sqrt(2)",
+    "vocabulary_source": "official Train split only (10000 molecules)",
+    "labels_used": false,
+    "valid_or_test_used": false,
+    "train_cache": {
+      "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_train.pt",
+      "file_sha256": "8777494f7745ff5a9a8e3d2913cae8102ad84d267e54fb65235d7eff4c3a6cb2",
+      "content_sha256": "ded004e8a0c03af31413b0f8d0e8223d80c6ba424a2cbd34db42e16c9b85459b",
+      "n_molecules": 10000,
+      "atom_type_sha256": "b5dfcacee3a8ec3acfe37761935ca9682a9d7bab429e4edcd406920d84c83435",
+      "bond_type_sha256": "287fcd7b4a91fef2fdfdad95f74a923b5002b9b1e18e0c49aa1aabe455475841",
+      "bond_index_sha256": "76f52580c9bd98cf159747c4ddfd0acc982ac444c16664e6481987d37d0a8ae4",
+      "feature_version": "lcrc-v1-atom108-s1joint-s2typedpath"
+    },
+    "k1_key_definition": "zct_keys.build_joint (depth-1 rooted typed neighbourhood)",
+    "k2_key_definition": "zct_keys.build_joint (depth-2 rooted typed branch multiset)",
+    "created": "2026-12-02T09:09:12+0800"
+  },
+  "scs_config": {
+    "mix": 0.5,
+    "scale_floor": 1e-08,
+    "norm_floor": 1e-08,
+    "dtype": "float64"
+  },
+  "recipe": {
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "weight_decay": 1e-05,
+    "warmup_steps": 500,
+    "epochs": 600,
+    "batch_size": 128,
+    "valid_batch_size": 256,
+    "dropout": 0.0,
+    "grad_clip": 5.0,
+    "loss": "l1"
+  },
+  "checks": [
+    {
+      "name": "gram_train_only_and_row_ids",
+      "pass": true,
+      "train_cache_matches_frozen_source": true,
+      "labels_used": false,
+      "valid_or_test_used": false,
+      "n_molecules": 10000,
+      "n_k1_types": 476,
+      "n_k2_types": 12108,
+      "diag_max_abs_error": 4.76837158203125e-07,
+      "reference_rows_max_abs_error": 2.624644943605148e-07,
+      "reference_rows_used": 16,
+      "gram_sha256": "e078fb98459b7bb59143996323c85a6ab85c0a62411ef5165b9d6cbb9ca57051",
+      "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+      "seconds": 0.6822394060436636
+    },
+    {
+      "name": "gram_symmetric_T_positive_definite_solve_vs_fp64",
+      "pass": true,
+      "k_symmetry_max_abs_error": 0.0,
+      "t_min_eigenvalue": 0.9999999999999991,
+      "t_eigenvalues_all_positive": true,
+      "solve_max_abs_error_vs_numpy_fp64": 8.881784197001252e-16,
+      "solve_max_rel_error_vs_numpy_fp64": 6.73143874494916e-16,
+      "k_centred_scale_range": [
+        0.678945549653406,
+        0.7145338095278362
+      ],
+      "batches_checked": 6,
+      "seconds": 1.5881201289594173
+    },
+    {
+      "name": "batch_permutation_equivariance",
+      "pass": true,
+      "max_abs_error": 1.1102230246251565e-15,
+      "batches_checked": 4,
+      "seconds": 0.09015313885174692
+    },
+    {
+      "name": "mean_and_centred_norm_preserved",
+      "pass": true,
+      "mean_max_abs_error": 0.0,
+      "centred_norm_max_abs_error": 1.7763568394002505e-15,
+      "centred_norm_max_rel_error": 2.220446049250313e-16,
+      "note": "the frozen rule preserves the mean and the centred L2 norm (||v - mean(v)||)",
+      "seconds": 0.10677475295960903
+    },
+    {
+      "name": "scs_off_equals_base_update",
+      "pass": true,
+      "cpu_backward_paths_bitwise_identical": true,
+      "gpu_grad_tolerance": 1e-06,
+      "gpu_param_tolerance_after_3_steps": 0.0001,
+      "max_grad_abs_diff": 5.960464477539063e-08,
+      "max_param_abs_diff_after_3_updates": 1.3932585716247559e-06,
+      "lr_identical": true,
+      "seconds": 1.4083810409065336
+    },
+    {
+      "name": "base_loop_matches_frozen_lc_train",
+      "pass": true,
+      "epochs": 1,
+      "max_abs_valid_mae_diff": 5.3681433187513505e-08,
+      "max_abs_lr_diff": 0.0,
+      "steps_per_epoch_identical": true,
+      "final_state_bitwise_equal": false,
+      "max_abs_param_diff": 4.917383193969727e-07,
+      "measured_run_to_run_param_floor": 6.556510925292969e-07,
+      "measured_run_to_run_valid_mae_floor": 1.8427520986907808e-07,
+      "param_tolerance_used": 1e-05,
+      "interpretation": "the frozen loop and this round's BASE arm are the same update rule; the residual is GPU kernel nondeterminism amplified by AdamW, and it is the same magnitude as running the identical code twice",
+      "seconds": 21.997339277993888
+    },
+    {
+      "name": "arms_share_init_optimizer_batch_plan",
+      "pass": true,
+      "initial_state_sha256": [
+        "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+        "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e"
+      ],
+      "parameters": [
+        237519,
+        237519
+      ],
+      "optimizer_parameters": [
+        237519,
+        237519
+      ],
+      "first_512_rows_identical": true,
+      "recipe_equals_frozen_lcrc_recipe": true,
+      "model_info": {
+        "arm": "A",
+        "seed": 0,
+        "config": {
+          "width": 64,
+          "stat_rank": 32,
+          "local_hidden": 192,
+          "atom_hidden": 128,
+          "atom_out": 96,
+          "bond_hidden": 160,
+          "bond_out": 96,
+          "rho_hidden": 64,
+          "rel_z": 32,
+          "rel_hidden": 128,
+          "rel_out": 24,
+          "rel_mlp_hidden": 48,
+          "rel_cat_dim": 8,
+          "n_rel_categories": 6
+        },
+        "ssl": {
+          "source": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/pretrain_encoder_s0.pt",
+          "sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+          "loaded_modules": [
+            "atom_encoder",
+            "bond_encoder"
+          ],
+          "junction_path_loaded": false,
+          "keys_available": [
+            "atom_encoder",
+            "bond_encoder",
+            "junction_encoder"
+          ]
+        },
+        "relation": null,
+        "parameters": 237519,
+        "parameters_breakdown": {
+          "atom_encoder": 26336,
+          "bond_encoder": 62816,
+          "local": 133645,
+          "f": 4225,
+          "rho": 10497,
+          "rel": 0,
+          "total": 237519
+        },
+        "initial_state_sha256": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+        "requires_grad_true": 31,
+        "parameter_tensors": 31,
+        "has_junction_module": false,
+        "state_keys_with_junction": []
+      },
+      "seconds": 0.020014225970953703
+    },
+    {
+      "name": "smoke_gradients_finite_and_scs_differs_from_base",
+      "pass": true,
+      "n_steps": 1,
+      "grad_all_finite": true,
+      "max_relative_grad_difference_vs_base": 0.08696230284389367,
+      "cos_u_v": 0.9912189836036553,
+      "sign_change_frac": 0.0,
+      "k_centred_scale": 0.6842662580457386,
+      "v_requires_grad": false,
+      "k_requires_grad": false,
+      "loss_finite": true,
+      "scs_config": {
+        "mix": 0.5,
+        "scale_floor": 1e-08,
+        "norm_floor": 1e-08,
+        "dtype": "float64"
+      },
+      "note": "K, u, v are all detached; only 'pred' carries the backward",
+      "seconds": 0.461911060847342
+    }
+  ],
+  "all_pass": true,
+  "n_checks": 8,
+  "timing_precheck": {
+    "runs": {
+      "BASE": {
+        "parameters": 237519,
+        "epoch_seconds": [
+          2.464011069852859,
+          2.511405557161197
+        ],
+        "steady_seconds_per_epoch": 2.511405557161197,
+        "steps_per_epoch": 79,
+        "projected_gpu_hours_600ep": 0.49801939845589605
+      },
+      "SCS": {
+        "parameters": 237519,
+        "epoch_seconds": [
+          3.05876153614372,
+          3.0538422020617872
+        ],
+        "steady_seconds_per_epoch": 3.0538422020617872,
+        "steps_per_epoch": 79,
+        "projected_gpu_hours_600ep": 0.6019864220618426
+      }
+    },
+    "projected_total_gpu_hours": 1.1000058205177385,
+    "projected_parallel_wall_minutes": 36.11918532371055,
+    "budget_target_gpu_hours": 0.9,
+    "budget_hard_cap_gpu_hours": 1.35,
+    "wall_hard_cap_minutes": 40.0,
+    "within_target": false,
+    "within_hard_cap": true,
+    "within_wall_cap": true,
+    "method": "600 * steady_epoch_seconds * 1.15 + 60 s, frozen LCRC projection heuristic"
+  },
+  "total_seconds": 38.957055025035515,
+  "official_test_loaded": false
+}
