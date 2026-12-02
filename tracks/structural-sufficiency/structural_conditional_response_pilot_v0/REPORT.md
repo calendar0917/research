@@ -139,6 +139,7 @@ Epoch 10 的瞬时正差没有持续：epoch 11 反向，epoch 12 回到与 FIXE
 
 - 行顺序是 `task.valid_rows` 的官方 scaffold split 顺序；预测 shape `[43793,128]`，与 Valid 标签行一一对应。
 - best 与 final 是**同一组 epoch-12 权重**的两次评分：曲线记录 AP `0.2698399`，从 best checkpoint 重新评分为 `0.2698428`（Δ `+2.92e-6`）；两次 logits 的 max abs diff `6.87e-5`、mean `5.6e-7`。这是历史 round 已记录的 GPU `index_add_` 原子加可复现带，不是两个模型。
+- 独立从交付的 `valid_logits_best.npy` + 官方 Valid 行重新计算 AP（float64 sigmoid）= `0.2698405`；与曲线 `0.2698399`、best-checkpoint eval `0.2698428` 的差均 ≤ `2.9e-6`。行 id 与官方 Valid 完全一致。见 `analysis/prediction_check.json`。
 - 大文件按历史规范留在 `runs/`（gitignored），路径与 SHA256 写入 `results/manifest.json`；小产物（曲线、逐任务、run 记录、预测元数据）在 `results/runs/COND_seed0/`。
 
 ## 8. 解释与限制
@@ -159,6 +160,6 @@ Epoch 10 的瞬时正差没有持续：epoch 11 反向，epoch 12 回到与 FIXE
 - 协议：`PROTOCOL.md`；机器配置：`configs/protocol.json`、`configs/pcba_norm_buffers.json`
 - 实现：`code/scr_{common,model,checks,train,analyze}.py`
 - 检查：`analysis/checks.json`、`analysis/checks_model.json`、`analysis/checks_data.json`、`analysis/checks_data_preliminary.json`
-- 曲线/逐任务/汇总：`analysis/curves.csv`、`analysis/per_task_comparison.csv`、`analysis/summary.json`
+- 曲线/逐任务/汇总：`analysis/curves.csv`、`analysis/per_task_comparison.csv`、`analysis/summary.json`、`analysis/prediction_check.json`
 - 运行记录：`results/runs/COND_seed0/`；checkpoint/预测：`runs/COND_seed0/`
 - 清单：`results/manifest.json`、`results/ledger.csv`
