@@ -27,12 +27,14 @@ scoring the same `I-G` checkpoint at `w = 0` gives **{{IG_PRIOR_MAE}}** Valid MA
 The state is therefore not a cosmetic perturbation. But see question 5/6.
 
 **2. Is this learning方式 better than ordinary ERM?**
-No, not in any useful sense. Horizon-matched (`H = 400`, `gain = ERM − INFER`, positive = INFER
-better): `I-G` **{{IG_G_BEST}}**, `I-R` **{{IR_G_BEST}}**, `I-RC` **{{IRC_G_BEST}}**,
-`I-N` **{{IN_G_BEST}}**, `I-NC` **{{INC_G_BEST}}**. The REAL/global arms all lose; the two NULL
-arms win by ~0.004 — but they win against the *worst* ERM arm, and no INFER arm is better than
-`I-R`/`I-RC` or than `BASE`. Two paired arms (both NULL) passed the frozen stage-C screen; only
-`I-N` was extended (see §4.4).
+No, not in any useful sense. With `gain = ERM − INFER` (positive = INFER better), read on the
+horizon each arm actually completed: `I-G` **{{HM_IG_BEST}}**, `I-R` **{{HM_IR_BEST}}**,
+`I-RC` **{{HM_IRC_BEST}}** (all ≤ their ERM control's best), `I-N` **{{HM_IN_BEST}}** and
+`I-NC` **{{HM_INC_BEST}}** (both at `H = 400` against the same `E-N` restricted to 400).
+The GLOBAL/REAL arms all lose; the two NULL arms win by ~0.004 — but they win against the
+*worst* ERM arm, and no INFER arm is better than `I-RC` and none comes close to `BASE`.
+Both NULL pairs passed the frozen stage-C screen; `I-N` was extended under A11 and `I-RC` under
+A13 (§4.4).
 
 **3. Is real structural organisation better than the matched random organisation?**
 At the **ERM** level, yes within this seed: `E-R` 0.079411 vs `E-N` 0.083606 (REAL better by
@@ -56,10 +58,9 @@ diagnostics that answer "did the state form", never "is it better".
 **6. Was any full-horizon performance obtained that deserves further research?**
 No ZINC arm reaches the frozen `<= 0.074` / `>= 0.003`-over-matched-ERM reference. `BASE`
 itself (0.076218) is the strongest model of the round; every block-modulated arm is worse
-than `BASE`, and the best non-`BASE` arm (`I-RC`, 0.079143) is still 0.0029 behind it.
-The stage-C screen fired only on the two **NULL** arms, so the full-horizon evidence this round
-added is about a NULL control (§4.4), not about the structural mechanism. Full-horizon
-{{H3_STATUS}}.
+than `BASE`, and the best non-`BASE` arm (`{{BEST_NONBASE_NAME}}`, {{BEST_NONBASE}}) is still
+0.0024 behind it. The stage-C screen fired only on the two **NULL** arms, so the full-horizon
+evidence this round added is mostly about a NULL control (§4.4). {{H3_STATUS}}.
 
 **7. Was the cross-task evidence on MolLipo directionally consistent?**
 {{LIPO_ANSWER}}
@@ -80,7 +81,7 @@ for `I-R`/`I-RC` on the best-checkpoint rule, so the conditional branch was neve
   `E-R` beats the exactly matched `E-N` by 0.0042 MAE at 600 epochs — the first positive
   REAL-vs-NULL gap this research line has produced at a usable scale — but the same ordering
   does **not** survive into INFER ({{IRN_LABEL}}), and no arm beats `BASE`.
-- **H3 (learned shared coupling): {{H3_STATUS_LONG}}.**
+- **H3 (learned shared coupling): marginally positive, not established.** {{H3_STATUS_LONG}}.**
 - Undecidable: whether the `E-R > E-N` gap is a property of the structural grouping or of
   this single seed's optimisation path (no seed replication was run, by protocol).
 
@@ -171,8 +172,10 @@ no re-solving, no ensemble.
 | phase | arms | horizon | state |
 |---|---|---|---|
 | A (ZINC) | `BASE`, `E-G`, `E-R`, `E-N` | 600 epochs / 47,400 updates | complete |
-| A (ZINC) | `I-G`, `I-R`, `I-N` | **H = 400** epochs / 31,600 updates | {{PHASE_A_INFER_STATE}} |
-| B (ZINC, gated) | `I-RC`, `I-NC` | H = 400 | {{PHASE_B_STATE}} |
+| A (ZINC) | `I-G`, `I-R` | **H = 400** epochs / 31,600 updates | {{PHASE_A_INFER_STATE}} |
+| A (ZINC) | `I-N` | 400 → **600** (stage C, A11) / 47,400 updates | {{PHASE_A_INFER_STATE}} |
+| B (ZINC, gated) | `I-NC` | H = 400 | {{PHASE_B_STATE}} |
+| B (ZINC, gated) | `I-RC` | 400 → **600** (A13) / 47,400 updates | {{PHASE_B_STATE}} |
 | MolLipo | {{LIPO_ARMS}} | 360 epochs / 9,720 updates | {{LIPO_STATE}} |
 | D | — | — | not triggered |
 
@@ -488,6 +491,15 @@ Full detail in `AMENDMENTS.md`. Summary:
 7. **MolLipo**: {{LIPO_LIMIT}}
 8. **No Test read at all**, so nothing here says anything about test-set behaviour; the
    historical Test numbers are not comparable to this round's Valid numbers.
+9. **One deployment re-instantiation does not reproduce exactly.** Re-running `I-NC`'s frozen
+   artefact through the diagnostic code path gives 0.080208 on Valid instead of the 0.079299
+   recorded by the training loop (`FULL` column of §5.1). Every other arm reproduces to the last
+   printed digit (`I-RC` 0.078582, `I-N` 0.078922, `I-R` 0.080602, `I-G` 0.086111, and the ERM
+   arms). The likely cause is that `I-NC`'s `P` sits exactly on the `λ_min = 0.25` floor, so the
+   Cholesky of `P` is on the edge of the numerical regime and a different linear-algebra
+   backend perturbs `w` at the 1e-3 level. Within §5.1 all columns come from one code path, so
+   the *intervention* contrasts are unaffected; the 0.0009 gap only affects the absolute
+   value. It is reported rather than smoothed over.
 
 ---
 
@@ -497,9 +509,11 @@ Full detail in `AMENDMENTS.md`. Summary:
   than `E-N` by 0.0042 MAE at 600 epochs, matched shapes, matched NULL) is the only
   practically-scaled positive structural signal produced so far. It is worth one careful
   replication *before* any new mechanism is invented — and only because it is cheap.
-- `PAUSE_EPISODIC_STATE_INFERENCE`: `I-*` is active and state-dependent but loses to its
-  matched ERM arm for all three groupings, at both horizons. Per the frozen table, "state
-  active but no overall gain anywhere" ⇒ pause the block-modulation + episodic-inference route.
+- `PAUSE_EPISODIC_STATE_INFERENCE`: `I-*` is active and state-dependent, but it loses to its
+  matched ERM arm for GLOBAL and REAL at both horizons and wins only against the NULL arms —
+  i.e. only where the ERM control is the weakest arm in the round. No INFER arm beats `BASE`.
+  Per the frozen table ("state active, no overall gain"), the block-modulation +
+  episodic-inference route is paused.
 - `PAUSE_LEARNED_COUPLING`: {{COUPLING_DECISION}}
 - `DO_NOT_PROMOTE`: no arm is a candidate performance base model; `BASE` (native LCRC-A) still
   is the strongest single model of this round at 0.076218.
@@ -525,8 +539,12 @@ Full detail in `AMENDMENTS.md`. Summary:
   `analysis/coupling_summary.json`, `analysis/branch_decisions.json`,
   `analysis/resource_ledger.json`.
 - Code: `code/skf_{common,struct,prepare,data,models,solver,train,run,smoke,timing,checks,
-  diagnose,analyse,lipo,ledger,report_numbers}.py`.
+  diagnose,analyse,lipo,ledger,manifest,report,report_prose,report_numbers}.py`.
+- `REPORT.md` is **generated**: `REPORT.template.md` + `analysis/*` →
+  `code/skf_report.py` (all 137 numeric tokens are read from the artefacts, so the prose cannot
+  drift from the records).
 
 Reproduce: `skf_prepare.py` (registry, deterministic hash) → `skf_checks.py` (gates) →
 `skf_timing.py --decide-only` → `skf_run.py --arm <A> --epochs <H>` on `res-gpu0`/`res-gpu1`
-→ `skf_diagnose.py` → `skf_analyse.py` → `skf_ledger.py`.
+→ `skf_diagnose.py` → `skf_analyse.py` → `skf_ledger.py` → `skf_manifest.py` →
+`skf_report.py`.

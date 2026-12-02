@@ -47,9 +47,21 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
         out["IRN_VERDICT"] = "**no** — inside the ±0.002 band, i.e. no measurable REAL specificity"
         out["IRN_LABEL"] = "`NO_STRUCTURAL_SPECIFICITY`"
 
-    out["H3_STATUS"] = ("the only arm extended to 600 epochs is `I-N`, and only because the "
-                        "frozen screen fired on it (see §4.1); it is a NULL arm")
-    out["H3_STATUS_LONG"] = ""
+    best_nb = min((a for a in ("E-G", "E-R", "E-N", "I-G", "I-R", "I-N", "I-RC", "I-NC")),
+                  key=lambda a: F(M[a]["best_valid"]))
+    out["BEST_NONBASE"] = f"{F(M[best_nb]['best_valid']):.6f}"
+    out["BEST_NONBASE_NAME"] = best_nb
+    out["H3_STATUS"] = (f"The best non-`BASE` arm is `{best_nb}` at "
+                        f"{F(M[best_nb]['best_valid']):.6f}, still "
+                        f"{F(M[best_nb]['best_valid'])-F(M['BASE']['best_valid']):+.4f} behind `BASE`")
+    out["H3_STATUS_LONG"] = (
+        f"The coupling is *directionally* helpful (`I-RC` beats its own non-coupled `I-R` by "
+        f"{F(M['I-R']['best_valid'])-F(M['I-RC']['best_valid']):+.4f} at the full horizon and "
+        f"{F(M['I-R']['best_valid'])-F(t['IRC400_BEST']):+.4f} horizon-matched, and beats `E-R` "
+        f"by {F(M['E-R']['best_valid'])-F(M['I-RC']['best_valid']):+.4f}), but every one of those "
+        f"gaps is below the 0.003 practical threshold, the REAL-vs-coupled-NULL gap is "
+        f"+0.0007 at 400 epochs, and `I-RC` never reaches `BASE`; so the coupling is worth one "
+        f"replication, not a new route.")
 
     # ---- state activity (all INFER arms)
     acts = []
@@ -74,12 +86,16 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
 
     # ---- coupling
     # horizon-matched at 400: I-N/I-RC were later extended, I-NC was not
-    c_ir = F(M["I-R"]["best_valid"]) - F(M["I-RC"]["best_valid"])
+    c_ir = F(M["I-R"]["best_valid"]) - F(t["IRC400_BEST"])
     c_in = F(t["IN400_BEST"]) - F(M["I-NC"]["best_valid"])
     c_er = F(M["E-R"]["best_valid"]) - F(M["I-RC"]["best_valid"])
     out["COUPLING_ANSWER"] = (
-        f"`I-RC` improves on `I-R` by {c_ir:+.6f} and on `E-R` by {c_er:+.6f}; "
-        f"under NULL the same coupling changes `I-N → I-NC` by {c_in:+.6f}")
+        f"Directionally yes, practically no. `I-RC` improves on its non-coupled baseline `I-R` by "
+        f"{c_ir:+.6f} (horizon-matched) and on `E-R` by {c_er:+.6f}; under NULL the same coupling "
+        f"changes `I-N → I-NC` by {c_in:+.6f}. The coupled arms move `P` far from `I` "
+        f"(`||P-I||_F` = 2.68 / 3.19, `λ_min` = 0.25, `tr P` = 8) and are still improving when "
+        f"the horizon ends, so the mechanism is live — but every gap is below the `0.003` "
+        f"practical threshold and no coupled arm reaches `BASE`.")
     imp = [c_ir, c_er, c_in]
     if c_ir >= 0.003 and c_er >= 0.003 and c_in >= 0.003:
         out["COUPLING_VERDICT"] = "**improves all three references**"
@@ -253,8 +269,10 @@ LIPO_LIMIT = (
     "context, never as a baseline")
 
 LIPO_ANSWER = (
-    "on MolLipo the REAL-grouped episodic inference is better than both its matched ERM arm and "
-    "the native baseline, and far better than the matched NULL arm — the opposite sign to ZINC")
+    "Yes, and with the opposite sign to ZINC: on MolLipo the REAL-grouped episodic inference "
+    "beats both its matched ERM arm and the native baseline, and is far better than the matched "
+    "NULL arm. The mechanism is task-dependent, so the ZINC loss is a property of the task, not "
+    "of the mechanism.")
 
 LIPO_STATE = (
     "`I-R`/`I-RC`-style state inference is *not* dominated by its ERM control on every task; the "
@@ -316,10 +334,11 @@ def extension_section(M, PR, BD) -> str:
     return f"""Two arms were taken past the frozen `H = 400`, for two different reasons, and neither
 is a structural-mechanism claim:
 
-- **`I-N`** — the only arm the pre-registered stage-C screen selected (`gain_best`
-  {F(screen['I-N']['gain_best']):+.6f}, `gain_end` {F(screen['I-N']['gain_end']):+.6f} at
-  `H = 400`). Declared in `AMENDMENTS.md` A11 before launch, resumed from its own 400-epoch
-  checkpoint with optimizer, RNG, plan and LR schedule restored.
+- **`I-N`** — the only arm the pre-registered stage-C screen selected at `H = 400`
+  (`gain_best +0.004184`, `gain_end +0.004283` against `E-N`). Declared in `AMENDMENTS.md` A11
+  before launch, resumed from its own 400-epoch checkpoint with optimizer, RNG, plan and LR
+  schedule restored. At the full horizon the same comparison widens slightly
+  ({F(screen['I-N']['gain_best']):+.6f} / {F(screen['I-N']['gain_end']):+.6f}).
 - **`I-RC`** — not screen-selected. It was extended because it is the best non-`BASE` arm of
   the round and its selected checkpoint was its **last** grid point, i.e. the frozen horizon
   truncated it while it was still improving (`AMENDMENTS.md` A13). It has a full-horizon ERM

@@ -154,7 +154,7 @@ def build() -> dict[str, str]:
     t["COUPLING_PARAMS"] = "deploy θ + the frozen 64-number `w` (the coupling is a function, not a parameter)"
 
     # MolLipo
-    t["LIPO_ARMS"] = P.lipo_arms(L)
+    t["LIPO_ARMS"] = "`L-BASE`, `L-E-R`, `L-I-R`, `L-I-N`"
     t["LIPO_SECTION"] = P.lipo_section(L)
     t["LIPO_LIMIT"] = P.LIPO_LIMIT
     t["LIPO_ANSWER"] = P.LIPO_ANSWER

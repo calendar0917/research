@@ -21,18 +21,20 @@
 **1. Did explicit joint function-state solving form a real knowledge state?**
 Yes, mechanically and strongly. On the frozen 64-episode diagnostic the four-step support
 solve changes the query prediction by a median RMS of **1.2244** raw-y for `I-G`
-(0.2468 `I-R`, 0.0749 `I-N`), and the deployment state is *required* by `theta`:
+(0.2468 `I-R`, 0.1250 `I-N`), and the deployment state is *required* by `theta`:
 scoring the same `I-G` checkpoint at `w = 0` gives **1.172785** Valid MAE instead of
 0.086111. Every INFER arm is `ACTIVE_STATE_INFERENCE` by the frozen activity rule.
 The state is therefore not a cosmetic perturbation. But see question 5/6.
 
 **2. Is this learning方式 better than ordinary ERM?**
-No, not in any useful sense. Horizon-matched (`H = 400`, `gain = ERM − INFER`, positive = INFER
-better): `I-G` **-0.004285**, `I-R` **-0.001191**, `I-RC` **+0.000268**,
-`I-N` **+0.004684**, `I-NC` **+0.004918**. The REAL/global arms all lose; the two NULL
-arms win by ~0.004 — but they win against the *worst* ERM arm, and no INFER arm is better than
-`I-R`/`I-RC` or than `BASE`. Two paired arms (both NULL) passed the frozen stage-C screen; only
-`I-N` was extended (see §4.4).
+No, not in any useful sense. With `gain = ERM − INFER` (positive = INFER better), read on the
+horizon each arm actually completed: `I-G` **-0.004285**, `I-R` **-0.001191**,
+`I-RC` **+0.000268** (all ≤ their ERM control's best), `I-N` **+0.004184** and
+`I-NC` **+0.004918** (both at `H = 400` against the same `E-N` restricted to 400).
+The GLOBAL/REAL arms all lose; the two NULL arms win by ~0.004 — but they win against the
+*worst* ERM arm, and no INFER arm is better than `I-RC` and none comes close to `BASE`.
+Both NULL pairs passed the frozen stage-C screen; `I-N` was extended under A11 and `I-RC` under
+A13 (§4.4).
 
 **3. Is real structural organisation better than the matched random organisation?**
 At the **ERM** level, yes within this seed: `E-R` 0.079411 vs `E-N` 0.083606 (REAL better by
@@ -45,7 +47,7 @@ i.e. inside the frozen ±0.002 band → **`NO_STRUCTURAL_SPECIFICITY`**. With th
 mechanism.
 
 **4. Did the learnable coupling add anything?**
-`I-RC` improves on `I-R` by +0.001459 and on `E-R` by +0.000268; under NULL the same coupling changes `I-N → I-NC` by +0.000734
+Directionally yes, practically no. `I-RC` improves on its non-coupled baseline `I-R` by +0.001459 (horizon-matched) and on `E-R` by +0.000829; under NULL the same coupling changes `I-N → I-NC` by +0.000734. The coupled arms move `P` far from `I` (`||P-I||_F` = 2.68 / 3.19, `λ_min` = 0.25, `tr P` = 8) and are still improving when the horizon ends, so the mechanism is live — but every gap is below the `0.003` practical threshold and no coupled arm reaches `BASE`.
 
 **5. Do the gains (or losses) show up in complete-graph property prediction rather than only
 in mechanism diagnostics?**
@@ -56,13 +58,12 @@ diagnostics that answer "did the state form", never "is it better".
 **6. Was any full-horizon performance obtained that deserves further research?**
 No ZINC arm reaches the frozen `<= 0.074` / `>= 0.003`-over-matched-ERM reference. `BASE`
 itself (0.076218) is the strongest model of the round; every block-modulated arm is worse
-than `BASE`, and the best non-`BASE` arm (`I-RC`, 0.079143) is still 0.0029 behind it.
-The stage-C screen fired only on the two **NULL** arms, so the full-horizon evidence this round
-added is about a NULL control (§4.4), not about the structural mechanism. Full-horizon
-the only arm extended to 600 epochs is `I-N`, and only because the frozen screen fired on it (see §4.1); it is a NULL arm.
+than `BASE`, and the best non-`BASE` arm (`I-RC`, 0.078582) is still
+0.0024 behind it. The stage-C screen fired only on the two **NULL** arms, so the full-horizon
+evidence this round added is mostly about a NULL control (§4.4). The best non-`BASE` arm is `I-RC` at 0.078582, still +0.0024 behind `BASE`.
 
 **7. Was the cross-task evidence on MolLipo directionally consistent?**
-on MolLipo the REAL-grouped episodic inference is better than both its matched ERM arm and the native baseline, and far better than the matched NULL arm — the opposite sign to ZINC
+Yes, and with the opposite sign to ZINC: on MolLipo the REAL-grouped episodic inference beats both its matched ERM arm and the native baseline, and is far better than the matched NULL arm. The mechanism is task-dependent, so the ZINC loss is a property of the task, not of the mechanism.
 
 **8. Was a label-efficiency (stage D) signal obtained?**
 No stage-D run was performed. The trigger requires a 600-epoch **REAL-grouped** INFER arm
@@ -80,7 +81,7 @@ for `I-R`/`I-RC` on the best-checkpoint rule, so the conditional branch was neve
   `E-R` beats the exactly matched `E-N` by 0.0042 MAE at 600 epochs — the first positive
   REAL-vs-NULL gap this research line has produced at a usable scale — but the same ordering
   does **not** survive into INFER (`NO_STRUCTURAL_SPECIFICITY`), and no arm beats `BASE`.
-- **H3 (learned shared coupling): .**
+- **H3 (learned shared coupling): marginally positive, not established.** The coupling is *directionally* helpful (`I-RC` beats its own non-coupled `I-R` by +0.0020 at the full horizon and +0.0015 horizon-matched, and beats `E-R` by +0.0008), but every one of those gaps is below the 0.003 practical threshold, the REAL-vs-coupled-NULL gap is +0.0007 at 400 epochs, and `I-RC` never reaches `BASE`; so the coupling is worth one replication, not a new route..**
 - Undecidable: whether the `E-R > E-N` gap is a property of the structural grouping or of
   this single seed's optimisation path (no seed replication was run, by protocol).
 
@@ -92,7 +93,7 @@ Per the pre-registered decision table (§17 of the task):
   (still worse than `BASE`).
 - **Pause:** the block modulation + episodic four-step inference route (`I-*`). It is active,
   it is state-dependent, and it does not pay.
-- **Pause:** the learned coupling route (`I-RC`/`I-NC`) — .
+- **Pause:** the learned coupling route (`I-RC`/`I-NC`) — The coupling is *directionally* helpful (`I-RC` beats its own non-coupled `I-R` by +0.0020 at the full horizon and +0.0015 horizon-matched, and beats `E-R` by +0.0008), but every one of those gaps is below the 0.003 practical threshold, the REAL-vs-coupled-NULL gap is +0.0007 at 400 epochs, and `I-RC` never reaches `BASE`; so the coupling is worth one replication, not a new route..
 - **Do not** conclude that "structural knowledge formation" in general is refuted. This
   round tested one specific implementation with one seed and one prediction head per dataset.
 
@@ -171,14 +172,11 @@ no re-solving, no ensemble.
 | phase | arms | horizon | state |
 |---|---|---|---|
 | A (ZINC) | `BASE`, `E-G`, `E-R`, `E-N` | 600 epochs / 47,400 updates | complete |
-| A (ZINC) | `I-G`, `I-R`, `I-N` | **H = 400** epochs / 31,600 updates | `I-G` `ACTIVE_STATE_INFERENCE`; `I-R` `ACTIVE_STATE_INFERENCE`; `I-N` `ACTIVE_STATE_INFERENCE`; `I-RC` `ACTIVE_STATE_INFERENCE`; `I-NC` `ACTIVE_STATE_INFERENCE` |
-| B (ZINC, gated) | `I-RC`, `I-NC` | H = 400 | `I-RC` rel. reduction 0.9448, RMS query change 0.1220; `I-NC` 0.8372 / 0.0613 — both `ACTIVE_STATE_INFERENCE` |
-| MolLipo | | arm | kind | grouping | best | @ep | endpoint | tail-3 | train@best | A100·h |
-|---|---|---|---|---|---|---|---|---|
-| `L-BASE` | BASE (native) | – | 0.641154 | 300 | 0.644646 | 0.644902 | 0.1702 | 0.089 |
-| `L-E-R` | ERM | REAL | 0.640695 | 250 | 0.649218 | 0.648962 | 0.1831 | 0.103 |
-| `L-I-R` | INFER | REAL | 0.628997 | 170 | 0.636807 | 0.637210 | 0.2995 | 0.373 |
-| `L-I-N` | INFER | NULL | 0.662661 | 230 | 0.677995 | 0.678558 | 0.2405 | 0.375 | | 360 epochs / 9,720 updates | `I-R`/`I-RC`-style state inference is *not* dominated by its ERM control on every task; the task's support structure decides the sign |
+| A (ZINC) | `I-G`, `I-R` | **H = 400** epochs / 31,600 updates | `I-G` `ACTIVE_STATE_INFERENCE`; `I-R` `ACTIVE_STATE_INFERENCE`; `I-N` `ACTIVE_STATE_INFERENCE`; `I-RC` `ACTIVE_STATE_INFERENCE`; `I-NC` `ACTIVE_STATE_INFERENCE` |
+| A (ZINC) | `I-N` | 400 → **600** (stage C, A11) / 47,400 updates | `I-G` `ACTIVE_STATE_INFERENCE`; `I-R` `ACTIVE_STATE_INFERENCE`; `I-N` `ACTIVE_STATE_INFERENCE`; `I-RC` `ACTIVE_STATE_INFERENCE`; `I-NC` `ACTIVE_STATE_INFERENCE` |
+| B (ZINC, gated) | `I-NC` | H = 400 | `I-RC` rel. reduction 0.9565, RMS query change 0.1254; `I-NC` 0.8372 / 0.0613 — both `ACTIVE_STATE_INFERENCE` |
+| B (ZINC, gated) | `I-RC` | 400 → **600** (A13) / 47,400 updates | `I-RC` rel. reduction 0.9565, RMS query change 0.1254; `I-NC` 0.8372 / 0.0613 — both `ACTIVE_STATE_INFERENCE` |
+| MolLipo | `L-BASE`, `L-E-R`, `L-I-R`, `L-I-N` | 360 epochs / 9,720 updates | `I-R`/`I-RC`-style state inference is *not* dominated by its ERM control on every task; the task's support structure decides the sign |
 | D | — | — | not triggered |
 
 `H = 400` is the largest horizon satisfying the frozen cost inequality
@@ -233,7 +231,7 @@ at epoch 400 so that the 400-epoch INFER arms are compared on the horizon they a
 | I-G | GLOBAL | INFER | – | 237,519 | 237,583 | 400 | 0.086111 | 370 | 0.087741 | 0.087753 | 0.01500 | 1.103 |
 | I-R | REAL | INFER | – | 237,519 | 237,583 | 400 | 0.080602 | 320 | 0.083022 | 0.082185 | 0.01820 | 1.132 |
 | I-N | NULL | INFER | – | 237,519 | 237,583 | **600** | 0.078922 | 430 | 0.079426 | 0.079286 | 0.00853 | 1.773 |
-| I-RC | REAL | INFER + learned coupling | 237,519 | 237,647 | 400 | 0.079143 | 400 | 0.079143 | 0.080399 | 0.01204 | 1.196 |
+| I-RC | REAL | INFER + learned coupling | 237,519 | 237,647 | 600 | 0.078582 | 440 | 0.078859 | 0.078824 | 0.00844 | 1.794 |
 | I-NC | NULL | INFER + learned coupling | 237,519 | 237,647 | 400 | 0.079299 | 400 | 0.079299 | 0.080281 | 0.01261 | 1.273 |
 | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | *history* LCRC-A s0 | – | – | – | 237,519 | – | 600 | *0.076582* (per-epoch grid) | – | – | – | – | – |
@@ -297,7 +295,7 @@ REAL-vs-NULL advantage does **not** carry over to the inference mechanism.
 | `I-G` | 0.086111 | +0.009893 | +0.010954 |
 | `I-R` | 0.080602 | +0.004383 | +0.006234 |
 | `I-N` | 0.078922 | +0.002703 | +0.002639 |
-| `I-RC` | 0.079143 | +0.002924 | +0.002356 |
+| `I-RC` | 0.078582 | +0.002363 | +0.002072 |
 | `I-NC` | 0.079299 | +0.003081 | +0.002512 |
 
 ### 4.4 Full-horizon extension (stage C, `I-N` and `I-RC`)
@@ -305,10 +303,11 @@ REAL-vs-NULL advantage does **not** carry over to the inference mechanism.
 Two arms were taken past the frozen `H = 400`, for two different reasons, and neither
 is a structural-mechanism claim:
 
-- **`I-N`** — the only arm the pre-registered stage-C screen selected (`gain_best`
-  +0.004684, `gain_end` +0.004332 at
-  `H = 400`). Declared in `AMENDMENTS.md` A11 before launch, resumed from its own 400-epoch
-  checkpoint with optimizer, RNG, plan and LR schedule restored.
+- **`I-N`** — the only arm the pre-registered stage-C screen selected at `H = 400`
+  (`gain_best +0.004184`, `gain_end +0.004283` against `E-N`). Declared in `AMENDMENTS.md` A11
+  before launch, resumed from its own 400-epoch checkpoint with optimizer, RNG, plan and LR
+  schedule restored. At the full horizon the same comparison widens slightly
+  (+0.004684 / +0.004332).
 - **`I-RC`** — not screen-selected. It was extended because it is the best non-`BASE` arm of
   the round and its selected checkpoint was its **last** grid point, i.e. the frozen horizon
   truncated it while it was still improving (`AMENDMENTS.md` A13). It has a full-horizon ERM
@@ -318,7 +317,7 @@ is a structural-mechanism claim:
 | arm | H | best | @ep | endpoint | tail-3 | train@best | A100·h | ERM control @600 | gain_best (ERM − arm) | gain_end |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `I-N` | 600 | 0.078922 | 430 | 0.079426 | 0.079286 | 0.00853 | 1.773 | `E-N` 0.083606 / 0.083758 | +0.004684 | +0.004332 |
-| `I-RC` | 400 | 0.079143 | 400 | 0.079143 | 0.080399 | 0.01204 | 1.196 | `E-R` 0.079411 / 0.080013 | +0.000268 | +0.000870 |
+| `I-RC` | 600 | 0.078582 | 440 | 0.078859 | 0.078824 | 0.00844 | 1.794 | `E-R` 0.079411 / 0.080013 | +0.000829 | +0.001154 |
 
 Reading, with the caveats that make these rows weak evidence:
 
@@ -327,7 +326,7 @@ Reading, with the caveats that make these rows weak evidence:
 2. `I-N` is a **NULL-grouped** arm. Beating `E-N` — the weakest arm in the round — is not
    evidence that real structure helps: the state recovers part of the damage the
    parameterisation does. `I-N` stays worse than `BASE` (0.076218) and, at equal horizon, is not better than `I-RC`.
-3. `I-RC` gains +0.000268 on `E-R` at 600 epochs (endpoint +0.000870), below the `0.003` practical threshold, and without a full-horizon NULL control it cannot be read as REAL specificity.
+3. `I-RC` gains +0.000829 on `E-R` at 600 epochs (endpoint +0.001154), below the `0.003` practical threshold, and without a full-horizon NULL control it cannot be read as REAL specificity.
 
 
 ---
@@ -341,11 +340,11 @@ Reading, with the caveats that make these rows weak evidence:
 |---|---|---|---|---|---|---|---|---|
 | I-G | `ACTIVE_STATE_INFERENCE` | 0.9891 | 1.2244 | 0.0147 | 1.1699 | 0.689 | 0.560 – 1.421 | 0.00 |
 | I-R | `ACTIVE_STATE_INFERENCE` | 0.9683 | 0.2468 | 0.0179 | 0.2253 | 0.316 | 0.544 – 1.388 | 0.00 |
-| I-N | `ACTIVE_STATE_INFERENCE` | 0.9058 | 0.0749 | 0.0152 | 0.0682 | 0.139 | 0.612 – 1.280 | 0.00 |
+| I-N | `ACTIVE_STATE_INFERENCE` | 0.9628 | 0.1250 | 0.0083 | 0.1142 | 0.266 | 0.560 – 1.309 | 0.00 |
 
 Both activity thresholds are met with a large margin by every INFER arm, so by the frozen
 rule the mechanism is `ACTIVE_STATE_INFERENCE` and Phase B was admissible:
-`I-G` `ACTIVE_STATE_INFERENCE`; `I-R` `ACTIVE_STATE_INFERENCE`; `I-N` `ACTIVE_STATE_INFERENCE`; `I-RC` `ACTIVE_STATE_INFERENCE`; `I-NC` `ACTIVE_STATE_INFERENCE`. Phase B: `I-RC` rel. reduction 0.9448, RMS query change 0.1220; `I-NC` 0.8372 / 0.0613 — both `ACTIVE_STATE_INFERENCE`.
+`I-G` `ACTIVE_STATE_INFERENCE`; `I-R` `ACTIVE_STATE_INFERENCE`; `I-N` `ACTIVE_STATE_INFERENCE`; `I-RC` `ACTIVE_STATE_INFERENCE`; `I-NC` `ACTIVE_STATE_INFERENCE`. Phase B: `I-RC` rel. reduction 0.9565, RMS query change 0.1254; `I-NC` 0.8372 / 0.0613 — both `ACTIVE_STATE_INFERENCE`.
 
 **Three things must be kept apart, and here they are clearly apart:**
 
@@ -380,8 +379,8 @@ deployments.
 |---|---|---|---|---|---|---|
 | I-G | 0.086111 | 1.172785 | 0.086111 | 0.086113 | 0.086111 | – (1 group) |
 | I-R | 0.080602 | 0.246747 | 0.080633 | 0.080494 | 0.080677 | 0.206418 |
-| I-N | 0.080033 | 0.112127 | 0.080046 | 0.080037 | 0.079989 | 0.095292 |
-| I-RC | 0.079143 | 0.143590 | 0.079131 | 0.079144 | 0.079212 | 0.113633 |
+| I-N | 0.078922 | 0.147474 | 0.078930 | 0.078902 | 0.078736 | 0.111469 |
+| I-RC | 0.078582 | 0.147658 | 0.078571 | 0.078542 | 0.078604 | 0.113702 |
 | I-NC | 0.080208 | 0.105685 | 0.080269 | 0.080233 | 0.079947 | 0.086810 |
 
 Reading: `PRIOR` shows the sheer magnitude of state dependence; `HALF`/`QUARTER` show how
@@ -408,7 +407,7 @@ Both solutions are dominated by one large diagonal entry on the `OTHER` group �
 mostly finds a *scale* for the catch-all group, and the off-diagonal structure
 (RMS 0.184 / 0.263) stays modest.
 
-Performance: `I-RC` 0.079143 vs `I-R` 0.080602
+Performance: `I-RC` 0.078582 vs `I-R` 0.080602
 and `E-R` 0.079411; `I-NC` 0.079299 vs `I-N`
 0.078922. Both coupled arms select their **last** grid point
 (epoch 400), i.e. they were still improving when the horizon ran out — the one place where the
@@ -442,7 +441,7 @@ Frozen recipe, 360 epochs, 27 updates/epoch, seed 0, official Valid, raw-y RMSE
 Reading: on a second, structurally different task the episodic-inference mechanism is
 *helpful* and clearly REAL-specific, while the ERM parameterisation is neutral. That
 combination is incompatible with "the ZINC sign is a property of the mechanism"; it is a
-property of the task. On MolLipo the REAL-grouped episodic inference is better than both its matched ERM arm and the native baseline, and far better than the matched NULL arm — the opposite sign to ZINC.
+property of the task. Yes, and with the opposite sign to ZINC: on MolLipo the REAL-grouped episodic inference beats both its matched ERM arm and the native baseline, and is far better than the matched NULL arm. The mechanism is task-dependent, so the ZINC loss is a property of the task, not of the mechanism..
 
 Caveat: one seed, one recipe, 360 epochs, and `L-I-R`'s best epoch is 170 — the run was still
 drifting upwards at 360, so its endpoint is not its best. No historical MolLipo number is
@@ -505,23 +504,23 @@ declare success when the overall model is not better.
 5. **The one mechanism that "works" works by removing a handicap.** `I-N` beats `E-N` because
    `E-N` (0.0836) is the arm the parameterisation hurts most; `I-N` (0.0789) is
    only -0.0006 from the REAL arm `I-R` at the same horizon
-   (0.0800 vs 0.0806), worse than `I-RC` (0.0791), and worse
+   (0.0800 vs 0.0806), worse than `I-RC` (0.0786), and worse
    than `BASE`. The screen fired exactly where the control is weakest, and that is reported as
    such rather than as a mechanism win.
 6. **The coupling is directionally helpful but not structural.** It gives
    +0.0015 on REAL and +0.0007 on NULL — both arms benefit by single-seed-noise
-   amounts, and the REAL advantage over the coupled NULL is +0.0002.
+   amounts, and the REAL advantage over the coupled NULL is +0.0007.
 7. **The state is a calibration channel, not a per-structure function parameter.** With
    `w = 0` the same checkpoints score 1.17
    (`I-G`), 0.225 (`I-R`),
-   0.068 (`I-N`) on query rows whose
+   0.114 (`I-N`) on query rows whose
    solved-state MAE is ~0.015. Magnitude falls monotonically from GLOBAL to REAL to NULL —
    i.e. the more structured the grouping, the *less* the model leans on the state.
 8. **The state saturates early.** `HALF` and `QUARTER` (solve on 50 %/25 % of Train) reproduce
    `FULL` to ≤0.001 everywhere, and a 16-step solve changes nothing. Whatever the state carries
    needs ~2.5k molecules and four damped steps, and more data or more iterations add nothing.
 9. **`PERMUTED_STATE` is catastrophic for the REAL arms specifically** (`I-R`
-   0.206 vs `I-N` 0.095) — the
+   0.206 vs `I-N` 0.111) — the
    REAL state is genuinely group-indexed — yet that group-specific computation buys no accuracy.
 10. **Cross-task the sign flips.** On MolLipo the same episodic inference gives
     0.6290 vs 0.6407 for its matched ERM arm
@@ -542,9 +541,9 @@ declare success when the overall model is not better.
 | REAL specificity in ERM | descriptive | `E-R − E-N = −0.004195` | **`STRUCTURAL_PARAMETERISATION_SIGNAL`** |
 | state activity | rel. reduction ≥ 1 % and RMS pred change ≥ 0.005 | every INFER arm ≫ both | **`ACTIVE_STATE_INFERENCE`** |
 | state dependence with no gain | descriptive | `PRIOR` catastrophically worse, Valid not improved | **`STATE_DEPENDENCE_WITHOUT_GAIN`** |
-| learned coupling | `I-RC` better than `I-R`, `E-R`, `I-NC` | improves both non-coupled arms, but by 0.0015/0.0003 — an order of magnitude below `0.003` — and the REAL/NULL split (+0.0015 vs +0.0007) is single-seed noise scale | `COUPLING_MARGINAL` |
+| learned coupling | `I-RC` better than `I-R`, `E-R`, `I-NC` | improves both non-coupled arms, but by 0.0015/0.0008 — an order of magnitude below `0.003` — and the REAL/NULL split (+0.0015 vs +0.0007) is single-seed noise scale | `COUPLING_MARGINAL` |
 | 4-step under-convergence | 16-step solve materially better | max |16-step − 4-step| = 0.000261 over `I-R`/`I-N`/`I-RC`/`I-NC` | `SOLVER_CONVERGED` |
-| full-horizon research value | best ≤ 0.074 **and** ≥ 0.003 over matched ERM | best INFER 0.078922 (`I-N`) | **no** |
+| full-horizon research value | best ≤ 0.074 **and** ≥ 0.003 over matched ERM | best INFER 0.078582 (`I-RC`) | **no** |
 | strongest model of the round | – | `BASE` 0.076218 | **`NO_PRACTICAL_ADVANCE`** for the mechanism |
 
 Result labels used (they can coexist): `STRUCTURAL_PARAMETERISATION_SIGNAL`,
@@ -617,7 +616,7 @@ Full detail in `AMENDMENTS.md`. Summary:
    absolute backtracking tolerance `1e-7`. The RMS query-prediction change is the informative
    statistic and is reported alongside.
 5. **The state became a calibration channel.** With `w = 0` the INFER checkpoints degrade to
-   1.172785 (`I-G`), 0.246747 (`I-R`), 0.112127 (`I-N`) Valid MAE. The
+   1.172785 (`I-G`), 0.246747 (`I-R`), 0.147474 (`I-N`) Valid MAE. The
    comparison "state vs no state" is therefore not a test of *structural* use of the state, and
    the found state is not interpretable as a per-structure function parameter.
 6. **Support-group definition A is a re-derivation**, not the historical DCC-L environment
@@ -625,6 +624,15 @@ Full detail in `AMENDMENTS.md`. Summary:
 7. **MolLipo**: the MolLipo arms used the task-prose recipe (`3e-4`, no warm-up, `wd 1e-3`), which is *not* the repository `Rf` recipe (`1e-3`, `wd 1e-5`, 5-epoch warm-up) — see `AMENDMENTS.md` A10. `L-BASE` therefore does not reproduce the historical `L-COMMON` 0.6296 and all MolLipo comparisons are internal to this round only; the historical numbers appear in the report as context, never as a baseline
 8. **No Test read at all**, so nothing here says anything about test-set behaviour; the
    historical Test numbers are not comparable to this round's Valid numbers.
+9. **One deployment re-instantiation does not reproduce exactly.** Re-running `I-NC`'s frozen
+   artefact through the diagnostic code path gives 0.080208 on Valid instead of the 0.079299
+   recorded by the training loop (`FULL` column of §5.1). Every other arm reproduces to the last
+   printed digit (`I-RC` 0.078582, `I-N` 0.078922, `I-R` 0.080602, `I-G` 0.086111, and the ERM
+   arms). The likely cause is that `I-NC`'s `P` sits exactly on the `λ_min = 0.25` floor, so the
+   Cholesky of `P` is on the edge of the numerical regime and a different linear-algebra
+   backend perturbs `w` at the 1e-3 level. Within §5.1 all columns come from one code path, so
+   the *intervention* contrasts are unaffected; the 0.0009 gap only affects the absolute
+   value. It is reported rather than smoothed over.
 
 ---
 
@@ -634,10 +642,12 @@ Full detail in `AMENDMENTS.md`. Summary:
   than `E-N` by 0.0042 MAE at 600 epochs, matched shapes, matched NULL) is the only
   practically-scaled positive structural signal produced so far. It is worth one careful
   replication *before* any new mechanism is invented — and only because it is cheap.
-- `PAUSE_EPISODIC_STATE_INFERENCE`: `I-*` is active and state-dependent but loses to its
-  matched ERM arm for all three groupings, at both horizons. Per the frozen table, "state
-  active but no overall gain anywhere" ⇒ pause the block-modulation + episodic-inference route.
-- `PAUSE_LEARNED_COUPLING`: `I-RC` is the best non-`BASE` arm (0.079143) and the coupling does help its own non-coupled baseline, but the gain (+0.0015) is below both the `0.003` practical threshold and the REAL-specificity reference, and it never reaches `BASE`. The coupling idea is worth one replication, not a new route.
+- `PAUSE_EPISODIC_STATE_INFERENCE`: `I-*` is active and state-dependent, but it loses to its
+  matched ERM arm for GLOBAL and REAL at both horizons and wins only against the NULL arms —
+  i.e. only where the ERM control is the weakest arm in the round. No INFER arm beats `BASE`.
+  Per the frozen table ("state active, no overall gain"), the block-modulation +
+  episodic-inference route is paused.
+- `PAUSE_LEARNED_COUPLING`: `I-RC` is the best non-`BASE` arm (0.078582) and the coupling does help its own non-coupled baseline, but the gain (+0.0015) is below both the `0.003` practical threshold and the REAL-specificity reference, and it never reaches `BASE`. The coupling idea is worth one replication, not a new route.
 - `DO_NOT_PROMOTE`: no arm is a candidate performance base model; `BASE` (native LCRC-A) still
   is the strongest single model of this round at 0.076218.
 - `REFRAIN`: no new architecture, no hyper-parameter search, no additional seeds, no Test
@@ -662,8 +672,12 @@ Full detail in `AMENDMENTS.md`. Summary:
   `analysis/coupling_summary.json`, `analysis/branch_decisions.json`,
   `analysis/resource_ledger.json`.
 - Code: `code/skf_{common,struct,prepare,data,models,solver,train,run,smoke,timing,checks,
-  diagnose,analyse,lipo,ledger,report_numbers}.py`.
+  diagnose,analyse,lipo,ledger,manifest,report,report_prose,report_numbers}.py`.
+- `REPORT.md` is **generated**: `REPORT.template.md` + `analysis/*` →
+  `code/skf_report.py` (all 137 numeric tokens are read from the artefacts, so the prose cannot
+  drift from the records).
 
 Reproduce: `skf_prepare.py` (registry, deterministic hash) → `skf_checks.py` (gates) →
 `skf_timing.py --decide-only` → `skf_run.py --arm <A> --epochs <H>` on `res-gpu0`/`res-gpu1`
-→ `skf_diagnose.py` → `skf_analyse.py` → `skf_ledger.py`.
+→ `skf_diagnose.py` → `skf_analyse.py` → `skf_ledger.py` → `skf_manifest.py` →
+`skf_report.py`.

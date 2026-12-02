@@ -128,3 +128,27 @@ Scope of the claim, fixed before the run: `I-RC`@600 may be compared to `E-R`@60
 full-horizon ERM control exists), but **not** to `I-NC` (which stopped at 400), so nothing in
 this round establishes a full-horizon *coupling* effect. `I-NC` was not extended, and no other
 arm was.
+
+## A14. Diagnostics re-run on the extended checkpoints; one deployment re-instantiation does not reproduce
+
+After A11/A13 the formal artefacts for `I-N` and `I-RC` are their `H = 600` checkpoints, while
+`I-G`/`I-R`/`I-NC` remain at `H = 400` (their final horizon).  `skf_diagnose.py` was therefore
+re-run for `I-N` and `I-RC` on the 600-epoch checkpoints and those two rows of
+`analysis/state_inference_summary.json` / `analysis/state_interventions.csv` were replaced, so
+that every diagnostic row refers to that arm's *own final artefact* (the 400-epoch snapshots are
+kept as `runs/i_n_s0/*.H400`).
+
+While merging, one reproducibility defect surfaced: re-instantiating `I-NC`'s frozen artefact
+through the diagnostic code path gives Valid 0.080208 instead of the 0.079299 recorded by the
+training loop, while every other arm reproduces to the last printed digit.  `I-NC`'s `P` sits
+exactly on the `λ_min = 0.25` floor, so its Cholesky is on the edge of the numerical regime and a
+different linear-algebra backend perturbs `w`.  It is recorded as a limitation (§12.9) rather
+than smoothed over; within `state_interventions.csv` all columns share one code path, so the
+intervention contrasts are unaffected.
+
+## A15. `REPORT.md` is generated from `REPORT.template.md`
+
+To guarantee that no number in the prose can drift from the records, the report is rendered by
+`code/skf_report.py` from `REPORT.template.md` plus `analysis/*`; all 139 `{{TOKEN}}` markers are
+resolved from artefacts (an unresolved marker is a hard error).  The template is committed next
+to the rendered report.

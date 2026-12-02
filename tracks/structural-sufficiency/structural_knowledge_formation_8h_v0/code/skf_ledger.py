@@ -23,6 +23,14 @@ EXTRA = {
                                  "gpu_hours": 0.05},
     "skf-gpu1a-20261203-013251": {"purpose": "L-BASE attempt that aborted on the missing registry",
                                   "gpu_hours": 0.02},
+    "skf-diag1-20261203-053047": {"purpose": "mechanism diagnostics, 5 INFER arms (H=400 ckpts)",
+                                  "gpu_hours": 0.010},
+    "skf-ext1-20261203-054418": {"purpose": "stage-C extension I-N 400->600 (GPU-hours already "
+                                            "inside the I-N record)", "gpu_hours": 0.0},
+    "skf-ext2-20261203-054909": {"purpose": "A13 extension I-RC 400->600 (GPU-hours already "
+                                            "inside the I-RC record)", "gpu_hours": 0.0},
+    "skf-diag2-20261203-062704": {"purpose": "mechanism diagnostics, I-N/I-RC at H=600",
+                                  "gpu_hours": 0.006},
 }
 
 
