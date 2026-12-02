@@ -160,13 +160,11 @@ def stage_timing(units: list[str], epochs: int = 3) -> dict[str, Any]:
             schedule_epochs=C.EPOCHS, stop_after_epochs=int(epochs), save=False, log_every=1,
         )
         per_epoch = [float(row["epoch_seconds"]) for row in summary["curves"]]
-        train_seconds = [float(row["train_seconds"]) for row in summary["curves"]]
-        eval_seconds = [float(row["eval_seconds"]) for row in summary["curves"]]
         median = float(np.median(per_epoch)) if per_epoch else None
         out["per_unit"][unit] = {
             "epoch_seconds": per_epoch,
-            "train_seconds": train_seconds,
-            "eval_seconds": eval_seconds,
+            "train_seconds_total": float(summary["train_seconds"]),
+            "eval_seconds_total": float(summary["eval_seconds"]),
             "median_epoch_seconds": median,
             "extrapolated_seconds_360": float(median * C.EPOCHS) if median else None,
             "first_epoch_valid_rmse_raw": summary["curves"][0]["valid_rmse_raw"] if summary["curves"] else None,
