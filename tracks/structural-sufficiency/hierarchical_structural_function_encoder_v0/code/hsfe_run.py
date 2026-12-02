@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("stage", choices=("prepare", "checks", "unit", "checkpoints", "timing"))
     parser.add_argument("--unit", default=None)
     parser.add_argument("--device", default=None)
-    parser.add_argument("--epochs", type=int, default=C.EPOCHS)
+    parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--stop-after", type=int, default=None)
     parser.add_argument("--schedule-epochs", type=int, default=None)
     parser.add_argument("--no-save", action="store_true")
@@ -207,10 +207,10 @@ def main(argv: list[str] | None = None) -> int:
         result = stage_checkpoints()
         return 0 if result["pass"] else 1
     if args.stage == "timing":
-        result = stage_timing(args.unit or "HSFE-s0", epochs=args.epochs)
+        result = stage_timing(args.unit or "HSFE-s0", epochs=3 if args.epochs is None else args.epochs)
         return 0 if (result["within_hard_budget"] and result["within_wall_clock_hard_limit"]) else 1
-    stage_unit(args.unit, args.device, args.epochs, args.stop_after, not args.no_save,
-               args.schedule_epochs)
+    stage_unit(args.unit, args.device, C.EPOCHS if args.epochs is None else args.epochs,
+               args.stop_after, not args.no_save, args.schedule_epochs)
     return 0
 
 
