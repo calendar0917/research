@@ -148,7 +148,10 @@ def main(argv=None) -> int:
             "dataset": "zinc", "arm": arm, "seed": r["seed"], "training_scope": "official_train_10k",
             "train_unique_labels": 10000, "parameters_theta": r["parameters_theta"],
             "parameters_state": r["parameters_state"], "parameters_coupling": r["parameters_coupling"],
-            "deployment_parameter_count": r["deployment_parameter_count"],
+            # ERM: w is inside parameters_theta; INFER: theta + the 64 solved w numbers
+            "deployment_parameter_count": int(r["parameters_theta"])
+            + int(r.get("parameters_coupling") or 0)
+            + (64 if r.get("kind") == "infer" else 0),
             "completed_epochs": r["epochs_completed"], "completed_outer_updates": r["global_step"],
             "best_epoch": r["best_epoch"], "best_valid": r["best_valid"],
             "endpoint_valid": r["endpoint_valid"], "tail3_valid": r["mean_last3_grid_valid"],
@@ -177,7 +180,7 @@ def main(argv=None) -> int:
             "parameters_coupling": p.get("parameters_coupling"),
             "deployment_parameter_count": (p.get("parameters_theta") or 0)
             + (p.get("parameters_coupling") or 0)
-            + (p.get("parameters_state") or 0),
+            + (64 if r.get("kind") == "infer" else 0),
             "completed_epochs": r["epochs_completed"], "completed_outer_updates": r["global_step"],
             "best_epoch": r["best_epoch"], "best_valid": r["best_valid"],
             "endpoint_valid": r["endpoint_valid"], "tail3_valid": r["mean_last3_grid_valid"],
@@ -225,8 +228,8 @@ def main(argv=None) -> int:
                 "endpoint": grid[-1]["valid_mae"], "endpoint_epoch": grid[-1]["epoch"]}
 
     pairs = [("I-G", "E-G"), ("I-R", "E-R"), ("I-N", "E-N"), ("I-R", "I-N"), ("E-R", "E-N"),
-             ("I-RC", "I-R"), ("I-NC", "I-N"), ("I-RC", "E-R"), ("I-RC", "I-NC"),
-             ("I-RC", "I-RC-NULLREF"), ("I-G", "BASE"), ("E-R", "BASE"), ("I-R", "BASE"),
+             ("I-RC", "I-R"), ("I-NC", "I-N"), ("I-RC", "E-R"), ("I-NC", "E-N"),
+             ("I-RC", "I-NC"), ("I-G", "BASE"), ("E-R", "BASE"), ("I-R", "BASE"),
              ("E-G", "BASE"), ("I-N", "BASE"), ("E-N", "BASE")]
     comparison = []
     for a, b in pairs:

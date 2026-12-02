@@ -115,3 +115,16 @@ produced no positive overall performance signal, which is exactly the §13.3 bra
 `L-I-RC`/`L-I-NC` substitution branch and the `L-E-G`/`L-I-G` branch were not triggered:
 `I-RC` did not beat `I-R` and `E-R` *and* `I-NC` (see `analysis/branch_decisions.json`), and
 the only screen that fired at `H` was on the NULL arm, which is not a §13.3 trigger.
+
+## A13. `I-RC` also taken to 600 epochs (not screen-selected)
+
+`I-RC` is the best non-`BASE` arm of the round (0.079143) and its *selected* checkpoint is its
+**last** grid point (epoch 400), i.e. the frozen horizon truncates it while it is still
+improving — the same condition that §12.2's under-convergence escape clause uses for `H ≤ 200`.
+It was therefore resumed 400 → 600 from its own `resumable.pt` (optimizer, RNG, plan and LR
+schedule restored), after `I-N`'s extension, on the other GPU.
+
+Scope of the claim, fixed before the run: `I-RC`@600 may be compared to `E-R`@600 (a
+full-horizon ERM control exists), but **not** to `I-NC` (which stopped at 400), so nothing in
+this round establishes a full-horizon *coupling* effect. `I-NC` was not extended, and no other
+arm was.
