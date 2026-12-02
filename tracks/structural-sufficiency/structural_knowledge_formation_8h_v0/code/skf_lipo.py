@@ -602,7 +602,7 @@ def run_arm(arm: str, *, epochs: int, device: str, out_dir: Path | None = None,
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=list(ARMS))
+    ap.add_argument("--arm", default=None, choices=list(ARMS) + [None])
     ap.add_argument("--epochs", type=int, default=EPOCHS)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=None)
@@ -613,6 +613,8 @@ def main(argv=None) -> int:
         print({k: payload[k] for k in ("train_key_count", "all_key_count",
                                       "r1_r2_conflicts", "null_available")})
         return 0
+    if not args.arm:
+        ap.error("--arm is required unless --prepare")
     res = run_arm(args.arm, epochs=args.epochs, device=args.device,
                   out_dir=Path(args.out) if args.out else None)
     print({k: res[k] for k in ("arm", "epochs_completed", "best_epoch", "best_valid",

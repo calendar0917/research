@@ -1,0 +1,86 @@
+# AMENDMENTS — deviations from the frozen protocol, in order of appearance
+
+Everything here is recorded *before* the affected results were read, and is
+reported again in `REPORT.md` §"Deviations".
+
+## A1. Phase-0 overrun
+
+T0 was 2026-12-02T16:32Z (2026-12-03 00:32 host time, `+08:00`).  `analysis/checks.json`
+(17/17 PASS) was produced at host time 01:03, i.e. T0+31 min, inside the 45-minute target
+but later than the intended freeze because the first exact-identity implementation used
+`pynauty.certificate` on the coloured incidence graph and was found **not injective with
+respect to the colouring** (a gate caught it: two different rooted R2 egos with different
+atom-colour multisets produced identical certificates, 738 conflicting train atoms,
+`r1_r2_conflicts = 799`).  The identity definition was therefore moved to the repository's
+own complete-individualisation canonical form
+(`structure_context_support_v1/code/attributed_canon.py`), which *is* exact; the incidence
+graph + `pynauty` path is retained only as an independent invariance cross-check.  No
+scientific definition changed: the protocol asked for an exact canonical certificate of a
+root-distinguished attributed induced ego, and that is what is now used.
+
+## A2. The first timing measurement omitted host batch construction
+
+`skf_timing.time_outer` originally started the clock *after* `lc_data.collate`.  For a
+237k-parameter model whose per-update GPU work is ~14 ms, host collate is ~17 ms, so the
+measurement understated the real per-update cost by ~2.2x (BASE measured 0.0145 s/update;
+the real training loop runs at ~0.027 s/update).  The measurement was re-run with the
+batch construction inside the timed region (`configs/timing.json`,
+`configs/timing_measured_incl_build` content folded into `configs/timing.json`,
+`note` field), giving ERM 0.0316 s and INFER 0.1350 s per outer update (ratio 4.28).
+
+## A3. Horizon: H = 400, not 600
+
+The corrected timing makes the largest feasible `H` under the frozen inequality
+`1.20*(4 ERM full + 5 INFER to H + grid evals) + consumed <= 10.5 A100·h` equal to **400**
+(H=600 would project 13.0).  `configs/execution_plan.json` and `configs/timing.json`
+record the full horizon table.  Consequences:
+
+* `BASE`, `E-G`, `E-R`, `E-N` run the full 600 epochs (they are cheap: 0.42 A100·h each).
+* `I-G`, `I-R`, `I-N`, `I-RC`, `I-NC` run the common horizon **H = 400**.
+* Stage C (extension to 600) is therefore still meaningful and is decided by the frozen
+  stage-C screen.
+
+An earlier deploy mistakenly launched `E-G`/`E-R`/`E-N`/`I-R` with `--epochs 600`.  It was
+cancelled after ~90 `E-G` epochs; `E-G` was then resumed from its own resumable checkpoint
+(epoch 90) with the same 600-epoch LR schedule, so the horizon and schedule are unchanged.
+The cancelled run cost is charged to the budget ledger.
+
+## A4. Remote working-tree hygiene
+
+Two deploy attempts were blocked by **untracked** files in the remote compute checkout:
+`common_readout_cross_dataset_v0/analysis/test_freeze_reverify.json` (a stale copy of a
+*committed* historical file) and, later, `structural_knowledge_formation_8h_v0/configs/
+timing.json` + `analysis/timing.json` written by the timing job into tracked paths.  They
+were moved aside on the remote (`*.remote-untracked-20261202.bak`, `/tmp/skf_remote_stale/`)
+or removed.  No tracked scientific file was edited on the remote.  Lesson applied
+afterwards: formal jobs write only under `runs/` (git-ignored) and results are pulled.
+
+## A5. The host is shared with unrelated GPU jobs
+
+`nvidia-smi` showed three long-running `Graph_mae/train_100node_*.py` processes that are
+**not** part of this round, occupying both A100s for the whole session.  All timings and
+wall-clock figures in this round are therefore measured under contention; the per-update
+costs used for the horizon decision already include it.  Memory stayed below 2 GiB per GPU
+(no OOM risk, no stacking of my own formal runs on one device).
+
+## A6. `inner_solve` shared-helper fix
+
+The shared `skf_solver.inner_solve` helper (used by the MolLipo stage) passed
+`retain_graph=False` to `torch.autograd.grad(..., create_graph=True)`, which frees the
+second-order graph and breaks the unrolled outer backward.  The ZINC INFER path uses
+`episode_solve`, which never had this flag, so no ZINC result is affected.  Fixed before
+any formal MolLipo run.
+
+## A7. Two ZINC ERM arms ran from an earlier commit
+
+`BASE` ran from commit `f6fa6724`; all other arms run from `8a715f3c` or later.  The diff
+between them is confined to `skf_timing.py`, `skf_diagnose.py` and the INFER-only loss
+statement in `skf_train.py`; the BASE/ERM arithmetic is byte-identical (verified by the
+`BASE` result landing at 0.076218, within noise of the historical 0.076582).
+
+## A8. ZINC `theta` initialisation is *not* the historical per-epoch-evaluated checkpoint selection
+
+`BASE` and every other arm use the same 10-epoch grid, but the historical LCRC-A number
+(0.076582) was selected on a **per-epoch** Valid grid.  `BASE` is therefore compared to
+history only as a sanity check, and all formal contrasts are made against this round's own
+`BASE` / `E-*` arms on the identical grid.
