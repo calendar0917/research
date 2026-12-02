@@ -261,7 +261,7 @@ def phase_b_rows(M, PR) -> str:
         gb = F(PR[(a, b)]["gain_best_up_to_H"])
         ge = F(PR[(a, b)]["gain_end_up_to_H"])
         pass_ = "PASS" if (gb >= 0.003 and ge > 0) else "fail"
-        lines.append(f"| {a} | {r['grouping']} | INFER + learned coupling | 237,519 | 237,647 | "
+        lines.append(f"| {a} | {r['grouping']} | INFER | learned `P` | 237,519 | 237,647 | "
                      f"{r['completed_epochs']} | {F(r['best_valid']):.6f} | {r['best_epoch']} | "
                      f"{F(r['endpoint_valid']):.6f} | {F(r['tail3_valid']):.6f} | "
                      f"{F(r['train_metric_at_best']):.5f} | {F(r['gpu_hours']):.3f} |")
