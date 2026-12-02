@@ -333,16 +333,32 @@ def main(argv=None) -> int:
         run_dir = S.RUNS / f"{arm.lower().replace('-', '_')}_s0"
         group_train, group_valid, _ = T.group_arrays(arm)
         model = load_model(arm, run_dir, args.device)
-        diag = episode_diagnostics(model, arm, cache_train, group_train, s_y, args.device)
-        result["arms"][arm] = {"run_dir": S.track_rel(run_dir), "checkpoint": _ckpt_path(run_dir).name,
-                               "episode_diagnostics": diag}
-        if T.ARMS[arm]["kind"] == "infer":
-            result["arms"][arm]["interventions"] = interventions(
-                model, arm, cache_train, cache_valid, group_train, group_valid,
-                s_y, args.device, run_dir)
+        entry = {"run_dir": S.track_rel(run_dir), "checkpoint": _ckpt_path(run_dir).name}
+        kind = T.ARMS[arm]["kind"]
+        if kind == "base":
+            entry["episode_diagnostics"] = {
+                "arm": arm, "note": "native LCRC-A has no function state; no episode solve",
+                "median_relative_reduction": None, "median_rms_pred_change": None,
+                "activity_label": "NO_STATE",
+            }
+        else:
+            try:
+                entry["episode_diagnostics"] = episode_diagnostics(
+                    model, arm, cache_train, group_train, s_y, args.device)
+            except Exception as exc:  # pragma: no cover - diagnostic only
+                entry["episode_diagnostics"] = {"arm": arm, "error": repr(exc)}
+        if kind == "infer":
+            try:
+                entry["interventions"] = interventions(
+                    model, arm, cache_train, cache_valid, group_train, group_valid,
+                    s_y, args.device, run_dir)
+            except Exception as exc:  # pragma: no cover - diagnostic only
+                entry["interventions"] = {"error": repr(exc)}
+        result["arms"][arm] = entry
+        diag = entry["episode_diagnostics"]
         S.log(f"[diag] {arm}: {diag.get('activity_label', 'n/a')} "
-              f"reduction {diag['median_relative_reduction']:.4f} "
-              f"predchange {diag['median_rms_pred_change']:.4f}")
+              f"reduction {diag.get('median_relative_reduction')} "
+              f"predchange {diag.get('median_rms_pred_change')}")
     S.write_json(int_path, result)
     lines = ["arm,state,valid_mae,rms_u,rms_w"]
     for arm, entry in result["arms"].items():
