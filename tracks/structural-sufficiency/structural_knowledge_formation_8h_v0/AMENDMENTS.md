@@ -84,3 +84,34 @@ statement in `skf_train.py`; the BASE/ERM arithmetic is byte-identical (verified
 (0.076582) was selected on a **per-epoch** Valid grid.  `BASE` is therefore compared to
 history only as a sanity check, and all formal contrasts are made against this round's own
 `BASE` / `E-*` arms on the identical grid.
+
+## A10. MolLipo hyper-parameters: the brief's prose and its enumerated numbers disagree
+
+Section 13.2 of the task says "reuse the historical L-COMMON `Rf` recipe" and then lists
+`3e-4 → 1e-5 per-step cosine, no warm-up, weight decay 1e-3`.  In the repository,
+`gr_common.RECIPES["Rf"]` is `peak 1e-3, min 1e-5, weight decay 1e-5, 5-epoch linear
+warm-up`, while `3e-4 / 1e-3 / no warm-up` is `RECIPES["R3"]`.  The enumerated numbers were
+frozen in `configs/frozen.json` **before** training and were kept, because the round's
+contrasts are all internal to it.  Consequence, stated in the report as a limitation:
+`L-BASE` (0.641154) is the round's own matched control and is **not** a replication of the
+historical `L-COMMON` seed-0 number (0.629572, `Rf`, per-epoch selection grid); the
+historical MolLipo numbers are quoted for context only.
+
+## A11. Stage C: the horizon extension was applied to `I-N`, not to `I-G`/`I-R`/`I-RC`
+
+Section 12.2 names `I-G`, `I-R`, `I-RC` as the extension candidates.  At `H = 400` **none of
+them** passes the frozen screen, but the screen *did* fire for the third §12.1 pair:
+`I-N` is 0.080033 against `E-N`'s horizon-matched 0.084217 (`gain_best = +0.004184`,
+`gain_end = +0.004283`), and `E-N` already runs the full 600 epochs, so the paired control
+exists.  The extension was therefore applied to `I-N` only (400 → 600, resumed from its own
+resumable checkpoint with optimizer/RNG/plan/LR schedule restored).  No arm in the named
+candidate list was extended, and no REAL/NULL claim is made at the full horizon.
+
+## A12. MolLipo arm set
+
+The default MolLipo group (`L-BASE`, `L-E-R`, `L-I-R`, `L-I-N`) was executed because ZINC
+produced no positive overall performance signal, which is exactly the §13.3 branch
+("ZINC 全部无正性能信号，但数学实现有效，且预算允许，仍执行默认 MolLipo 组").  The
+`L-I-RC`/`L-I-NC` substitution branch and the `L-E-G`/`L-I-G` branch were not triggered:
+`I-RC` did not beat `I-R` and `E-R` *and* `I-NC` (see `analysis/branch_decisions.json`), and
+the only screen that fired at `H` was on the NULL arm, which is not a §13.3 trigger.
