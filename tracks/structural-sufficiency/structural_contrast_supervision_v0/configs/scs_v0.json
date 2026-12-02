@@ -1,0 +1,97 @@
+{
+  "round": "structural-contrast-supervision-v0",
+  "status": "frozen_before_gpu",
+  "seed": 0,
+  "model": {
+    "name": "LCRC-A",
+    "source": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/code/lc_models.py",
+    "builder": "build_model('A', norm, seed=0, ...)",
+    "parameters": 237519,
+    "ssl_init_seed0": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/pretrain_encoder_s0.pt",
+    "same_initial_state_dict_for_both_arms": true
+  },
+  "data": {
+    "source": "official PyG ZINC subset=True",
+    "train_molecules": 10000,
+    "valid_molecules": 1000,
+    "official_test_loaded": false,
+    "train_cache": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_train.pt",
+    "valid_cache": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_valid.pt",
+    "norm": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/analysis/norm.json"
+  },
+  "gram": {
+    "keys": "zct_keys.build_joint train-only (k1 depth-1, k2 depth-2)",
+    "n_k1_types": 476,
+    "n_k2_types": 12108,
+    "x_artifact": "gram/sc_x_train.npz",
+    "x_artifact_sha256": "4a26ba14f5c2499f232f5e7771a2f51e69951e022d2e54b425b9e3d5ded76f0e",
+    "normalisation": "per-block L2, concat / sqrt(2)",
+    "matrix": "K = X X^T, 10000x10000 FP32, gathered by real Train row id",
+    "labels_used": false,
+    "valid_or_test_used": false,
+    "df_truncation": false,
+    "idf": false,
+    "pca": false
+  },
+  "arms": {
+    "BASE": {"backward": "F.l1_loss(pred, y).backward()"},
+    "SCS": {
+      "backward": "torch.autograd.backward(pred, v/b) with v from the SCS rule",
+      "mix": 0.5,
+      "scale_floor": 1e-08,
+      "norm_floor": 1e-08,
+      "algebra_dtype": "float64",
+      "grad_clip_after_rule": 5.0,
+      "optimizer_step": "identical AdamW to BASE"
+    }
+  },
+  "recipe": {
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "weight_decay": 1e-05,
+    "warmup_steps": 500,
+    "epochs": 600,
+    "batch_size": 128,
+    "steps_per_epoch": 79,
+    "total_updates": 47400,
+    "drop_last": false,
+    "dropout": 0.0,
+    "grad_clip": 5.0,
+    "valid_every_epoch": "full official Valid (1000)",
+    "checkpoint_selection": "strictly smallest valid MAE (ties keep the earlier epoch)",
+    "data_order_seed": 101
+  },
+  "execution": {
+    "host": "res",
+    "pools": ["res-gpu0", "res-gpu1"],
+    "parallel_arms": true,
+    "budget_target_gpu_hours": 0.9,
+    "budget_hard_cap_gpu_hours": 1.35,
+    "wall_hard_cap_minutes": 40,
+    "per_run_max_seconds": 1800
+  },
+  "checks": [
+    "gram_train_only_and_row_ids",
+    "gram_symmetric_T_positive_definite_solve_vs_fp64",
+    "batch_permutation_equivariance",
+    "mean_and_centred_norm_preserved",
+    "scs_off_equals_base_update",
+    "arms_share_init_optimizer_batch_plan",
+    "smoke_gradients_finite_and_scs_differs_from_base"
+  ],
+  "analysis": {
+    "paired_bootstrap_resamples": 2000,
+    "paired_bootstrap_seed": 20261202,
+    "auxiliary_groups": ["k2_support", "ordinary_tail"],
+    "historical_reference": {"lcrc_A_seed0_valid_mae": 0.076582, "dccl_4seed_mean_valid_mae": 0.07599}
+  },
+  "decision": {
+    "promising": {"best_valid_mae": 0.073, "delta_best_valid_mae": -0.005,
+                  "direction_consistency": ["final", "last20_mean"],
+                  "all_checks_pass": true},
+    "strong_signal": {"best_valid_mae": 0.07},
+    "otherwise": "NO_MATERIAL_ADVANCE",
+    "inconclusive_if": "training or baseline reproduction clearly broken"
+  }
+}
