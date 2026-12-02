@@ -388,8 +388,8 @@ def run_data_checks(task: Any) -> dict[str, Any]:
         )
         de_h1 = _maxdiff(h1_0, h1_1)
         de_h2 = _maxdiff(h2_0, h2_1)
-    p_logits, r_logits = _close(logits1, logits0)
-    p_h2, r_h2 = _close(st1["h2"], st0["h2"][p])
+    p_logits, _, r_logits = _close(logits1, logits0)
+    p_h2, _, r_h2 = _close(st1["h2"], st0["h2"][p])
     checks["3a_atom_renumbering"] = {
         "passed": bool(p_logits and p_h2),
         "max_abs_logits_diff": dp_logits,
@@ -399,8 +399,8 @@ def run_data_checks(task: Any) -> dict[str, Any]:
         "n_atoms": int(batch["atom_feat"].shape[0]),
         "criterion": "atol=1e-6, rtol=1e-5 of max(1,|reference|_max)",
     }
-    p_h1e, r_h1e = _close(h1_1, h1_0)
-    p_h2e, r_h2e = _close(h2_1, h2_0)
+    p_h1e, _, r_h1e = _close(h1_1, h1_0)
+    p_h2e, _, r_h2e = _close(h2_1, h2_0)
     checks["3b_edge_order_invariance"] = {
         "passed": bool(p_h1e and p_h2e),
         "max_abs_h1_diff": de_h1,
@@ -419,8 +419,8 @@ def run_data_checks(task: Any) -> dict[str, Any]:
         lall = cond(batch)
         db_a = _maxdiff(lall[:3], la)
         db_b = _maxdiff(lall[3:8], lb)
-    p_a, r_a = _close(la, lall[:3])
-    p_b, r_b = _close(lb, lall[3:8])
+    p_a, _, r_a = _close(la, lall[:3])
+    p_b, _, r_b = _close(lb, lall[3:8])
     checks["3c_batch_isolation"] = {
         "passed": bool(p_a and p_b),
         "max_abs_logits_diff_split_0_3": db_a,
