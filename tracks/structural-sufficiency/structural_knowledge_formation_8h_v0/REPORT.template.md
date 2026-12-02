@@ -10,8 +10,9 @@
   Valid 420 through the frozen isolated cache (`f737da46…`).
   **Official Test was never constructed, read, scored or analysed** (`test_accessed=false`
   in every record; gate G16).
-- Labels: `GENERIC_INFERENCE_SIGNAL`-family / `STRUCTURAL_PARAMETERISATION_SIGNAL` /
-  `STATE_DEPENDENCE_WITHOUT_GAIN` / `TASK_DEPENDENT_SIGNAL` — see §10.
+- Labels: `STRUCTURAL_PARAMETERISATION_SIGNAL` (ERM REAL > matched NULL) /
+  `STATE_DEPENDENCE_WITHOUT_GAIN` / `NO_STRUCTURAL_SPECIFICITY` (INFER REAL vs NULL) /
+  `COUPLING_MARGINAL` / `TASK_DEPENDENT_SIGNAL` (MolLipo) / `NO_PRACTICAL_ADVANCE` — see §10.
   All of this is a **single-seed exploration**; none of it is a confirmed scientific result.
 
 ---
