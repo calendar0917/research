@@ -118,11 +118,12 @@ def _write_csv(path: Path, fields: Sequence[str], rows: Sequence[Mapping[str, An
 # ---------------------------------------------------------------------------
 
 
-def pcba_predictions(device: torch.device) -> dict[str, Any]:
+def pcba_predictions(device: torch.device, *, out_dir: Path | None = None) -> dict[str, Any]:
     loaded = D.load_pcba_task()
     task = loaded.task
     run = _load_run(C.PCBA["unit"], C.PCBA["run_name"])
     out: dict[str, Any] = {"run": run, "task": task, "models": {}}
+    target = Path(out_dir) if out_dir is not None else C.RESULTS / C.PCBA["run_name"]
     rows = np.asarray(task.test_rows, dtype=np.int64)
     out["test_rows_sha256"] = C.sha256_int64(rows.tolist())
     for kind in ("best", "final"):
@@ -135,7 +136,7 @@ def pcba_predictions(device: torch.device) -> dict[str, Any]:
         with torch.inference_mode():
             logits = D.predict_pcba(model, task, rows, device, batch_size=512)
             valid = D.evaluate_pcba(model, task, device, "valid", batch_size=512)
-        path = C.RESULTS / C.PCBA["run_name"] / f"test_logits_{kind}.npy"
+        path = target / f"test_logits_{kind}.npy"
         sha = _save_npy(path, logits)
         recorded_valid = (
             float(run["best_valid_ap"]) if kind == "best" else float(run["fixed_epoch_reports"][str(run["epochs_requested"])]["ap"])
@@ -175,7 +176,7 @@ def pcba_predictions(device: torch.device) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def zinc_predictions(device: torch.device) -> dict[str, Any]:
+def zinc_predictions(device: torch.device, *, out_dir: Path | None = None) -> dict[str, Any]:
     data = D.load_zinc_task()
     run = _load_run(C.ZINC["unit"], C.ZINC["run_name"])
     test = data.test
@@ -185,6 +186,7 @@ def zinc_predictions(device: torch.device) -> dict[str, Any]:
         raise RuntimeError("ZINC Test cache is not label-free")
     rows = np.arange(int(test["n_molecules"]), dtype=np.int64)
     out: dict[str, Any] = {"run": run, "data": data, "models": {}}
+    target = Path(out_dir) if out_dir is not None else C.RESULTS / C.ZINC["run_name"]
     out["test_rows_sha256"] = C.sha256_int64(rows.tolist())
     for kind in ("best", "final"):
         ckpt = _checkpoint(C.ZINC["unit"], C.ZINC["run_name"], kind, run)
@@ -199,7 +201,7 @@ def zinc_predictions(device: torch.device) -> dict[str, Any]:
         valid = D.evaluate_zinc(
             model, data.valid, device=device, batch_size=int(C.ZINC["valid_batch_size"])
         )
-        path = C.RESULTS / C.ZINC["run_name"] / f"test_predictions_{kind}.npz"
+        path = target / f"test_predictions_{kind}.npz"
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
         with open(tmp, "wb") as fh:  # a handle stops numpy appending a second .npz
@@ -472,6 +474,50 @@ def zinc_scores(zinc: Mapping[str, Any], labels_info: Mapping[str, Any]) -> dict
         }
         out["models"][kind]["per_molecule"] = D.zinc_per_molecule(pred, y)
     return out
+
+
+# ---------------------------------------------------------------------------
+# recovery: re-derive the frozen predictions without touching any label
+# ---------------------------------------------------------------------------
+
+
+def verify_frozen_predictions(
+    device: torch.device, *, out_dir: Path | None = None, freeze_path: Path | None = None
+) -> dict[str, Any]:
+    """Recovery/audit path: recompute Test predictions and compare to the freeze.
+
+    Reads no label.  This is how the frozen arrays are regenerated from the
+    committed checkpoints, so their recorded SHA256 stay checkable.
+    """
+    freeze_path = Path(freeze_path) if freeze_path else C.ANALYSIS / "test_freeze.json"
+    freeze = C.read_json(freeze_path)
+    tmp = Path(out_dir) if out_dir is not None else Path("/tmp/cd-verify")
+    tmp.mkdir(parents=True, exist_ok=True)
+    pcba = pcba_predictions(device, out_dir=tmp / C.PCBA["run_name"])
+    zinc = zinc_predictions(device, out_dir=tmp / C.ZINC["run_name"])
+    report: dict[str, Any] = {"freeze": C.track_rel(freeze_path), "checks": {}}
+    ok = True
+    for label, rec in freeze["predictions"].items():
+        if label.startswith("pcba"):
+            kind = label.split("_", 1)[1]
+            cur = pcba["models"][kind]
+            keys = ("logits_sha256", "checkpoint_sha256", "state_dict_sha256")
+        else:
+            kind = label.split("_", 1)[1]
+            cur = zinc["models"][kind]
+            keys = ("pred_file_sha256", "pred_sha256", "checkpoint_sha256", "state_dict_sha256")
+        row = {}
+        for key in keys:
+            same = bool(cur[key] == rec[key])
+            ok = ok and same
+            row[key] = {"recorded": rec[key], "recomputed": cur[key], "match": same}
+        report["checks"][label] = row
+    report["all_match"] = bool(ok)
+    report["labels_read"] = False
+    report["created_utc"] = C.utcnow()
+    C.write_json(C.ANALYSIS / "test_freeze_reverify.json", report)
+    C.log(f"[verify] frozen predictions match the freeze: {ok}")
+    return report
 
 
 # ---------------------------------------------------------------------------

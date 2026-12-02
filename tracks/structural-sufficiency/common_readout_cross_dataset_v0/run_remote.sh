@@ -61,11 +61,15 @@ case "$cmd" in
     dev="${1:-cuda:0}"
     exec "$PYTHON_BIN" "$CODE/cd_run.py" test --device "$dev"
     ;;
+  verify)
+    dev="${1:-cpu}"
+    exec "$PYTHON_BIN" "$CODE/cd_run.py" verify --device "$dev"
+    ;;
   analyze)
     exec "$PYTHON_BIN" "$CODE/cd_run.py" analyze
     ;;
   *)
-    echo "usage: run_remote.sh {checks <pcba|zinc> [device]|unit <pcba|zinc> [device]|test [device]|analyze}" >&2
+    echo "usage: run_remote.sh {checks <pcba|zinc> [device]|unit <pcba|zinc> [device]|test [device]|verify [device]|analyze}" >&2
     exit 64
     ;;
 esac

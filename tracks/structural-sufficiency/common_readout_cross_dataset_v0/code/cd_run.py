@@ -147,6 +147,14 @@ def cmd_test(args: argparse.Namespace) -> int:
     return T.main(["--device", args.device])
 
 
+def cmd_verify(args: argparse.Namespace) -> int:
+    import cd_test as T
+
+    device = _device(args.device)
+    report = T.verify_frozen_predictions(device)
+    return 0 if report["all_match"] else 6
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
     import cd_analyze as A
 
@@ -174,6 +182,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_test = sub.add_parser("test")
     p_test.add_argument("--device", default="cuda")
     p_test.set_defaults(func=cmd_test)
+
+    p_ver = sub.add_parser("verify")
+    p_ver.add_argument("--device", default="cpu")
+    p_ver.set_defaults(func=cmd_verify)
 
     p_an = sub.add_parser("analyze")
     p_an.set_defaults(func=cmd_analyze)

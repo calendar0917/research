@@ -1,0 +1,180 @@
+{
+  "created_utc": "2026-12-02T14:20:58Z",
+  "datasets": {
+    "pcba": {
+      "best_epoch": 25,
+      "best_final_state_identical": true,
+      "best_valid_ap": 0.25965680886228065,
+      "epochs_completed": 25,
+      "parameters": 908320,
+      "run": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/pcba_common_s0/run.json",
+      "test_labels_source": "data/ogb/ogbg_molpcba/raw/graph-label.csv.gz (post-freeze)",
+      "unit": "PCBA-COMMON-s0"
+    },
+    "zinc": {
+      "best_epoch": 446,
+      "best_final_state_identical": false,
+      "best_valid_mae": 0.08052662390837213,
+      "epochs_completed": 600,
+      "parameters": 344718,
+      "run": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/zinc_common_s0/run.json",
+      "test_labels_source": "official PyG ZINC subset=True test split (post-freeze)",
+      "unit": "ZINC-COMMON-s0"
+    }
+  },
+  "determinism": "Test predictions are computed on CPU from the frozen checkpoints so that they are bit-reproducible; CUDA index_add_ atomics would add a ~1e-5 AP band.",
+  "environment": {
+    "autocast_enabled": false,
+    "cuda_available": true,
+    "cuda_device_capability": [
+      8,
+      0
+    ],
+    "cuda_device_count": 1,
+    "cuda_device_index": 0,
+    "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+    "cuda_device_total_memory_bytes": 42285268992,
+    "cuda_visible_devices": "0",
+    "cudnn_allow_tf32": true,
+    "deterministic_algorithms": false,
+    "float32_matmul_precision": "highest",
+    "git_commit": "8f389d2d1e8bd729fd0dea9d3b06ca239c32ddf2",
+    "git_dirty": false,
+    "hostname": "a100-2",
+    "matmul_allow_tf32": false,
+    "numpy": "2.1.3",
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4"
+  },
+  "git_commit": "8f389d2d1e8bd729fd0dea9d3b06ca239c32ddf2",
+  "inference_device": "cpu",
+  "logical_models": {
+    "pcba_best": {
+      "checkpoint_sha256": "613fadf29c6c43a018e9896bf6fa4c050d3d102de26058d19c1609167d9da135",
+      "epoch": 25,
+      "parameters": 908320,
+      "prediction": "pcba_best",
+      "state_dict_sha256": "14938887103a9e2ec818a25478400178a686b8ff956c92b76f68c26772ecdd39",
+      "unit": "PCBA-COMMON-s0"
+    },
+    "pcba_final": {
+      "checkpoint_sha256": "e5301d1145d0a22c2494a5d14ce60821b8a577508eecb4c8c44e2981fd909324",
+      "epoch": 25,
+      "parameters": 908320,
+      "prediction": "pcba_final",
+      "state_dict_sha256": "14938887103a9e2ec818a25478400178a686b8ff956c92b76f68c26772ecdd39",
+      "unit": "PCBA-COMMON-s0"
+    },
+    "zinc_best": {
+      "checkpoint_sha256": "73cd651cc4a1fd366696a1bb1350aa25e1cc19c65158e9c0d9bf5a077a37ae38",
+      "epoch": 446,
+      "parameters": 344718,
+      "prediction": "zinc_best",
+      "state_dict_sha256": "c44f2a558485290f65217afbf94797a74c1e134ff7083f5a884f680ed6ab31a1",
+      "unit": "ZINC-COMMON-s0"
+    },
+    "zinc_final": {
+      "checkpoint_sha256": "351a67f5dded4515f1aeeea006ce1d8d7302d6703a3e6412c444f4cf75ea7ead",
+      "epoch": 600,
+      "parameters": 344718,
+      "prediction": "zinc_final",
+      "state_dict_sha256": "0133b5789b959e78d3ca71c0867f78ad1edb5b3a66ef71d90f04a24b2c235882",
+      "unit": "ZINC-COMMON-s0"
+    }
+  },
+  "n_test_rows_by_dataset": {
+    "pcba": 43793,
+    "zinc": 1000
+  },
+  "note": "Both Test prediction arrays were produced from label-free feature caches with frozen checkpoints before any Test label was opened.",
+  "predictions": {
+    "pcba_best": {
+      "checkpoint": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/pcba_common_s0/checkpoint_best.pt",
+      "checkpoint_sha256": "613fadf29c6c43a018e9896bf6fa4c050d3d102de26058d19c1609167d9da135",
+      "epoch": 25,
+      "kind": "best",
+      "logits_path": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/results/pcba_common_s0/test_logits_best.npy",
+      "logits_sha256": "263bf2ab04e575260389b40f5dcd2478d7f884145a2072186eb5eb30f24bce1b",
+      "logits_shape": [
+        43793,
+        128
+      ],
+      "parameters": 908320,
+      "row_order": "official scaffold test rows of the frozen split",
+      "state_dict_sha256": "14938887103a9e2ec818a25478400178a686b8ff956c92b76f68c26772ecdd39",
+      "unit": "PCBA-COMMON-s0",
+      "valid_metric_recorded": 0.25965680886228065,
+      "valid_metric_replay": 0.2596719159316362
+    },
+    "pcba_final": {
+      "checkpoint": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/pcba_common_s0/checkpoint_epoch25.pt",
+      "checkpoint_sha256": "e5301d1145d0a22c2494a5d14ce60821b8a577508eecb4c8c44e2981fd909324",
+      "epoch": 25,
+      "kind": "final",
+      "logits_path": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/results/pcba_common_s0/test_logits_final.npy",
+      "logits_sha256": "263bf2ab04e575260389b40f5dcd2478d7f884145a2072186eb5eb30f24bce1b",
+      "logits_shape": [
+        43793,
+        128
+      ],
+      "parameters": 908320,
+      "row_order": "official scaffold test rows of the frozen split",
+      "state_dict_sha256": "14938887103a9e2ec818a25478400178a686b8ff956c92b76f68c26772ecdd39",
+      "unit": "PCBA-COMMON-s0",
+      "valid_metric_recorded": 0.25965680886228065,
+      "valid_metric_replay": 0.2596719159316362
+    },
+    "zinc_best": {
+      "checkpoint": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/zinc_common_s0/checkpoint_best.pt",
+      "checkpoint_sha256": "73cd651cc4a1fd366696a1bb1350aa25e1cc19c65158e9c0d9bf5a077a37ae38",
+      "epoch": 446,
+      "kind": "best",
+      "parameters": 344718,
+      "pred_file_sha256": "34b0c1379a2c799d4e0710334cab5f6ae648c241fd6d2066c175a6153ba836f0",
+      "pred_path": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/results/zinc_common_s0/test_predictions_best.npz",
+      "pred_sha256": "940317778d9439e142f2172c4e3c305e087f14e55a1069d2de8110d7e40b0ae6",
+      "pred_shape": [
+        1000
+      ],
+      "row_order": "official PyG ZINC subset=True test order",
+      "state_dict_sha256": "c44f2a558485290f65217afbf94797a74c1e134ff7083f5a884f680ed6ab31a1",
+      "unit": "ZINC-COMMON-s0",
+      "valid_metric_recorded": 0.08052662390837213,
+      "valid_metric_replay": 0.08052662727137795
+    },
+    "zinc_final": {
+      "checkpoint": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/runs/zinc_common_s0/checkpoint_epoch600.pt",
+      "checkpoint_sha256": "351a67f5dded4515f1aeeea006ce1d8d7302d6703a3e6412c444f4cf75ea7ead",
+      "epoch": 600,
+      "kind": "final",
+      "parameters": 344718,
+      "pred_file_sha256": "6fe9c85b162c5268abb69a93283f38b5a47d90f90bae969eb46a1074f8a9cc7b",
+      "pred_path": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/results/zinc_common_s0/test_predictions_final.npz",
+      "pred_sha256": "cab1383b0b915bd0397b558cb1d753a8c805fc05599c2ac35f7a3cfcb6f0ce01",
+      "pred_shape": [
+        1000
+      ],
+      "row_order": "official PyG ZINC subset=True test order",
+      "state_dict_sha256": "0133b5789b959e78d3ca71c0867f78ad1edb5b3a66ef71d90f04a24b2c235882",
+      "unit": "ZINC-COMMON-s0",
+      "valid_metric_recorded": 0.08121243437094382,
+      "valid_metric_replay": 0.08121242562955013
+    }
+  },
+  "protocol_id": "l-common-cross-dataset-v0",
+  "round_id": "common-readout-cross-dataset-v0",
+  "round_schema": "cd-test-freeze-v1",
+  "schema": "lcrc-pcba-test-prediction-freeze-v1",
+  "seal_sha256": "563fe8262bf54bf96c87903fe48ebd0b8c5bef194a5587aaa4f85225ba2b941c",
+  "selection_manifest": "tracks/structural-sufficiency/common_readout_cross_dataset_v0/analysis/selection.json",
+  "selection_manifest_sha256": "1804ed40f39c76ddc5eb84322d7c057a94e6d239a4a2f42af0f9e21d8dbefa5a",
+  "test_labels_read": false,
+  "test_labels_read_before_freeze": false,
+  "test_role": "EXPOSED_TEST_ENGINEERING_COMPARISON_SET",
+  "test_rows_sha256": "9171aa54ed4070dcbd6697b68d57560c7015c118168de4fa63b5e05a02c3cd62",
+  "test_rows_sha256_by_dataset": {
+    "pcba": "9171aa54ed4070dcbd6697b68d57560c7015c118168de4fa63b5e05a02c3cd62",
+    "zinc": "ca7275cd17a6d29df436b85c98fe3627ab3be73b72dc533a99d40e4ceab62f17"
+  }
+}
