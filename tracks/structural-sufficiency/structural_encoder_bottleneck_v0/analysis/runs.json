@@ -1,0 +1,83 @@
+{
+ "round_id": "structural_encoder_bottleneck_v0",
+ "protocol_id": "seb-v0",
+ "execution_regime": {
+  "host": "res",
+  "node": "a100-2",
+  "gpu": "NVIDIA A100-SXM4-40GB (2 cards; every run used GPU 0)",
+  "driver": "550.163.01",
+  "torch": "2.5.1+cu124",
+  "python": "3.12.14",
+  "backend": "process",
+  "pool": "res-gpu0"
+ },
+ "runs": [
+  {
+   "stage": "timing precheck (both units, 3 truncated epochs)",
+   "rr_experiment": "seb-v0-timing",
+   "run_id": "seb-v0-timing-20261202-144025-07ad0fd0",
+   "commit": "5d29d1bb90ae",
+   "started_at": "2026-12-02T14:40:28+08:00",
+   "completed_at": "2026-12-02T14:40:58+08:00",
+   "wall_seconds": 30,
+   "epochs_per_unit": 3,
+   "extrapolated_gpu_hours_all_units": 0.29971475501079115,
+   "extrapolated_wall_clock_minutes": 17.982885300647467,
+   "within_target_budget": true,
+   "within_hard_budget": true,
+   "within_wall_clock_hard_limit": true,
+   "artifact": "analysis/timing.json"
+  },
+  {
+   "stage": "formal unit",
+   "unit": "L-WIDE-s0",
+   "rr_experiment": "seb-v0-l-wide",
+   "run_id": "seb-v0-l-wide-20261202-144355-ac1e27f8",
+   "commit": "5d29d1bb90ae",
+   "started_at": "2026-12-02T14:43:57+08:00",
+   "completed_at": "2026-12-02T14:52:24+08:00",
+   "wall_seconds": 507,
+   "gpu_hours": 0.1356686509716868,
+   "best_valid_rmse_raw": 0.6704486128886968,
+   "best_epoch": 127
+  },
+  {
+   "stage": "formal unit",
+   "unit": "GX-EGO2-s0",
+   "rr_experiment": "seb-v0-gx-ego2",
+   "run_id": "seb-v0-gx-ego2-20261202-145423-f8a2e097",
+   "commit": "5d29d1bb90ae",
+   "started_at": "2026-12-02T14:54:26+08:00",
+   "completed_at": "2026-12-02T15:07:43+08:00",
+   "wall_seconds": 797,
+   "gpu_hours": 0.2157413386896951,
+   "best_valid_rmse_raw": 0.5880013407576922,
+   "best_epoch": 147,
+   "note": "conditionally triggered by the Stage A decision (not CAPACITY_ROUTE_PROMISING)"
+  }
+ ],
+ "failed_launch": {
+  "rr_experiment": "seb-v0-timing",
+  "run_id": "seb-v0-timing-20261202-143713-6246df1d",
+  "reason": "KeyError train_seconds in the timing report helper (only the reporting code, no training change); L-WIDE completed 3 truncated epochs before the error",
+  "started_at": "2026-12-02T14:37:13+08:00",
+  "completed_at": "2026-12-02T14:37:40+08:00",
+  "gpu_hours_upper_bound": 0.0075
+ },
+ "gpu_hours": {
+  "formal_units": 0.3514099896613819,
+  "timing_precheck_completed": 0.008333333333333333,
+  "timing_precheck_failed_launch_upper_bound": 0.0075,
+  "total_upper_bound": 0.3672433229947152,
+  "target": 0.45,
+  "hard": 0.65
+ },
+ "wall_clock": {
+  "formal_gpu_stage_minutes": 23.77,
+  "formal_gpu_stage_window": ["2026-12-02T14:43:57+08:00", "2026-12-02T15:07:43+08:00"],
+  "with_completed_timing_precheck_minutes": 27.25,
+  "hard_minutes": 30,
+  "note": "including the failed timing launch (a reporting-only bug, 27 s) the total window is 30.5 min; the formal GPU stage is 23.8 min"
+ },
+ "test_accessed": false
+}

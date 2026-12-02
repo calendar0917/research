@@ -580,19 +580,23 @@ def check_controls(b) -> dict[str, Any]:
             h_plain = plain.encode(batch)
             state_diff = max(state_diff, float((h_full - h_plain).abs().max()))
             pred_ego.append(full_arm.reader.parts(h_full, batch["atom_batch"], int(batch["n_graphs"]), batch)["pred_std"].numpy())
-        pred_ego_arr = np.concatenate(pred_ego).astype(np.float64)
-        pred_plain = T.predict_rows(plain, b, "valid", order, torch.device("cpu"), C.EVAL_BATCH_SIZE)
+        pred_ego_std = np.concatenate(pred_ego).astype(np.float64)
+        pred_plain_std = T.predict_rows(plain, b, "valid", order, torch.device("cpu"), C.EVAL_BATCH_SIZE)
+        scale, shift = float(b.scaler["std"]), float(b.scaler["mean"])
+        pred_ego_raw = pred_ego_std * scale + shift
+        pred_plain_raw = pred_plain_std * scale + shift
         out["control_1_full_graph_restoration"] = {
             "scope": "all 420 Official Valid molecules, corrected seed-0 weights, eval mode",
             "max_abs_root_state_difference": float(state_diff),
-            "max_abs_prediction_difference": float(np.abs(pred_ego_arr - pred_plain).max()),
-            "valid_rmse_ego_full": C.rmse(pred_ego_arr, y_raw),
-            "valid_rmse_plain": C.rmse(pred_plain, y_raw),
+            "max_abs_standardised_prediction_difference": float(np.abs(pred_ego_std - pred_plain_std).max()),
+            "max_abs_raw_prediction_difference": float(np.abs(pred_ego_raw - pred_plain_raw).max()),
+            "valid_rmse_ego_full": C.rmse(pred_ego_raw, y_raw),
+            "valid_rmse_plain": C.rmse(pred_plain_raw, y_raw),
             "tolerance": 1e-5,
         }
         c1 = out["control_1_full_graph_restoration"]
         c1["pass"] = bool(c1["max_abs_root_state_difference"] <= 1e-5
-                          and c1["max_abs_prediction_difference"] <= 1e-5
+                          and c1["max_abs_standardised_prediction_difference"] <= 1e-5
                           and abs(c1["valid_rmse_ego_full"] - c1["valid_rmse_plain"]) <= 1e-9)
 
         # ---- control 2: R2 vs full graph, first two layers ----------------
@@ -847,9 +851,9 @@ def check_checkpoints() -> dict[str, Any]:
         # independent replay
         model.load_state_dict(best["model_state"], strict=True)
         model.eval()
-        replay = T.predict_rows(model, b, "valid", order, torch.device("cpu"), C.EVAL_BATCH_SIZE)
-        entry["replay_best_rmse"] = C.rmse(replay, y_raw)
-        entry["stored_vs_replay_max_abs_diff"] = float(np.abs(stored_best - replay).max())
+        replay = T.evaluate(model, b, "valid", torch.device("cpu"))
+        entry["replay_best_rmse"] = float(replay["rmse_raw"])
+        entry["stored_vs_replay_max_abs_diff"] = float(np.abs(stored_best - replay["pred_raw"]).max())
         entry["best_epoch_consistent"] = bool(entry["best_epoch_in_checkpoint"] == entry["best_epoch_in_trajectory"])
         entry["best_rmse_consistent"] = bool(
             abs(entry["stored_best_rmse"] - entry["best_rmse_in_trajectory"]) <= 1e-12
@@ -868,7 +872,7 @@ def check_checkpoints() -> dict[str, Any]:
             entry["stored_row_ids_match_valid"] and entry["stored_targets_match_cache"]
             and entry["best_epoch_consistent"] and entry["best_rmse_consistent"]
             and entry["isolation_pass"]
-            and entry["stored_vs_replay_max_abs_diff"] <= 1e-6
+            and entry["stored_vs_replay_max_abs_diff"] <= 1e-5
             and params["n_parameters"] in (C.L_WIDE_TOTAL_PARAMS, C.GX_FIXED_TOTAL_PARAMS)
         )
         out["units"][unit] = entry

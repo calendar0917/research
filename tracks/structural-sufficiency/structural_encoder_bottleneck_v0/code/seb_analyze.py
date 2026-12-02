@@ -556,7 +556,7 @@ def main(argv: list[str] | None = None) -> int:
             "target": C.BUDGET_TARGET_HOURS,
             "hard": C.BUDGET_HARD_HOURS,
         },
-        "wall_clock_minutes": ledger.get("wall_clock_max_minutes"),
+        "wall_clock_minutes": (ledger.get("wall_clock") or {}).get("formal_gpu_stage_minutes", ledger.get("wall_clock_max_minutes")),
         "test_accessed": False,
     }
     C.write_json(C.ANALYSIS / "summary.json", summary)

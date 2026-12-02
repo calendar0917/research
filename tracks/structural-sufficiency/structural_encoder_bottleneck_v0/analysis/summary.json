@@ -1,0 +1,261 @@
+{
+ "bounds": {
+  "capacity_claim": "L-WIDE changes encoder capacity and, simultaneously, activates the readout columns that were previously zero-padded; no claim that only encoder capacity changed",
+  "stage_b_scope": "GX-EGO2 is a diagnostic reference for the computation range, not a final independent structural model"
+ },
+ "checks": {
+  "post_training": true,
+  "pre_training": true
+ },
+ "comparisons": {
+  "stage_a": {
+   "L_WIDE_minus_GX_FIXED": {
+    "best": 0.0992611565459306,
+    "final": 0.10200962309619865,
+    "last20": 0.10746289997427105
+   },
+   "L_WIDE_minus_L_COMMON": {
+    "best": -0.0408767805770649,
+    "final": -0.03651445062883718,
+    "last20": -0.035854456932467915
+   },
+   "capacity_route_promising": false,
+   "conditions": {
+    "best_within_band": false,
+    "final_within_band": false,
+    "last20_within_band": false
+   },
+   "gap_before": {
+    "best": 0.0583843759688657,
+    "final": 0.06549517246736147,
+    "last20": 0.07160844304180314
+   },
+   "gap_closure": {
+    "best": {
+     "absolute_reduction": -0.0408767805770649,
+     "fraction_of_gap_closed": -0.7001321826041786,
+     "gap_after": 0.0992611565459306,
+     "gap_before": 0.0583843759688657
+    },
+    "final": {
+     "absolute_reduction": -0.03651445062883718,
+     "fraction_of_gap_closed": -0.5575136189928136,
+     "gap_after": 0.10200962309619865,
+     "gap_before": 0.06549517246736147
+    },
+    "last20": {
+     "absolute_reduction": -0.035854456932467915,
+     "fraction_of_gap_closed": -0.500701529169361,
+     "gap_after": 0.10746289997427105,
+     "gap_before": 0.07160844304180314
+    }
+   },
+   "thresholds": {
+    "band": 0.02,
+    "max_best": 0.5911874563427663,
+    "max_final": 0.609837545994042,
+    "max_last20": 0.6041787276945956
+   }
+  },
+  "stage_b": {
+   "GX_EGO2_minus_GX_FIXED": {
+    "best": 0.016813884414925928,
+    "final": 0.015943442117301476,
+    "last20": 0.019141626616496765
+   },
+   "GX_EGO2_minus_L_WIDE": {
+    "best": -0.08244727213100467,
+    "final": -0.08606618097889718,
+    "last20": -0.08832127335777429
+   },
+   "L_WIDE_minus_GX_EGO2": {
+    "best": 0.08244727213100467,
+    "final": 0.08606618097889718,
+    "last20": 0.08832127335777429
+   },
+   "conditions": {
+    "best_regression_within_0.015": false,
+    "better_than_L_WIDE_by_at_least_0.020": true,
+    "final_regression_within_0.020": true,
+    "last20_regression_within_0.020": true
+   },
+   "sustained_regression_at_least_0.03": false,
+   "thresholds": {
+    "prefer_local_function_best_regression_max": 0.015,
+    "prefer_local_function_better_than_l_wide_min": 0.02,
+    "prefer_local_function_final_last20_regression_max": 0.02,
+    "reconsider_coverage_regression_min": 0.03
+   }
+  }
+ },
+ "curves": {
+  "path": "tracks/structural-sufficiency/structural_encoder_bottleneck_v0/analysis/curves.png",
+  "series": [
+   "L-COMMON-s0",
+   "GX-COMMON-FIXED-s0",
+   "L-WIDE-s0",
+   "GX-EGO2-s0"
+  ]
+ },
+ "decision": {
+  "answer": "mixed_or_unresolved",
+  "checks": {
+   "post_training": true,
+   "pre_training": true
+  },
+  "decision": "MIXED_OR_UNRESOLVED",
+  "development_scale": true,
+  "next_step": "report the mixed pattern without promoting a single mechanism",
+  "note": "development-scale decision rule, not a statistical equivalence test; no extra seeds, no radius-3, no new architectures",
+  "priority": "unresolved",
+  "stage_a_conditions": {
+   "best_within_band": false,
+   "final_within_band": false,
+   "last20_within_band": false
+  },
+  "stage_a_gap_closure": {
+   "best": {
+    "absolute_reduction": -0.0408767805770649,
+    "fraction_of_gap_closed": -0.7001321826041786,
+    "gap_after": 0.0992611565459306,
+    "gap_before": 0.0583843759688657
+   },
+   "final": {
+    "absolute_reduction": -0.03651445062883718,
+    "fraction_of_gap_closed": -0.5575136189928136,
+    "gap_after": 0.10200962309619865,
+    "gap_before": 0.06549517246736147
+   },
+   "last20": {
+    "absolute_reduction": -0.035854456932467915,
+    "fraction_of_gap_closed": -0.500701529169361,
+    "gap_after": 0.10746289997427105,
+    "gap_before": 0.07160844304180314
+   }
+  },
+  "stage_b_advantage_over_l_wide": {
+   "best": 0.08244727213100467,
+   "final": 0.08606618097889718,
+   "last20": 0.08832127335777429
+  },
+  "stage_b_conditions": {
+   "best_regression_within_0.015": false,
+   "better_than_L_WIDE_by_at_least_0.020": true,
+   "final_regression_within_0.020": true,
+   "last20_regression_within_0.020": true
+  },
+  "stage_b_executed": true,
+  "stage_b_regression": {
+   "best": 0.016813884414925928,
+   "final": 0.015943442117301476,
+   "last20": 0.019141626616496765
+  }
+ },
+ "executed_units": [
+  "L-WIDE-s0",
+  "GX-EGO2-s0"
+ ],
+ "generated_at": "2026-12-02T07:16:54Z",
+ "git": {
+  "branch": "main",
+  "commit": "5d29d1bb90ae5ee511252f5deed89a491a9d1703",
+  "dirty": true
+ },
+ "gpu_hours": {
+  "hard": 0.65,
+  "new_total": 0.3514099896613819,
+  "new_units": {
+   "GX-EGO2-s0": 0.2157413386896951,
+   "L-WIDE-s0": 0.1356686509716868
+  },
+  "reused_runs_not_recounted": {
+   "L-COMMON-s0": 0.1336876511
+  },
+  "target": 0.45
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "main_table": [
+  {
+   "Best Valid RMSE": 0.706884841,
+   "Best epoch": 124,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.7334328805,
+   "GPU-h": null,
+   "Last20 Valid RMSE": 0.732574963,
+   "Model": "L-native-s0",
+   "Reader params": 15298,
+   "Seed": 0,
+   "Source": "historical Rf (gnn_route_clarification_8h_v1 stage1.csv), not re-run",
+   "Train RMSE@best": 0.2390721087
+  },
+  {
+   "Best Valid RMSE": 0.6306711243,
+   "Best epoch": 128,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6507610446,
+   "GPU-h": null,
+   "Last20 Valid RMSE": 0.650291841,
+   "Model": "Gx-native-s0",
+   "Reader params": 38529,
+   "Seed": 0,
+   "Source": "historical Rf (gnn_route_clarification_8h_v1 stage1.csv), not re-run",
+   "Train RMSE@best": 0.2663507194
+  },
+  {
+   "Best Valid RMSE": 0.6295718323116319,
+   "Best epoch": 85,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6553327184614035,
+   "GPU-h": 0.13368765114638437,
+   "Last20 Valid RMSE": 0.6557871707363987,
+   "Model": "L-COMMON-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "reused common_readout_bottleneck_localization_v0",
+   "Train RMSE@best": 0.26071359846661385
+  },
+  {
+   "Best Valid RMSE": 0.5711874563427662,
+   "Best epoch": 252,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.589837545994042,
+   "GPU-h": 0.13870023393363226,
+   "Last20 Valid RMSE": 0.5841787276945956,
+   "Model": "GX-COMMON-FIXED-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "reused common_readout_confirmation_v1 (repaired edges)",
+   "Train RMSE@best": 0.14054333962758883
+  },
+  {
+   "Best Valid RMSE": 0.6704486128886968,
+   "Best epoch": 127,
+   "Encoder params": 340504,
+   "Final Valid RMSE": 0.6918471690902407,
+   "GPU-h": 0.1356686509716868,
+   "Last20 Valid RMSE": 0.6916416276688666,
+   "Model": "L-WIDE-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "this round (seb-v0, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.21678787229218174
+  },
+  {
+   "Best Valid RMSE": 0.5880013407576922,
+   "Best epoch": 147,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6057809881113435,
+   "GPU-h": 0.2157413386896951,
+   "Last20 Valid RMSE": 0.6033203543110923,
+   "Model": "GX-EGO2-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "this round (seb-v0, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.2435665902440325
+  }
+ ],
+ "protocol_id": "seb-v0",
+ "round_id": "structural_encoder_bottleneck_v0",
+ "test_accessed": false,
+ "wall_clock_minutes": 23.77
+}
