@@ -405,10 +405,12 @@ def main(argv: list[str] | None = None) -> int:
     order, row_ids, y_raw = T.split_targets(b, "valid")
     smiles_sorted = [b.smiles["valid"][int(i)] for i in order]
     clusters = scaffolds(smiles_sorted)
-    hsfe_valid = run["best"]["valid"]
-    if not np.array_equal(hsfe_valid["row_id"], row_ids):
-        raise RuntimeError("HSFE Valid predictions are not aligned with the official Valid order")
-    hsfe_errors = np.asarray(hsfe_valid["pred_raw"], dtype=np.float64) - np.asarray(hsfe_valid["y_raw"], dtype=np.float64)
+    C.write_json(C.ANALYSIS / "scaffold_check.json", {
+        "n_rows": int(clusters.size),
+        "n_clusters": int(np.unique(clusters).size),
+        "singleton_clusters": int(sum(1 for c in np.unique(clusters) if int((clusters == c).sum()) == 1)),
+        "note": "Valid is a scaffold split; the Bemis-Murcko clusters are molecule-level here",
+    })
     bootstrap: dict[str, Any] = {
         "cluster": C.BOOTSTRAP["cluster"],
         "split": "valid",
@@ -417,14 +419,24 @@ def main(argv: list[str] | None = None) -> int:
         "comparisons": {},
     }
     for name in ("L-COMMON-s0", "L-COMMON-s1", "GX-EGO2-s0", "GX-FIXED-s0"):
-        ref_valid = refs[name]["best"]["valid"]
-        if not np.array_equal(ref_valid["row_id"], row_ids):
-            raise RuntimeError(f"{name} Valid predictions are not aligned")
-        ref_errors = np.asarray(ref_valid["pred_raw"], dtype=np.float64) - np.asarray(ref_valid["y_raw"], dtype=np.float64)
-        if args.skip_bootstrap:
-            bootstrap["comparisons"][name] = {"skipped": True}
-        else:
-            bootstrap["comparisons"][name] = paired_bootstrap(hsfe_errors, ref_errors, clusters)
+        bootstrap["comparisons"][name] = {}
+        for kind in ("best", "final"):
+            hsfe_valid = run[kind]["valid"]
+            ref_valid = refs[name][kind]["valid"]
+            if not np.array_equal(hsfe_valid["row_id"], row_ids):
+                raise RuntimeError(f"HSFE {kind} Valid predictions are not aligned")
+            if not np.array_equal(ref_valid["row_id"], row_ids):
+                raise RuntimeError(f"{name} {kind} Valid predictions are not aligned")
+            hsfe_sq = (np.asarray(hsfe_valid["pred_raw"], dtype=np.float64)
+                       - np.asarray(hsfe_valid["y_raw"], dtype=np.float64)) ** 2
+            ref_sq = (np.asarray(ref_valid["pred_raw"], dtype=np.float64)
+                      - np.asarray(ref_valid["y_raw"], dtype=np.float64)) ** 2
+            if not np.isfinite(hsfe_sq).all() or not np.isfinite(ref_sq).all():
+                raise RuntimeError(f"{name} {kind}: non-finite squared errors")
+            if args.skip_bootstrap:
+                bootstrap["comparisons"][name][kind] = {"skipped": True}
+            else:
+                bootstrap["comparisons"][name][kind] = paired_bootstrap(hsfe_sq, ref_sq, clusters)
     C.write_json(C.ANALYSIS / "bootstrap.json", bootstrap)
 
     comp = comparisons(run, refs)

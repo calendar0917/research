@@ -1,0 +1,190 @@
+{
+ "bootstrap_comparisons": [
+  "L-COMMON-s0",
+  "L-COMMON-s1",
+  "GX-EGO2-s0",
+  "GX-FIXED-s0"
+ ],
+ "checks": {
+  "post_training": true,
+  "pre_training": true
+ },
+ "comparisons": {
+  "HSFE_minus_reference": {
+   "GX-EGO2-s0": {
+    "best": 0.04684142527846569,
+    "final": 0.044276839232165965,
+    "last20": 0.04542012983177024
+   },
+   "GX-FIXED-s0": {
+    "best": 0.06365530969339162,
+    "final": 0.06022028134946744,
+    "last20": 0.064561756448267
+   },
+   "L-COMMON-s0": {
+    "best": 0.005270933724525917,
+    "final": -0.005274891117894032,
+    "last20": -0.007046686593536133
+   },
+   "L-COMMON-s1": {
+    "best": 0.02009266006495336,
+    "final": 0.002561595607566969,
+    "last20": -8.601967043220249e-06
+   }
+  },
+  "gain_vs_reference": {
+   "GX-EGO2-s0": {
+    "best": -0.04684142527846569,
+    "final": -0.044276839232165965,
+    "last20": -0.04542012983177024
+   },
+   "GX-FIXED-s0": {
+    "best": -0.06365530969339162,
+    "final": -0.06022028134946744,
+    "last20": -0.064561756448267
+   },
+   "L-COMMON-s0": {
+    "best": -0.005270933724525917,
+    "final": 0.005274891117894032,
+    "last20": 0.007046686593536133
+   },
+   "L-COMMON-s1": {
+    "best": -0.02009266006495336,
+    "final": -0.002561595607566969,
+    "last20": 8.601967043220249e-06
+   }
+  },
+  "local_gnn_level_signal": false,
+  "modest_gain": true,
+  "promising_performance": false,
+  "promotion_conditions": {
+   "best_at_most_0.600": false,
+   "final_gain_vs_l_common_at_least_0.020": false,
+   "last20_gain_vs_l_common_at_least_0.020": false
+  },
+  "promotion_thresholds": {
+   "best_max": 0.6,
+   "gain_vs_l_common_min": 0.02,
+   "local_gnn_level_best_max": 0.5880013407576922,
+   "modest_gain_min": 0.005
+  }
+ },
+ "curves": {
+  "path": "tracks/structural-sufficiency/hierarchical_structural_function_encoder_v0/analysis/curves.png",
+  "series": [
+   "GX-EGO2-s0",
+   "GX-FIXED-s0",
+   "HSFE-s0",
+   "L-COMMON-s0"
+  ]
+ },
+ "decision": {
+  "attribution_boundary": "any gain is attributable to the whole new encoder design; separating the real internal organisation from the aggregation order requires later matched controls",
+  "checks": {
+   "post_training": true,
+   "pre_training": true
+  },
+  "decision": "MODEST_GAIN_NOT_PROMOTED",
+  "development_scale": true,
+  "local_gnn_level_signal": false,
+  "local_gnn_level_threshold": 0.5880013407576922,
+  "modest_gain": true,
+  "note": "development-scale decision rule, not a statistical equivalence test; no extra seeds, no wider model, no larger radius, no extra controls",
+  "promising_performance": false,
+  "promotion_conditions": {
+   "all_correctness_checks_pass": true,
+   "best_at_most_0.600": false,
+   "final_gain_vs_l_common_at_least_0.020": false,
+   "last20_gain_vs_l_common_at_least_0.020": false
+  }
+ },
+ "executed_units": [
+  "HSFE-s0"
+ ],
+ "generated_at": "2026-12-02T08:38:20Z",
+ "git": {
+  "branch": "main",
+  "commit": "809d7ece45f0b248d6321d7387d3969431a50531",
+  "dirty": true
+ },
+ "gpu_hours": {
+  "hard": 0.4,
+  "new_units": {
+   "HSFE-s0": 0.15520093633890308
+  },
+  "target": 0.25
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "main_table": [
+  {
+   "Best Valid RMSE": 0.6295718323116319,
+   "Best epoch": 85,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6553327184614035,
+   "GPU-h": 0.13368765114638437,
+   "Last20 Valid RMSE": 0.6557871707363987,
+   "Model": "L-COMMON-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "common_readout_bottleneck_localization_v0",
+   "Train RMSE@best": 0.26071359846661385
+  },
+  {
+   "Best Valid RMSE": 0.6147501059712045,
+   "Best epoch": 143,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6474962317359425,
+   "GPU-h": 0.13944771399307582,
+   "Last20 Valid RMSE": 0.6487490861099058,
+   "Model": "L-COMMON-s1",
+   "Reader params": 123649,
+   "Seed": 1,
+   "Source": "common_readout_confirmation_v1",
+   "Train RMSE@best": 0.18801086381792007
+  },
+  {
+   "Best Valid RMSE": 0.5880013407576922,
+   "Best epoch": 147,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6057809881113435,
+   "GPU-h": 0.2157413386896951,
+   "Last20 Valid RMSE": 0.6033203543110923,
+   "Model": "GX-EGO2-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "structural_encoder_bottleneck_v0",
+   "Train RMSE@best": 0.2435665902440325
+  },
+  {
+   "Best Valid RMSE": 0.5711874563427662,
+   "Best epoch": 252,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.589837545994042,
+   "GPU-h": 0.13870023393363226,
+   "Last20 Valid RMSE": 0.5841787276945956,
+   "Model": "GX-FIXED-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "common_readout_confirmation_v1 (repaired edges)",
+   "Train RMSE@best": 0.14054333962758883
+  },
+  {
+   "Best Valid RMSE": 0.6348427660361579,
+   "Best epoch": 231,
+   "Encoder params": 213328,
+   "Final Valid RMSE": 0.6500578273435095,
+   "GPU-h": 0.15520093633890308,
+   "Last20 Valid RMSE": 0.6487404841428626,
+   "Model": "HSFE-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "this round (hsfe-v0, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.15091937998746757
+  }
+ ],
+ "prediction_check": true,
+ "protocol_id": "hsfe-v0",
+ "round_id": "hierarchical_structural_function_encoder_v0",
+ "test_accessed": false,
+ "wall_clock_minutes": 9.312056180334185
+}
