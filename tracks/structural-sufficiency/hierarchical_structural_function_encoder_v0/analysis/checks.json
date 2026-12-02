@@ -1,0 +1,1699 @@
+{
+ "checks": {
+  "ego_mapping": {
+   "batch_assembly": {
+    "pass": true,
+    "problems": []
+   },
+   "check": "ego_geometry_and_exact_shells",
+   "n_problems": 0,
+   "pass": true,
+   "problems": [],
+   "seconds": 1.5834639910026453,
+   "statistics": {
+    "train": {
+     "disconnected_egos": 0,
+     "max_ball": 13,
+     "min_ball": 3,
+     "n_atoms": 90514,
+     "n_directed_edges": 968846,
+     "n_ego_nodes": 563826,
+     "n_egos": 90514,
+     "n_molecules": 3360,
+     "shell1_total": 197122,
+     "shell2_total": 276190
+    },
+    "valid": {
+     "disconnected_egos": 0,
+     "max_ball": 12,
+     "min_ball": 1,
+     "n_atoms": 11467,
+     "n_directed_edges": 124568,
+     "n_ego_nodes": 71955,
+     "n_egos": 11467,
+     "n_molecules": 420,
+     "shell1_total": 25170,
+     "shell2_total": 35318
+    }
+   }
+  },
+  "gradients": {
+   "check": "new_module_gradients",
+   "groups": {
+    "atom_component": {
+     "finite": true,
+     "n_tensors": 4,
+     "nonzero": true,
+     "norms": {
+      "p0": 15.77013111114502,
+      "p1": 7.4368438720703125,
+      "p2": 14.510367393493652,
+      "p3": 25.517200469970703
+     }
+    },
+    "bond_component": {
+     "finite": true,
+     "n_tensors": 4,
+     "nonzero": true,
+     "norms": {
+      "p0": 2.439842462539673,
+      "p1": 1.4493381977081299,
+      "p2": 1.3065520524978638,
+      "p3": 4.952406883239746
+     }
+    },
+    "root_mlp": {
+     "finite": true,
+     "n_tensors": 4,
+     "nonzero": true,
+     "norms": {
+      "p0": 75.19808959960938,
+      "p1": 27.46760368347168,
+      "p2": 54.46928024291992,
+      "p3": 104.93097686767578
+     }
+    },
+    "root_norm": {
+     "finite": true,
+     "n_tensors": 2,
+     "nonzero": true,
+     "norms": {
+      "p0": 4.818533897399902,
+      "p1": 5.752396583557129
+     }
+    }
+   },
+   "loss": 1.8475652933120728,
+   "pass": true,
+   "seconds": 0.009757758991327137
+  },
+  "inherited": {
+   "check": "inherited_cache_and_reference_artifacts",
+   "inherited_constants": {
+    "norm_fingerprint": "3c87249a325b1a59cba819d49dfca10df5004690efa7cc2ee22945aa548db4da",
+    "norm_fingerprint_expected": "3c87249a325b1a59cba819d49dfca10df5004690efa7cc2ee22945aa548db4da",
+    "pass": true,
+    "scaler_expected": [
+     2.1621607144740187,
+     1.211539840098397
+    ],
+    "scaler_mean": 2.1621607144740187,
+    "scaler_std": 1.211539840098397,
+    "spec_hash": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c",
+    "spec_hash_expected": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c"
+   },
+   "isolated_cache": {
+    "contains_test_rows": false,
+    "expected_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+    "n_members": 55,
+    "pass": true,
+    "path": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+    "sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+    "sha256_matches": true,
+    "split_sizes": {
+     "train": 3360,
+     "valid": 420
+    },
+    "splits": [
+     "train",
+     "valid"
+    ],
+    "test_like_keys": []
+   },
+   "pass": true,
+   "reference_rows": {
+    "GX-EGO2-s0": {
+     "artifact_sha256": {
+      "best_predictions.npz": "0c42fb30d285938bc500d8a126e9657aa8166a5bd7dfb6fdfd8f25a4578fba90",
+      "trajectory.json": "d93056e7f5156acaf2913b3247455ca818dd11675a091e4d1298b5270d971f96"
+     },
+     "best_epoch_recomputed": 147,
+     "best_epoch_stored": 147,
+     "best_recomputed": 0.5880013407576922,
+     "best_rmse_from_predictions": 0.5880013407576922,
+     "best_stored": 0.5880013407576922,
+     "final_recomputed": 0.6057809881113435,
+     "final_stored": 0.6057809881113435,
+     "frozen": {
+      "best": 0.5880013407576922,
+      "final": 0.6057809881113435,
+      "last20": 0.6033203543110923
+     },
+     "last20_recomputed": 0.6033203543110923,
+     "last20_stored": 0.6033203543110923,
+     "matches_frozen_transcription": true,
+     "n_epochs": 360,
+     "pass": true,
+     "prediction_rmse_matches": true,
+     "prediction_rows_match_valid": true,
+     "prediction_targets_match_cache": true,
+     "results_dir": "tracks/structural-sufficiency/structural_encoder_bottleneck_v0/results/GX_EGO2_s0",
+     "values_match_frozen": true,
+     "values_match_stored": true
+    },
+    "GX-FIXED-s0": {
+     "artifact_sha256": {
+      "best_predictions.npz": "cbf959ea42da7b8cce64edfa6e6d7c3b3d010eadaf1e7abb92fa56dc9211c8cb",
+      "trajectory.json": "1d774a1fb8f1c709632e135f70854aa15257ae12dbdd67172243ea94e2fdff65"
+     },
+     "best_epoch_recomputed": 252,
+     "best_epoch_stored": 252,
+     "best_recomputed": 0.5711874563427662,
+     "best_rmse_from_predictions": 0.5711874563427662,
+     "best_stored": 0.5711874563427662,
+     "final_recomputed": 0.589837545994042,
+     "final_stored": 0.589837545994042,
+     "frozen": {
+      "best": 0.5711874563427662,
+      "final": 0.589837545994042,
+      "last20": 0.5841787276945956
+     },
+     "last20_recomputed": 0.5841787276945956,
+     "last20_stored": 0.5841787276945956,
+     "matches_frozen_transcription": true,
+     "n_epochs": 360,
+     "pass": true,
+     "prediction_rmse_matches": true,
+     "prediction_rows_match_valid": true,
+     "prediction_targets_match_cache": true,
+     "results_dir": "tracks/structural-sufficiency/common_readout_confirmation_v1/results/GX_COMMON_FIXED_s0",
+     "values_match_frozen": true,
+     "values_match_stored": true
+    },
+    "L-COMMON-s0": {
+     "artifact_sha256": {
+      "best_predictions.npz": "b080d871e8f2d7f22346fcda1620ef3aa832972ad5cb940180e6e77913e3f541",
+      "trajectory.json": "3ac0aa5c440f91104425153a2aa009652c97839f87c76f21bafc8792a0add68a"
+     },
+     "best_epoch_recomputed": 85,
+     "best_epoch_stored": 85,
+     "best_recomputed": 0.6295718323116319,
+     "best_rmse_from_predictions": 0.6295718323116319,
+     "best_stored": 0.6295718323116319,
+     "final_recomputed": 0.6553327184614035,
+     "final_stored": 0.6553327184614035,
+     "frozen": {
+      "best": 0.6295718323116319,
+      "final": 0.6553327184614035,
+      "last20": 0.6557871707363987
+     },
+     "last20_recomputed": 0.6557871707363987,
+     "last20_stored": 0.6557871707363987,
+     "matches_frozen_transcription": true,
+     "n_epochs": 360,
+     "pass": true,
+     "prediction_rmse_matches": true,
+     "prediction_rows_match_valid": true,
+     "prediction_targets_match_cache": true,
+     "results_dir": "tracks/structural-sufficiency/common_readout_bottleneck_localization_v0/results/L_COMMON",
+     "values_match_frozen": true,
+     "values_match_stored": true
+    },
+    "L-COMMON-s1": {
+     "artifact_sha256": {
+      "best_predictions.npz": "bd492db292550738ec15acaca7ce46bc95454654f7cd723a7fd2d39e1b5ba7ad",
+      "trajectory.json": "a49a9998378419fd1c4d65d786769ad356b0ca77cfd3acc8c2bafb390b2877a1"
+     },
+     "best_epoch_recomputed": 143,
+     "best_epoch_stored": 143,
+     "best_recomputed": 0.6147501059712045,
+     "best_rmse_from_predictions": 0.6147501059712045,
+     "best_stored": 0.6147501059712045,
+     "final_recomputed": 0.6474962317359425,
+     "final_stored": 0.6474962317359425,
+     "frozen": {
+      "best": 0.6147501059712045,
+      "final": 0.6474962317359425,
+      "last20": 0.6487490861099058
+     },
+     "last20_recomputed": 0.6487490861099058,
+     "last20_stored": 0.6487490861099058,
+     "matches_frozen_transcription": true,
+     "n_epochs": 360,
+     "pass": true,
+     "prediction_rmse_matches": true,
+     "prediction_rows_match_valid": true,
+     "prediction_targets_match_cache": true,
+     "results_dir": "tracks/structural-sufficiency/common_readout_confirmation_v1/results/L_COMMON_s1",
+     "values_match_frozen": true,
+     "values_match_stored": true
+    }
+   },
+   "seconds": 0.007520222017774358
+  },
+  "init": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "batch_order_sha256_expected": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "check": "initial_states_and_parameter_arithmetic",
+   "content_encoder_bitwise_equal_to_historical_c1": true,
+   "content_encoder_state_sha256": "68a165bb575dcfcf1797e58e75547ef6e6306124dfcec8e7418aa16a181f2176",
+   "content_encoder_state_sha256_expected": "68a165bb575dcfcf1797e58e75547ef6e6306124dfcec8e7418aa16a181f2176",
+   "encoder_state_sha256": "5e56a38b96ea9e1de55cf6feda2818995d8aa2d14612b6dfe9ae89fcea1ab6cc",
+   "encoder_state_sha256_expected": "5e56a38b96ea9e1de55cf6feda2818995d8aa2d14612b6dfe9ae89fcea1ab6cc",
+   "full_state_sha256": "c403c9b3ce1cfb8a9ffd39d2a14e327159d8a98c357420c279f890485aa2c3c8",
+   "full_state_sha256_expected": "c403c9b3ce1cfb8a9ffd39d2a14e327159d8a98c357420c279f890485aa2c3c8",
+   "historical_c1_trunk_sha256": "ed0afdfaea50d4cd5568e7a2aca8ec9164cff12d9383dbad54a93e17817d9ae9",
+   "historical_c1_trunk_sha256_expected": "ed0afdfaea50d4cd5568e7a2aca8ec9164cff12d9383dbad54a93e17817d9ae9",
+   "new_module_deterministic_rebuild": true,
+   "new_module_state_sha256": "58def0889306d8d9d53c53d095c38a6711abcdbf4e55ba47b0da72d57362c61d",
+   "new_module_state_sha256_expected": "58def0889306d8d9d53c53d095c38a6711abcdbf4e55ba47b0da72d57362c61d",
+   "new_modules_from_dedicated_seed": true,
+   "new_modules_note": "one dedicated fork_rng seed-0 stream, default nn.Linear init",
+   "no_old_f_rho_readout": true,
+   "no_old_local_content": true,
+   "parameter_arithmetic_ok": true,
+   "parameter_report": {
+    "atom_component_params": 30528,
+    "bond_component_params": 23040,
+    "content_encoder_params": 82816,
+    "encoder_params": 213328,
+    "expected": {
+     "atom_component_params": 30528,
+     "bond_component_params": 23040,
+     "content_encoder_params": 82816,
+     "encoder_params": 213328,
+     "n_parameters": 336977,
+     "reader_params": 123649,
+     "root_function_params": 76944
+    },
+    "n_parameter_tensors": 28,
+    "n_parameters": 336977,
+    "reader_params": 123649,
+    "root_function_params": 76944
+   },
+   "pass": true,
+   "readout_state_sha256": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "readout_state_sha256_expected": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "seconds": 0.0404694169992581,
+   "shape_ok": true,
+   "shape_report": {
+    "atom_component.0": [
+     128,
+     173
+    ],
+    "atom_component.1": [
+     64,
+     128
+    ],
+    "atom_encoder.0": [
+     128,
+     51
+    ],
+    "atom_encoder.1": [
+     96,
+     128
+    ],
+    "bond_component.0": [
+     64,
+     294
+    ],
+    "bond_component.1": [
+     64,
+     64
+    ],
+    "bond_encoder.0": [
+     160,
+     301
+    ],
+    "bond_encoder.1": [
+     96,
+     160
+    ],
+    "reader.predictor.0": [
+     192,
+     556
+    ],
+    "reader.q": [
+     128,
+     128
+    ],
+    "root_mlp.0": [
+     156,
+     427
+    ],
+    "root_mlp.1": [
+     64,
+     156
+    ]
+   }
+  },
+  "no_cross_ego": {
+   "check": "no_cross_ego_hidden_state",
+   "molecule": 33,
+   "note": "p uses only a/b/shell; c uses only a/scalar/shell/p_sum/degree; h uses only c within the same ego",
+   "pass": true,
+   "probes": [
+    {
+     "c_max_abs_diff": 2.2351741790771484e-08,
+     "h_max_abs_diff": 7.152557373046875e-07,
+     "pass": true,
+     "root": 0
+    },
+    {
+     "c_max_abs_diff": 5.960464477539063e-08,
+     "h_max_abs_diff": 7.152557373046875e-07,
+     "pass": true,
+     "root": 1
+    },
+    {
+     "c_max_abs_diff": 1.043081283569336e-07,
+     "h_max_abs_diff": 5.364418029785156e-07,
+     "pass": true,
+     "root": 2
+    },
+    {
+     "c_max_abs_diff": 0.0,
+     "h_max_abs_diff": 4.76837158203125e-07,
+     "pass": true,
+     "root": 3
+    },
+    {
+     "c_max_abs_diff": 7.450580596923828e-08,
+     "h_max_abs_diff": 7.152557373046875e-07,
+     "pass": true,
+     "root": 4
+    }
+   ],
+   "scope": "isolated single ego vs the same ego inside its full molecule, eval mode",
+   "seconds": 0.009775102022103965
+  },
+  "outside_ego": {
+   "at_least_one_other_root_reacted": true,
+   "atom_probes": [
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8460285663604736,
+     "molecule": 0,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.440359354019165,
+     "molecule": 0,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.2640461921691895,
+     "molecule": 0,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.789247512817383,
+     "molecule": 0,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.789247512817383,
+     "molecule": 0,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.789247512817383,
+     "molecule": 0,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.789247512817383,
+     "molecule": 0,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.789247512817383,
+     "molecule": 0,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.4697065353393555,
+     "molecule": 1,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.58215594291687,
+     "molecule": 1,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.834366798400879,
+     "molecule": 1,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 1,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 1,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 1,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 1,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 1,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.737372875213623,
+     "molecule": 2,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.5121397972106934,
+     "molecule": 2,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.2981109619140625,
+     "molecule": 2,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8299341201782227,
+     "molecule": 2,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8299341201782227,
+     "molecule": 2,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8299341201782227,
+     "molecule": 2,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8299341201782227,
+     "molecule": 2,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8299341201782227,
+     "molecule": 2,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.73357892036438,
+     "molecule": 3,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.5493059158325195,
+     "molecule": 3,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.5382158756256104,
+     "molecule": 3,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.6939525604248047,
+     "molecule": 3,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.6939525604248047,
+     "molecule": 3,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.6939525604248047,
+     "molecule": 3,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.6939525604248047,
+     "molecule": 3,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.6939525604248047,
+     "molecule": 3,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.2836661338806152,
+     "molecule": 4,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.292628765106201,
+     "molecule": 4,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.3777923583984375,
+     "molecule": 4,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.880755662918091,
+     "molecule": 4,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.880755662918091,
+     "molecule": 4,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.880755662918091,
+     "molecule": 4,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.880755662918091,
+     "molecule": 4,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.880755662918091,
+     "molecule": 4,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.4697065353393555,
+     "molecule": 5,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.5803637504577637,
+     "molecule": 5,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.834366798400879,
+     "molecule": 5,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 5,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 5,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 5,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 5,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8137779235839844,
+     "molecule": 5,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.292229413986206,
+     "molecule": 6,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.281632423400879,
+     "molecule": 6,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.2883763313293457,
+     "molecule": 6,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8078298568725586,
+     "molecule": 6,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8078298568725586,
+     "molecule": 6,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8078298568725586,
+     "molecule": 6,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8078298568725586,
+     "molecule": 6,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8078298568725586,
+     "molecule": 6,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 3,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.2982563972473145,
+     "molecule": 7,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.3389029502868652,
+     "molecule": 7,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.5847628116607666,
+     "molecule": 7,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8033111095428467,
+     "molecule": 7,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8033111095428467,
+     "molecule": 7,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8033111095428467,
+     "molecule": 7,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8033111095428467,
+     "molecule": 7,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_atom": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 2.8033111095428467,
+     "molecule": 7,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    }
+   ],
+   "bond_probes": [
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003947734832763672,
+     "molecule": 0,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0040950775146484375,
+     "molecule": 0,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 8,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004167616367340088,
+     "molecule": 0,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004052281379699707,
+     "molecule": 0,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00378572940826416,
+     "molecule": 0,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00378572940826416,
+     "molecule": 0,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00378572940826416,
+     "molecule": 0,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00378572940826416,
+     "molecule": 0,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00450366735458374,
+     "molecule": 1,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004410743713378906,
+     "molecule": 1,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 7,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0037922263145446777,
+     "molecule": 1,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 12,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004187226295471191,
+     "molecule": 1,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 1,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 1,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 1,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 1,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0041037797927856445,
+     "molecule": 2,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004068493843078613,
+     "molecule": 2,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 8,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00424569845199585,
+     "molecule": 2,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004068493843078613,
+     "molecule": 2,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004254937171936035,
+     "molecule": 2,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003524303436279297,
+     "molecule": 2,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003524303436279297,
+     "molecule": 2,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003524303436279297,
+     "molecule": 2,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004001021385192871,
+     "molecule": 3,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00436556339263916,
+     "molecule": 3,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 7,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003919482231140137,
+     "molecule": 3,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00436556339263916,
+     "molecule": 3,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004396915435791016,
+     "molecule": 3,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0035189390182495117,
+     "molecule": 3,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0035189390182495117,
+     "molecule": 3,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0035189390182495117,
+     "molecule": 3,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004467606544494629,
+     "molecule": 4,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 8,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003711104393005371,
+     "molecule": 4,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 6,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004178762435913086,
+     "molecule": 4,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 8,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003711104393005371,
+     "molecule": 4,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0040544867515563965,
+     "molecule": 4,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 11,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004226803779602051,
+     "molecule": 4,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0040544867515563965,
+     "molecule": 4,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0040544867515563965,
+     "molecule": 4,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00450366735458374,
+     "molecule": 5,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004410743713378906,
+     "molecule": 5,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 7,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0037685632705688477,
+     "molecule": 5,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 12,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004187285900115967,
+     "molecule": 5,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 5,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 5,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 5,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.0038477182388305664,
+     "molecule": 5,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004493117332458496,
+     "molecule": 6,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004448533058166504,
+     "molecule": 6,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003661632537841797,
+     "molecule": 6,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 7,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004205822944641113,
+     "molecule": 6,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003607630729675293,
+     "molecule": 6,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003607630729675293,
+     "molecule": 6,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003607630729675293,
+     "molecule": 6,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003607630729675293,
+     "molecule": 6,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 4,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004441022872924805,
+     "molecule": 7,
+     "pass": true,
+     "root": 0,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 5,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.004214048385620117,
+     "molecule": 7,
+     "pass": true,
+     "root": 1,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 7,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003885507583618164,
+     "molecule": 7,
+     "pass": true,
+     "root": 2,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00424647331237793,
+     "molecule": 7,
+     "pass": true,
+     "root": 3,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003691554069519043,
+     "molecule": 7,
+     "pass": true,
+     "root": 4,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003691554069519043,
+     "molecule": 7,
+     "pass": true,
+     "root": 5,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 0,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.003691554069519043,
+     "molecule": 7,
+     "pass": true,
+     "root": 6,
+     "root_state_change": 0.0
+    },
+    {
+     "far_bond": 9,
+     "inside_descriptors_unchanged": true,
+     "max_other_root_change": 0.00424647331237793,
+     "molecule": 7,
+     "pass": true,
+     "root": 7,
+     "root_state_change": 0.0
+    }
+   ],
+   "check": "outside_ego_irrelevance",
+   "n_atom_probes": 64,
+   "n_bond_probes": 64,
+   "pass": true,
+   "scope": "8 real Train molecules, all roots (max 8 per molecule), eval mode",
+   "seconds": 0.26773327897535637
+  },
+  "plan": {
+   "check": "frozen_plan",
+   "expected": {
+    "batch_size": 128,
+    "epochs": 360,
+    "eval_batch_size": 256,
+    "grad_clip": 5.0,
+    "min_lr": 1e-05,
+    "peak_lr": 0.001,
+    "steps_per_epoch": 27,
+    "total_steps": 9720,
+    "warmup_steps": 135,
+    "weight_decay": 1e-05
+   },
+   "matches": {
+    "batch_size": true,
+    "epochs": true,
+    "eval_batch_size": true,
+    "grad_clip": true,
+    "min_lr": true,
+    "peak_lr": true,
+    "steps_per_epoch": true,
+    "total_steps": true,
+    "warmup_steps": true,
+    "weight_decay": true
+   },
+   "pass": true,
+   "plan": {
+    "batch_size": 128,
+    "epochs": 360,
+    "eval_batch_size": 256,
+    "grad_clip": 5.0,
+    "lr_probe": {
+     "step0": 0.0001,
+     "step_last": 1.000002658830856e-05,
+     "step_mid": 0.0005159504331408275,
+     "step_warmup": 0.001,
+     "step_warmup_minus1": 0.0009933333333333335
+    },
+    "lr_schedule": "per-step linear warmup (5 epochs) then cosine, gr_common.lr_at('Rf')",
+    "min_lr": 1e-05,
+    "n_train": 3360,
+    "peak_lr": 0.001,
+    "recipe": "Rf",
+    "selection": "strict minimum Valid raw RMSE, ties to the earlier epoch",
+    "splits_evaluated": [
+     "train",
+     "valid"
+    ],
+    "steps_per_epoch": 27,
+    "test_accessed": false,
+    "total_steps": 9720,
+    "warmup_steps": 135,
+    "weight_decay": 1e-05
+   },
+   "seconds": 9.885898907668889e-05
+  },
+  "renumbering": {
+   "atom_renumbering_max_abs_h_difference": 4.76837158203125e-07,
+   "check": "renumbering_edge_order_and_eval_batch_isolation",
+   "edge_order_max_abs_h_difference": 3.762543201446533e-07,
+   "ego_local_renumbering_max_abs_h_difference": 4.76837158203125e-07,
+   "eval_batch_isolation": {
+    "chunk_1": 3.2186508178710938e-06,
+    "chunk_7": 1.6689300537109375e-06,
+    "reversed_order": 7.152557373046875e-07,
+    "subset_rows_chunk_1": 3.2186508178710938e-06
+   },
+   "molecule": 10,
+   "n_atoms": 8,
+   "n_egos": 8,
+   "pass": true,
+   "seconds": 0.16192104501533322,
+   "tolerance": 1e-05
+  },
+  "same_structure": {
+   "alone_vs_batched_max_abs_prediction_difference": 1.3709068298339844e-06,
+   "check": "same_complete_rooted_structure_eval",
+   "pass": true,
+   "repeat_forward_max_abs_h_difference": 0.0,
+   "seconds": 0.009244186978321522,
+   "tolerance": 1e-05
+  },
+  "vectorized_vs_loop": {
+   "check": "vectorized_vs_explicit_loop",
+   "max_abs_C1_difference": 1.1920928955078125e-07,
+   "max_abs_C2_difference": 1.7881393432617188e-07,
+   "max_abs_c_difference": 9.685754776000977e-08,
+   "max_abs_h_difference": 1.3113021850585938e-06,
+   "max_abs_p_difference": 2.9802322387695312e-08,
+   "pass": true,
+   "scope": "3 real Train molecules, all egos, explicit loop",
+   "seconds": 0.14151295798365027,
+   "tolerance": 1e-05
+  },
+  "witness": {
+   "check": "component_assignment_witness",
+   "construction": "4-node synthetic ego, identical a for all atoms, distinct scalar9, 6 directed messages with identical inputs; only the destination assignment differs (2 messages per shell-1 node in both cases)",
+   "max_abs_C1_difference": 0.0007224082946777344,
+   "max_abs_c_difference": 0.0008852630853652954,
+   "max_abs_h_difference": 0.00019291043281555176,
+   "max_abs_p_message_difference": 0.0,
+   "max_abs_p_sum_difference": 0.006607308983802795,
+   "note": "this is an expressiveness witness only; it does not claim that component assignment is the performance bottleneck in real molecules",
+   "pass": true,
+   "seconds": 0.00609538602293469
+  }
+ },
+ "ego_statistics": {
+  "train": {
+   "mean_ego_size": 6.229157920321718,
+   "mean_shell1": 2.1778067481273613,
+   "mean_shell2": 3.0513511721943565,
+   "n_atoms": 90514,
+   "n_ego_nodes": 563826,
+   "n_egos": 90514,
+   "n_molecules": 3360,
+   "shell1_nodes": 197122,
+   "shell2_nodes": 276190
+  },
+  "valid": {
+   "mean_ego_size": 6.274962937123921,
+   "mean_shell1": 2.194994331560129,
+   "mean_shell2": 3.0799686055637916,
+   "n_atoms": 11467,
+   "n_ego_nodes": 71955,
+   "n_egos": 11467,
+   "n_molecules": 420,
+   "shell1_nodes": 25170,
+   "shell2_nodes": 35318
+  }
+ },
+ "environment": {
+  "cuda": "12.4",
+  "cuda_available": false,
+  "cwd": "/home/calendar/code/research",
+  "device": null,
+  "hostname": "main",
+  "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+  "python": "3.12.15",
+  "torch": "2.5.1+cu124"
+ },
+ "generated_at": "2026-12-02T07:57:27Z",
+ "git": {
+  "branch": "main",
+  "commit": "6d4574cc57993564ad02e6520ff749a826ebf72f",
+  "dirty": true
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "pass": true,
+ "protocol_id": "hsfe-v0",
+ "round_id": "hierarchical_structural_function_encoder_v0",
+ "schema": "hsfe-checks-v1",
+ "test_accessed": false
+}

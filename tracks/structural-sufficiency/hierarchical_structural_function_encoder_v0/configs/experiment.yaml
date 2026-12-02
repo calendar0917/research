@@ -1,0 +1,147 @@
+round_id: hierarchical_structural_function_encoder_v0
+protocol_id: hsfe-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+seed: 0
+
+inherited:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  read_only_rounds:
+    - common_readout_confirmation_v1
+    - common_readout_bottleneck_localization_v0
+    - structural_encoder_bottleneck_v0
+    - lcrc_readout_context_pilot_small_v1
+    - lcrc_lipo_model_dissection_v1
+    - gnn_route_clarification_8h_v1
+  reference_rows:
+    L-COMMON-s0:     {best: 0.6295718323116319, final: 0.6553327184614035, last20: 0.6557871707363987}
+    L-COMMON-s1:     {best: 0.6147501059712045, final: 0.6474962317359425, last20: 0.6487490861099058}
+    GX-EGO2-s0:      {best: 0.5880013407576922, final: 0.6057809881113435, last20: 0.6033203543110923}
+    GX-FIXED-s0:     {best: 0.5711874563427662, final: 0.5898375459940420, last20: 0.5841787276945956}
+  note: re-derived from committed curves / best_predictions.npz / main_metrics.csv before training
+
+ego:
+  engine: structural_encoder_bottleneck_v0/code/seb_ego.py (read-only)
+  radius: 2
+  per_root: complete induced radius-2 ego
+  bonds: all real physical bonds with both endpoints inside the ego
+  directed_edges: explicit directed-edge -> physical-bond mapping
+  shells: exact graph distance 0/1/2 from the root
+  no_truncation: true
+  no_subset_selection: true
+  no_extra_motifs: true
+
+model:
+  unit: HSFE-s0
+  content_encoder:
+    atom_encoder: 51 -> 128 -> 96
+    bond_encoder: 301 -> 160 -> 96
+    atom_scalar9: original Train-only standardisation
+    init: bit-identical to historical LCRC-C1 seed0
+    removed: old LocalContent S1/S2 embeddings/statistics and old LocalMLP
+    old_structure_bypass: forbidden and absent
+  internal_bond_component:
+    input: concat(a_u, a_w, b_uw, onehot(shell_u,3), onehot(shell_w,3))  # 294
+    mlp: 294 -> 64 -> 64
+    activation: Linear -> SiLU -> Linear
+    sharing: one function for every ego and both bond directions
+    uses_only_initial_a_b: true
+  internal_atom_component:
+    input: concat(a_u, scalar9_u, onehot(shell_u,3), p_sum_u, log1p(degree_inside_ego_u))  # 173
+    mlp: 173 -> 128 -> 64
+    sharing: one function for every ego
+    no_hidden_state_propagation: true
+  root_function:
+    C1: sum of shell-1 c_u
+    C2: sum of shell-2 c_u
+    M1: C1 / max(1, n1)
+    M2: C2 / max(1, n2)
+    input: concat(a_v, scalar9_v, c_v, C1, C2, M1, M2, log1p(n1), log1p(n2))  # 427
+    mlp: 427 -> 156 -> 64
+    norm: LayerNorm(64)
+    dropout: 0.10
+    one_state_per_original_atom: true
+  readout: inherited CommonReader (64 real dims + 64 exact zeros)
+  initialization:
+    content_encoder: historical LCRC-C1 seed0, bit-identical
+    new_mlps: one dedicated deterministic fork_rng seed-0 stream, default nn.Linear init
+    reader: historical CommonReader seed0, bit-identical
+    no_supervised_weights: true
+  expected_parameters:
+    atom_bond_encoder: 82816
+    internal_bond_component: 23040
+    internal_atom_component: 30528
+    root_function_and_layernorm: 76944
+    encoder: 213328
+    reader: 123649
+    total: 336977
+  frozen_init_sha256:
+    content_encoder: 68a165bb575dcfcf1797e58e75547ef6e6306124dfcec8e7418aa16a181f2176
+    new_modules: 58def0889306d8d9d53c53d095c38a6711abcdbf4e55ba47b0da72d57362c61d
+    encoder: 5e56a38b96ea9e1de55cf6feda2818995d8aa2d14612b6dfe9ae89fcea1ab6cc
+    full: c403c9b3ce1cfb8a9ffd39d2a14e327159d8a98c357420c279f890485aa2c3c8
+    reader: 2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3
+    batch_order: 85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6
+
+recipe: Rf
+training:
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  total_steps: 9720
+  loss: mse_on_train_standardised_target
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  warmup_steps: 135
+  scheduler: per_step_linear_warmup_then_cosine
+  grad_clip: 5.0
+  batch_order: numpy_default_rng_seed0_permutation
+  selection: strict_min_valid_raw_rmse_ties_to_earlier_epoch
+  checkpoints: [best_val, final]
+  every_epoch_full_evaluation: [train, valid]
+  implementation: vectorised gather/scatter; no per-ego Python network calls
+
+budget:
+  target_gpu_hours: 0.25
+  hard_gpu_hours: 0.40
+  wall_clock_hard_minutes: 25
+  timing_precheck: "3 truncated epochs, frozen recipe, extrapolate to 360; COMPUTE_BLOCKED if over hard budget"
+
+decision:
+  promising:
+    best_valid_rmse_at_most: 0.600
+    final_gain_vs_l_common_at_least: 0.020
+    last20_gain_vs_l_common_at_least: 0.020
+    requires: all correctness checks pass
+  local_gnn_level_signal:
+    best_valid_rmse_at_most: 0.5880013407576922
+    note: report only; no statistical equivalence or GNN-superiority claim
+  otherwise:
+    modest_gain_threshold: 0.005
+    verdicts: [MODEST_GAIN_NOT_PROMOTED, NO_MATERIAL_ADVANCE]
+  attribution: whole new encoder design; real internal organisation vs aggregation order needs later matched controls
+
+analysis:
+  metrics: [best, final, last20, train_rmse_at_best, full_curve, gpu_cost]
+  bootstrap:
+    cluster: bemis_murcko_scaffold
+    n_resamples: 2000
+    seed: 1703
+    split: valid
+    pairing: aligned_valid_predictions
+
+stop:
+  no_extra_seeds: true
+  no_width_increase: true
+  no_radius_change: true
+  no_recipe_changes: true
+  no_extra_controls: true
+  no_mechanism_search: true
