@@ -274,13 +274,54 @@ def interventions(model, arm: str, cache_train, cache_valid, group_train, group_
     return info
 
 
+def save_predictions(arms, device: str) -> dict:
+    """Deployment-state predictions for every arm's best checkpoint."""
+    cache_valid = D.load_split("valid")
+    cache_train = D.load_split("train")
+    y = np.asarray(cache_train["labels"], dtype=np.float64)
+    s_y = float(max(np.std(y), 1e-6))
+    rows = np.arange(int(cache_valid["n_molecules"]), dtype=np.int64)
+    y_valid = np.asarray(cache_valid["labels"], dtype=np.float64)
+    out = {}
+    for arm in arms:
+        run_dir = S.RUNS / f"{arm.lower().replace('-', '_')}_s0"
+        _gt, group_valid, _ = T.group_arrays(arm)
+        model = load_model(arm, run_dir, device)
+        spec = T.ARMS[arm]
+        if spec["kind"] == "infer":
+            group_train, _gv, _d = T.group_arrays(arm)
+            n_train = int(cache_train["n_molecules"])
+            chunks = _chunks(model, cache_train, group_train,
+                             np.arange(n_train, dtype=np.int64), device)
+            u, _info = SOL.solve_full_train(model, chunks, s_y, n_total=n_train, device=device)
+            w = SOL.deploy_w(model, u)
+            del chunks
+        elif spec["kind"] == "base":
+            w = None
+        else:
+            w = model.w.detach()
+        pred = T.predict_batches(model, cache_valid, rows, group_valid, w, device,
+                                native=(spec["kind"] == "base"))
+        np.savez_compressed(run_dir / "valid_pred.npz", row_id=rows,
+                            y=y_valid.astype(np.float32), pred=pred.astype(np.float32),
+                            state="FULL" if spec["kind"] != "base" else "native")
+        out[arm] = {"valid_mae": T.mae(pred, y_valid), "run_dir": S.track_rel(run_dir)}
+        S.log(f"[pred] {arm}: valid MAE {out[arm]['valid_mae']:.6f}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--predict-only", action="store_true")
     ap.add_argument("--arms", nargs="*", required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--run-roots", nargs="*", default=None)
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
+    if args.predict_only:
+        preds = save_predictions(args.arms, args.device)
+        S.write_json(S.ANALYSIS / "predictions.json", preds)
+        return 0
     norm = D.load_norm()
     cache_train = D.load_split("train")
     cache_valid = D.load_split("valid")
