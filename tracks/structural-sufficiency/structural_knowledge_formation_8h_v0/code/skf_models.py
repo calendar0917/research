@@ -168,9 +168,12 @@ class ModLCRC(nn.Module):
         scal = (batch["atom_scalar"] - self.scalar_mean) / self.scalar_scale
         return local_x(self.local, batch, a, b, scal)
 
-    def hidden_from_x(self, x, w: torch.Tensor, atom_group: torch.Tensor) -> torch.Tensor:
+    def hidden_from_x(self, x, w: torch.Tensor, atom_group: torch.Tensor | None = None) -> torch.Tensor:
         z = local_z(self.local, x)
-        gain = gains_from_w(w)[atom_group]
+        if atom_group is None:
+            gain = gains_from_w(w)[0].unsqueeze(0).expand(z.shape[0], -1)
+        else:
+            gain = gains_from_w(w)[atom_group]
         return local_from_z(self.local, z, gain)
 
     def head(self, h: torch.Tensor, batch: Mapping[str, torch.Tensor]):

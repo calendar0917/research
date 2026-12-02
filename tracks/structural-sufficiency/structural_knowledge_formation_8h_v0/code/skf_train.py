@@ -74,9 +74,14 @@ def registry() -> dict[str, np.ndarray]:
 def group_arrays(arm: str) -> tuple[np.ndarray | None, np.ndarray | None, str]:
     spec = ARMS[arm]
     grouping = spec["grouping"]
-    if grouping in (None, "GLOBAL"):
-        return None, None, "GLOBAL(single group, all atoms)" if grouping else "none"
     reg = registry()
+    if grouping is None:
+        return None, None, "none"
+    if grouping == "GLOBAL":
+        n_train = int(np.asarray(reg["train_group_real"]).size)
+        n_valid = int(np.asarray(reg["valid_group_real"]).size)
+        return (np.zeros(n_train, dtype=np.int8), np.zeros(n_valid, dtype=np.int8),
+                "GLOBAL(single group, all atoms)")
     key = grouping.lower()
     return reg[f"train_group_{key}"], reg[f"valid_group_{key}"], grouping
 
