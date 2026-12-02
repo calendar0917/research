@@ -136,10 +136,12 @@ def permute_atoms(batch: Mapping[str, Any], *, seed: int = 20261202) -> tuple[di
     out: dict[str, Any] = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in batch.items()}
     for key in ("atom_feat", "atom_scalar", "atom_type"):
         if key in out:
-            out[key] = out[key][p]
+            idx = p.to(out[key].device)
+            out[key] = out[key][idx]
     for key in ("bond_index", "nbr_atom", "path_atom", "path_end", "pair_i", "pair_j"):
         if key in out and torch.is_tensor(out[key]) and out[key].numel():
-            out[key] = p_inv[out[key].to(torch.long)]
+            idx = p_inv.to(out[key].device)
+            out[key] = idx[out[key].to(torch.long)]
     return out, p
 
 
