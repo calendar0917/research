@@ -75,7 +75,10 @@ def time_outer(arm: str, device: str, updates: int = 15, warmup: int = 5) -> dic
     times = []
     for step in range(warmup + updates):
         rows = order[(step % 78) * S.ZINC_BATCH:(step % 78 + 1) * S.ZINC_BATCH]
+        torch.cuda.synchronize()
+        t_build = time.perf_counter()
         batch = D.to_device(D.collate(tr, rows, group_train), device)
+        build_seconds = time.perf_counter() - t_build
         y_q = torch.as_tensor(y[rows].astype(np.float32), dtype=torch.float32, device=device)
         atoms += int(batch["atom_feat"].shape[0])
         torch.cuda.synchronize()
@@ -100,7 +103,7 @@ def time_outer(arm: str, device: str, updates: int = 15, warmup: int = 5) -> dic
         opt.step()
         torch.cuda.synchronize()
         if step >= warmup:
-            times.append(time.perf_counter() - t0)
+            times.append(time.perf_counter() - t0 + build_seconds)
     peak = torch.cuda.max_memory_allocated() / 2**30
     return {
         "arm": arm, "kind": spec["kind"],
