@@ -1,0 +1,133 @@
+round_id: structural_encoder_bottleneck_v0
+protocol_id: seb-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+seed: 0
+
+inherited:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  read_only_rounds:
+    - common_readout_confirmation_v1
+    - common_readout_bottleneck_localization_v0
+    - lcrc_readout_context_pilot_small_v1
+    - gnn_route_clarification_8h_v1
+  reference_rows:
+    L-COMMON-s0: {best: 0.6295718323, final: 0.6553327185, last20: 0.6557871707}
+    GX-COMMON-FIXED-s0: {best: 0.5711874563, final: 0.5898375460, last20: 0.5841787277}
+    note: re-derived from committed curve.csv / best_predictions.npz / main_metrics.csv before training
+
+stage_a:
+  unit: L-WIDE-s0
+  base: L-COMMON (LocalTrunk C1 + common readout)
+  change:
+    local_mlp: "433 -> 192 -> 64  =>  433 -> 396 -> 128"
+    output_layernorm: 64 => 128
+    readout_input: "64-dim zero-padded => real 128-dim state (no padding)"
+  inherited_unchanged:
+    - all local inputs and their feature computation (433 columns)
+    - atom encoder 51 -> 128 -> 96, bond encoder 301 -> 160 -> 96
+    - S1/S2 statistics, LayerNorm semantics, dropout 0.10, training mechanics
+    - CommonReader definition and seed-0 state
+  init:
+    shape_identical_encoder_tensors: bit-identical to historical C1 seed0
+    widened_mlp_and_norm: dedicated deterministic seed-0 stream, default distributions
+    reader: bit-identical to historical reader seed0
+    no_supervised_weights_loaded: true
+  expected_parameters:
+    encoder: 340504
+    reader: 123649
+    total: 464153
+  corrected_gnn_total_parameters: 464134
+  caveat: "enlarges the encoder AND activates the 64 readout columns that were zero"
+  decision:
+    compare_to: GX-COMMON-FIXED-s0
+    band: 0.020
+    capacity_route_promising_if:
+      best_at_most: reference_best + 0.020
+      final_at_most: reference_final + 0.020
+      last20_at_most: reference_last20 + 0.020
+      requires: all_correctness_checks_pass
+    otherwise: run_stage_b
+    also_report: "absolute L-WIDE gain vs L-COMMON-s0"
+
+stage_b:
+  conditional_on: stage_a_not_capacity_route_promising
+  unit: GX-EGO2-s0
+  base: GX-COMMON-FIXED (5-layer GINE, corrected edge assembly, common readout)
+  radius: 2
+  ego_graph: complete induced radius-2 ego of every real root atom
+  edge_mapping: explicit directed-edge -> physical-bond gather
+  readout_input: final state of the root row only, one row per original atom
+  descriptors: original atom/bond features; no truncated-graph descriptors recomputed
+  batchnorm:
+    normalisation_sample: unique root rows only (one per original atom)
+    running_statistics: updated from root rows only
+    non_root_copies: same batch statistics and trainable affine parameters
+    statistics_in_autograd: true
+    eval: inherited running statistics
+  dropout:
+    mask_granularity: original physical atom
+    sharing: all copies of the same atom inside the ego union share the mask
+    probability: 0.10
+  implementation: batched disjoint-union tensor forward (no per-root Python forward)
+  init: corrected GNN seed-0 encoder and reader state (no supervised weights)
+  expected_parameters: {encoder: 340485, reader: 123649, total: 464134}
+  positive_controls:
+    1: full-molecule egos restore the corrected GNN frozen-weight eval root states and predictions
+    2: R2 ego and full graph agree through two layers (root states and BN root statistics)
+    3: inputs and bonds outside the ego do not change a root's eval encoding
+    4: all edge/root/renumbering mappings and eval batch isolation
+    5: parameter count identical to the corrected GNN
+    fail_action: stop, do not substitute another GNN variant
+
+recipe: Rf
+training:
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  total_steps: 9720
+  loss: mse_on_train_standardised_target
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  warmup_epochs: 5
+  warmup_steps: 135
+  scheduler: per_step_linear_warmup_then_cosine
+  grad_clip: 5.0
+  batch_order: numpy_default_rng_seed0_permutation
+  selection: strict_min_valid_raw_rmse_ties_to_earlier_epoch
+  checkpoints: [best_val, final]
+  every_epoch_full_evaluation: [train, valid]
+
+budget:
+  target_gpu_hours: 0.45
+  hard_gpu_hours: 0.65
+  wall_clock_hard_minutes: 30
+  timing_precheck: "both units, 3 truncated epochs, frozen recipe, extrapolate; report COMPUTE_BLOCKED if over hard budget"
+
+analysis:
+  metrics: [best, final, last20, train_rmse_at_best, full_curve, gpu_cost]
+  bootstrap:
+    cluster: bemis_murcko_scaffold
+    n_resamples: 2000
+    seed: 1703
+    split: valid
+    pairing: aligned_valid_predictions
+  stage_b_gap_bands:
+    prefer_local_learning_function:
+      best_regression_max: 0.015
+      final_last20_regression_max: 0.020
+      better_than_l_wide_by_at_least: 0.020
+    reconsider_coverage:
+      sustained_regression_min_on_best_final_last20: 0.030
+    otherwise: MIXED_OR_UNRESOLVED
+
+stop:
+  no_extra_seeds: true
+  no_radius_3: true
+  no_recipe_changes: true
+  no_architecture_search: true
