@@ -552,11 +552,11 @@ declare success when the overall model is not better.
 |---|---|---|---|
 | any INFER arm better than matched ERM | `gain_best ≥ 0.003` and `gain_end > 0` | only `I-N`, `I-NC` pass the `gain_best ≥ 0.003` **and** `gain_end > 0`; both are NULL-grouped and the REAL arms are negative on `gain_best` | **no** |
 | REAL specificity in INFER | `I-R − I-N ≤ −0.002` | `I-R − I-N = -0.000569` (best), `-0.002833` (endpoint) | **no** — inside the ±0.002 band, i.e. no measurable REAL specificity |
-| REAL specificity in ERM | descriptive | `E-R − E-N = −0.004195` | **`STRUCTURAL_PARAMETERISATION_SIGNAL`** |
+| REAL specificity in ERM | descriptive | `E-R − E-N = −0.004195`, and it is localised: `+0.0137` on the high-occurrence R2 tercile, `−0.0016` on the low-occurrence one (§8) | **`STRUCTURAL_PARAMETERISATION_SIGNAL`** (parameterisation only) |
 | state activity | rel. reduction ≥ 1 % and RMS pred change ≥ 0.005 | every INFER arm ≫ both | **`ACTIVE_STATE_INFERENCE`** |
 | state dependence with no gain | descriptive | `PRIOR` catastrophically worse, Valid not improved | **`STATE_DEPENDENCE_WITHOUT_GAIN`** |
 | learned coupling | `I-RC` better than `I-R`, `E-R`, `I-NC` | improves both non-coupled arms, but by 0.0015/0.0008 — an order of magnitude below `0.003` — and the REAL/NULL split (+0.0015 vs +0.0007) is single-seed noise scale | `COUPLING_MARGINAL` |
-| 4-step under-convergence | 16-step solve materially better | max |16-step − 4-step| = 0.000261 over `I-R`/`I-N`/`I-RC`/`I-NC` | `SOLVER_CONVERGED` |
+| 4-step under-convergence | 16-step solve materially better | largest absolute 16-step vs 4-step difference is 0.000261 over `I-R`/`I-N`/`I-RC`/`I-NC` | `SOLVER_CONVERGED` |
 | full-horizon research value | best ≤ 0.074 **and** ≥ 0.003 over matched ERM | best INFER 0.078582 (`I-RC`) | **no** |
 | strongest model of the round | – | `BASE` 0.076218 | **`NO_PRACTICAL_ADVANCE`** for the mechanism |
 

@@ -81,7 +81,8 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
     best_long = min((a for a in ("I-R", "I-N", "I-RC", "I-NC")),
                     key=lambda a: IV[a]["LONG_SOLVE"] - IV[a]["FULL"])
     dlong = max(abs(IV[a]["LONG_SOLVE"] - IV[a]["FULL"]) for a in ("I-R", "I-N", "I-RC", "I-NC"))
-    out["LONG_VERDICT"] = f"max |16-step − 4-step| = {dlong:.6f} over `I-R`/`I-N`/`I-RC`/`I-NC`"
+    out["LONG_VERDICT"] = (f"largest absolute 16-step vs 4-step difference is {dlong:.6f} "
+                           f"over `I-R`/`I-N`/`I-RC`/`I-NC`")
     out["LONG_LABEL"] = "`SOLVER_CONVERGED`" if dlong < 0.001 else "`SOLVER_UNDERCONVERGED`"
 
     # ---- coupling

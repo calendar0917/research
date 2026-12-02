@@ -413,7 +413,7 @@ declare success when the overall model is not better.
 |---|---|---|---|
 | any INFER arm better than matched ERM | `gain_best ≥ 0.003` and `gain_end > 0` | {{SCREEN_ALL_NEG}} | **no** |
 | REAL specificity in INFER | `I-R − I-N ≤ −0.002` | {{IRN_SCREEN}} | {{IRN_VERDICT}} |
-| REAL specificity in ERM | descriptive | `E-R − E-N = −0.004195` | **`STRUCTURAL_PARAMETERISATION_SIGNAL`** |
+| REAL specificity in ERM | descriptive | `E-R − E-N = −0.004195`, and it is localised: `+0.0137` on the high-occurrence R2 tercile, `−0.0016` on the low-occurrence one (§8) | **`STRUCTURAL_PARAMETERISATION_SIGNAL`** (parameterisation only) |
 | state activity | rel. reduction ≥ 1 % and RMS pred change ≥ 0.005 | every INFER arm ≫ both | **`ACTIVE_STATE_INFERENCE`** |
 | state dependence with no gain | descriptive | `PRIOR` catastrophically worse, Valid not improved | **`STATE_DEPENDENCE_WITHOUT_GAIN`** |
 | learned coupling | `I-RC` better than `I-R`, `E-R`, `I-NC` | {{COUPLING_VERDICT}} | {{COUPLING_LABEL}} |
