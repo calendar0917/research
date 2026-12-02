@@ -229,6 +229,8 @@ rr run res cd-v0-reverify --pool res-gpu0 \
 
 （`cd_test.verify_frozen_predictions` 只重算预测并比对 `logits_sha256` / `pred_sha256` /
 `pred_file_sha256` / `state_dict_sha256`，结果写入 `analysis/test_freeze_reverify.json`。）
+该恢复路径已实跑一次（rr `cd-v0-reverify-20261202-223007-36c71750`，commit `3577cd93`）：
+**4/4 冻结预测的 checkpoint / state_dict / 预测哈希全部 match，`labels_read=false`**。
 训练可从 `checkpoint_last.pt` 恢复：`run_remote.sh unit <pcba|zinc> <dev> --resume <last.pt>`
 （optimizer/scheduler/RNG/进度/曲线行均在 checkpoint 内，恢复时校验 plan 与 RNG 哈希）。
 
