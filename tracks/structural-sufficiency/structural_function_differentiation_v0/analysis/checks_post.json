@@ -1,0 +1,186 @@
+{
+  "schema": "sfd/checks-post/v1",
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "git": {
+    "commit": "f4e55e6a3e0b5b197c82f18176e2c1be32b3d2c8",
+    "dirty_tracked": true,
+    "branch": "main"
+  },
+  "environment": {
+    "python": "3.12.15",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "gpu_names": [],
+    "git_commit": "f4e55e6a3e0b5b197c82f18176e2c1be32b3d2c8",
+    "git_dirty_tracked": true,
+    "round_id": "structural-function-differentiation-v0",
+    "timestamp": "2026-12-02T19:29:12+0800",
+    "protocol_id": "sfd-v0",
+    "platform": "Linux-6.18.63-x86_64-with-glibc2.44"
+  },
+  "created": "2026-12-02T19:29:12+0800",
+  "prefix_replay": {
+    "prefix_epoch": 60,
+    "global_step": 4740,
+    "replayed_valid_mae": 0.14232427164440742,
+    "recorded_valid_mae": 0.14232424740021815,
+    "prediction_max_abs_diff": 1.9073486328125e-06,
+    "mae_abs_diff": 2.4244189267275118e-08,
+    "ok": true
+  },
+  "optimizer_inheritance": {
+    "prefix_parameters": 26,
+    "resumed_parameters": 26,
+    "inherited_state_entries": 26,
+    "inherited_all_shared": true,
+    "shared_state_equal": {
+      "equal": true,
+      "max_abs_diff": 0.0
+    },
+    "ok": true
+  },
+  "batch_order": {
+    "plan_sha256": "16727cdc8a554d9afcd383a60556709b41a3c98bcb216c402759eb6dd37ef770",
+    "epoch60_hash_matches": true,
+    "units": {
+      "base": {
+        "epoch61_order_sha256": "b888702118920453f0fb49dc7bd53913b21573bc998c7f1c887b829474330329",
+        "matches_plan_epoch61": true,
+        "resume_start_epoch": 60,
+        "resume_start_global_step": 4740,
+        "batch_plan_sha256_matches": true
+      },
+      "sfd": {
+        "epoch61_order_sha256": "b888702118920453f0fb49dc7bd53913b21573bc998c7f1c887b829474330329",
+        "matches_plan_epoch61": true,
+        "resume_start_epoch": 60,
+        "resume_start_global_step": 4740,
+        "batch_plan_sha256_matches": true
+      }
+    },
+    "ok": true
+  },
+  "prediction_replay": {
+    "units": {
+      "base": {
+        "replayed_best_mae": 0.07930121916061035,
+        "recorded_best_mae": 0.0793012414862751,
+        "prediction_max_abs_diff": 3.814697265625e-06,
+        "ok": true
+      },
+      "sfd": {
+        "replayed_best_mae": 0.07735993937769672,
+        "recorded_best_mae": 0.07735994170972844,
+        "prediction_max_abs_diff": 2.86102294921875e-06,
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "eval_batch_isolation": {
+    "units": {
+      "base": {
+        "max_abs_diff": {
+          "64_vs_256": 2.384185791015625e-07,
+          "256_vs_1000": 5.960464477539063e-08
+        },
+        "ok": true
+      },
+      "sfd": {
+        "max_abs_diff": {
+          "64_vs_256": 4.76837158203125e-07,
+          "256_vs_1000": 4.76837158203125e-07
+        },
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "differentiation_parameters": {
+    "units": {
+      "base": {
+        "differentiation": null,
+        "ok": true
+      },
+      "sfd": {
+        "differentiation": {
+          "initial_d_norm": 0.0,
+          "final_d_norm": 2.9287426471710205,
+          "d_frobenius_positive_step": 5.859914779663086,
+          "branches_use_different_parameters": true,
+          "t_pos": 0.9716117460990721,
+          "t_neg": -1.0292176931937103,
+          "p": 0.5143955166700765,
+          "rule_key": "ep:0-0"
+        },
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "resume_determinism_cpu": {
+    "BASE": {
+      "trials": [
+        {
+          "state": "cd79d7ea4d98cc83c8878a9f619243d4260865b24818817d558dfea880a99a48",
+          "loss": 0.0959296002984047,
+          "lr": 0.000980141343872225,
+          "global_step": 4743
+        },
+        {
+          "state": "cd79d7ea4d98cc83c8878a9f619243d4260865b24818817d558dfea880a99a48",
+          "loss": 0.0959296002984047,
+          "lr": 0.000980141343872225,
+          "global_step": 4743
+        }
+      ],
+      "state_hashes_equal": true,
+      "loss_equal": true,
+      "ok": true
+    },
+    "SFD": {
+      "trials": [
+        {
+          "state": "5f53a62322db277b5ef16e11bd434626515d8d7d562265c7c918b0673a9c8203",
+          "loss": 0.095672108232975,
+          "lr": 0.000980141343872225,
+          "global_step": 4743
+        },
+        {
+          "state": "5f53a62322db277b5ef16e11bd434626515d8d7d562265c7c918b0673a9c8203",
+          "loss": 0.095672108232975,
+          "lr": 0.000980141343872225,
+          "global_step": 4743
+        }
+      ],
+      "state_hashes_equal": true,
+      "loss_equal": true,
+      "ok": true
+    },
+    "ok": true,
+    "note": "bitwise identity is expected on CPU; CUDA index_add reductions are hardware-nondeterministic, so a GPU deviation is recorded rather than treated as a state mismatch (AMENDMENT.md)"
+  },
+  "resume_determinism_gpu": null,
+  "no_test_access": {
+    "scanned_files": [
+      "sfd_analysis.py",
+      "sfd_data.py",
+      "sfd_discovery.py",
+      "sfd_model.py",
+      "sfd_run.py",
+      "sfd_train.py"
+    ],
+    "skipped_scanner_files": [
+      "sfd_checks.py",
+      "sfd_common.py"
+    ],
+    "forbidden_token_hits": [],
+    "official_test_loaded": false,
+    "ok": true
+  },
+  "ok": true
+}

@@ -205,9 +205,10 @@ def stage_base_identity() -> dict[str, Any]:
                                - float(hist["best_valid"]["valid_mae"])) < 1e-9),
         "base_final": base["fixed_objects"]["final"],
         "historical_final": hist["fixed_objects"]["final"],
-        "note": ("a match proves that prefix + resume + batch plan + optimizer state reproduce "
-                 "the historical B-R0 trajectory; a mismatch must be investigated before "
-                 "interpreting SFD"),
+        "note": ("descriptive only: the historical B-R0 is a separate nondeterministic CUDA "
+                 "trajectory (AMENDMENT.md A3). BASE shares the prefix, optimizer state, batch "
+                 "plan and LR schedule with SFD; that is the matched contrast. The early-epoch "
+                 "spread here is the empirical run-to-run nondeterminism scale."),
     }
     # Descriptive only: a fresh nondeterministic run is not expected to
     # reproduce the historical trajectory bitwise (AMENDMENT.md).

@@ -1,0 +1,47 @@
+{
+  "schema": "sfd/decision/v1",
+  "thresholds": {
+    "best_improvement": 0.004,
+    "final_improvement": 0.003,
+    "last20_improvement": 0.003,
+    "ctrl_practical_best": 0.003,
+    "ctrl_same_direction": "final > 0 and last20 > 0",
+    "group_improvement": "strictly positive absolute MAE improvement in both pre-declared groups"
+  },
+  "base_gate": {
+    "best_improvement": 0.0019412997765466539,
+    "final_improvement": 0.0021242338297888658,
+    "last20_improvement": 0.002173292592540413,
+    "best_at_least_threshold": false,
+    "final_at_least_threshold": false,
+    "last20_at_least_threshold": false,
+    "run_ctrl": false
+  },
+  "ctrl_available": false,
+  "control_blocker": false,
+  "groups": {
+    "fully_seen": {
+      "n": 881,
+      "base_minus_sfd": 0.0012568797140248
+    },
+    "low_support": {
+      "n": 72,
+      "base_minus_sfd": 0.004173539837615356
+    },
+    "unseen_structure_function_seen": {
+      "n": 47,
+      "base_minus_sfd": 0.011351004956250493
+    },
+    "k2_unseen_ordinary": {
+      "n": 225,
+      "base_minus_sfd": 0.0022940800090630875
+    },
+    "all": {
+      "n": 1000,
+      "base_minus_sfd": 0.0019413031293079308
+    }
+  },
+  "decision": "NO_MATERIAL_FUNCTION_SPLIT_GAIN",
+  "reason": "SFD did not clear the declared BASE improvement gate; CTRL was not run.",
+  "ctrl_comparison": null
+}

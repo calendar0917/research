@@ -589,9 +589,10 @@ def check_prediction_replay(device) -> dict[str, Any]:
             frozen = T.load_frozen_ruleset(C.ANALYSIS / "ruleset_frozen.json")
             key = frozen["selected"]["key"] if unit == "sfd" else frozen["control"]["key"]
             p = float(frozen["selected"]["p"] if unit == "sfd" else frozen["control"]["p"])
-            desc = D.bond_descriptors(AD.load_cache("train"))
             rule = next(r for r in frozen["library"]["rules"] if r["key"] == key)
-            t = D.rule_t(desc, rule, p, math.sqrt(p * (1.0 - p)))
+            # Validation structure must use the Valid bond descriptors.  Using
+            # the Train mask length here would index the wrong bonds.
+            t = D.rule_t(D.bond_descriptors(valid), rule, p, math.sqrt(p * (1.0 - p)))
             model, _ = M.build_initial_sfd(norm, C.SEED)
             model.to(device)
             collate = T.make_collate(t)
@@ -601,9 +602,9 @@ def check_prediction_replay(device) -> dict[str, Any]:
         saved = np.load(dpath / "predictions" / "valid_best.npz")
         out[unit] = {
             "replayed_best_mae": float(mae),
-            "recorded_best_mae": float(d["best"]["valid_mae"]),
+            "recorded_best_mae": float(d["best_valid"]["valid_mae"]),
             "prediction_max_abs_diff": float(np.max(np.abs(pred - saved["pred"]))),
-            "ok": bool(abs(mae - float(d["best"]["valid_mae"])) < 1e-6
+            "ok": bool(abs(mae - float(d["best_valid"]["valid_mae"])) < 1e-6
                        and np.max(np.abs(pred - saved["pred"])) < 1e-5),
         }
     return {"units": out, "ok": bool(out and all(v["ok"] for v in out.values()))}
@@ -623,10 +624,9 @@ def check_eval_batch_isolation(device) -> dict[str, Any]:
             collate = T.make_collate(None)
         else:
             frozen = T.load_frozen_ruleset(C.ANALYSIS / "ruleset_frozen.json")
-            desc = D.bond_descriptors(AD.load_cache("train"))
             rule = next(r for r in frozen["library"]["rules"] if r["key"] == frozen["selected"]["key"])
             p = float(frozen["selected"]["p"])
-            t = D.rule_t(desc, rule, p, math.sqrt(p * (1.0 - p)))
+            t = D.rule_t(D.bond_descriptors(valid), rule, p, math.sqrt(p * (1.0 - p)))
             model, _ = M.build_initial_sfd(norm, C.SEED)
             model.to(device)
             collate = T.make_collate(t)

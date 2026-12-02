@@ -2,9 +2,9 @@
   "schema": "sfd/prepare/v1",
   "round_id": "structural-function-differentiation-v0",
   "protocol_id": "sfd-v0",
-  "created": "2026-12-02T18:32:06+0800",
+  "created": "2026-12-02T19:02:26+0800",
   "git": {
-    "commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "commit": "f4e55e6a3e0b5b197c82f18176e2c1be32b3d2c8",
     "dirty_tracked": false,
     "branch": "main"
   },
@@ -14,15 +14,14 @@
     "torch_cuda": "12.4",
     "torch_geometric": "2.6.1",
     "cuda_available": true,
-    "cuda_device_count": 2,
+    "cuda_device_count": 1,
     "gpu_names": [
-      "NVIDIA A100-SXM4-40GB",
       "NVIDIA A100-SXM4-40GB"
     ],
-    "git_commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "git_commit": "f4e55e6a3e0b5b197c82f18176e2c1be32b3d2c8",
     "git_dirty_tracked": false,
     "round_id": "structural-function-differentiation-v0",
-    "timestamp": "2026-12-02T18:32:07+0800",
+    "timestamp": "2026-12-02T19:02:28+0800",
     "protocol_id": "sfd-v0",
     "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35"
   },
@@ -157,15 +156,19 @@
         "Jaccard(q*, q) >= 0.95",
         "differently initialised prefix"
       ],
-      "hard_eligibility": "|positive bond fraction difference| <= 0.05",
+      "preferred_tolerance": 0.05,
+      "hard_fallback_tolerance": 0.1,
+      "hard_eligibility": "not q*, not complement, Jaccard < 0.95, |positive bond fraction difference| <= 0.10",
       "rank": [
+        "preferred 0.05 band first",
         "abs positive bond fraction difference",
         "both-side molecule support L1",
         "rule family mismatch",
         "per-molecule hit-count distribution L1",
         "canonical key ascending"
       ],
-      "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute"
+      "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute",
+      "amendment_reason": "no candidate inside the preferred 0.05 band for the selected ep:0-0; the closest real non-duplicate predicate at 0.0583 is used and the actual imbalance is recorded"
     },
     "units": {
       "prefix": "native DCC-L, complete Train, seed 0, 60 epochs",
@@ -220,9 +223,24 @@
       "first_stage_a100_hours": 0.75,
       "hard_cap_a100_hours_including_ctrl": 1.2,
       "timing_precheck": "bounded optimizer-step cap, recorded in analysis/timing.json"
+    },
+    "amendment": "AMENDMENT.md",
+    "reproducibility": {
+      "deterministic_algorithms": false,
+      "reason": "inherited historical recipe; full determinism costs 1.54x and would exceed the 1.2 A100-h hard cap for three units",
+      "identity_checks": [
+        "data/init/recipe",
+        "prefix sha256",
+        "AdamW state by name",
+        "batch-plan seed+hashes",
+        "RNG state",
+        "LR position"
+      ],
+      "resume_check": "bitwise on CPU; GPU deviation recorded as hardware reduction noise",
+      "amendment": "AMENDMENT.md A3"
     }
   },
-  "config_sha256": "16f42462b57f2777f04bdd6322c392132fbf087fd677ec105539e91adba25427",
+  "config_sha256": "bd2d760738fa488b2d696a3ae7e1eb629d765bf4d7a9670ef995781ffc5efeb7",
   "history": {
     "run": "tracks/structural-sufficiency/zinc_dual_channel_composer_v1/runs/L_s0",
     "train_json_sha256": "963e672a35187d91db0df58118be453b56f3795803a1e21774eb25b0b3fd5b85",
