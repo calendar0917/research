@@ -1,0 +1,153 @@
+{
+ "batch_order_sha256": "d1d7c2ab07bf717fa594fca4a0ba6aa2d7783104a83705bf3648688167d94d57",
+ "best": {
+  "epoch": 1,
+  "train_rmse_raw": 1.127659960002094,
+  "valid_mae_raw": 0.9292022224967325,
+  "valid_rmse_raw": 1.1487829030942749
+ },
+ "best_state_in_memory": true,
+ "checkpoints_saved": false,
+ "curves": [
+  {
+   "cumulative_seconds": 2.0036057990510017,
+   "epoch": 1,
+   "epoch_seconds": 2.003603914985433,
+   "finite": true,
+   "global_step": 27,
+   "grad_norm_max": 219.96194458007812,
+   "lr": 0.00027333333333333333,
+   "train_mae_raw": 0.9070855109220015,
+   "train_rmse_raw": 1.127659960002094,
+   "valid_mae_raw": 0.9292022224967325,
+   "valid_rmse_raw": 1.1487829030942749
+  },
+  {
+   "cumulative_seconds": 3.5084434668533504,
+   "epoch": 2,
+   "epoch_seconds": 1.5043296781368554,
+   "finite": true,
+   "global_step": 54,
+   "grad_norm_max": 85.84249877929688,
+   "lr": 0.00045333333333333337,
+   "train_mae_raw": 0.9422073484491071,
+   "train_rmse_raw": 1.1441241121512804,
+   "valid_mae_raw": 0.9586251523086471,
+   "valid_rmse_raw": 1.1693977293619975
+  },
+  {
+   "cumulative_seconds": 5.005748942960054,
+   "epoch": 3,
+   "epoch_seconds": 1.4972628687974066,
+   "finite": true,
+   "global_step": 81,
+   "grad_norm_max": 41.97475814819336,
+   "lr": 0.0006333333333333333,
+   "train_mae_raw": 0.9251936017384814,
+   "train_rmse_raw": 1.1367221681978332,
+   "valid_mae_raw": 0.9492525415105425,
+   "valid_rmse_raw": 1.1654179427995677
+  }
+ ],
+ "dataset": "ogbg-mollipo",
+ "device": "cuda:0",
+ "environment": {
+  "cuda": "12.4",
+  "cuda_available": true,
+  "cwd": "/home/hxy/cy/research",
+  "device": {
+   "index": 0,
+   "name": "NVIDIA A100-SXM4-40GB",
+   "total_memory": 42285268992,
+   "uuid": "5b51f95e-48cd-f1bd-287e-8bcb14f1ca5f"
+  },
+  "hostname": "a100-2",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python": "3.12.14",
+  "torch": "2.5.1+cu124"
+ },
+ "epochs_requested": 3,
+ "epochs_run": 3,
+ "eval_seconds": 1.62508316594176,
+ "final": {
+  "epoch": 3,
+  "train_rmse_raw": 1.1367221681978332,
+  "valid_rmse_raw": 1.1654179427995677
+ },
+ "finished_at": "2026-12-02T08:17:54Z",
+ "git": {
+  "branch": "main",
+  "commit": "f090c8602c014aed103ca763c177d049e375255b",
+  "dirty": true
+ },
+ "gpu_hours": 0.0013904971199937993,
+ "init": {
+  "content_encoder_state_sha256": "68a165bb575dcfcf1797e58e75547ef6e6306124dfcec8e7418aa16a181f2176",
+  "encoder_state_sha256": "5e56a38b96ea9e1de55cf6feda2818995d8aa2d14612b6dfe9ae89fcea1ab6cc",
+  "n_keys": 32,
+  "new_module_state_sha256": "58def0889306d8d9d53c53d095c38a6711abcdbf4e55ba47b0da72d57362c61d",
+  "readout_state_sha256": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+  "state_sha256": "c403c9b3ce1cfb8a9ffd39d2a14e327159d8a98c357420c279f890485aa2c3c8"
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "last20": {
+  "train_rmse_raw": 1.1361687467837358,
+  "valid_rmse_raw": 1.16119952508528
+ },
+ "parameters": {
+  "atom_component_params": 30528,
+  "bond_component_params": 23040,
+  "content_encoder_params": 82816,
+  "encoder_params": 213328,
+  "expected": {
+   "atom_component_params": 30528,
+   "bond_component_params": 23040,
+   "content_encoder_params": 82816,
+   "encoder_params": 213328,
+   "n_parameters": 336977,
+   "reader_params": 123649,
+   "root_function_params": 76944
+  },
+  "n_parameter_tensors": 28,
+  "n_parameters": 336977,
+  "reader_params": 123649,
+  "root_function_params": 76944
+ },
+ "plan": {
+  "batch_size": 128,
+  "epochs": 360,
+  "eval_batch_size": 256,
+  "grad_clip": 5.0,
+  "lr_probe": {
+   "step0": 0.0001,
+   "step_last": 1.000002658830856e-05,
+   "step_mid": 0.0005159504331408275,
+   "step_warmup": 0.001,
+   "step_warmup_minus1": 0.0009933333333333335
+  },
+  "lr_schedule": "per-step linear warmup (5 epochs) then cosine, gr_common.lr_at('Rf')",
+  "min_lr": 1e-05,
+  "n_train": 3360,
+  "peak_lr": 0.001,
+  "recipe": "Rf",
+  "selection": "strict minimum Valid raw RMSE, ties to the earlier epoch",
+  "splits_evaluated": [
+   "train",
+   "valid"
+  ],
+  "steps_per_epoch": 27,
+  "test_accessed": false,
+  "total_steps": 9720,
+  "warmup_steps": 135,
+  "weight_decay": 1e-05
+ },
+ "schedule_epochs": 360,
+ "seconds_total": 5.005789631977677,
+ "seed": 0,
+ "signature": "6422289b47eecc070f43b0d8b44067e10805efea6c62a6cff8e4c94d6000e938",
+ "started_at": "2026-12-02T08:17:48Z",
+ "stopped_early": false,
+ "test_accessed": false,
+ "train_seconds": 3.3794439169578254,
+ "unit": "HSFE-s0"
+}
