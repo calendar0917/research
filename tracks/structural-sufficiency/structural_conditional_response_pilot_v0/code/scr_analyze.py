@@ -220,6 +220,49 @@ def analyze(run_dir: Path, analysis_dir: Path) -> dict[str, Any]:
     else:
         verdict = "SIGNAL_FOR_CONFIRMATION" if promotion else "NO_MATERIAL_ADVANCE"
 
+    # checkpoint / prediction consistency (same weights can be scored twice on GPU)
+    rescore = None
+    pred_consistency = None
+    bce = run.get("best_checkpoint_eval") or {}
+    if bce.get("valid"):
+        rescore = {
+            "epoch": int(bce.get("epoch", -1)),
+            "valid_ap_rescored": float(bce["valid"]["ap"]),
+            "valid_ap_recorded_in_curve": float(cond_best),
+            "delta_rescored_minus_recorded": float(bce["valid"]["ap"]) - float(cond_best),
+            "tolerance": 1e-4,
+            "note": "GPU scatter_sum uses atomic adds; re-scoring the same weights moves AP by ~3e-6",
+        }
+    ppath = run_dir / "valid_predictions.json"
+    if ppath.is_file():
+        pred = C.read_json(ppath)
+        best_npy = run_dir / "valid_logits_best.npy"
+        final_npy = run_dir / "valid_logits_final.npy"
+        if best_npy.is_file() and final_npy.is_file():
+            a = np.load(best_npy)
+            b = np.load(final_npy)
+            pred_consistency = {
+                "best_epoch": pred.get("best", {}).get("epoch") if pred.get("best") else None,
+                "final_epoch": pred.get("final", {}).get("epoch") if pred.get("final") else None,
+                "same_weights_epoch": bool(
+                    pred.get("best") and pred.get("final")
+                    and pred["best"].get("epoch") == pred["final"].get("epoch")
+                ),
+                "shape": list(a.shape),
+                "max_abs_logit_diff_best_vs_final": float(np.abs(a - b).max()),
+                "mean_abs_logit_diff_best_vs_final": float(np.abs(a - b).mean()),
+                "best_file": pred.get("best", {}).get("file"),
+                "best_sha256": pred.get("best", {}).get("sha256"),
+                "final_file": pred.get("final", {}).get("file"),
+                "final_sha256": pred.get("final", {}).get("sha256"),
+                "valid_row_ids_sha256": pred.get("valid_row_ids_sha256"),
+                "row_order": pred.get("row_order"),
+                "note": (
+                    "best and final are the same epoch-12 weights scored twice; the "
+                    "difference is the measured FP32 atomic-add re-scoring band, not two models"
+                ),
+            }
+
     summary = {
         "schema": "scrp-summary-v1",
         "round_id": C.ROUND_ID,
@@ -272,6 +315,8 @@ def analyze(run_dir: Path, analysis_dir: Path) -> dict[str, Any]:
         },
         "gates": gates,
         "promotion_all_gates": bool(promotion),
+        "checkpoint_consistency": rescore,
+        "prediction_alignment": pred_consistency,
         "bootstrap_task_level": {
             "epoch12_all_tasks": _paired_bootstrap(delta12),
             "epoch12_high_support": _paired_bootstrap(delta12[hpos]),
