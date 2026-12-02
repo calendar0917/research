@@ -67,7 +67,7 @@ def inner_solve(objective: Callable[[torch.Tensor], torch.Tensor],
         j_cur = objective(u)
         j_val = float(j_cur.detach())
         info["objective"].append(j_val)
-        grad = torch.autograd.grad(j_cur, u, create_graph=True, retain_graph=False)[0]
+        grad = torch.autograd.grad(j_cur, u, create_graph=True)[0]
         if not bool(torch.isfinite(grad).all()) or not np.isfinite(j_val):
             info["finite"] = False
             break

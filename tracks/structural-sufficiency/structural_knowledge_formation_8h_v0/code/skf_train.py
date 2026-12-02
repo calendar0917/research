@@ -327,6 +327,7 @@ def run_arm(arm: str, *, epochs: int, device: str, out_dir: Path | None = None,
                 u, info = SOL.episode_solve(model, x_sup, batch_sup, y_sup, s_y)
                 w = model.effective_w(u)
                 pred, _aux = model.forward_full(batch, w)
+                loss = F.l1_loss(pred.view(-1), y_q.view(-1))
                 last_info = info
             else:
                 if spec["kind"] == "base":
@@ -407,11 +408,12 @@ def run_arm(arm: str, *, epochs: int, device: str, out_dir: Path | None = None,
         "epochs_requested": int(epochs),
         "epochs_completed": int(final_entry["epoch"]) if final_entry else 0,
         "global_step": int(global_step),
-        "parameters_theta": int(param_info.get("parameters_theta", param_info["parameters"])),
+        "parameters_theta": int(param_info.get("parameters_theta",
+                                                param_info.get("parameters", audit["parameters"]))),
         "parameters_state": int(param_info.get("parameters_state", 0)),
         "parameters_coupling": int(param_info.get("parameters_coupling", 0)),
         "deployment_parameter_count": int(
-            param_info.get("parameters_theta", param_info.get("parameters", 0))
+            param_info.get("parameters_theta", param_info.get("parameters", audit["parameters"]))
             + param_info.get("parameters_coupling", 0)
             + (param_info.get("parameters_state", 0) if spec["kind"] != "infer" else 0)),
         "init_state_sha256": S.sha256_bytes(

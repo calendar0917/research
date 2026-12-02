@@ -84,7 +84,7 @@ def ego(n_atoms: int, adj: Sequence[Sequence[tuple[int, int]]], root: int, radiu
     for u in nodes:
         for v, bt in adj[u]:
             if v in keep and u < v:
-                edges.append((local[u], local[v], int(bt)))
+                edges.append((local[u], local[v], bt if not isinstance(bt, (int, np.integer)) else int(bt)))
     edges.sort()
     return nodes, edges
 
