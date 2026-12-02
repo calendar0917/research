@@ -227,7 +227,7 @@ at epoch 400 so that the 400-epoch INFER arms are compared on the horizon they a
 | E-N | NULL | ERM | – | 237,583 | 237,583 | 600 | 0.083606 | 530 | 0.083758 | 0.083744 | 0.00296 | {{GPU_EN}} |
 | I-G | GLOBAL | INFER | – | 237,519 | 237,583 | 400 | 0.086111 | 370 | 0.087741 | 0.087753 | 0.01500 | 1.103 |
 | I-R | REAL | INFER | – | 237,519 | 237,583 | 400 | {{IR_BEST}} | {{IR_EP}} | {{IR_END}} | {{IR_T3}} | {{IR_TRAIN}} | {{GPU_IR}} |
-| I-N | NULL | INFER | – | 237,519 | 237,583 | 400 | {{IN_BEST}} | {{IN_EP}} | {{IN_END}} | {{IN_T3}} | {{IN_TRAIN}} | {{GPU_IN}} |
+| I-N | NULL | INFER | – | 237,519 | 237,583 | **600** | {{IN_BEST}} | {{IN_EP}} | {{IN_END}} | {{IN_T3}} | {{IN_TRAIN}} | {{GPU_IN}} |
 {{PHASE_B_ROWS}}
 | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | *history* LCRC-A s0 | – | – | – | 237,519 | – | 600 | *0.076582* (per-epoch grid) | – | – | – | – | – |
@@ -256,7 +256,7 @@ positive number means the reference arm is **worse** (i.e. the candidate is bett
 |---|---|---|---|---|---|---|
 | I-G vs E-G | 0.086111 | 0.081826 | **−0.004285** | 0.087741 | 0.083770 | **−0.005644** |
 | I-R vs E-R | {{IR_BEST}} | {{ER_400}} | {{IR_G_BEST}} | {{IR_END}} | {{ER_400_END}} | {{IR_G_END}} |
-| I-N vs E-N | {{IN_BEST}} | {{EN_400}} | {{IN_G_BEST}} | {{IN_END}} | {{EN_400_END}} | {{IN_G_END}} |
+| I-N vs E-N (**H = 600**, §4.4) | {{IN_BEST}} | 0.083606 | +0.004684 | {{IN_END}} | 0.083758 | +0.004332 |
 
 GLOBAL and REAL are negative: **explicit joint solving is worse than direct learning** at equal
 parameterisation and equal update counts. The two NULL arms are positive by ~0.004 and pass the
@@ -268,14 +268,18 @@ passes only the endpoint half. §4.4 reports the one extension that was run.
 | contrast | REAL | NULL | REAL advantage | horizon |
 |---|---|---|---|---|
 | ERM: E-R vs E-N | 0.079411 | 0.083606 | **+0.004195** best / **+0.003745** endpoint | 600 |
-| INFER: I-R vs I-N | {{IR_BEST}} | {{IN_BEST}} | {{IRN_BEST}} best / {{IRN_END}} endpoint | 400 |
+| INFER: I-R vs I-N | {{IR_BEST}} | {{IN400_BEST}} | {{IRN_BEST}} best / {{IRN_END}} endpoint | 400 |
 | GLOBAL vs NULL (ERM): E-G vs E-N | 0.081521 | 0.083606 | +0.002085 best | 600 |
 
-The ERM REAL-vs-NULL gap is the round's one positive structural signal. It is not free:
-both arms are still worse than `BASE` (0.076218) and worse than the 8-parameter `GLOBAL` arm
-is *not* the case — `E-R` (0.0794) < `E-G` (0.0815) < `E-N` (0.0836), i.e. the ordering is
-REAL < GLOBAL < NULL, which is what a "real organisation is the useful freedom" story would
-predict, but with overlapping single-seed uncertainty.
+The ERM REAL-vs-NULL gap is the round's one positive structural signal, and it is not free:
+`E-R` is still 0.0032 *worse* than `BASE` (0.076218), so "real organisation helps" here means
+"real organisation damages the native model less than random organisation does".
+The ordering `E-R` (0.0794) < `E-G` (0.0815) < `E-N` (0.0836) is what the
+"real organisation is the useful freedom" story predicts, and the NULL is occurrence-matched
+to 0.00196, but this is one seed and one horizon; it is not a replicated effect.
+At the INFER level the ordering is reversed and inside the ±0.002 band
+(`I-R` is 0.0006 *better* than `I-N` when both are read at `H = 400`), so the
+REAL-vs-NULL advantage does **not** carry over to the inference mechanism.
 
 ### 4.3 Any arm vs BASE (600 epochs)
 
@@ -441,6 +445,20 @@ Full detail in `AMENDMENTS.md`. Summary:
    and a `param_info` key lookup) crashed the *final JSON write* after training had fully
    finished. All metrics come from the real checkpoints and the real curves; no number was
    re-generated or re-trained. The bug was fixed and every later arm wrote its own record.
+10. **A10** The MolLipo brief's prose ("reuse `Rf`") and its enumerated numbers
+    (`3e-4`, no warm-up, `wd 1e-3` = the repository's `R3`) disagree; the enumerated numbers
+    were frozen and used, so `L-BASE` is this round's control and **not** a reproduction of the
+    historical `L-COMMON`. All MolLipo contrasts are internal to the round.
+11. **A11** The stage-C extension was applied to `I-N` (the only arm the frozen screen selected),
+    not to the §12.2 candidate list, none of which passed. No REAL/NULL claim is made at the
+    full horizon on that arm's evidence.
+12. **A12** The default MolLipo group was run because ZINC produced no positive overall
+    performance signal; the `L-I-RC`/`L-I-NC` and `L-E-G`/`L-I-G` substitution branches were not
+    triggered.
+13. **A13** `I-RC` was *also* taken to 600 epochs, not because the screen selected it but
+    because its selected checkpoint was its last grid point (horizon-truncated). It has a
+    full-horizon ERM control but no full-horizon coupled-NULL control, so no full-horizon
+    coupling claim is made.
 
 ---
 
@@ -453,17 +471,18 @@ Full detail in `AMENDMENTS.md`. Summary:
    damage the parameterisation does" as much as "what the mechanism adds". `BASE` is native
    LCRC-A with no extra freedom; `E-*` can in principle recover it (`w = 0`) but SGD does not
    find that point. That confound is inherent to the frozen design and is reported, not fixed.
-3. **Different horizons.** `BASE`/`E-*` ran 600 epochs, `I-*` 400, because the frozen cost
-   rule forbade 600. All INFER-vs-ERM contrasts are therefore reported horizon-matched
-   ("up to 400") as well as full-horizon; both point the same way.
+3. **Different horizons.** `BASE`/`E-*` ran 600 epochs; `I-G`/`I-R`/`I-NC` stopped at 400
+   because the frozen cost rule forbade 600, so every INFER-vs-ERM contrast is reported
+   horizon-matched ("up to 400") *and* against the full-horizon ERM control. `I-N` and `I-RC`
+   were later extended to 600 (§4.4) under A11/A13 and are reported there, separately.
 4. **The activity indicator is weak by construction.** `J_A(0)` is already near zero at the
    relevant checkpoints, so "relative support-objective reduction" is dominated by the
    absolute backtracking tolerance `1e-7`. The RMS query-prediction change is the informative
    statistic and is reported alongside.
-5. **The state became a calibration channel.** With `w = 0`, INFER checkpoints are unusable
-   (MAE ≈ 2.9). This means the comparison "state vs no state" is not a test of *structural*
-   use of the state, and it also means the found state is not interpretable as a per-structure
-   function parameter.
+5. **The state became a calibration channel.** With `w = 0` the INFER checkpoints degrade to
+   {{IG_PRIOR_MAE}} (`I-G`), {{IR_PRIOR}} (`I-R`), {{IN_PRIOR}} (`I-N`) Valid MAE. The
+   comparison "state vs no state" is therefore not a test of *structural* use of the state, and
+   the found state is not interpretable as a per-structure function parameter.
 6. **Support-group definition A is a re-derivation**, not the historical DCC-L environment
    vocabulary (stated explicitly in §8).
 7. **MolLipo**: {{LIPO_LIMIT}}

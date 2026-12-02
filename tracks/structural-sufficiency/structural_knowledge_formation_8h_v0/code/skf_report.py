@@ -115,6 +115,42 @@ def build() -> dict[str, str]:
             t[f"{name}_{key}"] = fmt(IV[a][st]) if st in IV[a] else "–"
 
     t["IG_PRIOR_MAE"] = t["IG_PRIOR"]
+
+    # ---- horizon-matched (<=400) contrasts, computed from the curves so that extending
+    #      I-N / I-RC cannot silently change a comparison that is meant to be horizon-matched.
+    def curve(arm):
+        rec = S.read_json(S.RUNS / f"{arm.lower().replace('-', '_')}_s0" / "train.json")
+        return [c for c in rec["curve"] if c["epoch"] <= 400 and "valid_mae" in c]
+
+    def best_at(arm):
+        g = curve(arm)
+        return min(c["valid_mae"] for c in g), g[-1]["valid_mae"]
+
+    for a, b, key in (("I-R", "I-N", "IRN"), ("I-RC", "I-NC", "IRC_INC")):
+        ab, ae = best_at(a)
+        bb, be = best_at(b)
+        t[f"{key}_BEST"] = f"{bb - ab:+.6f}"     # a - b, negative => a better
+        t[f"{key}_END"] = f"{be - ae:+.6f}"
+    t["IR_MINUS_IN"] = t["IRN_BEST"]
+    t["IRC_MINUS_INC"] = t["IRC_INC_BEST"]
+    for a, b, key in (("I-G", "E-G", "IG"), ("I-R", "E-R", "IR"),
+                      ("I-N", "E-N", "IN"), ("I-RC", "E-R", "IRC"), ("I-NC", "E-N", "INC")):
+        ab, ae = best_at(a)
+        bb, be = best_at(b)
+        t[f"HM_{key}_BEST"] = f"{bb - ab:+.6f}"   # ERM - INFER, positive => INFER better
+        t[f"HM_{key}_END"] = f"{be - ae:+.6f}"
+    # horizon-matched (<=400) values for the arms that were later extended
+    import json as _json
+    for a in ("I-N", "I-RC"):
+        rec = _json.loads((S.RUNS / f"{a.lower().replace('-', '_')}_s0" / "train.json").read_text())
+        g = [c for c in rec["curve"] if c["epoch"] <= 400 and "valid_mae" in c]
+        k = a.replace("-", "") + "400"
+        if g:
+            b = min(g, key=lambda c: c["valid_mae"])
+            t[f"{k}_BEST"] = fmt(b["valid_mae"])
+            t[f"{k}_EP"] = b["epoch"]
+            t[f"{k}_END"] = fmt(g[-1]["valid_mae"])
+            t[f"{k}_T3"] = fmt(sum(c["valid_mae"] for c in g[-3:]) / 3)
     t["COUPLING_PARAMS"] = "deploy θ + the frozen 64-number `w` (the coupling is a function, not a parameter)"
 
     # MolLipo

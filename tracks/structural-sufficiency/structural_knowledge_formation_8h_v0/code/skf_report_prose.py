@@ -35,8 +35,8 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
         "both are NULL-grouped and the REAL arms are negative on `gain_best`"
     ) if passing else f"no arm passes {SCREEN_RULE}"
 
-    irn = F(PR[("I-R", "I-N")]["gain_best_up_to_H"])
-    out["IRN_SCREEN"] = f"`I-R − I-N = {irn:+.6f}` (best), `{F(PR[('I-R','I-N')]['gain_end_up_to_H']):+.6f}` (endpoint)"
+    irn = F(t["IRN_BEST"])
+    out["IRN_SCREEN"] = f"`I-R − I-N = {irn:+.6f}` (best), `{F(t['IRN_END']):+.6f}` (endpoint)"
     if irn <= -0.002:
         out["IRN_VERDICT"] = "**yes** — `STRUCTURAL_SIGNAL`"
         out["IRN_LABEL"] = "`STRUCTURAL_SIGNAL`"
@@ -73,8 +73,9 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
     out["LONG_LABEL"] = "`SOLVER_CONVERGED`" if dlong < 0.001 else "`SOLVER_UNDERCONVERGED`"
 
     # ---- coupling
+    # horizon-matched at 400: I-N/I-RC were later extended, I-NC was not
     c_ir = F(M["I-R"]["best_valid"]) - F(M["I-RC"]["best_valid"])
-    c_in = F(M["I-N"]["best_valid"]) - F(M["I-NC"]["best_valid"])
+    c_in = F(t["IN400_BEST"]) - F(M["I-NC"]["best_valid"])
     c_er = F(M["E-R"]["best_valid"]) - F(M["I-RC"]["best_valid"])
     out["COUPLING_ANSWER"] = (
         f"`I-RC` improves on `I-R` by {c_ir:+.6f} and on `E-R` by {c_er:+.6f}; "
@@ -101,11 +102,11 @@ def prose(t, M, PR, BD, SI, CP, IV, L) -> dict[str, str]:
     labels = ["`COUPLING_MARGINAL`" if out["COUPLING_LABEL"] == "`COUPLING_MARGINAL`" else out["COUPLING_LABEL"]]
     out["EXTRA_LABELS"] = ", ".join(labels) + ", `TASK_DEPENDENT_SIGNAL` (MolLipo)"
 
-    out["OBSERVATIONS"] = observations(M, PR, SI, IV, L, c_ir, c_in)
+    out["OBSERVATIONS"] = observations(M, PR, SI, IV, L, c_ir, c_in, t)
     return out
 
 
-def observations(M, PR, SI, IV, L, c_ir, c_in) -> str:
+def observations(M, PR, SI, IV, L, c_ir, c_in, t) -> str:
     v = {a: F(r["best_valid"]) for a, r in M.items()}
     return f"""1. **The native model is intact.** `BASE` = {v['BASE']:.6f}, i.e. the historical
    seed-0 LCRC-A scale on this round's coarser selection grid. Nothing in this round beats it.
@@ -118,17 +119,18 @@ def observations(M, PR, SI, IV, L, c_ir, c_in) -> str:
    gap {v['E-N']-v['E-R']:+.4f} is the round's one positive structural signal.
 4. **Explicit state inference is worse than direct learning for every grouping that uses real
    structure.** Horizon-matched gains (`ERM − INFER`): `I-G`
-   {F(PR[('I-G','E-G')]['gain_best_up_to_H']):+.4f}, `I-R`
-   {F(PR[('I-R','E-R')]['gain_best_up_to_H']):+.4f}, `I-RC`
-   {F(PR[('I-RC','E-R')]['gain_best_up_to_H']):+.4f}. Only the two NULL arms gain
-   (`I-N` {F(PR[('I-N','E-N')]['gain_best_up_to_H']):+.4f},
-   `I-NC` {F(PR[('I-NC','E-N')]['gain_best_up_to_H']):+.4f}) — and they gain because `E-N` is
+   {F(t['HM_IG_BEST']):+.4f}, `I-R`
+   {F(t['HM_IR_BEST']):+.4f}, `I-RC`
+   {F(t['HM_IRC_BEST']):+.4f}. Only the two NULL arms gain
+   (`I-N` {F(t['HM_IN_BEST']):+.4f},
+   `I-NC` {F(t['HM_INC_BEST']):+.4f}) — and they gain because `E-N` is
    the arm the parameterisation damages most.
 5. **The one mechanism that "works" works by removing a handicap.** `I-N` beats `E-N` because
    `E-N` ({v['E-N']:.4f}) is the arm the parameterisation hurts most; `I-N` ({v['I-N']:.4f}) is
-   only {v['I-R']-v['I-N']:+.4f} from the REAL arm `I-R`, worse than `I-RC` ({v['I-RC']:.4f}),
-   and worse than `BASE`. The screen fired exactly where the control is weakest, and that is
-   reported as such rather than as a mechanism win.
+   only {F(t['IN400_BEST'])-v['I-R']:+.4f} from the REAL arm `I-R` at the same horizon
+   ({F(t['IN400_BEST']):.4f} vs {v['I-R']:.4f}), worse than `I-RC` ({v['I-RC']:.4f}), and worse
+   than `BASE`. The screen fired exactly where the control is weakest, and that is reported as
+   such rather than as a mechanism win.
 6. **The coupling is directionally helpful but not structural.** It gives
    {c_ir:+.4f} on REAL and {c_in:+.4f} on NULL — both arms benefit by single-seed-noise
    amounts, and the REAL advantage over the coupled NULL is {v['I-NC']-v['I-RC']:+.4f}.
@@ -197,7 +199,7 @@ def phase_b_rows(M, PR) -> str:
         ge = F(PR[(a, b)]["gain_end_up_to_H"])
         pass_ = "PASS" if (gb >= 0.003 and ge > 0) else "fail"
         lines.append(f"| {a} | {r['grouping']} | INFER + learned coupling | 237,519 | 237,647 | "
-                     f"400 | {F(r['best_valid']):.6f} | {r['best_epoch']} | "
+                     f"{r['completed_epochs']} | {F(r['best_valid']):.6f} | {r['best_epoch']} | "
                      f"{F(r['endpoint_valid']):.6f} | {F(r['tail3_valid']):.6f} | "
                      f"{F(r['train_metric_at_best']):.5f} | {F(r['gpu_hours']):.3f} |")
     return "\n".join(lines)
