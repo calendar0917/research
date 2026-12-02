@@ -158,8 +158,13 @@ def main(argv=None) -> int:
     ap.add_argument("--updates", type=int, default=15)
     ap.add_argument("--consumed", type=float, default=0.0,
                     help="GPU-hours already spent before this measurement")
+    ap.add_argument("--decide-only", action="store_true",
+                    help="recompute the horizon choice from the frozen timing.json")
     ap.add_argument("--remaining-wall-hours", type=float, default=None)
     args = ap.parse_args(argv)
+    if args.decide_only:
+        frozen = S.read_json(S.CONFIGS / "timing.json")
+        return _write_decision(frozen, args.consumed)
     torch.cuda.init()
     props = torch.cuda.get_device_properties(torch.device(args.device))
     S.log(f"[timing] {props.name} {props.total_memory/2**30:.1f} GiB sm{props.major}{props.minor}")
@@ -185,9 +190,13 @@ def main(argv=None) -> int:
         "infer": float(np.mean([out["outer"][a]["seconds_per_outer_update"]
                                 for a in ("I-G", "I-R", "I-RC")])),
     }
-    erm = out["seconds_per_outer_update"]["erm"]
-    infer = out["seconds_per_outer_update"]["infer"]
-    eval_infer = out["deploy"]["I-R"]["seconds"]
+    return _write_decision(out, args.consumed)
+
+
+def _write_decision(out: dict, consumed: float) -> int:
+    erm = float(out["seconds_per_outer_update"]["erm"])
+    infer = float(out["seconds_per_outer_update"]["infer"])
+    eval_infer = float(out["deploy"]["I-R"]["seconds"])
 
     def cost_erm_full() -> float:
         return 4.0 * erm * S.ZINC_TOTAL_UPDATES / 3600.0
@@ -201,7 +210,7 @@ def main(argv=None) -> int:
     choice = None
     for h in HORIZONS:
         plan_cost = cost_erm_full() + cost_infer(h)
-        total = SAFETY * plan_cost + args.consumed
+        total = SAFETY * plan_cost + consumed
         feasible = total <= BUDGET_CAP
         wall = plan_cost / 2.0
         entry = {"H": h, "erm_full_gpu_hours": cost_erm_full(),
@@ -211,7 +220,7 @@ def main(argv=None) -> int:
                  "within_gpu_cap": bool(feasible),
                  "within_core_deadline": bool(wall <= CORE_DEADLINE_HOURS - 0.5)}
         table.append(entry)
-        if feasible and entry["within_core_deadline"] and choice is None:
+        if feasible and entry["within_core_deadline"]:
             choice = h
     if choice is None:
         out["decision"] = "INFERENCE_COST_LIMITED_AT_H100"
@@ -219,7 +228,7 @@ def main(argv=None) -> int:
     out["chosen_H"] = choice
     out["budget_cap_gpu_hours"] = BUDGET_CAP
     out["safety_factor"] = SAFETY
-    out["consumed_before_timing"] = args.consumed
+    out["consumed_before_timing"] = consumed
     S.write_json(S.CONFIGS / "timing.json", out)
     S.write_json(S.ANALYSIS / "timing.json", out)
     print(json.dumps({k: out[k] for k in ("seconds_per_outer_update", "chosen_H",

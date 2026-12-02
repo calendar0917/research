@@ -1,0 +1,19 @@
+{
+  "protocol_id": "skf-v0",
+  "frozen_utc": "2026-12-02T17:20:00Z",
+  "horizon_rule": "largest H in {100,150,200,300,400,600} with 1.2*(4 ERM full + 5 INFER to H + grid evals) + consumed <= 10.5 A100-h and a two-GPU schedule finishing before T0+5.6h; chosen from measured cost only",
+  "chosen_H": 600,
+  "zinc_arms": {
+    "phase_A": ["BASE", "E-G", "E-R", "E-N", "I-G", "I-R", "I-N"],
+    "phase_B_gated": ["I-RC", "I-NC"],
+    "epochs": 600,
+    "eval_every": 10
+  },
+  "note": "H = 600 means no stage-C extension is needed; every phase-A arm runs the full frozen horizon",
+  "gpu_assignment": {
+    "gpu0": ["E-G", "E-R", "E-N", "I-R"],
+    "gpu1": ["BASE", "I-G", "I-N"]
+  },
+  "stage_D": "skipped unless a 600-epoch INFER arm beats its ERM counterpart by >= 0.003 MAE with the endpoint in the same direction",
+  "test_accessed": false
+}
