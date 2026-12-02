@@ -333,6 +333,22 @@ def strip_zinc_predictors(encoder: nn.Module) -> dict[str, Any]:
     return removed
 
 
+def _state_equal_on_cpu(
+    current: Mapping[str, Any], historical: Mapping[str, Any]
+) -> bool:
+    """Every historical tensor that still exists must be bit-identical (on CPU)."""
+    shared = [k for k in historical if k in current]
+    if not shared:
+        return False
+    return all(
+        torch.equal(
+            current[k].detach().cpu(),
+            historical[k].detach().cpu(),
+        )
+        for k in shared
+    )
+
+
 def _assert_no_prediction_parameters(model: nn.Module) -> None:
     bad = C.removed_prediction_keys(model)
     if bad:
@@ -380,13 +396,9 @@ def build_pcba_model(
         "encoder_state_sha256": C.state_fingerprint(
             {k: v for k, v in model.state_dict().items() if k.startswith("encoder.")}
         ),
-        "encoder_state_matches_historical": all(
-            torch.equal(
-                model.state_dict()["encoder." + k],
-                historical_state[k],
-            )
-            for k in historical_state
-            if k in {x[len("encoder."):] for x in model.state_dict() if x.startswith("encoder.")}
+        "encoder_state_matches_historical": _state_equal_on_cpu(
+            {k[len("encoder."):]: v for k, v in model.state_dict().items() if k.startswith("encoder.")},
+            historical_state,
         ),
         "one_property_readout": True,
         "removed_prediction_parameters_present": C.removed_prediction_keys(model),
@@ -436,10 +448,9 @@ def build_zinc_model(
         "encoder_state_sha256": C.state_fingerprint(
             {k: v for k, v in model.state_dict().items() if k.startswith("encoder.")}
         ),
-        "encoder_state_matches_historical": all(
-            torch.equal(model.state_dict()["encoder." + k], historical_state[k])
-            for k in historical_state
-            if k in kept
+        "encoder_state_matches_historical": _state_equal_on_cpu(
+            {k[len("encoder."):]: v for k, v in model.state_dict().items() if k.startswith("encoder.")},
+            historical_state,
         ),
         "one_property_readout": True,
         "removed_prediction_parameters_present": C.removed_prediction_keys(model),

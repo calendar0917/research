@@ -100,12 +100,14 @@ class Checks:
 
 
 def _max_abs(a: torch.Tensor, b: torch.Tensor) -> float:
-    return float((a.detach().float() - b.detach().float()).abs().max().item())
+    return float((a.detach().float().cpu() - b.detach().float().cpu()).abs().max().item())
 
 
 def _close(a: torch.Tensor, b: torch.Tensor, atol: float, rtol: float) -> tuple[bool, float, float]:
-    diff = (a.detach().float() - b.detach().float()).abs()
-    scale = b.detach().float().abs()
+    a = a.detach().float().cpu()
+    b = b.detach().float().cpu()
+    diff = (a - b).abs()
+    scale = b.abs()
     allowed = atol + rtol * scale
     worst = float((diff - allowed).max().item())
     return worst <= 0.0, float(diff.max().item()), worst
@@ -181,7 +183,15 @@ def run_pcba(device: torch.device) -> dict[str, Any]:
         enc_state = {k: v for k, v in model.state_dict().items() if k.startswith("encoder.")}
         missing = sorted(set(hist_state) - {k[len("encoder."):] for k in enc_state})
         shared = [k for k in hist_state if k not in missing]
-        n_diff = int(sum(1 for k in shared if not torch.equal(hist_state[k], enc_state["encoder." + k])))
+        n_diff = int(
+            sum(
+                1
+                for k in shared
+                if not torch.equal(
+                    hist_state[k].detach().cpu(), enc_state["encoder." + k].detach().cpu()
+                )
+            )
+        )
         detail = {
             "historical_w2_parameters": int(sum(p.numel() for p in hist.parameters())),
             "new_encoder_parameters": int(audit["parameters"]["encoder_params"]),
@@ -528,7 +538,15 @@ def run_zinc(device: torch.device) -> dict[str, Any]:
         enc_state = {k: v for k, v in model.state_dict().items() if k.startswith("encoder.")}
         missing = sorted(set(hist_state) - {k[len("encoder."):] for k in enc_state})
         shared = [k for k in hist_state if k not in missing]
-        n_diff = int(sum(1 for k in shared if not torch.equal(hist_state[k], enc_state["encoder." + k])))
+        n_diff = int(
+            sum(
+                1
+                for k in shared
+                if not torch.equal(
+                    hist_state[k].detach().cpu(), enc_state["encoder." + k].detach().cpu()
+                )
+            )
+        )
         detail = {
             "historical_lcrc_parameters": int(sum(p.numel() for p in hist.parameters())),
             "new_encoder_parameters": int(audit["parameters"]["encoder_params"]),
