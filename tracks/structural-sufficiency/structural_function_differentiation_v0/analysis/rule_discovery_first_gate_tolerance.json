@@ -1,0 +1,299 @@
+{
+  "schema": "sfd/discovery/v1",
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "git": {
+    "commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "dirty_tracked": false,
+    "branch": "main"
+  },
+  "created": "2026-12-02T18:55:23+0800",
+  "prefix": {
+    "path": "tracks/structural-sufficiency/structural_function_differentiation_v0/runs/prefix_ep60/prefix.pt",
+    "sha256": "354cf15e376f705bf340a66afc53062369db6dd7d39c1764629762895d959d4a",
+    "epoch": 60,
+    "global_step": 4740,
+    "initial_state_sha256": "f5c34c285c98b4d8a88361cb7dc1043b5abf07799f4f6121b25a59c904166e33"
+  },
+  "library_sha256": "59265feb1b3b9fcdb3f18e25e6b7a7232897eecf45cdf544a570db57c7d45aba",
+  "library_file_sha256": "1bac3be11c60995807838c386a38d124ed6555b7773c37cad741b6cdb2547e40",
+  "split": {
+    "seed": 20261202,
+    "A": {
+      "n": 4000,
+      "rows_sha256": "902dbbf6c8108c0a56c8c0e221aa4abaaa3b8260ac95b993fb75c02a81e4200a",
+      "first": 0,
+      "last": 9997
+    },
+    "B": {
+      "n": 4000,
+      "rows_sha256": "008cf3fcd587841f4a98694902e18a13cccb325082960632cbb03df28f33a4b5",
+      "first": 1,
+      "last": 9998
+    },
+    "C": {
+      "n": 2000,
+      "rows_sha256": "74cd4e668756fa9f588b0bca6c09a1e5373a5c9e54027037d5f577b6bc249fb5",
+      "first": 2,
+      "last": 9999
+    }
+  },
+  "split_usage": {
+    "A": "gradient G_A only",
+    "B": "gradient G_B only",
+    "C": "single fixed-norm probe gate only",
+    "valid_used_for_selection": false,
+    "labels_used_for_selection": "real raw-y L1 on A/B only, as the discovery objective"
+  },
+  "score_definition": "dot(G_A, G_B) / (max(||G_A||, ||G_B||) + eps) with per-candidate p and t_b=(q_b-p)/sqrt(p(1-p))",
+  "scores": [
+    {
+      "key": "jc:ge3",
+      "family": "junction_count_ge",
+      "human": "number of incident real junctions >= 3",
+      "p": 0.629519534337028,
+      "train_pos_bond_fraction": 0.629519534337028,
+      "GA_frobenius": 0.21881692427771784,
+      "GB_frobenius": 0.2339671178588129,
+      "score": 0.21843820754186194,
+      "selected": false
+    },
+    {
+      "key": "ep:0-0",
+      "family": "endpoint_pair",
+      "human": "unordered endpoint atoms are C/C",
+      "p": 0.5143955166700765,
+      "train_pos_bond_fraction": 0.5143955166700765,
+      "GA_frobenius": 0.245923863931477,
+      "GB_frobenius": 0.2613555005741837,
+      "score": 0.24535953535121996,
+      "selected": true
+    },
+    {
+      "key": "jx1:tp1-1:c0",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C",
+      "p": 0.5844254830932409,
+      "train_pos_bond_fraction": 0.5844254830932409,
+      "GA_frobenius": 0.21963940348685856,
+      "GB_frobenius": 0.23505323840872647,
+      "score": 0.21923642023205525,
+      "selected": false
+    },
+    {
+      "key": "bt:1",
+      "family": "bond_type",
+      "human": "centre bond is SINGLE",
+      "p": 0.7423810268815263,
+      "train_pos_bond_fraction": 0.7423810268815263,
+      "GA_frobenius": 0.23301332412197792,
+      "GB_frobenius": 0.24643780993755837,
+      "score": 0.23275978119999213,
+      "selected": false
+    },
+    {
+      "key": "bt:2",
+      "family": "bond_type",
+      "human": "centre bond is DOUBLE",
+      "p": 0.254927210073853,
+      "train_pos_bond_fraction": 0.254927210073853,
+      "GA_frobenius": 0.2345129708377701,
+      "GB_frobenius": 0.24837707827168432,
+      "score": 0.2342570797302609,
+      "selected": false
+    },
+    {
+      "key": "jx3:o2",
+      "family": "junction_exists_j3",
+      "human": "owns a junction whose other bond is DOUBLE",
+      "p": 0.4561194484894436,
+      "train_pos_bond_fraction": 0.4561194484894436,
+      "GA_frobenius": 0.20387177225541248,
+      "GB_frobenius": 0.21465062946374064,
+      "score": 0.2036211423338984,
+      "selected": false
+    },
+    {
+      "key": "jx3c:c0:o1",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom C whose other bond is SINGLE",
+      "p": 0.8298011465065248,
+      "train_pos_bond_fraction": 0.8298011465065248,
+      "GA_frobenius": 0.12499442169148034,
+      "GB_frobenius": 0.1379902733253265,
+      "score": 0.12454586003062137,
+      "selected": false
+    },
+    {
+      "key": "jx3c:c0:o2",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom C whose other bond is DOUBLE",
+      "p": 0.4266584830651599,
+      "train_pos_bond_fraction": 0.4266584830651599,
+      "GA_frobenius": 0.20767561872099466,
+      "GB_frobenius": 0.21809048872375195,
+      "score": 0.20735465240280687,
+      "selected": false
+    },
+    {
+      "key": "jx1:tp1-2:c0",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+DOUBLE at centre atom C",
+      "p": 0.6693383718644571,
+      "train_pos_bond_fraction": 0.6693383718644571,
+      "GA_frobenius": 0.20393788593937814,
+      "GB_frobenius": 0.21108724646052004,
+      "score": 0.20337645761948842,
+      "selected": false
+    },
+    {
+      "key": "jc:ge4",
+      "family": "junction_count_ge",
+      "human": "number of incident real junctions >= 4",
+      "p": 0.1612370075297157,
+      "train_pos_bond_fraction": 0.1612370075297157,
+      "GA_frobenius": 0.17675996739932887,
+      "GB_frobenius": 0.19355842341321985,
+      "score": 0.17627507336615622,
+      "selected": false
+    },
+    {
+      "key": "ep:0-2",
+      "family": "endpoint_pair",
+      "human": "unordered endpoint atoms are C/N",
+      "p": 0.19105099105821188,
+      "train_pos_bond_fraction": 0.19105099105821188,
+      "GA_frobenius": 0.1847922679207649,
+      "GB_frobenius": 0.18526766717958187,
+      "score": 0.18404859903472306,
+      "selected": false
+    },
+    {
+      "key": "jx2:tp1-2:c0:e0-0",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+DOUBLE at centre atom C, non-centre endpoints C/C",
+      "p": 0.37816663256832705,
+      "train_pos_bond_fraction": 0.37816663256832705,
+      "GA_frobenius": 0.2251993999951498,
+      "GB_frobenius": 0.24372175525876813,
+      "score": 0.22468548720773943,
+      "selected": false
+    },
+    {
+      "key": "jx3c:c2:o1",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom N whose other bond is SINGLE",
+      "p": 0.191680807448682,
+      "train_pos_bond_fraction": 0.191680807448682,
+      "GA_frobenius": 0.19273123466230313,
+      "GB_frobenius": 0.19484692011884333,
+      "score": 0.19209116717835809,
+      "selected": false
+    },
+    {
+      "key": "jx2:tp1-1:c0:e0-0",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C, non-centre endpoints C/C",
+      "p": 0.19791077467416027,
+      "train_pos_bond_fraction": 0.19791077467416027,
+      "GA_frobenius": 0.19375867980286984,
+      "GB_frobenius": 0.20014614820123072,
+      "score": 0.19319787786071424,
+      "selected": false
+    },
+    {
+      "key": "jx1:tp1-1:c2",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom N",
+      "p": 0.16127712322337623,
+      "train_pos_bond_fraction": 0.16127712322337623,
+      "GA_frobenius": 0.20293937947306176,
+      "GB_frobenius": 0.20568565287042626,
+      "score": 0.2023146599252871,
+      "selected": false
+    },
+    {
+      "key": "jx2:tp1-1:c0:e0-2",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C, non-centre endpoints C/N",
+      "p": 0.19742136321150197,
+      "train_pos_bond_fraction": 0.19742136321150197,
+      "GA_frobenius": 0.15944530739548485,
+      "GB_frobenius": 0.1678292971210128,
+      "score": 0.15887047632616386,
+      "selected": false
+    }
+  ],
+  "selected": {
+    "key": "ep:0-0",
+    "family": "endpoint_pair",
+    "params": {
+      "endpoint_lo": 0,
+      "endpoint_hi": 0
+    },
+    "human": "unordered endpoint atoms are C/C",
+    "p": 0.5143955166700765,
+    "score": 0.24535953535121996,
+    "train": {
+      "n_bond_instances": 249279,
+      "n_pos_bonds": 128228,
+      "n_neg_bonds": 121051,
+      "pos_bond_fraction": 0.5143955166700765,
+      "n_pos_molecules": 9994,
+      "n_neg_molecules": 9999,
+      "mask_sha256": "a2bf5712a6cc78616daf8487ce24518de73a76ecc3016fa07003faabd39472c6"
+    }
+  },
+  "autograd_check": {
+    "checks": [
+      {
+        "rule_key": "jc:ge3",
+        "max_abs_diff": 1.862645149230957e-09,
+        "relative_frobenius_diff": 9.119206925752718e-08,
+        "analytic_norm": 0.19170744717121124,
+        "autograd_norm": 0.19170744717121124,
+        "ok": true
+      },
+      {
+        "rule_key": "ep:0-0",
+        "max_abs_diff": 2.7939677238464355e-09,
+        "relative_frobenius_diff": 9.593943507702092e-08,
+        "analytic_norm": 0.2099628746509552,
+        "autograd_norm": 0.2099628746509552,
+        "ok": true
+      },
+      {
+        "rule_key": "jx1:tp1-1:c0",
+        "max_abs_diff": 2.7939677238464355e-09,
+        "relative_frobenius_diff": 9.223004299854966e-08,
+        "analytic_norm": 0.19021955132484436,
+        "autograd_norm": 0.19021955132484436,
+        "ok": true
+      }
+    ],
+    "rows": 128,
+    "all_ok": true
+  },
+  "probe": {
+    "B_frobenius_norm": 5.0000181813009235,
+    "G_AB_frobenius_norm": 0.25349426664946245,
+    "D_probe_frobenius_norm": 0.05000018189036375,
+    "predicted_direction_dot": -0.012674759440637475,
+    "base_C_mae": 0.10322820351191331,
+    "updated_C_mae": 0.09399774140922819,
+    "delta_C_mae": -0.009230462102685119
+  },
+  "gate": {
+    "all_candidate_scores_nonpositive": false,
+    "best_score": 0.24535953535121996,
+    "probe_base_C_mae": 0.10322820351191331,
+    "probe_updated_C_mae": 0.09399774140922819,
+    "probe_delta_C_mae": -0.009230462102685119,
+    "probe_decreases_C": true,
+    "d0_native_vs_sfd_C_abs_diff": 2.3702159540617274e-09,
+    "d0_C_identity_ok": false,
+    "ok": false
+  },
+  "status": "NO_SPLIT_PROPOSAL_SIGNAL",
+  "control": null
+}

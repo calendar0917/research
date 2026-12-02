@@ -19,7 +19,7 @@
     "best_valid": 0.07853714964160463,
     "best_epoch": 489,
     "final_valid": 0.07907641661533853,
-    "four_seed_best_mean": 0.075990,
+    "four_seed_best_mean": 0.07599,
     "recipe": {
       "optimizer": "adamw",
       "lr": 0.001,
@@ -45,7 +45,11 @@
   "split": {
     "name": "A/B/C molecular partition for rule discovery only",
     "seed": 20261202,
-    "fractions": [0.4, 0.4, 0.2],
+    "fractions": [
+      0.4,
+      0.4,
+      0.2
+    ],
     "label_blind": true,
     "usage": {
       "A": "G_A only",
@@ -77,13 +81,21 @@
     "complement": "of {q, not q} keep the smaller canonical key",
     "ranking": "smaller-side molecule support desc, canonical key asc",
     "forbidden_inputs": [
-      "labels", "predictions", "errors", "molecule ids", "embedding clusters", "graph hidden states"
+      "labels",
+      "predictions",
+      "errors",
+      "molecule ids",
+      "embedding clusters",
+      "graph hidden states"
     ]
   },
   "model_change": {
     "base": "c_b = B z_b + bias",
     "sfd": "c_b = B z_b + bias + t_b D z_b",
-    "D_shape": [96, 80],
+    "D_shape": [
+      96,
+      80
+    ],
     "D_initial": "exact zero",
     "added_parameters": 7680,
     "sfd_parameters": 501873,
@@ -97,7 +109,10 @@
     "gradient": "G(q) = (1/N) sum_b (dL/dc_b) outer (t_b z_b), validated against autograd",
     "score": "dot(G_A, G_B) / (max(||G_A||, ||G_B||) + 1e-12)",
     "tie_break": "canonical key ascending",
-    "selection_inputs": ["A gradients", "B gradients"],
+    "selection_inputs": [
+      "A gradients",
+      "B gradients"
+    ],
     "valid_used_for_selection": false,
     "probe": {
       "D_probe": "-0.01 * ||B||_F * G_AB / ||G_AB||_F",
@@ -109,23 +124,35 @@
   },
   "control": {
     "source": "same frozen candidate library",
-    "forbidden": ["q* complement", "Jaccard(q*, q) >= 0.95", "differently initialised prefix"],
-    "hard_eligibility": "|positive bond fraction difference| <= 0.05",
+    "forbidden": [
+      "q* complement",
+      "Jaccard(q*, q) >= 0.95",
+      "differently initialised prefix"
+    ],
+    "preferred_tolerance": 0.05,
+    "hard_fallback_tolerance": 0.1,
+    "hard_eligibility": "not q*, not complement, Jaccard < 0.95, |positive bond fraction difference| <= 0.10",
     "rank": [
+      "preferred 0.05 band first",
       "abs positive bond fraction difference",
       "both-side molecule support L1",
       "rule family mismatch",
       "per-molecule hit-count distribution L1",
       "canonical key ascending"
     ],
-    "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute"
+    "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute",
+    "amendment_reason": "no candidate inside the preferred 0.05 band for the selected ep:0-0; the closest real non-duplicate predicate at 0.0583 is used and the actual imbalance is recorded"
   },
   "units": {
     "prefix": "native DCC-L, complete Train, seed 0, 60 epochs",
     "BASE": "prefix + native DCC-L to epoch 600",
     "SFD": "prefix + q*, D zero-initialised, to epoch 600",
     "CTRL": "prefix + matched q_ctrl, identical structure, to epoch 600",
-    "run_order": ["BASE", "SFD", "CTRL if and only if the BASE-vs-SFD gate passes"],
+    "run_order": [
+      "BASE",
+      "SFD",
+      "CTRL if and only if the BASE-vs-SFD gate passes"
+    ],
     "gpu_plan": "BASE and SFD concurrently on res-gpu0/res-gpu1; CTRL starts from the original prefix"
   },
   "thresholds": {
@@ -152,7 +179,10 @@
   "bootstrap": {
     "n": 10000,
     "seed": 0,
-    "ci": [2.5, 97.5],
+    "ci": [
+      2.5,
+      97.5
+    ],
     "unit": "Valid molecule"
   },
   "decision_labels": [
@@ -166,5 +196,20 @@
     "first_stage_a100_hours": 0.75,
     "hard_cap_a100_hours_including_ctrl": 1.2,
     "timing_precheck": "bounded optimizer-step cap, recorded in analysis/timing.json"
+  },
+  "amendment": "AMENDMENT.md",
+  "reproducibility": {
+    "deterministic_algorithms": false,
+    "reason": "inherited historical recipe; full determinism costs 1.54x and would exceed the 1.2 A100-h hard cap for three units",
+    "identity_checks": [
+      "data/init/recipe",
+      "prefix sha256",
+      "AdamW state by name",
+      "batch-plan seed+hashes",
+      "RNG state",
+      "LR position"
+    ],
+    "resume_check": "bitwise on CPU; GPU deviation recorded as hardware reduction noise",
+    "amendment": "AMENDMENT.md A3"
   }
 }

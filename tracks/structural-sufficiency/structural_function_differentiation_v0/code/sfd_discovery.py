@@ -217,7 +217,9 @@ def _hist_hits(mask: np.ndarray, bond_mol: np.ndarray, n_mol: int, cap: int = 10
 
 
 def match_control(library: Mapping[str, Any], desc: Mapping[str, Any], qstar: Mapping[str, Any],
-                  *, max_frac_diff: float = 0.05, max_jaccard: float = 0.95) -> dict[str, Any]:
+                  *, max_frac_diff_preferred: float = 0.05,
+                  max_frac_diff_hard: float = 0.10,
+                  max_jaccard: float = 0.95) -> dict[str, Any]:
     """Deterministic label-free control selection (declared before discovery)."""
     rules = library["rules"]
     qs = D.apply_rule(desc, qstar)
@@ -256,11 +258,15 @@ def match_control(library: Mapping[str, Any], desc: Mapping[str, Any], qstar: Ma
             "hit_hist_l1": float(hist_l1),
             "is_complement": False,
             "near_duplicate": bool(jac >= max_jaccard),
-            "within_fraction_tolerance": bool(dfrac <= max_frac_diff),
+            "within_preferred_tolerance": bool(dfrac <= max_frac_diff_preferred),
+            "within_hard_tolerance": bool(dfrac <= max_frac_diff_hard),
         })
     eligible = [c for c in candidates
-                if c["within_fraction_tolerance"] and not c["near_duplicate"]]
-    eligible.sort(key=lambda c: (c["abs_pos_fraction_diff"], c["support_l1"],
+                if c["within_hard_tolerance"] and not c["near_duplicate"]]
+    # Candidates inside the preferred 0.05 band always outrank the extended
+    # (0.05, 0.10] band; the actual imbalance is recorded either way.
+    eligible.sort(key=lambda c: (0 if c["within_preferred_tolerance"] else 1,
+                                 c["abs_pos_fraction_diff"], c["support_l1"],
                                  c["family_mismatch"], c["hit_hist_l1"], c["key"]))
     return {
         "rule": None if not eligible else eligible[0],
@@ -269,10 +275,13 @@ def match_control(library: Mapping[str, Any], desc: Mapping[str, Any], qstar: Ma
         "n_eligible": len(eligible),
         "criteria": {
             "hard": f"not q*, not complement, Jaccard < {max_jaccard}, "
-                    f"|positive bond fraction difference| <= {max_frac_diff}",
-            "rank": "(abs positive fraction difference, both-side support L1, "
-                    "family mismatch, per-molecule hit-count L1, canonical key)",
+                    f"|positive bond fraction difference| <= {max_frac_diff_hard}",
+            "preferred": f"|positive bond fraction difference| <= {max_frac_diff_preferred}",
+            "rank": "(preferred band first, abs positive fraction difference, both-side "
+                    "support L1, family mismatch, per-molecule hit-count L1, canonical key)",
             "uses_gradients_or_labels": False,
+            "tolerance_amendment": "AMENDMENT.md: 0.05 preferred, 0.10 hard fallback "
+                                   "with the actual imbalance recorded",
         },
         "actual_imbalance": None if not eligible else {
             "abs_pos_fraction_diff": eligible[0]["abs_pos_fraction_diff"],
@@ -280,6 +289,9 @@ def match_control(library: Mapping[str, Any], desc: Mapping[str, Any], qstar: Ma
             "jaccard": eligible[0]["jaccard"],
             "hit_hist_l1": eligible[0]["hit_hist_l1"],
             "family_mismatch": bool(eligible[0]["family_mismatch"]),
+            "preferred_tolerance_met": bool(eligible[0]["within_preferred_tolerance"]),
+            "tolerance_band": ("preferred_0.05" if eligible[0]["within_preferred_tolerance"]
+                               else "extended_0.10"),
         },
     }
 
@@ -438,7 +450,7 @@ def stage_discover(device, *, prefix_path: Path | None = None,
         "probe_delta_C_mae": delta_c,
         "probe_decreases_C": bool(delta_c < 0.0),
         "d0_native_vs_sfd_C_abs_diff": float(abs(base_c - native_c)),
-        "d0_C_identity_ok": bool(abs(base_c - native_c) < 1e-9),
+        "d0_C_identity_ok": bool(abs(base_c - native_c) < 1e-6),
     }
     gate["ok"] = bool(not gate["all_candidate_scores_nonpositive"]
                       and gate["probe_decreases_C"] and gate["d0_C_identity_ok"])

@@ -1,0 +1,233 @@
+{
+  "schema": "sfd/checks/v1",
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "git": {
+    "commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "dirty_tracked": false,
+    "branch": "main"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": true,
+    "cuda_device_count": 2,
+    "gpu_names": [
+      "NVIDIA A100-SXM4-40GB",
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "git_commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "git_dirty_tracked": false,
+    "round_id": "structural-function-differentiation-v0",
+    "timestamp": "2026-12-02T18:32:20+0800",
+    "protocol_id": "sfd-v0",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35"
+  },
+  "created": "2026-12-02T18:32:20+0800",
+  "rows": 512,
+  "data_identity": {
+    "n_train": 10000,
+    "n_valid": 1000,
+    "train_label_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "valid_label_sha256": "72a9cfc31055ee0931ae9d094bcf605bd7853b6618bdbd62e02a87686959e88f",
+    "train_labels_match_history": true,
+    "valid_labels_match_history": true,
+    "feature_version": "ad-v1-root-r1-t-p-b",
+    "object_source_sha256": "14326a7ae6f9bb673a5c8b35c7d54171a4008f77edb702f0591d3d1f21338e8d",
+    "official_test_loaded": false
+  },
+  "initial_identity": {
+    "base_initial_state_sha256": "f5c34c285c98b4d8a88361cb7dc1043b5abf07799f4f6121b25a59c904166e33",
+    "matches_history": true,
+    "base_parameters": 494193,
+    "base_parameters_expected": 494193,
+    "sfd_parameters": 501873,
+    "sfd_parameters_expected": 501873,
+    "added_parameter_keys": [
+      "D"
+    ],
+    "added_parameter_numel": 7680,
+    "shared_tensors_bitwise_equal": true,
+    "d_exactly_zero": true,
+    "ssl_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+    "ssl_matches_history": true
+  },
+  "parameter_layout": {
+    "base_parameter_count": 494193,
+    "sfd_parameter_count": 501873,
+    "added_keys": [
+      "D"
+    ],
+    "added_numel": 7680,
+    "only_declared_addition": true,
+    "readout_unchanged": true,
+    "ok": true
+  },
+  "split": {
+    "seed": 20261202,
+    "sizes": {
+      "A": 4000,
+      "B": 4000,
+      "C": 2000
+    },
+    "fractions": {
+      "A": 0.4,
+      "B": 0.4,
+      "C": 0.2
+    },
+    "cover_all_molecules_once": true,
+    "pairwise_disjoint": true,
+    "label_blind": true,
+    "definition": "one permutation of molecule indices from a fixed seed; no label or structure value read",
+    "summary": {
+      "seed": 20261202,
+      "A": {
+        "n": 4000,
+        "rows_sha256": "902dbbf6c8108c0a56c8c0e221aa4abaaa3b8260ac95b993fb75c02a81e4200a",
+        "first": 0,
+        "last": 9997
+      },
+      "B": {
+        "n": 4000,
+        "rows_sha256": "008cf3fcd587841f4a98694902e18a13cccb325082960632cbb03df28f33a4b5",
+        "first": 1,
+        "last": 9998
+      },
+      "C": {
+        "n": 2000,
+        "rows_sha256": "74cd4e668756fa9f588b0bca6c09a1e5373a5c9e54027037d5f577b6bc249fb5",
+        "first": 2,
+        "last": 9999
+      }
+    }
+  },
+  "no_test_access": {
+    "scanned_files": [
+      "sfd_analysis.py",
+      "sfd_data.py",
+      "sfd_discovery.py",
+      "sfd_model.py",
+      "sfd_run.py",
+      "sfd_train.py"
+    ],
+    "skipped_scanner_files": [
+      "sfd_checks.py",
+      "sfd_common.py"
+    ],
+    "forbidden_token_hits": [],
+    "official_test_loaded": false,
+    "ok": true
+  },
+  "d0_forward_grad": {
+    "rows": 512,
+    "rule": "jc:ge3",
+    "forward_max_abs_diff": 0.0,
+    "shared_parameter_grad_max_abs_diff": 0.0,
+    "analytic_vs_autograd_relative_frobenius": 0.0,
+    "analytic_norm": 14.134119033813477,
+    "autograd_norm": 14.134119033813477,
+    "forward_exact": true,
+    "shared_grads_exact": true,
+    "analytic_matches": true,
+    "ok": true
+  },
+  "predicate_invariance": {
+    "rows": 512,
+    "molecule_atom_relabel": true,
+    "bond_permutation_and_direction_flip": true,
+    "junction_order_and_endpoint_swap": true,
+    "per_rule": [
+      {
+        "key": "jc:ge3",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "ep:0-0",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx1:tp1-1:c0",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "bt:1",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "bt:2",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx3:o2",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx3c:c0:o1",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx3c:c0:o2",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx1:tp1-2:c0",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jc:ge4",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "ep:0-2",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx2:tp1-2:c0:e0-0",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx3c:c2:o1",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx2:tp1-1:c0:e0-0",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx1:tp1-1:c2",
+        "mismatches": 0,
+        "ok": true
+      },
+      {
+        "key": "jx2:tp1-1:c0:e0-2",
+        "mismatches": 0,
+        "ok": true
+      }
+    ],
+    "identity_mismatches": 0,
+    "ok": true
+  },
+  "batch_recomposition": {
+    "rows": 512,
+    "batch_reorder_max_abs_diff": 0.0,
+    "single_vs_batch_max_abs_diff": 7.450580596923828e-07,
+    "ok": true
+  },
+  "all_ok": true
+}

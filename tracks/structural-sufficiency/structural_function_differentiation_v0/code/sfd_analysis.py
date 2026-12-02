@@ -618,6 +618,16 @@ def run_all() -> dict[str, Any]:
                        "sfd_minus_ctrl": v["sfd_minus_ctrl"]}
                    for k, v in mech["valid_groups"].items()},
         "cost": cost,
+        "reproducibility": {
+            "deterministic_algorithms": False,
+            "amendment": "AMENDMENT.md A3",
+            "prefix_identity": (C.read_json(C.ANALYSIS / "prefix_identity.json")
+                                if (C.ANALYSIS / "prefix_identity.json").exists() else None),
+            "base_identity": (C.read_json(C.ANALYSIS / "base_identity.json")
+                              if (C.ANALYSIS / "base_identity.json").exists() else None),
+            "note": ("the historical B-R0 curve is a separate nondeterministic sample; "
+                     "BASE is the matched baseline"),
+        },
         "mechanism": {
             "rule_key": mech["rule"]["key"],
             "rule_human": mech["rule"]["human"],

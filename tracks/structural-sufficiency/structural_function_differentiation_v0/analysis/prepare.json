@@ -1,0 +1,366 @@
+{
+  "schema": "sfd/prepare/v1",
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "created": "2026-12-02T18:32:06+0800",
+  "git": {
+    "commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "dirty_tracked": false,
+    "branch": "main"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": true,
+    "cuda_device_count": 2,
+    "gpu_names": [
+      "NVIDIA A100-SXM4-40GB",
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "git_commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "git_dirty_tracked": false,
+    "round_id": "structural-function-differentiation-v0",
+    "timestamp": "2026-12-02T18:32:07+0800",
+    "protocol_id": "sfd-v0",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35"
+  },
+  "config": {
+    "round_id": "structural-function-differentiation-v0",
+    "protocol_id": "sfd-v0",
+    "created": "2026-12-02",
+    "status": "frozen before the first formal run",
+    "data": {
+      "source": "official PyG ZINC subset=True train/valid cache (ad-v1-root-r1-t-p-b)",
+      "n_train": 10000,
+      "n_valid": 1000,
+      "official_test_loaded": false,
+      "test_policy": "never construct or read; the round has no test stage"
+    },
+    "reference": {
+      "candidate": "DCC_L (dcc_models.DualChannel organized_local=True)",
+      "initial_state_sha256": "f5c34c285c98b4d8a88361cb7dc1043b5abf07799f4f6121b25a59c904166e33",
+      "parameters": 494193,
+      "recipe_source": "zinc_performance_search_v1 B-R0 / zinc_dual_channel_composer_v1 L_s0",
+      "seed": 0,
+      "best_valid": 0.07853714964160463,
+      "best_epoch": 489,
+      "final_valid": 0.07907641661533853,
+      "four_seed_best_mean": 0.07599,
+      "recipe": {
+        "optimizer": "adamw",
+        "lr": 0.001,
+        "min_lr": 1e-05,
+        "weight_decay": 1e-05,
+        "warmup_steps": 500,
+        "epochs": 600,
+        "batch_size": 128,
+        "valid_batch_size": 256,
+        "dropout": 0.0,
+        "grad_clip": 5.0,
+        "loss": "raw-y L1",
+        "steps_per_epoch": 79,
+        "updates": 47400
+      }
+    },
+    "prefix": {
+      "epochs": 60,
+      "global_step": 4740,
+      "batch_plan_seed": 101,
+      "note": "full 600-epoch cosine is used from step 1; the prefix stops after epoch 60 and is never tuned on Valid"
+    },
+    "split": {
+      "name": "A/B/C molecular partition for rule discovery only",
+      "seed": 20261202,
+      "fractions": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "label_blind": true,
+      "usage": {
+        "A": "G_A only",
+        "B": "G_B only",
+        "C": "single fixed-norm probe gate only"
+      }
+    },
+    "candidate_library": {
+      "train_only": true,
+      "families": [
+        "bond_type",
+        "endpoint_pair",
+        "junction_exists_j1",
+        "junction_exists_j2",
+        "junction_exists_j3",
+        "junction_exists_j3c",
+        "junction_count_ge"
+      ],
+      "junction_types": {
+        "j1": "(unordered raw bond-type pair, raw centre atom type)",
+        "j2": "j1 + unordered raw atom types of the two non-centre endpoints",
+        "j3": "raw bond type of the junction's partner bond",
+        "j3c": "raw centre atom type + raw partner-bond type"
+      },
+      "min_side_bond_fraction": 0.15,
+      "min_side_molecules": 500,
+      "max_candidates": 32,
+      "dedupe": "identical bond mask keeps the smaller canonical key",
+      "complement": "of {q, not q} keep the smaller canonical key",
+      "ranking": "smaller-side molecule support desc, canonical key asc",
+      "forbidden_inputs": [
+        "labels",
+        "predictions",
+        "errors",
+        "molecule ids",
+        "embedding clusters",
+        "graph hidden states"
+      ]
+    },
+    "model_change": {
+      "base": "c_b = B z_b + bias",
+      "sfd": "c_b = B z_b + bias + t_b D z_b",
+      "D_shape": [
+        96,
+        80
+      ],
+      "D_initial": "exact zero",
+      "added_parameters": 7680,
+      "sfd_parameters": 501873,
+      "p": "Train positive-bond fraction of the selected predicate, frozen",
+      "t": "(q_b - p) / sqrt(p (1-p))",
+      "other_changes": "none; all encoders, grouping, readers, loss and recipe inherited"
+    },
+    "discovery": {
+      "state": "epoch-60 prefix, eval mode",
+      "loss": "raw-y L1 on the A/B molecular halves",
+      "gradient": "G(q) = (1/N) sum_b (dL/dc_b) outer (t_b z_b), validated against autograd",
+      "score": "dot(G_A, G_B) / (max(||G_A||, ||G_B||) + 1e-12)",
+      "tie_break": "canonical key ascending",
+      "selection_inputs": [
+        "A gradients",
+        "B gradients"
+      ],
+      "valid_used_for_selection": false,
+      "probe": {
+        "D_probe": "-0.01 * ||B||_F * G_AB / ||G_AB||_F",
+        "G_AB": "(|A| G_A + |B| G_B) / (|A| + |B|)",
+        "evaluation": "full C raw-L1 in a temporary copy; no training state change",
+        "gate": "reject if all candidate scores <= 0, or if C loss does not strictly decrease"
+      },
+      "stop_label": "NO_SPLIT_PROPOSAL_SIGNAL"
+    },
+    "control": {
+      "source": "same frozen candidate library",
+      "forbidden": [
+        "q* complement",
+        "Jaccard(q*, q) >= 0.95",
+        "differently initialised prefix"
+      ],
+      "hard_eligibility": "|positive bond fraction difference| <= 0.05",
+      "rank": [
+        "abs positive bond fraction difference",
+        "both-side molecule support L1",
+        "rule family mismatch",
+        "per-molecule hit-count distribution L1",
+        "canonical key ascending"
+      ],
+      "if_none": "CONTROL_BLOCKER; no random-id or random-mask substitute"
+    },
+    "units": {
+      "prefix": "native DCC-L, complete Train, seed 0, 60 epochs",
+      "BASE": "prefix + native DCC-L to epoch 600",
+      "SFD": "prefix + q*, D zero-initialised, to epoch 600",
+      "CTRL": "prefix + matched q_ctrl, identical structure, to epoch 600",
+      "run_order": [
+        "BASE",
+        "SFD",
+        "CTRL if and only if the BASE-vs-SFD gate passes"
+      ],
+      "gpu_plan": "BASE and SFD concurrently on res-gpu0/res-gpu1; CTRL starts from the original prefix"
+    },
+    "thresholds": {
+      "best_improvement": 0.004,
+      "final_improvement": 0.003,
+      "last20_improvement": 0.003,
+      "ctrl_practical_best": 0.003,
+      "ctrl_same_direction": "final > 0 and last20 > 0",
+      "group_improvement": "strictly positive absolute MAE improvement in both pre-declared groups"
+    },
+    "mechanism": {
+      "S_b": "(raw centre bond type, unordered raw endpoint atom types, sorted multiset of incident J2 records)",
+      "seen_min_molecules": 3,
+      "low_support_max_molecules": 2,
+      "k2_ordinary_y_threshold": -3.0,
+      "groups": [
+        "fully_seen",
+        "low_support",
+        "unseen_structure_function_seen",
+        "k2_unseen_ordinary"
+      ],
+      "tail_removal": false
+    },
+    "bootstrap": {
+      "n": 10000,
+      "seed": 0,
+      "ci": [
+        2.5,
+        97.5
+      ],
+      "unit": "Valid molecule"
+    },
+    "decision_labels": [
+      "NO_MATERIAL_FUNCTION_SPLIT_GAIN",
+      "GENERIC_FUNCTION_SPECIALIZATION_ONLY",
+      "PREDICTIVE_STRUCTURAL_DIFFERENTIATION_SIGNAL",
+      "NO_SPLIT_PROPOSAL_SIGNAL",
+      "CONTROL_BLOCKER"
+    ],
+    "budget": {
+      "first_stage_a100_hours": 0.75,
+      "hard_cap_a100_hours_including_ctrl": 1.2,
+      "timing_precheck": "bounded optimizer-step cap, recorded in analysis/timing.json"
+    }
+  },
+  "config_sha256": "16f42462b57f2777f04bdd6322c392132fbf087fd677ec105539e91adba25427",
+  "history": {
+    "run": "tracks/structural-sufficiency/zinc_dual_channel_composer_v1/runs/L_s0",
+    "train_json_sha256": "963e672a35187d91db0df58118be453b56f3795803a1e21774eb25b0b3fd5b85",
+    "curve_csv_sha256": "cc86a803844c7b78c831950cbb928bb3648f1e886657c4d7ee122067899ecb80",
+    "recomputed_from_curve": {
+      "best_valid": 0.07853714964160463,
+      "best_epoch": 489,
+      "final_valid": 0.07907641669729491,
+      "last20_valid_mae": 0.07910069027146091
+    },
+    "recorded": {
+      "best_valid": 0.07853714964160463,
+      "best_epoch": 489,
+      "final_valid": 0.07907641661533853,
+      "best_train_eval": 0.005509941598307341,
+      "final_train_eval": 0.0004938588567310944
+    },
+    "four_seed_bests": {
+      "0": 0.07853714964160463,
+      "1": 0.07383690453314921,
+      "2": 0.07467677348852159,
+      "3": 0.07691095769405365
+    },
+    "four_seed_mean": 0.07599044633933227,
+    "parameters": 494193,
+    "initial_state_sha256": "f5c34c285c98b4d8a88361cb7dc1043b5abf07799f4f6121b25a59c904166e33",
+    "p3_reference_state_sha256": "21963b431329532f7b2411845c06e00eece54d0ddbb64774a63719b791716a30",
+    "ssl_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "min_lr": 1e-05,
+      "weight_decay": 1e-05,
+      "warmup_steps": 500,
+      "epochs": 600,
+      "dropout": 0.0,
+      "grad_clip": 5.0,
+      "batch_size": 128,
+      "valid_batch_size": 256,
+      "steps_per_epoch": 79,
+      "updates": 47400,
+      "actual_global_steps": 47400,
+      "loss": "raw-y L1",
+      "valid_every_epoch": true
+    }
+  },
+  "cache_identity": {
+    "train_label_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+    "valid_label_sha256": "72a9cfc31055ee0931ae9d094bcf605bd7853b6618bdbd62e02a87686959e88f",
+    "n_train": 10000,
+    "n_valid": 1000,
+    "train_cache_meta": {
+      "feature_version": "ad-v1-root-r1-t-p-b",
+      "split": "train",
+      "n_molecules": 10000,
+      "object_source": {
+        "source": "frozen_p3_object_cache",
+        "path": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/objects_train10k.pt",
+        "sha256": "14326a7ae6f9bb673a5c8b35c7d54171a4008f77edb702f0591d3d1f21338e8d"
+      },
+      "labels_sha256": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+      "walk_bank": 128,
+      "walk_lengths": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "walk_per_length": 32,
+      "joint_categories": 693,
+      "two_hop_categories": 189,
+      "root_scalars": 11,
+      "block_scalars": 11,
+      "prep_seconds": 77.8780467909528,
+      "created": "2026-10-20T19:35:36+0800"
+    },
+    "valid_cache_meta": {
+      "feature_version": "ad-v1-root-r1-t-p-b",
+      "split": "valid",
+      "n_molecules": 1000,
+      "object_source": {
+        "source": "frozen_p3_object_cache",
+        "path": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/objects_valid.pt",
+        "sha256": "61fca36a097f859b72a29e5f656405bff87a54ecf09f74b2727aa9663fdb853c"
+      },
+      "labels_sha256": "72a9cfc31055ee0931ae9d094bcf605bd7853b6618bdbd62e02a87686959e88f",
+      "walk_bank": 128,
+      "walk_lengths": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "walk_per_length": 32,
+      "joint_categories": 693,
+      "two_hop_categories": 189,
+      "root_scalars": 11,
+      "block_scalars": 11,
+      "prep_seconds": 7.072877169935964,
+      "created": "2026-10-20T19:35:47+0800"
+    },
+    "train_cache_file_sha256": "e3a5e2399d152bfb03b99bff13e59fbf0755e673fcf37a8b4c56523ac6908b4c",
+    "valid_cache_file_sha256": "d8a9ab09cd8ff0d88a1ff5eea74f95785f6ef11ce4aa73d9f3461f790bd56a22"
+  },
+  "split": {
+    "seed": 20261202,
+    "A": {
+      "n": 4000,
+      "rows_sha256": "902dbbf6c8108c0a56c8c0e221aa4abaaa3b8260ac95b993fb75c02a81e4200a",
+      "first": 0,
+      "last": 9997
+    },
+    "B": {
+      "n": 4000,
+      "rows_sha256": "008cf3fcd587841f4a98694902e18a13cccb325082960632cbb03df28f33a4b5",
+      "first": 1,
+      "last": 9998
+    },
+    "C": {
+      "n": 2000,
+      "rows_sha256": "74cd4e668756fa9f588b0bca6c09a1e5373a5c9e54027037d5f577b6bc249fb5",
+      "first": 2,
+      "last": 9999
+    }
+  },
+  "test_access": {
+    "description": "prepare reads historical train.json/curve.csv/valid metadata only",
+    "official_test_cache": "tracks/structural-sufficiency/zinc_arch_discovery_v1/cache/ad_test.pt",
+    "official_test_loaded": false,
+    "policy": "train/valid caches only; ad_test.pt is never opened by this round"
+  },
+  "history_checks": {
+    "best_matches_curve": true,
+    "final_matches_curve": true,
+    "best_matches_transcript": true,
+    "four_seed_mean_matches": true,
+    "parameter_count_matches": true,
+    "initial_state_matches": true
+  },
+  "ok": true
+}

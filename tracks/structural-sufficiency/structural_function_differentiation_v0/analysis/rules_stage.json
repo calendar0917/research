@@ -1,0 +1,265 @@
+{
+  "schema": "sfd/rules-stage/v1",
+  "round_id": "structural-function-differentiation-v0",
+  "protocol_id": "sfd-v0",
+  "git": {
+    "commit": "0dee427625bea584f7fb1849aa3e5c808e9ec121",
+    "dirty_tracked": false,
+    "branch": "main"
+  },
+  "created": "2026-12-02T18:32:14+0800",
+  "train_only": true,
+  "labels_read": false,
+  "gradients_computed": false,
+  "valid_read": false,
+  "n_train_molecules": 10000,
+  "n_bond_instances": 249279,
+  "counts": {
+    "raw": 386,
+    "after_dedupe": 372,
+    "after_complement": 372,
+    "after_support": 16,
+    "frozen": 16,
+    "truncated": false
+  },
+  "rules": [
+    {
+      "key": "jc:ge3",
+      "family": "junction_count_ge",
+      "human": "number of incident real junctions >= 3",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 156926,
+        "n_neg_bonds": 92353,
+        "pos_bond_fraction": 0.629519534337028,
+        "n_pos_molecules": 10000,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "899d9e85b637c232b6c99a41150b59936efc747413e03c0ee758ac0d1dd207ba"
+      }
+    },
+    {
+      "key": "ep:0-0",
+      "family": "endpoint_pair",
+      "human": "unordered endpoint atoms are C/C",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 128228,
+        "n_neg_bonds": 121051,
+        "pos_bond_fraction": 0.5143955166700765,
+        "n_pos_molecules": 9994,
+        "n_neg_molecules": 9999,
+        "mask_sha256": "a2bf5712a6cc78616daf8487ce24518de73a76ecc3016fa07003faabd39472c6"
+      }
+    },
+    {
+      "key": "jx1:tp1-1:c0",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 145685,
+        "n_neg_bonds": 103594,
+        "pos_bond_fraction": 0.5844254830932409,
+        "n_pos_molecules": 9998,
+        "n_neg_molecules": 9986,
+        "mask_sha256": "a2a9cc76a5ec62fc54b5c9680c798f407f6d8857c2396f3f252478fedb06d4b5"
+      }
+    },
+    {
+      "key": "bt:1",
+      "family": "bond_type",
+      "human": "centre bond is SINGLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 185060,
+        "n_neg_bonds": 64219,
+        "pos_bond_fraction": 0.7423810268815263,
+        "n_pos_molecules": 10000,
+        "n_neg_molecules": 9887,
+        "mask_sha256": "df8881b95d1a3d620d756a64270de3eaff0d4c9f193c6fcf07caea6317a61b92"
+      }
+    },
+    {
+      "key": "bt:2",
+      "family": "bond_type",
+      "human": "centre bond is DOUBLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 63548,
+        "n_neg_bonds": 185731,
+        "pos_bond_fraction": 0.254927210073853,
+        "n_pos_molecules": 9873,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "2afce364eb90f73536e24a7676e2da86bbda59b9db33d39ea6502648810c66b2"
+      }
+    },
+    {
+      "key": "jx3:o2",
+      "family": "junction_exists_j3",
+      "human": "owns a junction whose other bond is DOUBLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 113701,
+        "n_neg_bonds": 135578,
+        "pos_bond_fraction": 0.4561194484894436,
+        "n_pos_molecules": 9873,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "98f0f8da4e22d9300ad6887d0141e02fcbea88d63e80a553817b0f8030ec3d26"
+      }
+    },
+    {
+      "key": "jx3c:c0:o1",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom C whose other bond is SINGLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 206852,
+        "n_neg_bonds": 42427,
+        "pos_bond_fraction": 0.8298011465065248,
+        "n_pos_molecules": 10000,
+        "n_neg_molecules": 9864,
+        "mask_sha256": "439b137456205ecfcd013b525152d6bde8cd6e769b580e6da0e38292bfccbf0b"
+      }
+    },
+    {
+      "key": "jx3c:c0:o2",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom C whose other bond is DOUBLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 106357,
+        "n_neg_bonds": 142922,
+        "pos_bond_fraction": 0.4266584830651599,
+        "n_pos_molecules": 9848,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "a7ffe094c4f1505b97c6a59af2fbad6a821e8658757f95631dc2de3cb3565a72"
+      }
+    },
+    {
+      "key": "jx1:tp1-2:c0",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+DOUBLE at centre atom C",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 166852,
+        "n_neg_bonds": 82427,
+        "pos_bond_fraction": 0.6693383718644571,
+        "n_pos_molecules": 9848,
+        "n_neg_molecules": 9846,
+        "mask_sha256": "4f4f22169ae833d518a2db40a29df480a1787cf62fd1509553406d2146c14aaa"
+      }
+    },
+    {
+      "key": "jc:ge4",
+      "family": "junction_count_ge",
+      "human": "number of incident real junctions >= 4",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 40193,
+        "n_neg_bonds": 209086,
+        "pos_bond_fraction": 0.1612370075297157,
+        "n_pos_molecules": 9804,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "64233251230689638a28d7924f372ffcb469d66ef5aaaaf2665fc3f81aa5e8ff"
+      }
+    },
+    {
+      "key": "ep:0-2",
+      "family": "endpoint_pair",
+      "human": "unordered endpoint atoms are C/N",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 47625,
+        "n_neg_bonds": 201654,
+        "pos_bond_fraction": 0.19105099105821188,
+        "n_pos_molecules": 9314,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "7c2a78d2251d27e465060b0b290512e50935192edbb9b79b917ffffe486822b0"
+      }
+    },
+    {
+      "key": "jx2:tp1-2:c0:e0-0",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+DOUBLE at centre atom C, non-centre endpoints C/C",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 94269,
+        "n_neg_bonds": 155010,
+        "pos_bond_fraction": 0.37816663256832705,
+        "n_pos_molecules": 9244,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "a68fa4cb7f1b8445fbf9c0c7ca8ea5aa7a74b198baeb93d53e2f455fb99e0c9f"
+      }
+    },
+    {
+      "key": "jx3c:c2:o1",
+      "family": "junction_exists_j3c",
+      "human": "owns a junction at centre atom N whose other bond is SINGLE",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 47782,
+        "n_neg_bonds": 201497,
+        "pos_bond_fraction": 0.191680807448682,
+        "n_pos_molecules": 9224,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "0dded65442261e7304b80826493f67e6cf7c78e1d50b0873dacbc4697a457cbd"
+      }
+    },
+    {
+      "key": "jx2:tp1-1:c0:e0-0",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C, non-centre endpoints C/C",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 49335,
+        "n_neg_bonds": 199944,
+        "pos_bond_fraction": 0.19791077467416027,
+        "n_pos_molecules": 9079,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "3bfb142997e8a3ad2db7a6aa3206ea678729bb9c8c3bad0ff7483cb906cbef1c"
+      }
+    },
+    {
+      "key": "jx1:tp1-1:c2",
+      "family": "junction_exists_j1",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom N",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 40203,
+        "n_neg_bonds": 209076,
+        "pos_bond_fraction": 0.16127712322337623,
+        "n_pos_molecules": 8781,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "f27d8c681ab193f420c4e7f4780135b9eba846cdecae6231bd75410020ae6e31"
+      }
+    },
+    {
+      "key": "jx2:tp1-1:c0:e0-2",
+      "family": "junction_exists_j2",
+      "human": "owns a junction with bond types SINGLE+SINGLE at centre atom C, non-centre endpoints C/N",
+      "train": {
+        "n_bond_instances": 249279,
+        "n_pos_bonds": 49213,
+        "n_neg_bonds": 200066,
+        "pos_bond_fraction": 0.19742136321150197,
+        "n_pos_molecules": 8673,
+        "n_neg_molecules": 10000,
+        "mask_sha256": "966c513007e72f83c64f3be17b6cdcb5547075b54a3d4b2ed8a1e6fc2d97ddb1"
+      }
+    }
+  ],
+  "library_sha256": "59265feb1b3b9fcdb3f18e25e6b7a7232897eecf45cdf544a570db57c7d45aba",
+  "file_sha256": "1bac3be11c60995807838c386a38d124ed6555b7773c37cad741b6cdb2547e40",
+  "verify": {
+    "rules": 16,
+    "sha256_matches": true,
+    "mismatched_rules": [],
+    "ok": true
+  },
+  "test_access": {
+    "description": "rules stage reads ad_train.pt only",
+    "official_test_cache": "tracks/structural-sufficiency/zinc_arch_discovery_v1/cache/ad_test.pt",
+    "official_test_loaded": false,
+    "policy": "train/valid caches only; ad_test.pt is never opened by this round"
+  }
+}
