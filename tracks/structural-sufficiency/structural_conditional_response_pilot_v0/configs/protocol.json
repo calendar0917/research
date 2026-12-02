@@ -1,0 +1,77 @@
+{
+  "schema": "scrp-protocol-v1",
+  "round_id": "structural-conditional-response-pilot-v0",
+  "protocol_id": "scrp-v0",
+  "frozen_before_training": true,
+  "arm": "COND",
+  "base_arm": "FIXED1",
+  "seed": 0,
+  "epochs": 12,
+  "cond_scale": 0.5,
+  "formula": {
+    "source": "z_source = LN_l(h0)",
+    "original_response": "p = SiLU(z_source[src] + edge_msg)",
+    "conditional_response": "t = 0.5 * z_source[dst]; p = SiLU(z_source[src] + edge_msg + t) - SiLU(t)",
+    "aggregation": "m[i] = scatter_sum(p, dst)",
+    "update": "h_next = h_current + FFN_l(LN_l(h_current), m)",
+    "blocks": [1, 2],
+    "new_parameters": 0
+  },
+  "data": {
+    "dataset": "ogbg-molpcba",
+    "split": "official scaffold split",
+    "train_molecules": 350343,
+    "valid_molecules": 43793,
+    "tasks": 128,
+    "test_access": "never"
+  },
+  "training": {
+    "batch_size": 128,
+    "steps_per_epoch": 2738,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "warmup_start_lr": 3e-05,
+    "warmup_epochs": 1.0,
+    "weight_decay": 0.001,
+    "dropout": 0.1,
+    "gradient_clip": 5.0,
+    "precision": "fp32",
+    "schedule": "verbatim prefix of the historical 40-epoch per-step cosine",
+    "order_plan_sha256": "06f437299fa451e449202a990d28f3b8d101e7aec709bcd72a878c8de864b6f6",
+    "initial_state_sha256": "3d313189bd322eb6c2b1c9075851b3b5f31b7c2e82318c5b4217319d4bd50e5c",
+    "parameters": 1128468
+  },
+  "historical_FIXED1_seed0_prefix": {
+    "best_valid_ap": 0.2699915873887504,
+    "best_epoch": 12,
+    "endpoint_valid_ap": 0.2699915873887504,
+    "last3_mean_valid_ap": 0.26325568958752027,
+    "epoch12_train_ap": 0.4479189031400282,
+    "epoch12_train_bce": 0.029789790741576318,
+    "high_support_tasks": 107,
+    "high_support_ap_epoch12": 0.28359683730399793,
+    "verified_from_artifacts": true
+  },
+  "gates": {
+    "best_valid_ap_at_least": 0.278,
+    "endpoint_delta_at_least": 0.005,
+    "last3_mean_delta_at_least": 0.005,
+    "high_support_positive_at_epoch12": true,
+    "all_correctness_and_training_checks_pass": true
+  },
+  "budget": {
+    "target_a100_hours": 0.7,
+    "hard_a100_hours": 0.9,
+    "regime": "res / a100-2, driver 550.163.01, torch 2.5.1+cu124"
+  },
+  "checks": [
+    "t=0 equals original FIXED1",
+    "s=0 gives zero response",
+    "atom renumbering, edge order, batch isolation",
+    "block 2 does not read h1[src]",
+    "parameters, initial state and training plan match history",
+    "real batch forward/backward finite"
+  ],
+  "verdict_on_failure": "NO_MATERIAL_ADVANCE",
+  "single_seed_screen_only": true
+}

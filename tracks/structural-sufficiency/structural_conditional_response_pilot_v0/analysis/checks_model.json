@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "1_t_zero_equals_FIXED1": {
+      "batch": "synthetic 4 graphs / 25 atoms",
+      "bitwise_h1": true,
+      "bitwise_h2": true,
+      "bitwise_logits": true,
+      "max_abs_h1_diff": 0.0,
+      "max_abs_h2_diff": 0.0,
+      "max_abs_logits_diff": 0.0,
+      "non_zero_random_weights": {
+        "generator_seed": 20261202,
+        "randomised_utc": "2026-12-02T02:39:06Z"
+      },
+      "passed": true
+    },
+    "1b_scale_zero_equals_FIXED1": {
+      "max_abs_h1_diff": 0.0,
+      "max_abs_h2_diff": 0.0,
+      "max_abs_logits_diff": 0.0,
+      "passed": true
+    },
+    "1c_conditioning_is_active": {
+      "cond_scale": 0.5,
+      "max_abs_h1_diff_vs_FIXED1": 0.3498234152793884,
+      "max_abs_h2_diff_vs_FIXED1": 0.4595504701137543,
+      "max_abs_logits_diff_vs_FIXED1": 0.28023338317871094,
+      "passed": true
+    },
+    "2_zero_source_gives_zero_response": {
+      "formula": "SiLU(s+t)-SiLU(t), s=0",
+      "max_abs_response": 0.0,
+      "n_entries": 8192,
+      "passed": true
+    },
+    "2b_zero_edge_source_gives_zero_message": {
+      "max_abs_response": 0.0,
+      "passed": true
+    },
+    "4_layer2_does_not_read_h1_src": {
+      "gradient_of_message_wrt_h1_is_none": true,
+      "max_abs_message_diff": 0.0,
+      "message_unchanged_when_h1_perturbed": true,
+      "note": "z_target=LN2(h1) still drives FFN2; only the message source is h0",
+      "passed": true,
+      "target_path_still_uses_h1_max_abs_h2_diff": 0.3743929862976074
+    },
+    "5_initial_parameters_and_budget": {
+      "base_state_matches": true,
+      "expected_parameter_count": 1128468,
+      "historical_FIXED1_seed0_initial_state_sha256": "3d313189bd322eb6c2b1c9075851b3b5f31b7c2e82318c5b4217319d4bd50e5c",
+      "initial_state_sha256": "3d313189bd322eb6c2b1c9075851b3b5f31b7c2e82318c5b4217319d4bd50e5c",
+      "new_state_matches": true,
+      "parameter_count": 1128468,
+      "parameter_groups": {
+        "blocks.0": 66176,
+        "blocks.1": 66176,
+        "bond_proj": 1792,
+        "w2_base": 848096,
+        "w2_readout": 146228
+      },
+      "passed": true,
+      "state_bitwise_equal_to_fresh_FIXED1": true
+    },
+    "_meta": {
+      "device": "cpu",
+      "mode": "model",
+      "norm_source": "configs/pcba_norm_buffers.json (Train-only buffers from historical FIXED1 checkpoint)",
+      "spec_hash": "7270f7677b349a46bb193174381abcb84f14d1b4f83bd1362d4aa20389a515ee"
+    }
+  },
+  "mode": "model",
+  "overall": {
+    "all_pass": true,
+    "failed": [],
+    "n_checks": 7
+  },
+  "schema": "scrp-checks-v1"
+}
