@@ -1,0 +1,237 @@
+{
+ "bootstrap": {
+  "aligned": true,
+  "cluster_note": "Bemis-Murcko scaffolds are unique across the 420 Valid rows, so the scaffold-cluster bootstrap coincides with the paired per-molecule bootstrap; report it as such.",
+  "cluster_sizes": {
+   "max": 1,
+   "mean": 1.0,
+   "singletons": 420
+  },
+  "delta": {
+   "ci95": [
+    -0.02413454973028759,
+    0.06903815450960533
+   ],
+   "mean": 0.0210377092479486,
+   "p_delta_positive": 0.812,
+   "point": 0.021149353721569786
+  },
+  "n_clusters": 420,
+  "n_resamples": 2000,
+  "rmse_gx": {
+   "ci95": [
+    0.5527395630446296,
+    0.6728077667096929
+   ],
+   "mean": 0.6079798841271744,
+   "point": 0.6084224785900622
+  },
+  "rmse_l": {
+   "ci95": [
+    0.5639292175147615,
+    0.6974633952905733
+   ],
+   "mean": 0.629017593375123,
+   "point": 0.6295718323116319
+  },
+  "scaffold_fact": {
+   "n_train": 3360,
+   "n_unique_train_scaffolds": 1581,
+   "n_unique_valid_scaffolds": 420,
+   "n_valid": 420,
+   "valid_clusters_shared_with_train": 9,
+   "valid_rows_per_cluster_max": 1
+  },
+  "seed": 1703,
+  "units": "squared errors of aligned Valid predictions at each arm's own best epoch"
+ },
+ "budget": {
+  "hard": 0.65,
+  "target": 0.45
+ },
+ "curves": 360,
+ "decision": "READOUT_RELEVANT",
+ "deltas": {
+  "D_common": 0.021149353721569786,
+  "D_common_bootstrap_ci95": [
+   -0.02413454973028759,
+   0.06903815450960533
+  ],
+  "D_common_bootstrap_p_positive": 0.812,
+  "D_common_final": 0.01624004067218876,
+  "D_common_last20": 0.01923773748118296,
+  "D_old": 0.07621371669999999,
+  "D_old_final": 0.08267183590000005,
+  "D_old_last20": 0.08228312199999999,
+  "gain_G": 0.022248645709937898,
+  "gain_L": 0.0773130086883681
+ },
+ "eval_chunk_sensitivity": {
+  "GX-COMMON": {
+   "protocol": 0.6084224675874884,
+   "spread": 0.0031440431654736756
+  },
+  "L-COMMON": {
+   "protocol": 0.6295718281672026,
+   "spread": 1.9351030777770006e-09
+  }
+ },
+ "figure": {
+  "note": "dotted/dashed grey = historical native best Valid RMSE",
+  "path": "analysis/curves.png"
+ },
+ "generated_at": "2026-12-02T04:49:04Z",
+ "git": {
+  "branch": "main",
+  "commit": "173759d4c6bae89d0b6bf3f1711326febbd3cd81",
+  "dirty": true
+ },
+ "gpu_hours": {
+  "GX-COMMON": 0.15737381213137672,
+  "L-COMMON": 0.13368765114638437
+ },
+ "gpu_hours_total": 0.29106146327776106,
+ "main_table": [
+  {
+   "Best Valid RMSE": 0.706884841,
+   "Best epoch": 124,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.7334328805,
+   "GPU-h": 0.15744700749999999,
+   "Last20 Valid RMSE": 0.732574963,
+   "Model": "L-native",
+   "Reader params": 15298,
+   "Source": "historical Rf (stage1.csv), not re-run this round",
+   "Train RMSE@best": 0.2390721087
+  },
+  {
+   "Best Valid RMSE": 0.6306711243,
+   "Best epoch": 128,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6507610446,
+   "GPU-h": 0.14452761586111113,
+   "Last20 Valid RMSE": 0.650291841,
+   "Model": "Gx-native",
+   "Reader params": 38529,
+   "Source": "historical Rf (stage1.csv), not re-run this round",
+   "Train RMSE@best": 0.2663507194
+  },
+  {
+   "Best Valid RMSE": 0.6295718323116319,
+   "Best epoch": 85,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6553327184614035,
+   "GPU-h": 0.13368765114638437,
+   "Last20 Valid RMSE": 0.6557871707363987,
+   "Model": "L-COMMON",
+   "Reader params": 123649,
+   "Source": "this round (seed 0, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.26071359846661385
+  },
+  {
+   "Best Valid RMSE": 0.6084224785900622,
+   "Best epoch": 156,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6390926777892147,
+   "GPU-h": 0.15737381213137672,
+   "Last20 Valid RMSE": 0.6365494332552157,
+   "Model": "GX-COMMON",
+   "Reader params": 123649,
+   "Source": "this round (seed 0, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.24267546506242257
+  }
+ ],
+ "prediction_check_pass": true,
+ "round_id": "common-readout-bottleneck-localization-v0",
+ "test_accessed": false,
+ "timing": {
+  "device": "cuda:0",
+  "environment": {
+   "cuda": "12.4",
+   "cuda_available": true,
+   "cwd": "/home/hxy/cy/research",
+   "device": {
+    "index": 0,
+    "name": "NVIDIA A100-SXM4-40GB",
+    "total_memory": 42285268992,
+    "uuid": "5b51f95e-48cd-f1bd-287e-8bcb14f1ca5f"
+   },
+   "hostname": "a100-2",
+   "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+   "python": "3.12.14",
+   "torch": "2.5.1+cu124",
+   "torch_geometric": "2.6.1"
+  },
+  "epochs": 2,
+  "epochs_compressed": false,
+  "extrapolated_gpu_hours_both_arms": 0.32903764138722585,
+  "extrapolated_seconds_both_arms_parallel": 592.2677544970065,
+  "generated_at": "2026-12-02T04:28:19Z",
+  "git": {
+   "branch": "main",
+   "commit": "fbad2fb98114a14272c81dd60a3e726ed344382f",
+   "dirty": false
+  },
+  "note": "only the run length is truncated; schedule/optimizer/data are the frozen ones",
+  "per_arm": {
+   "GX-COMMON": {
+    "epoch_seconds": [
+     1.3125342808198184,
+     1.2600372850429267
+    ],
+    "eval_seconds_total": 0.854825597954914,
+    "extrapolated_seconds_360": 483.0628818552941,
+    "first_epoch_valid_rmse_raw": 1.8457961457426488,
+    "mean_epoch_seconds": 1.2862857829313725,
+    "median_epoch_seconds": 1.2862857829313725,
+    "train_seconds_total": 1.717211706098169
+   },
+   "L-COMMON": {
+    "epoch_seconds": [
+     1.760977570898831,
+     1.2516210651956499
+    ],
+    "eval_seconds_total": 0.855840401025489,
+    "extrapolated_seconds_360": 562.2677544970065,
+    "first_epoch_valid_rmse_raw": 1.1581361426061805,
+    "mean_epoch_seconds": 1.5062993180472404,
+    "median_epoch_seconds": 1.5062993180472404,
+    "train_seconds_total": 2.1557196280919015
+   }
+  },
+  "plan": {
+   "batch_size": 128,
+   "epochs": 360,
+   "eval_batch_size": 256,
+   "grad_clip": 5.0,
+   "lr_probe": {
+    "step0": 0.0001,
+    "step_last": 1.000002658830856e-05,
+    "step_mid": 0.0005159504331408275,
+    "step_warmup": 0.001,
+    "step_warmup_minus1": 0.0009933333333333335
+   },
+   "lr_schedule": "per-step linear warmup (5 epochs) then cosine, gr_common.lr_at('Rf')",
+   "min_lr": 1e-05,
+   "n_train": 3360,
+   "peak_lr": 0.001,
+   "recipe": "Rf",
+   "seed": 0,
+   "selection": "strict minimum Valid raw RMSE, ties to the earlier epoch",
+   "splits_evaluated": [
+    "train",
+    "valid"
+   ],
+   "steps_per_epoch": 27,
+   "test_accessed": false,
+   "total_steps": 9720,
+   "warmup_steps": 135,
+   "weight_decay": 1e-05
+  },
+  "recipe_modified": false,
+  "stage": "timing",
+  "within_hard_budget": true,
+  "within_target_budget": true,
+  "within_wall_clock": true
+ }
+}

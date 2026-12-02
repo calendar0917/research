@@ -1,0 +1,31 @@
+{
+ "round_id": "common-readout-bottleneck-localization-v0",
+ "protocol_id": "cbrl-v0",
+ "execution_regime": {
+  "host": "res",
+  "node": "a100-2",
+  "gpu": "NVIDIA A100-SXM4-40GB (2 cards, one arm per card)",
+  "driver": "550.163.01",
+  "torch": "2.5.1+cu124",
+  "python": "3.12.14",
+  "backend": "process"
+ },
+ "runs": [
+  {"stage": "timing precheck", "rr_experiment": "cbrl-v0-timing",
+   "run_id": "cbrl-v0-timing-20261202-122752-6acdf079", "commit": "fbad2fb98114",
+   "pool": "res-gpu0", "started_at": "2026-12-02T12:27:55+08:00",
+   "completed_at": "2026-12-02T12:28:20+08:00", "gpu_hours": 0.00694},
+  {"stage": "formal arm L-COMMON", "rr_experiment": "cbrl-v0-l",
+   "run_id": "cbrl-v0-l-20261202-123158-bc30241d", "commit": "173759d4c6ba",
+   "pool": "res-gpu0", "started_at": "2026-12-02T12:32:00+08:00",
+   "completed_at": "2026-12-02T12:40:21+08:00", "gpu_hours": 0.133688},
+  {"stage": "formal arm GX-COMMON", "rr_experiment": "cbrl-v0-gx",
+   "run_id": "cbrl-v0-gx-20261202-123206-7d664bac", "commit": "173759d4c6ba",
+   "pool": "res-gpu1", "started_at": "2026-12-02T12:32:08+08:00",
+   "completed_at": "2026-12-02T12:41:55+08:00", "gpu_hours": 0.157374}
+ ],
+ "gpu_hours_total": 0.298002,
+ "wall_clock_max_minutes": 9.8,
+ "budget": {"target": 0.45, "hard": 0.65, "wall_clock_hard_minutes": 25},
+ "test_accessed": false
+}

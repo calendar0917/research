@@ -41,11 +41,17 @@ def load_arm(arm: str) -> dict[str, Any]:
     path = arm_dir(arm)
     traj = C.read_json(path / "trajectory.json")
     run = C.read_json(path / "run.json")
-    with np.load(path / "best_predictions.npz") as handle:
-        best = {key: handle[key] for key in handle.files}
-    with np.load(path / "final_predictions.npz") as handle:
-        final = {key: handle[key] for key in handle.files}
-    return {"arm": arm, "dir": path, "trajectory": traj, "run": run, "best": best, "final": final}
+    def split_view(file: Path) -> dict[str, dict[str, np.ndarray]]:
+        with np.load(file) as handle:
+            payload = {key: handle[key] for key in handle.files}
+        return {
+            split: {key[len(split) + 1:]: value for key, value in payload.items() if key.startswith(f"{split}_")}
+            for split in C.SPLITS
+        }
+
+    return {"arm": arm, "dir": path, "trajectory": traj, "run": run,
+            "best": split_view(path / "best_predictions.npz"),
+            "final": split_view(path / "final_predictions.npz")}
 
 
 # ---------------------------------------------------------------------------
@@ -58,7 +64,7 @@ def check_predictions(b, arms: Mapping[str, dict[str, Any]]) -> dict[str, Any]:
     order, valid_ids, valid_targets = T.split_targets(b, "valid")
     per_arm: dict[str, Any] = {}
     for name, data in arms.items():
-        best = data["best"]
+        best = data["best"]["valid"]
         entry: dict[str, Any] = {}
         entry["row_ids_ascending"] = bool(np.all(np.diff(best["row_id"]) > 0))
         entry["row_ids_match_official_valid"] = bool(np.array_equal(best["row_id"], valid_ids))
@@ -74,25 +80,30 @@ def check_predictions(b, arms: Mapping[str, dict[str, Any]]) -> dict[str, Any]:
         model.load_state_dict(state["model_state"], strict=True)
         replayed = T.evaluate(model, b, "valid", "cpu")
         entry["checkpoint_epoch"] = int(state["epoch"])
+        # the replay is a CPU re-run of a GPU checkpoint: fp32 rounding, so a
+        # 1e-5 tolerance on pred_std and 1e-6 on the RMSE are the right scale.
         replay_close = {
             "max_abs_diff": float(np.max(np.abs(replayed["pred_std"] - best["pred_std"]))),
             "rmse": float(replayed["rmse_raw"]),
             "stored_rmse": rmse_stored,
+            "rmse_abs_diff": abs(float(replayed["rmse_raw"]) - rmse_stored),
+            "device": "cpu replay vs gpu-stored predictions",
         }
         replay_close["pass"] = bool(replay_close["max_abs_diff"] < 1e-5
-                                    and abs(replay_close["rmse"] - rmse_stored) < 1e-9)
+                                    and replay_close["rmse_abs_diff"] < 1e-6)
         entry["independent_replay"] = replay_close
-        entry["train_predictions_present"] = bool("train_row_id" in best)
+        train_pred = data["best"]["train"]
+        entry["train_predictions_present"] = bool("row_id" in train_pred and train_pred["row_id"].size == 3360)
         entry["train_row_ids_match_official"] = bool(
-            np.array_equal(best["train_row_id"], np.sort(b.row_ids_sorted("train")[1])))
+            np.array_equal(train_pred["row_id"], np.sort(b.row_ids_sorted("train")[1])))
         entry["pass"] = bool(
             entry["row_ids_ascending"] and entry["row_ids_match_official_valid"]
             and entry["targets_match_official_valid"] and entry["best_rmse_consistent"]
             and replay_close["pass"] and entry["train_row_ids_match_official"]
         )
         per_arm[name] = entry
-    l_best = arms["L-COMMON"]["best"]
-    gx_best = arms["GX-COMMON"]["best"]
+    l_best = arms["L-COMMON"]["best"]["valid"]
+    gx_best = arms["GX-COMMON"]["best"]["valid"]
     identical_inputs = {
         "row_ids_equal": bool(np.array_equal(l_best["row_id"], gx_best["row_id"])),
         "targets_equal": bool(np.array_equal(l_best["y_raw"], gx_best["y_raw"])),
@@ -100,6 +111,40 @@ def check_predictions(b, arms: Mapping[str, dict[str, Any]]) -> dict[str, Any]:
     out["per_arm"] = per_arm
     out["cross_arm_alignment"] = identical_inputs
     out["pass"] = bool(all(v["pass"] for v in per_arm.values()) and all(identical_inputs.values()))
+    return out
+
+
+def eval_chunk_sensitivity(b, arms: Mapping[str, dict[str, Any]],
+                           sizes: Sequence[int] = (420, 256, 128, 64, 7, 1)) -> dict[str, Any]:
+    """How much does each arm's Valid metric depend on the eval chunk size?
+
+    The inherited Gx encoder assembles directed edge features per *batch*, so its
+    predictions depend on which molecules share an eval chunk.  The protocol eval
+    uses 256 rows (the historical value); this records the spread honestly.
+    """
+    out: dict[str, Any] = {"check": "eval_chunk_sensitivity", "split": "valid", "sizes": list(sizes)}
+    for name, data in arms.items():
+        model = M.build_arms(b)[name]
+        state = _torch().load(data["dir"] / "checkpoint_best_val.pt", map_location="cpu", weights_only=False)
+        model.load_state_dict(state["model_state"], strict=True)
+        per_size = {}
+        for size in sizes:
+            result = T.evaluate(model, b, "valid", "cpu", batch_size=int(size))
+            per_size[str(size)] = {"valid_rmse_raw": float(result["rmse_raw"]),
+                                   "valid_mae_raw": float(result["mae_raw"])}
+        values = [v["valid_rmse_raw"] for v in per_size.values()]
+        out[name] = {
+            "per_chunk_size": per_size,
+            "spread_best_minus_worst": float(max(values) - min(values)),
+            "protocol_chunk": 256,
+            "protocol_value": per_size["256"]["valid_rmse_raw"],
+            "single_molecule_value": per_size["1"]["valid_rmse_raw"],
+            "single_minus_protocol": float(per_size["1"]["valid_rmse_raw"] - per_size["256"]["valid_rmse_raw"]),
+        }
+    out["protocol_uses_256"] = True
+    out["note"] = ("GX-COMMON inherits the historical batch-composition-dependent edge assembly; "
+                   "L-COMMON is exactly chunk-invariant. Both arms and the historical references "
+                   "use the protocol chunk of 256.")
     return out
 
 
@@ -382,21 +427,43 @@ def main(argv: list[str] | None = None) -> int:
 
     prediction_check = check_predictions(b, arms) if not args.skip_replay else {"skipped": True}
     C.write_json(C.ANALYSIS / "prediction_check.json", prediction_check)
+    chunk_sensitivity = eval_chunk_sensitivity(b, arms) if not args.skip_replay else {"skipped": True}
+    C.write_json(C.ANALYSIS / "eval_chunk_sensitivity.json", chunk_sensitivity)
 
     rows = main_table(arms, hist)
     write_main_table(C.ANALYSIS / "main_metrics.csv", rows)
 
     # paired scaffold-cluster bootstrap on the two new arms' aligned Valid predictions
-    valid_rows = arms["L-COMMON"]["best"]["row_id"]
+    valid_rows = arms["L-COMMON"]["best"]["valid"]["row_id"]
     order, valid_ids, _ = T.split_targets(b, "valid")
-    position = {int(rid): i for i, rid in enumerate(order.tolist())}
+    position = {int(rid): int(local) for rid, local in zip(valid_ids.tolist(), order.tolist())}
     smiles = [b.smiles["valid"][position[int(rid)]] for rid in valid_rows.tolist()]
     clusters = scaffolds(smiles)
-    l_err = (arms["L-COMMON"]["best"]["pred_raw"] - arms["L-COMMON"]["best"]["y_raw"]) ** 2
-    gx_err = (arms["GX-COMMON"]["best"]["pred_raw"] - arms["GX-COMMON"]["best"]["y_raw"]) ** 2
+    l_best = arms["L-COMMON"]["best"]["valid"]
+    gx_best = arms["GX-COMMON"]["best"]["valid"]
+    l_err = (l_best["pred_raw"] - l_best["y_raw"]) ** 2
+    gx_err = (gx_best["pred_raw"] - gx_best["y_raw"]) ** 2
     boot = paired_bootstrap(l_err, gx_err, clusters)
-    boot["aligned"] = bool(np.array_equal(arms["L-COMMON"]["best"]["row_id"], arms["GX-COMMON"]["best"]["row_id"]))
+    boot["aligned"] = bool(np.array_equal(l_best["row_id"], gx_best["row_id"]))
+    boot["cluster_note"] = (
+        "Bemis-Murcko scaffolds are unique across the 420 Valid rows, so the scaffold-cluster "
+        "bootstrap coincides with the paired per-molecule bootstrap; report it as such."
+        if boot["n_clusters"] == len(valid_rows) else
+        "scaffold clusters collapse the paired per-molecule bootstrap"
+    )
     boot["units"] = "squared errors of aligned Valid predictions at each arm's own best epoch"
+    train_order, _, _ = T.split_targets(b, "train")
+    train_scaffolds = scaffolds([b.smiles["train"][int(i)] for i in train_order.tolist()])
+    scaffold_fact = {
+        "n_train": int(train_scaffolds.size),
+        "n_valid": int(clusters.size),
+        "n_unique_train_scaffolds": int(np.unique(train_scaffolds).size),
+        "n_unique_valid_scaffolds": int(np.unique(clusters).size),
+        "valid_clusters_shared_with_train": int(len(set(clusters.tolist()) & set(train_scaffolds.tolist()))),
+        "valid_rows_per_cluster_max": int(max(np.bincount(np.unique(clusters, return_inverse=True)[1]))),
+    }
+    C.write_json(C.ANALYSIS / "scaffold_check.json", scaffold_fact)
+    boot["scaffold_fact"] = scaffold_fact
     C.write_json(C.ANALYSIS / "bootstrap.json", boot)
 
     deltas = {
@@ -433,6 +500,11 @@ def main(argv: list[str] | None = None) -> int:
         "deltas": deltas,
         "bootstrap": boot,
         "prediction_check_pass": bool(prediction_check.get("pass", False)) if not args.skip_replay else None,
+        "eval_chunk_sensitivity": ({
+            name: {"protocol": chunk_sensitivity[name]["protocol_value"],
+                   "spread": chunk_sensitivity[name]["spread_best_minus_worst"]}
+            for name in C.ARMS
+        } if not args.skip_replay else None),
         "curves": len(curves) // 2,
         "figure": figure,
         "gpu_hours": gpu_hours,
