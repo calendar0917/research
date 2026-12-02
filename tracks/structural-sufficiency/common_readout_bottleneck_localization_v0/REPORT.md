@@ -187,3 +187,26 @@ analysis/summary.json, decision.json  汇总与判定
 results/L_COMMON/, results/GX_COMMON/  best/final checkpoint、对齐 Valid 预测、
                                 curve.csv、trajectory.json、run.json
 ```
+
+---
+
+## ERRATA（由 `common_readout_confirmation_v1` 追加；原始数字与正文不改）
+
+**原始 Gx 的边特征错配不是“对比较无影响”的可接受继承性质。** 第 4 节记录的继承性质
+（`GineTrunk.encode_edges` 用 `cat([bond_feat, bond_feat])`，eval chunk=256 下 99.47% 的
+有向边取到其它分子的键特征）说明：历史 Gx-native 与本报告中的 GX-COMMON 的预测依赖
+batch 组成，**不满足图级 batch isolation**。因此：
+
+1. 不能以“两臂共享同一 collate/同一错误”为由认为读出比较不受影响：该错误只作用于
+   Gx 一侧，并且已被证明会明显改变干净参照的性能（见第 4 条）。
+2. 本报告的 `GX-COMMON` 数值（best 0.6084224786）以及据此得到的“D_old → D_common 缩小
+   72%”**不是干净 GNN 参照下的结论**。按仓库规则，原始数字保留不改；更正结果记录在
+   `tracks/structural-sufficiency/common_readout_confirmation_v1/`。
+3. 第 4 节末“实测影响约 0.003 量级”只描述 eval 分块敏感性，不能当作该错误对训练与
+   预测影响的上界。
+4. 更正的 GNN 参照（同一 seed0 初态与训练计划，仅修复 directed-edge→physical-bond 映射）
+   best 0.5711874563 / final 0.5898375460 / last20 0.5841787277，比原 GX-COMMON 好
+   0.037235 / 0.049255 / 0.052371。正确参照下，L-COMMON（seed0）的 best 差距为
+   **0.058384**，而非本报告的 0.021149。
+5. 本报告的 L 侧数值、统一读出定义、训练配方、数据身份与历史 L 参照不受该错误影响；
+   L-COMMON seed0 结果按协议原样复用，不重训。

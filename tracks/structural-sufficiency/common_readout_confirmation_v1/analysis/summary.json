@@ -1,0 +1,215 @@
+{
+ "bootstrap_pairs": [
+  "A_Lnative_s1_vs_LCOMMON_s1",
+  "C_LCOMMON_s0_vs_GXFIXED_s0",
+  "D_GXCOMMON_s0_vs_GXFIXED_s0",
+  "ref_LCOMMON_s1_vs_GXFIXED_s0"
+ ],
+ "checks": {
+  "post_training": true,
+  "pre_training": true
+ },
+ "comparisons": {
+  "A_readout_gain_by_seed": {
+   "definition": "RMSE(L-native at that seed) - RMSE(L-COMMON at that seed)",
+   "seed0": {
+    "best": 0.0773130086883681,
+    "final": 0.07810016203859649,
+    "last20": 0.07678779226360133,
+    "source": "L-native-s0 historical stage1 vs L-COMMON-s0 (previous round)"
+   },
+   "seed0_native_source": "historical L-native stage1 row (seed 0); no per-epoch curve was ever committed",
+   "seed1": {
+    "best": 0.10329564052570861,
+    "final": 0.08238842872280694,
+    "last20": 0.08166043732881889,
+    "source": "L-native-s1 vs L-COMMON-s1 (this round)"
+   }
+  },
+  "B_seed_variability": {
+   "best_gain": [
+    0.0773130086883681,
+    0.10329564052570861
+   ],
+   "final_gain": [
+    0.07810016203859649,
+    0.08238842872280694
+   ],
+   "last20_gain": [
+    0.07678779226360133,
+    0.08166043732881889
+   ],
+   "n_seeds": 2,
+   "note": "two point estimates only; the paired bootstrap below resamples Valid rows and is NOT a substitute for seed variation"
+  },
+  "C_gx_gap": {
+   "definition": "RMSE(L-COMMON) - RMSE(GX-COMMON-FIXED-s0); positive = LCRC worse",
+   "seed0": {
+    "best": 0.0583843759688657,
+    "final": 0.06549517246736147,
+    "last20": 0.07160844304180314
+   },
+   "seed1_reference": {
+    "best": 0.043562649628438255,
+    "final": 0.05765868574190047,
+    "last20": 0.06457035841531023
+   }
+  },
+  "D_repair_effect": {
+   "best": -0.03723502224729591,
+   "definition": "RMSE(GX-COMMON-FIXED-s0) - RMSE(GX-COMMON-s0); negative = repair improved",
+   "final": -0.04925513179517271,
+   "last20": -0.05237070556062018
+  }
+ },
+ "curves": {
+  "note": "dashed = reused previous-round seed-0 runs; solid = this round",
+  "path": "analysis/curves.png"
+ },
+ "decision": {
+  "conditions": {
+   "all_correctness_checks_pass": true,
+   "best_gain_at_least_0.03": true,
+   "final_gain_at_least_0.02": true,
+   "last20_gain_at_least_0.02": true
+  },
+  "decision": "READOUT_GAIN_REPLICATED",
+  "gx_gap_bands": {
+   "clear_gap_over": 0.04,
+   "continue_independent_structure_max": 0.02
+  },
+  "gx_gap_category": "clear_gap_targeted_design",
+  "gx_gap_seed0_best": 0.0583843759688657,
+  "note": "development-scale decision, not a statistical equivalence test; no seed2 is added automatically. The repaired Gx-native was not trained, so a full Gx readout gain is not estimated in this round.",
+  "seed1_gains": {
+   "best": 0.10329564052570861,
+   "final": 0.08238842872280694,
+   "last20": 0.08166043732881889,
+   "source": "L-native-s1 vs L-COMMON-s1 (this round)"
+  },
+  "thresholds": {
+   "best_gain_min": 0.03,
+   "final_gain_min": 0.02,
+   "last20_gain_min": 0.02,
+   "seed": 1
+  }
+ },
+ "generated_at": "2026-12-02T05:48:04Z",
+ "git": {
+  "branch": "main",
+  "commit": "d59fe6ab2a0aa2d6b154adf6a34e2263efb0fcd5",
+  "dirty": true
+ },
+ "gpu_hours": {
+  "hard": 0.7,
+  "new_total": 0.4128240314147358,
+  "new_units": {
+   "GX-COMMON-FIXED-s0": 0.13870023393363226,
+   "L-COMMON-s1": 0.13944771399307582,
+   "L-native-s1": 0.13467608348802768
+  },
+  "reused_runs_not_recounted": {
+   "GX-COMMON-s0": 0.1573738121,
+   "L-COMMON-s0": 0.1336876511
+  },
+  "target": 0.5
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "main_table": [
+  {
+   "Best Valid RMSE": 0.706884841,
+   "Best epoch": 124,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.7334328805,
+   "GPU-h": 0.15744700749999999,
+   "Last20 Valid RMSE": 0.732574963,
+   "Model": "L-native-s0",
+   "Reader params": 15298,
+   "Seed": 0,
+   "Source": "historical Rf (gnn_route_clarification_8h_v1 stage1.csv), not re-run",
+   "Train RMSE@best": 0.2390721087
+  },
+  {
+   "Best Valid RMSE": 0.6306711243,
+   "Best epoch": 128,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6507610446,
+   "GPU-h": 0.14452761586111113,
+   "Last20 Valid RMSE": 0.650291841,
+   "Model": "Gx-native-s0",
+   "Reader params": 38529,
+   "Seed": 0,
+   "Source": "historical Rf (gnn_route_clarification_8h_v1 stage1.csv), not re-run",
+   "Train RMSE@best": 0.2663507194
+  },
+  {
+   "Best Valid RMSE": 0.6295718323116319,
+   "Best epoch": 85,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6553327184614035,
+   "GPU-h": 0.13368765114638437,
+   "Last20 Valid RMSE": 0.6557871707363987,
+   "Model": "L-COMMON-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "previous round (cbrl-v0), reused unchanged",
+   "Train RMSE@best": 0.26071359846661385
+  },
+  {
+   "Best Valid RMSE": 0.6084224785900622,
+   "Best epoch": 156,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.6390926777892147,
+   "GPU-h": 0.15737381213137672,
+   "Last20 Valid RMSE": 0.6365494332552157,
+   "Model": "GX-COMMON-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "previous round (cbrl-v0), edge-feature mismatch, superseded",
+   "Train RMSE@best": 0.24267546506242257
+  },
+  {
+   "Best Valid RMSE": 0.7180457464969131,
+   "Best epoch": 79,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.7298846604587494,
+   "GPU-h": 0.13467608348802768,
+   "Last20 Valid RMSE": 0.7304095234387247,
+   "Model": "L-native-s1",
+   "Reader params": 15298,
+   "Seed": 1,
+   "Source": "this round (crc-v1, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.32269483263282694
+  },
+  {
+   "Best Valid RMSE": 0.6147501059712045,
+   "Best epoch": 143,
+   "Encoder params": 213376,
+   "Final Valid RMSE": 0.6474962317359425,
+   "GPU-h": 0.13944771399307582,
+   "Last20 Valid RMSE": 0.6487490861099058,
+   "Model": "L-COMMON-s1",
+   "Reader params": 123649,
+   "Seed": 1,
+   "Source": "this round (crc-v1, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.18801086381792007
+  },
+  {
+   "Best Valid RMSE": 0.5711874563427662,
+   "Best epoch": 252,
+   "Encoder params": 340485,
+   "Final Valid RMSE": 0.589837545994042,
+   "GPU-h": 0.13870023393363226,
+   "Last20 Valid RMSE": 0.5841787276945956,
+   "Model": "GX-COMMON-FIXED-s0",
+   "Reader params": 123649,
+   "Seed": 0,
+   "Source": "this round (crc-v1, Rf, Train+Valid only)",
+   "Train RMSE@best": 0.14054333962758883
+  }
+ ],
+ "protocol_id": "crc-v1",
+ "round_id": "common_readout_confirmation_v1",
+ "test_accessed": false,
+ "wall_clock_minutes": null
+}

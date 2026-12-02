@@ -1,0 +1,72 @@
+{
+ "round_id": "common_readout_confirmation_v1",
+ "protocol_id": "crc-v1",
+ "execution_regime": {
+  "host": "res",
+  "node": "a100-2",
+  "gpu": "NVIDIA A100-SXM4-40GB (2 cards, one unit per card)",
+  "driver": "550.163.01",
+  "torch": "2.5.1+cu124",
+  "python": "3.12.14",
+  "backend": "process"
+ },
+ "runs": [
+  {
+   "stage": "formal unit",
+   "unit": "L-native-s1",
+   "rr_experiment": "crc-v1-l-native",
+   "run_id": "crc-v1-l-native-20261202-132040-add68c40",
+   "commit": "d59fe6ab2a0a",
+   "pool": "res-gpu0",
+   "started_at": "2026-12-02T13:20:40+08:00",
+   "completed_at": "2026-12-02T13:29:06+08:00",
+   "gpu_hours": 0.1346760835,
+   "best_valid_rmse_raw": 0.7180457464969131,
+   "best_epoch": 79
+  },
+  {
+   "stage": "formal unit",
+   "unit": "L-COMMON-s1",
+   "rr_experiment": "crc-v1-l-common2",
+   "run_id": "crc-v1-l-common2-20261202-132225-e4465ecc",
+   "commit": "d59fe6ab2a0a",
+   "pool": "res-gpu1",
+   "started_at": "2026-12-02T13:22:25+08:00",
+   "completed_at": "2026-12-02T13:31:14+08:00",
+   "gpu_hours": 0.139447714,
+   "best_valid_rmse_raw": 0.6147501059712045,
+   "best_epoch": 143
+  },
+  {
+   "stage": "formal unit",
+   "unit": "GX-COMMON-FIXED-s0",
+   "rr_experiment": "crc-v1-gx-fixed",
+   "run_id": "crc-v1-gx-fixed-20261202-133251-672293f7",
+   "commit": "d59fe6ab2a0a",
+   "pool": "res-gpu0",
+   "started_at": "2026-12-02T13:32:51+08:00",
+   "completed_at": "2026-12-02T13:41:32+08:00",
+   "gpu_hours": 0.1387002339,
+   "best_valid_rmse_raw": 0.5711874563427662,
+   "best_epoch": 252
+  }
+ ],
+ "failed_launch": {
+  "rr_experiment": "crc-v1-l-common",
+  "run_id": "crc-v1-l-common-20261202-132040-47534707",
+  "reason": "launcher path variable was empty in the background subshell (bash /run_remote.sh), no training step ran",
+  "gpu_hours": 0.0
+ },
+ "gpu_hours_total": 0.4128240314,
+ "wall_clock_minutes": 20.87,
+ "wall_clock_window": [
+  "2026-12-02T13:20:40+08:00",
+  "2026-12-02T13:41:32+08:00"
+ ],
+ "budget": {
+  "target": 0.5,
+  "hard": 0.7,
+  "wall_clock_hard_minutes": 25
+ },
+ "test_accessed": false
+}

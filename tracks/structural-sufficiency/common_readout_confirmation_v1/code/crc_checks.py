@@ -803,10 +803,9 @@ def check_checkpoints() -> dict[str, Any]:
         model.load_state_dict(payload["model_state"], strict=True)
         model.eval()
         order, row_ids, targets = T.split_targets(b, "valid")
+        isolation = _isolation_for(model, b)  # chunk 7/1, reversed order, prefix subset
         with torch.no_grad():
             full = T.predict_rows(model, b, "valid", order, "cpu")
-            chunk7 = T._predict_chunks(model, b, "valid", order, "cpu", 7)
-            chunk1 = T._predict_chunks(model, b, "valid", order, "cpu", 1)
         pred_raw = full * b.scaler["std"] + b.scaler["mean"]
         stored = C.RESULTS / unit.replace("-", "_") / "best_predictions.npz"
         with np.load(stored) as handle:
@@ -821,14 +820,13 @@ def check_checkpoints() -> dict[str, Any]:
                 "row_ids_match": bool(np.array_equal(stored_ids, row_ids)),
                 "max_abs_pred_std_diff": float(np.max(np.abs(stored_pred - full))),
             },
-            "full_vs_chunk7": _close(chunk7, full),
-            "full_vs_chunk1": _close(chunk1, full),
+            "isolation": {key: value for key, value in isolation.items() if key != "pass"},
         }
         entry = per_unit[unit]
         entry["pass"] = bool(
             entry["stored_prediction_alignment"]["row_ids_match"]
             and entry["stored_prediction_alignment"]["max_abs_pred_std_diff"] < 1e-5
-            and entry["full_vs_chunk7"]["pass"] and entry["full_vs_chunk1"]["pass"]
+            and isolation["pass"]
         )
     out["per_unit"] = per_unit
     out["pass"] = bool(all(v["pass"] for v in per_unit.values()))
