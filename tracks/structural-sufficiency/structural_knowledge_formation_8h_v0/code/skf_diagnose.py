@@ -320,7 +320,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if args.predict_only:
         preds = save_predictions(args.arms, args.device)
-        S.write_json(S.ANALYSIS / "predictions.json", preds)
+        _od = Path(args.out).parent if args.out else S.ANALYSIS
+        S.ensure_dir(_od)
+        S.write_json(_od / "predictions.json", preds)
         return 0
     norm = D.load_norm()
     cache_train = D.load_split("train")
@@ -328,7 +330,9 @@ def main(argv=None) -> int:
     y = np.asarray(cache_train["labels"], dtype=np.float64)
     s_y = float(max(np.std(y), 1e-6))
     result = {"arms": {}, "episode_seed": DIAG_SEED}
-    int_path = (Path(args.out) if args.out else (S.ANALYSIS / "state_interventions.json"))
+    out_dir = Path(args.out).parent if args.out else S.ANALYSIS
+    S.ensure_dir(out_dir)
+    int_path = (Path(args.out) if args.out else (out_dir / "state_interventions.json"))
     for arm in args.arms:
         run_dir = S.RUNS / f"{arm.lower().replace('-', '_')}_s0"
         group_train, group_valid, _ = T.group_arrays(arm)
@@ -367,7 +371,7 @@ def main(argv=None) -> int:
         for state, v in entry.get("interventions", {}).get("valid_mae", {}).items():
             if state not in entry["interventions"].get("states", {}):
                 lines.append(f"{arm},{state},{v},,")
-    (S.ANALYSIS / "state_interventions.csv").write_text("\n".join(lines) + "\n")
+    (out_dir / "state_interventions.csv").write_text("\n".join(lines) + "\n")
     return 0
 
 
