@@ -188,8 +188,13 @@ real-batch cost (`AMENDMENTS.md` A2/A3); it was chosen from cost only.
 
 ## 2. Correctness gates (all PASS before formal training)
 
-`analysis/checks.json` — 17 gates, 0 failures, produced on `res` from the committed revision
-and reproduced locally with identical registry hash and identical initial-state hash.
+`analysis/checks.json` — 17 gates, 0 failures, produced on `res` (CPU pool `res-local`) from the
+committed revision before any formal training started. Re-run afterwards on a different machine
+(the workstation, not the host) as `analysis/checks_reverify_cpu.json`: **17/17 again, verdict for
+verdict**, registry hash `eee1af30…` and initial-`theta` hash `11c698ae…` byte-identical; the only
+differences are last-digit round-off in the two blocked-GEMM gates (G13 `u` diff 1.5e-6 vs 2.3e-6,
+G14/G15 at 1e-7) and the wall time. Both records are kept so that the pre-training run is not
+overwritten by the re-check.
 
 | gate | what it proves | key number |
 |---|---|---|

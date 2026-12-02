@@ -1,0 +1,343 @@
+{
+  "gates": {
+    "G1_data_identity": {
+      "status": "PASS",
+      "train": 10000,
+      "valid": 1000,
+      "train_atoms": 231664,
+      "valid_atoms": 23083,
+      "feature_version": "lcrc-v1-atom108-s1joint-s2typedpath",
+      "label_sha_train": "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e",
+      "norm_source": "frozen_p3_prep_train10k",
+      "round_test_cache_present": [],
+      "splits_available": [
+        "train",
+        "valid"
+      ]
+    },
+    "G2_native_params": {
+      "status": "PASS",
+      "parameters": 237519,
+      "expected": 237519,
+      "breakdown": {
+        "atom_encoder": 26336,
+        "bond_encoder": 62816,
+        "local": 133645,
+        "f": 4225,
+        "rho": 10497,
+        "rel": 0,
+        "total": 237519
+      },
+      "initial_state_sha256": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+      "matches_build_model": true
+    },
+    "G3_w0_equivalence": {
+      "status": "PASS",
+      "pred_max_abs_diff": 0.0,
+      "h_max_abs_diff": 0.0,
+      "pred_bit_equal": true,
+      "h_bit_equal": true,
+      "n_graphs": 64
+    },
+    "G4_block_modulation": {
+      "status": "PASS",
+      "vs_explicit_B_eff_max_abs": 1.0728836059570312e-06,
+      "vs_block_loop_max_abs": 0.0,
+      "gain_range": [
+        0.5852599143981934,
+        1.3627917766571045
+      ],
+      "blocks": 8,
+      "block_width": 24,
+      "B_eff_definition": "B diag(repeat_interleave(gain_g, 24)) per group"
+    },
+    "G5_ego_induced_edges": {
+      "status": "PASS",
+      "molecules": 200,
+      "roots": 9302,
+      "node_mismatches": 0,
+      "edge_mismatches": 0,
+      "r1_size_range": [
+        2,
+        5
+      ],
+      "r2_size_range": [
+        3,
+        12
+      ],
+      "reference": "networkx single_source_shortest_path_length + induced subgraph"
+    },
+    "G6_certificate_invariance": {
+      "status": "PASS",
+      "cases": 1872,
+      "exact_cert_mismatches": 0,
+      "pynauty_crosscheck_mismatches": 0,
+      "definition": "attributed_canon.canonical_form (complete individualisation)"
+    },
+    "G7_registry_frozen": {
+      "status": "PASS",
+      "r1_r2_conflicts": 0,
+      "real_share": [
+        0.201110228606948,
+        0.050685475516264934,
+        0.050206333310311484,
+        0.04853149388769943,
+        0.04470267283652186,
+        0.04027816147524,
+        0.029581635472062988,
+        0.5349039988949513
+      ],
+      "null_share": [
+        0.2010023136956972,
+        0.04879480627115132,
+        0.04921783272325437,
+        0.048915670971752194,
+        0.043446543269562814,
+        0.040299744457490155,
+        0.03145503833137648,
+        0.5368680502797154
+      ],
+      "max_abs_share_diff": 0.001964051384764076,
+      "share_tolerance": 0.03,
+      "reassigned_fraction": 0.42952292976034256,
+      "reassign_minimum": 0.2,
+      "groups_nonempty": 8,
+      "null_constant_on_r2": true,
+      "null_available": true,
+      "null_candidates": 64,
+      "null_valid_candidates": 64,
+      "null_chosen_j": 45,
+      "reproducible_hash": "eee1af30ff2f90e0532fb89df85e4ebf0130303bc3982dda633a463a2e53320a"
+    },
+    "G8_support_query_plan": {
+      "status": "PASS",
+      "episodes": 79,
+      "support_size": 256,
+      "query_overlap": 0,
+      "duplicate_support": 0,
+      "out_of_range": 0,
+      "all_train_rows_queried": true,
+      "plan_deterministic": true,
+      "plan_hash_epoch1": "86939b7367a63d4960bf41783fc6c0423243c3227cc8214f9b318cb564fa4d0b",
+      "last_batch_size": 16
+    },
+    "G9_inner_solve_reference": {
+      "status": "PASS",
+      "u_max_abs_diff": 0.0,
+      "cached_betas": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "reference_betas": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "objective_support_only": true,
+      "alphas": [
+        0.25,
+        0.2,
+        0.15,
+        0.1
+      ],
+      "betas": [
+        1.0,
+        0.5,
+        0.25,
+        0.0
+      ]
+    },
+    "G10_objective_and_query_dependence": {
+      "status": "PASS",
+      "support_objective_w0": 0.6123438477516174,
+      "support_objective_w03": 0.6121929287910461,
+      "objective_delta": 0.00015091896057128906,
+      "query_pred_max_abs_delta": 0.012869119644165039
+    },
+    "G11_outer_gradient_fd": {
+      "status": "PASS",
+      "autograd_directional_derivative": 8.34020488797371,
+      "finite_difference": 8.357014857363676,
+      "relative_error": 0.0020114801369718804,
+      "eps_scan": {
+        "0.01": {
+          "eps": 2.0477373760438835e-05,
+          "fd": 8.388140487865957,
+          "rel": 0.005714687297093925,
+          "betas_plus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "betas_minus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ]
+        },
+        "0.003": {
+          "eps": 6.143212128131651e-06,
+          "fd": 8.357014857363676,
+          "rel": 0.0020114801369718804,
+          "betas_plus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "betas_minus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ]
+        },
+        "0.001": {
+          "eps": 2.0477373760438835e-06,
+          "fd": 8.390859205442522,
+          "rel": 0.006036845122601535,
+          "betas_plus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "betas_minus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ]
+        },
+        "0.0003": {
+          "eps": 6.14321212813165e-07,
+          "fd": 8.320508624120892,
+          "rel": 0.0023616043151673356,
+          "betas_plus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "betas_minus": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "best_scale": "0.003",
+      "betas_plus": [
+        1.0,
+        0.5,
+        1.0,
+        1.0
+      ],
+      "betas_minus": [
+        1.0,
+        0.5,
+        1.0,
+        1.0
+      ],
+      "branch_stable": true,
+      "dtype": "float64",
+      "support": 6,
+      "query": 4,
+      "outer_loss": "raw-y L1 (as trained)",
+      "note": "step-size scan reported: the forward contains large intermediate magnitudes, so too-small eps is dominated by round-off"
+    },
+    "G12_coupling": {
+      "status": "PASS",
+      "P_equals_I": true,
+      "P_min_eigenvalue": 1.0,
+      "P_trace": 8.0,
+      "L_equals_I": true,
+      "A_grad_finite": true,
+      "A_grad_abs_sum": 194.7262420654297,
+      "formula": "P = 0.25 I + 0.75 * 8 * A A^T / clamp(trace(A A^T), 1e-8)"
+    },
+    "G13_full_solve_chunking": {
+      "status": "PASS",
+      "u_max_abs_diff": 3.0994415283203125e-06,
+      "chunked_betas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "whole_batch_betas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rows": 512,
+      "chunk_rows": 64,
+      "objective_chunked": [
+        0.8370851129293442,
+        0.7362589541077614
+      ],
+      "objective_whole": [
+        0.8370850682258606,
+        0.736259036064148
+      ]
+    },
+    "G14_single_vs_multi_batch": {
+      "status": "PASS",
+      "single_vs_multi_max_abs": 5.960464477539063e-08,
+      "reversed_batch_max_abs": 0.0
+    },
+    "G15_atom_relabel_invariance": {
+      "status": "PASS",
+      "molecules": 6,
+      "max_abs_pred_diff": 5.960464477539062e-07
+    },
+    "G16_test_isolation": {
+      "status": "PASS",
+      "suspicious_code_lines": [],
+      "round_test_cache_files": [],
+      "frozen_splits": [
+        "train",
+        "valid"
+      ],
+      "test_accessed": false,
+      "note": "the historical zinc_local_relation_composition_v1/cache/lc_test.pt is read-only history and is never opened by this round"
+    },
+    "G17_init_determinism": {
+      "status": "PASS",
+      "base_init_sha256": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+      "rebuilt_sha256": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+      "theta_identical": true,
+      "infer_has_no_persistent_w": true,
+      "parameters_theta": 237519
+    }
+  },
+  "passed": 17,
+  "failed": 0,
+  "protocol_id": "skf-v0",
+  "seconds": 4.710908236011164,
+  "environment": {
+    "python": "3.12.15",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "gpu_names": [],
+    "git_commit": "36871ad047c58f0281765379f46155450cd3fdd5",
+    "git_dirty_tracked": false,
+    "round_id": "structural_knowledge_formation_8h_v0",
+    "timestamp": "2026-12-03T06:39:10+0800",
+    "protocol_id": "skf-v0",
+    "splits": [
+      "train",
+      "valid"
+    ]
+  }
+}

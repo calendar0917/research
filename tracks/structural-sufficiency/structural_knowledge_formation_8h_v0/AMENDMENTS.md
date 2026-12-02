@@ -152,3 +152,14 @@ To guarantee that no number in the prose can drift from the records, the report 
 `code/skf_report.py` from `REPORT.template.md` plus `analysis/*`; all 139 `{{TOKEN}}` markers are
 resolved from artefacts (an unresolved marker is a hard error).  The template is committed next
 to the rendered report.
+
+## A16. Gate re-verification kept separate from the pre-training record
+
+The 17 gates were re-run after the round finished, on a different machine (the workstation, not
+`res`), to check that nothing in the final code had drifted.  Verdicts are identical (17/17) and
+both hashes (`eee1af30…` registry, `11c698ae…` initial `theta`) match to the byte; only last-digit
+round-off in G13/G14/G15 and the wall time differ.  The re-run is written to
+`analysis/checks_reverify_cpu.json` and **`analysis/checks.json` is left exactly as produced
+before formal training**, so the "gates passed before any training" provenance cannot be
+confused with a post-hoc check.  Both gate runs are CPU-only (`cuda_available: false`), which is
+why the residual differences are run-to-run kernel nondeterminism rather than a device change.
