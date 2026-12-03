@@ -82,7 +82,7 @@ COORD 唯一稳定胜过的是 ABS-A（0.56867）和 ABS-B（0.58054），即“
 | 存在的 contexts | 3,054,312 |
 | 观察到 ≥5 共享 context 的三元组 | 34,387（全部观察到 35,878） |
 
-面板构造只使用结构列（C/S 精确 key、rank、mol_id、row_id、q_id、nC、mol_key），不使用任何性质值。精确 cell 的去重键是 `(C_id, S_id, bond_type)`；构造时验证每个 cell 恰好包含一个不同的完整分子身份。每个面板的 15 个观测就是 15 个不同的真实完整分子。
+面板构造只使用结构列（C/S 精确 key、rank、mol_id、row_id、q_id、nC、mol_key），不使用任何性质值。`C_key` 与 `S_key` 是父轮 exact canonical keys；没有 WL 哈希、没有近似结构身份匹配。精确 cell 的去重键是 `(C_id, S_id, bond_type)`；构造时验证每个 cell 恰好包含一个不同的完整分子身份。每个面板的 15 个观测就是 15 个不同的真实完整分子。A/B/X 角色由三元组 key 的固定 SHA256 置换选择，C1–C5 顺序由固定 blake2b context 哈希排序；两者都不读取性质值（细节见 `PROTOCOL.md` §1.2）。
 
 ### 1.2 面板支持
 
@@ -375,6 +375,8 @@ target-type-equal MAE（每种 X 类型等权）也不支持 COORD：
 | `panel_build.json` | 面板支持、结构频率、输入 SHA256、面板身份 |
 | `metrics.json` | 全部聚合指标、逐目标表、LOO、组成子集、合成对照、逐观测预测/标签、判定 |
 | `REPORT.md` | 本报告 |
+
+`configs/frozen.json` 与 `panel_build.json` 是可复现性所需的固定配置和面板支持/身份记录，不是额外观测、额外实验或后续模型方案。
 
 复现命令（本轮实际使用）：
 
