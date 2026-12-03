@@ -533,6 +533,34 @@ def run_gate(out_path=None, *, seed: int = 0, quick: bool = False) -> dict[str, 
             "curve": curve,
         }
 
+    # ---- second source world: is the *right* old table needed? --------
+    table2s = make_table(np.random.default_rng(second_truth_stream))
+    fit2 = generate_set(np.random.default_rng(second_fit_stream), "source", n_fit)
+    y2 = _labels(fit2, table2s, e0)
+    sol2 = fit_scope(design(fit2, TRUE_SCOPE).M, y2, ridge=0.0)
+    d2, n2 = sol2["d_scaled"], sol2["n_scaled"]
+    second = {}
+    rng_second = np.random.default_rng(discovery_stream)
+    for conn in DISCOVERY_CONNECTIONS:
+        sgraphs = generate_set(rng_second, conn, 32)
+        qgraphs = generate_set(rng_second, conn, 256)
+        pi_true = NEW_PI[conn]
+        y_s = _labels(sgraphs, table, pi_true)
+        y_q = _labels(qgraphs, table, pi_true)
+        Ns, Ds = _vertices(sgraphs, TRUE_SCOPE, d_hat, n_hat)
+        Nq, Dq = _vertices(qgraphs, TRUE_SCOPE, d_hat, n_hat)
+        Ns2, Ds2 = _vertices(sgraphs, TRUE_SCOPE, d2, n2)
+        Nq2, Dq2 = _vertices(qgraphs, TRUE_SCOPE, d2, n2)
+        main_pi = F.fit_pi(Ns, Ds, y_s, ridge=0.0)["pi"]
+        wrong_pi = F.fit_pi(Ns2, Ds2, y_s, ridge=0.0)["pi"]
+        second[conn] = {
+            "main_query_rmse": rmse((Nq @ main_pi) / (Dq @ main_pi), y_q),
+            "wrong_source_query_rmse": rmse((Nq2 @ wrong_pi) / (Dq2 @ wrong_pi), y_q),
+            "main_over_sigma": rmse((Nq @ main_pi) / (Dq @ main_pi), y_q) / sigma_y,
+            "wrong_over_sigma": rmse((Nq2 @ wrong_pi) / (Dq2 @ wrong_pi), y_q) / sigma_y,
+            "wrong_pi": wrong_pi.tolist(),
+        }
+
     # ---- FRESH on the locked connections (local values refit) ---------
     fresh: dict[str, Any] = {}
     rng_lock = np.random.default_rng(locked_stream)
@@ -727,12 +755,17 @@ def run_gate(out_path=None, *, seed: int = 0, quick: bool = False) -> dict[str, 
               (not extra or d_["query_rmse"] <= 0.75 * extra["fresh_rmse"]))
         checks["new_operation_reuse"][conn] = bool(ok)
     checks["all_new_operations"] = bool(all(checks["new_operation_reuse"].values()))
+    checks["second_source_worse"] = {conn: bool(v["wrong_source_query_rmse"] >
+                                                v["main_query_rmse"])
+                                     for conn, v in second.items()}
+    checks["second_source_matters"] = bool(all(checks["second_source_worse"].values()))
     passed = bool(all([
         checks["scope_recovered"], checks["forward_matches_enumeration"],
         checks["table_aligned"], checks["common_scale_only"], checks["block_scales_four"],
         checks["block_scales_span_source"], checks["support_identical"],
         checks["query_worlds_separated"], checks["bridged_rank_full"],
         checks["bridged_recovery"], checks["pi_rank3"], checks["all_new_operations"],
+        checks["second_source_matters"],
     ]))
     report = {
         "round": C.ROUND_ID, "schema": C.SCHEMA_SYNTH, "seed": int(seed), "quick": bool(quick),
@@ -748,7 +781,7 @@ def run_gate(out_path=None, *, seed: int = 0, quick: bool = False) -> dict[str, 
                                      sol["d_scaled"]), y_fit),
             "dev_rmse_true_scope": dev_rmse[TRUE_SCOPE],
         },
-        "new_operations": disc, "locked_fresh": fresh,
+        "new_operations": disc, "locked_fresh": fresh, "second_source": second,
         "unidentifiable": unident, "noise": noise_report, "misspecification": miss,
         "checks": checks, "passed": passed,
         "seconds": time.time() - t0,

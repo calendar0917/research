@@ -71,7 +71,7 @@ def train_gx_subset(device: str = "cuda", epochs: int = C.EPOCHS,
         sys.path.insert(0, str(C.GR_CODE))
     import gr_common as GC
     C.require_seal("source GX reference")
-    real = G.load()
+    real = G.load(with_scaffolds=False)
     store = real.store
     m = store.manifest
     fit_rows = np.asarray(m.source_fit_rows, dtype=np.int64)

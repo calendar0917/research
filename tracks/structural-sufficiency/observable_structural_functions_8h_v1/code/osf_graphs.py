@@ -47,11 +47,11 @@ class Real:
         return order[pos]
 
 
-def load(verify: bool = True) -> Real:
+def load(verify: bool = True, with_scaffolds: bool = True) -> Real:
     _prepare()
     import rspl_data as RD
 
-    data = RD.load_real(verify=verify, with_scaffolds=True)
+    data = RD.load_real(verify=verify, with_scaffolds=with_scaffolds)
     if verify and data.sha256 != C.ISOLATED_SHA256:
         raise RuntimeError(f"isolated cache SHA mismatch {data.sha256} != {C.ISOLATED_SHA256}")
     manifest = C.load_split_manifest()
