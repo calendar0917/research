@@ -67,7 +67,9 @@ def train_gx_subset(device: str = "cuda", epochs: int = C.EPOCHS,
     """The same GX recipe restricted to SourceFit rows, scored on SourceDev."""
     import torch
     CC, D, M, T = _crc()
-    GC = __import__("gr_common")
+    if str(C.GR_CODE) not in sys.path:
+        sys.path.insert(0, str(C.GR_CODE))
+    import gr_common as GC
     C.require_seal("source GX reference")
     real = G.load()
     store = real.store

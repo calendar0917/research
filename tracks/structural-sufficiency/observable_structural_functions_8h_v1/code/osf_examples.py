@@ -39,7 +39,6 @@ def example(role: str, model: A.SourceModel, data: RL.StageData, lam: np.ndarray
     template, key = fam.family()
     roles = list(C.P5_CALLS) if template == "P5" else list(C.T5_CALLS)
     mapping = inst.mappings_nodes[0]
-    anchors = [int(mapping[B.__dict__.get("ANCHOR_POS", {}).get(template, 0)])] if False else []
     node_attrs = {}
     g_loc = int(data.manifest.families[role].support_rows[idx])
     g = data.real.graphs["train"][g_loc]
@@ -52,7 +51,7 @@ def example(role: str, model: A.SourceModel, data: RL.StageData, lam: np.ndarray
         for c in row:
             calls.append({"call": int(c), "bank": "W0" if int(pieces.wedge_group[c]) == 0 else "W1",
                           "d": [float(x) for x in d_call[int(c)]],
-                          "u": [float(n_call[int(c)] / d_call[int(c)])]})
+                          "u": [float(x) for x in (n_call[int(c)] / d_call[int(c)])]})
     denom = {"D_option0": float(Ds[0]), "D_vertices": [float(x) for x in Ds],
              "relative_change": [float(x / Ds[0] - 1.0) for x in Ds]}
     return {
