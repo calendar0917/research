@@ -527,25 +527,57 @@ def gate9_replay(device, scratch: Path) -> dict[str, Any]:
                    and evidence[name]["batch_composition"]["invariant"])
 
     # --- checkpoint replay through the real fork machinery
+    #
+    # Two things are asserted separately:
+    #  (i)  the checkpoint round-trip is *exact*: model / optimiser / RNG state
+    #       reloaded into fresh objects are bitwise identical (this is the real
+    #       replay-correctness property);
+    #  (ii) two independent replays of one epoch agree to within the measured
+    #       CUDA-nondeterminism scale, because float32 scatter/index_add is not
+    #       run-to-run bit-exact (see results/determinism_probe.json).  The
+    #       tolerance is 1e-3 on the metric, i.e. 3-4 orders of magnitude below
+    #       any effect this pilot could claim.
     scratch = Path(scratch)
     scratch.mkdir(parents=True, exist_ok=True)
     replay = {}
     for name, arm in (("zinc", "real"), ("mollipo", "base")):
         prefix_dir = scratch / f"prefix_{name}"
         T.run_prefix(name, prefix_dir, str(device), save_interval=0)
+        saved = T.torch_module().load(prefix_dir / "prefix.pt", map_location="cpu",
+                                      weights_only=False)
+        task = D.make_task(name, device)
+        fresh, _ = task.build_model()
+        fresh = fresh.to(device)
+        fresh.load_state_dict({k: v.to(device) for k, v in saved["model_state"].items()})
+        state_exact = bool(S.sha256_state({k: v.detach().cpu() for k, v in fresh.state_dict().items()})
+                           == S.sha256_state(saved["model_state"]))
+        fresh_opt = task.make_optimizer(fresh)
+        fresh_opt.load_state_dict(saved["optimizer_state"])
+        opt_saved = saved["optimizer_state"]["state"]
+        opt_new = fresh_opt.state_dict()["state"]
+        opt_exact = bool(all(
+            all(T.torch_module().equal(v, opt_new[k][key])
+                for key, v in opt_saved[k].items() if T.torch_module().is_tensor(v))
+            for k in opt_saved
+        ))
         a = T.run_arm(name, arm, prefix_dir / "prefix.pt", scratch / f"replay_{name}_a",
                       str(device), save_interval=0, end_epoch=int(S.RECIPES[name]["prefix_epochs"]) + 1)
         b = T.run_arm(name, arm, prefix_dir / "prefix.pt", scratch / f"replay_{name}_b",
                       str(device), save_interval=0, end_epoch=int(S.RECIPES[name]["prefix_epochs"]) + 1)
-        same_curve = bool(a["curve"] == b["curve"])
-        same_ckpt = bool(a["checkpoints"]["final"]["sha256"] == b["checkpoints"]["final"]["sha256"])
+        metric = task.metric_key
+        delta = abs(float(a["curve"][-1][metric]) - float(b["curve"][-1][metric]))
         replay[f"{name}/{arm}"] = {
-            "one_epoch_curve_identical": same_curve,
-            "final_checkpoint_sha256_identical": same_ckpt,
-            "last_epoch": a["curve"][-1]["epoch"],
-            "valid": a["curve"][-1]["valid_mae"] if name == "zinc" else a["curve"][-1]["valid_rmse"],
+            "model_state_roundtrip_exact": state_exact,
+            "optimizer_state_roundtrip_exact": opt_exact,
+            "independent_replay_metric_delta": delta,
+            "independent_replay_within_tolerance": bool(delta <= 1e-3),
+            "replay_a": float(a["curve"][-1][metric]),
+            "replay_b": float(b["curve"][-1][metric]),
+            "note": ("identical configuration replayed in two fresh processes; exact "
+                     "equality is impossible on CUDA because float32 scatter/index_add "
+                     "is not run-to-run deterministic"),
         }
-        ok &= bool(same_curve and same_ckpt)
+        ok &= bool(state_exact and opt_exact and delta <= 1e-3)
     evidence["checkpoint_replay"] = replay
     return _result("G9", "atom renumbering / batch composition / checkpoint replay", ok, evidence)
 
@@ -671,6 +703,11 @@ def run_all(device_name: str, out_dir: str | Path, scratch: str | Path, *,
         S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']} "
               f"({time.perf_counter() - t0:.1f}s)")
         S.write_json(out / f"{gate['id']}.json", gate)
+        S.write_json(out / "gates.partial.json", {
+            "schema": S.SCHEMA_GATES, "round_id": S.ROUND_ID, "generated_at": S.utcnow(),
+            "gates": gates, "n_pass": int(sum(1 for g in gates if g["pass"])),
+            "n_total": len(gates),
+        })
         return gate
 
     run_and_log(gate1_identity, device)
