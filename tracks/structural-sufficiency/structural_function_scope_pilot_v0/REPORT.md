@@ -273,8 +273,12 @@ MolLipo 0.02 RMSE；用 final / last20 判断是否只是 best checkpoint 的偶
 | 最终门禁 | `d8e0fc75` | 10/10 PASS 的那次 run |
 
 两任务的 prefix checkpoint sha256：ZINC `617a045e9489…`、MolLipo `7fca51b6a6b4…`（完整值在
-`arm.json::init.prefix_checkpoint_sha256`）；三臂 fork 时 state hash 与 prefix 完全一致（`run_arm`
-中的强校验），因此三臂的唯一差别就是投影。
+`arm.json::init.prefix_checkpoint_sha256`）；三臂 fork 时 state hash 与 prefix 完全一致（六个臂都
+验证 `fork_state_sha256 == prefix_state_sha256`，ZINC `4076cb155945…`、MolLipo `24f05554c30f…`），
+因此三臂的唯一差别就是投影。
+
+**产物冻结 commit：`8eeb9c58`**（本行由紧随其后的 doc-only 提交加入；完整序列
+`git log --oneline -- tracks/structural-sufficiency/structural_function_scope_pilot_v0`）。
 
 ---
 
