@@ -1,0 +1,232 @@
+{
+ "budget": {
+  "gpu_hours_hard": 3.0,
+  "gpu_hours_target": 2.0,
+  "hosts": "res (two A100-40GB, res-gpu0 / res-gpu1)",
+  "wall_hours_hard": 2.0
+ },
+ "column_groups": {
+  "mollipo": {
+   "groups": {
+    "A": {
+     "blocks": [
+      "a",
+      "scal"
+     ],
+     "definition": "centre-atom encoding + atom scalars",
+     "n_cols": 105
+    },
+    "B": {
+     "blocks": [
+      "b_sum",
+      "nbr"
+     ],
+     "definition": "S1: bond sum + neighbour joint code (C1 has no b_mean)",
+     "n_cols": 128
+    },
+    "C": {
+     "blocks": [
+      "path_agg",
+      "content_agg"
+     ],
+     "definition": "S2: full typed path aggregate + gated endpoint content",
+     "n_cols": 200
+    }
+   },
+   "in_dim": 433,
+   "source_blocks": {
+    "a": [
+     0,
+     96
+    ],
+    "b_sum": [
+     96,
+     192
+    ],
+    "content_agg": [
+     328,
+     424
+    ],
+    "nbr": [
+     192,
+     224
+    ],
+    "path_agg": [
+     224,
+     328
+    ],
+    "scal": [
+     424,
+     433
+    ]
+   }
+  },
+  "zinc": {
+   "groups": {
+    "A": {
+     "blocks": [
+      "a",
+      "scal"
+     ],
+     "definition": "centre-atom encoding + atom scalars",
+     "n_cols": 105
+    },
+    "B": {
+     "blocks": [
+      "b_sum",
+      "b_mean",
+      "nbr"
+     ],
+     "definition": "S1: bond sum, existing bond mean, neighbour joint code",
+     "n_cols": 224
+    },
+    "C": {
+     "blocks": [
+      "path_agg",
+      "content_agg"
+     ],
+     "definition": "S2: full typed path aggregate + gated endpoint content",
+     "n_cols": 200
+    }
+   },
+   "in_dim": 529,
+   "source_blocks": {
+    "a": [
+     0,
+     96
+    ],
+    "b_mean": [
+     192,
+     288
+    ],
+    "b_sum": [
+     96,
+     192
+    ],
+    "content_agg": [
+     424,
+     520
+    ],
+    "nbr": [
+     288,
+     320
+    ],
+    "path_agg": [
+     320,
+     424
+    ],
+    "scal": [
+     520,
+     529
+    ]
+   }
+  }
+ },
+ "decision": {
+  "confirm_with": [
+   "final",
+   "last20"
+  ],
+  "primary_metric": {
+   "mollipo": "valid raw RMSE",
+   "zinc": "valid raw MAE"
+  },
+  "reference_improvement": {
+   "mollipo": 0.02,
+   "zinc": 0.003
+  },
+  "signal_requires": "REAL beats both BASE and NULL on the primary metric",
+  "single_seed": "route screening only; no statistical claim"
+ },
+ "derived": {
+  "mollipo": {
+   "active_slots": 62352,
+   "group_sizes": {
+    "A": 105,
+    "B": 128,
+    "C": 200
+   },
+   "removed_slots": 20784,
+   "steps_per_epoch": 27,
+   "total_slots": 83136
+  },
+  "zinc": {
+   "active_slots": 76176,
+   "group_sizes": {
+    "A": 105,
+    "B": 224,
+    "C": 200
+   },
+   "removed_slots": 25392,
+   "steps_per_epoch": 79,
+   "total_slots": 101568
+  }
+ },
+ "drop_per_group": 48,
+ "groups": [
+  "A",
+  "B",
+  "C"
+ ],
+ "hidden_width": 192,
+ "keep_per_group": 144,
+ "null_perm_seed": 20261203,
+ "protocol_id": "sfs-v0",
+ "round_id": "structural_function_scope_pilot_v0",
+ "seed": 0,
+ "tasks": {
+  "mollipo": {
+   "batch_size": 128,
+   "betas": [
+    0.9,
+    0.999
+   ],
+   "data_order_seed": 0,
+   "dropout": 0.1,
+   "epochs": 360,
+   "eps": 1e-08,
+   "eval_batch_size": 256,
+   "freeze_epoch": 180,
+   "grad_clip": 5.0,
+   "loss": "mse_standardised",
+   "metric": "rmse",
+   "min_lr": 1e-05,
+   "n_train": 3360,
+   "n_valid": 420,
+   "optimizer": "adamw",
+   "peak_lr": 0.001,
+   "prefix_epochs": 36,
+   "schedule": "gr_common.lr_at('Rf', step, ...) (per-step, 0-based)",
+   "selection": "strict minimum valid raw RMSE (ties -> earlier epoch)",
+   "source": "common_readout_confirmation_v1/code/crc_train.py + crc_common.py (Rf, unit L-native)",
+   "warmup_epochs": 5,
+   "warmup_steps": null,
+   "weight_decay": 1e-05
+  },
+  "zinc": {
+   "batch_size": 128,
+   "betas": null,
+   "data_order_seed": 101,
+   "dropout": 0.0,
+   "epochs": 600,
+   "eps": null,
+   "eval_batch_size": 256,
+   "freeze_epoch": 300,
+   "grad_clip": 5.0,
+   "loss": "l1_raw",
+   "metric": "mae",
+   "min_lr": 1e-05,
+   "n_train": 10000,
+   "n_valid": 1000,
+   "optimizer": "adamw",
+   "peak_lr": 0.001,
+   "prefix_epochs": 60,
+   "schedule": "cosine_with_warmup_lr (per-step, 1-based)",
+   "selection": "strict minimum valid raw MAE (ties -> earlier epoch)",
+   "source": "zinc_local_relation_composition_v1/code/lc_train.py RECIPE (+arm A)",
+   "warmup_epochs": null,
+   "warmup_steps": 500,
+   "weight_decay": 1e-05
+  }
+ }
+}
