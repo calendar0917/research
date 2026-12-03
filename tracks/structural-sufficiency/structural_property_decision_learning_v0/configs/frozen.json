@@ -1,0 +1,182 @@
+{
+  "protocol_id": "structural-property-decision-learning-v0",
+  "round": "structural_property_decision_learning_v0",
+  "frozen_before_training": true,
+  "reference_commit": "9bedb546",
+  "seed": 0,
+  "resources": {
+    "device": "cpu",
+    "max_threads": 8,
+    "gpu_count_required": 0,
+    "wall_clock_target_minutes": 60,
+    "wall_clock_hard_cap_minutes": 90,
+    "phase_b_cap_minutes": 20
+  },
+  "data": {
+    "dataset": "ogbg-mollipo",
+    "split": "official scaffold",
+    "input_cache": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+    "n_train": 3360,
+    "n_valid": 420,
+    "official_test_access": "forbidden at every stage",
+    "labels_permitted": [
+      "train",
+      "valid"
+    ]
+  },
+  "internal_split": {
+    "rule": "historic USK scaffold-group blake2b(round_id|seed|scaffold) partition, frac_check=0.20",
+    "source_of_truth": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/data/internal_splits.npz",
+    "expected_n_fit": 2659,
+    "expected_n_check": 701
+  },
+  "structure_input": {
+    "enumeration": "msds_enum (frozen SKR/USK): attributed connected induced 2/3/4-node subgraphs + chordless 5/6-cycles, exact typed canonical keys",
+    "vocab_rules": {
+      "COARSE": {
+        "min_mol": 20,
+        "min_scaffold": 5,
+        "max_per_family": 256
+      },
+      "FULL": {
+        "min_mol": 5,
+        "min_scaffold": 3,
+        "max_per_family": 1024
+      }
+    },
+    "vocab_fit_rows": "official train (3360)",
+    "expected_columns": {
+      "COARSE": 423,
+      "FULL": 1209,
+      "size": 2,
+      "const": 1,
+      "total": 1635
+    },
+    "structural_value": "n_s(G) / sqrt(max(N_G,1))",
+    "size_values": [
+      "log(1+N_G)",
+      "log(1+E_G)"
+    ],
+    "scaling": "per-column RMS of non-zero values inside the fitting range; no mean centring; no negative clipping",
+    "constant_coordinate": "x_0 = 1",
+    "forbidden_inputs": [
+      "morgan fingerprints",
+      "extra molecular descriptors",
+      "historic hidden states",
+      "supervised structural embeddings",
+      "hand-written chemical rules"
+    ]
+  },
+  "decision_function": {
+    "form": "H(G,t) = x(G)^T [ a - sum_j d_j r_j(t) ]",
+    "n_thresholds": 64,
+    "threshold_rule": "t_k = l + (k+0.5)(u-l)/64, k=0..63, on the standardised label interval",
+    "n_knots": 9,
+    "knots": "kappa_j = l + j (u-l)/8, j=0..8",
+    "ramp": "r_j(t) = clip((t-kappa_j)/(kappa_{j+1}-kappa_j), 0, 1)",
+    "constraint": "d_j >= 0 elementwise; constant coordinate descent >= 1e-4 for every j",
+    "threshold_supervision": "b_ik = 1[z_i > t_k] from the single real label of graph i"
+  },
+  "arms": {
+    "R": {
+      "name": "DIRECT-RIDGE",
+      "target": "standardised label MSE, intercept unpenalised"
+    },
+    "F": {
+      "name": "FIXED-DIRECTION",
+      "constraint": "d_{j,s}=0 for s!=0 (constant coordinate only)"
+    },
+    "V": {
+      "name": "VARIABLE-DIRECTION",
+      "constraint": "all structure coordinates may vary with t"
+    },
+    "M": {
+      "name": "DIRECT-MLP",
+      "architecture": [
+        "Linear(1635,128)",
+        "ReLU",
+        "Dropout(0.1)",
+        "Linear(128,128)",
+        "ReLU",
+        "Dropout(0.1)",
+        "Linear(128,1)"
+      ],
+      "optimiser": "AdamW",
+      "lr": 0.001,
+      "wd": 0.0001,
+      "batch": 128,
+      "grad_clip": 5.0,
+      "max_epochs": 240,
+      "target": "standardised label MSE"
+    }
+  },
+  "fit_objective": {
+    "loss": "mean_{i,k} BCEWithLogits(H(G_i,t_k), b_ik) + (lambda/128) * sum_k ||w_struct(t_k)||^2",
+    "constant_coordinate_penalty": "excluded from the lambda term; fixed 1e-8 quadratic stabiliser on w(t_k)",
+    "optimiser": "L-BFGS-B (float64), analytic gradient, finite-difference verified",
+    "lambda_grid": [
+      0.0001,
+      0.001,
+      0.01
+    ],
+    "lambda_same_for_R": true,
+    "selection_metric": "RMSE of the reconstructed continuous property on D_check",
+    "refit": "selected lambda / epoch frozen, then refit on the full official Train with refitted scaler, label range and thresholds"
+  },
+  "recovery": {
+    "primary_metric": "survival-integral mean, raw units, RMSE",
+    "survival_integral": "yhat = mu + sigma * [ l + (u-l)/64 * sum_k p_k ]",
+    "root": "piecewise-linear exact root of H(G,z)=0 on [l,u]; out-of-range roots clamped to the endpoint and counted",
+    "secondary_metric": "root MAE",
+    "all_models_report": [
+      "raw metric",
+      "metrics after clipping to the training label range",
+      "valid out-of-range fraction",
+      "clipped-error lower bound"
+    ]
+  },
+  "decision_gates": {
+    "P": {
+      "v_minus_f_rmse_abs": 0.03,
+      "v_minus_r_rmse_abs": 0.02,
+      "v_minus_m_rmse_worse_max": 0.03,
+      "v_minus_f_root_mae_improvement": "> 0",
+      "v_minus_f_macro_auc_abs": 0.005,
+      "interval": "2000 paired cluster bootstrap (valid molecule and valid scaffold)"
+    },
+    "C": {
+      "min_valid_certificates": 20,
+      "min_distinct_target_graphs": 15,
+      "min_accuracy_outside_band": 0.9
+    }
+  },
+  "phase_b": {
+    "thresholds": [
+      "train q25",
+      "train q50",
+      "train q75"
+    ],
+    "guard_band": "epsilon = 0.1 * sigma_train",
+    "hard_constraint": "b_i^T w >= 1 for |y_i - t| > epsilon",
+    "l1_program": "m_t = min ||w||_1 s.t. b_i^T w >= 1 ; R_t = 2 m_t",
+    "joint_program": "max sum_i lambda_i - R_t r s.t. -r <= q - sum_i lambda_i b_i <= r",
+    "certificate_rule": "recompute sum_i lambda_i - R_t*||q - sum_i lambda_i b_i||_inf independently from the returned lambda; record only if > 1e-6",
+    "target_graphs": 32,
+    "target_selection": "fixed hash of the official valid graph id (no valid label, no structure)",
+    "no_new_model": true
+  },
+  "checks": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "route_labels": [
+    "PROPERTY_DECISION_MECHANISM_PROMISING",
+    "PREDICTIVE_GAIN_WITHOUT_JOINT_EVIDENCE",
+    "JOINT_EVIDENCE_WITHOUT_PREDICTIVE_GAIN",
+    "NO_SUPPORTED_DECISION_MECHANISM",
+    "INSUFFICIENT_OR_INVALID"
+  ]
+}
