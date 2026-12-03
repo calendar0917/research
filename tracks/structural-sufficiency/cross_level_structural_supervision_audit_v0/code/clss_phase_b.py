@@ -469,7 +469,7 @@ def _case_record(cfg: dict[str, Any], tag: str, p: dict[str, Any],
     label = lab["label_by_lib"]
     nrows = lab["nrows_by_lib"]
     spread = lab["spread_by_lib"]
-    inv = lab["row_labels"]["inverse"]
+    uniq_gids = lab["row_labels"]["unique_gids"]
     uniq_lab = lab["row_labels"]["unique_labels"]
 
     def mol_rows(mid: int, which: str) -> list[dict[str, Any]]:
@@ -479,9 +479,11 @@ def _case_record(cfg: dict[str, Any], tag: str, p: dict[str, Any],
         pos = (pos_anchor if which == "anchor" else pos_parent)[int(mid)]
         s, e = int(ptr[pos]), int(ptr[pos + 1])
         out = []
-        for j in range(s, e):
-            gid = int(rows[j])
-            y = uniq_lab[inv[j]]
+        for gj in range(s, e):
+            gid = int(rows[gj])
+            pos = int(np.searchsorted(uniq_gids, gid))
+            y = (uniq_lab[pos] if pos < len(uniq_gids) and int(uniq_gids[pos]) == gid
+                 else np.nan)
             out.append({"row_id": gid,
                         "label": float(y) if np.isfinite(y) else None,
                         "raw_smiles": raw_smiles.get(gid)})
