@@ -925,22 +925,26 @@ def stage_real_promotion() -> None:
 # ---------------------------------------------------------------------------
 
 
-def stage_ast() -> None:
-    selection = selection_of("phase_b")
+def stage_ast(phase: str = "phase_b", device_name: str | None = None) -> None:
+    selection = selection_of(phase)
     candidate = selection["k_reuse"]
-    world = World()
-    device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    source_fit = world.source_fit
-    model, _ = load_source("phase_b", candidate, source_fit, device)
-    roles = world.roles
+    device = _device(device_name)
+    if phase == "phase_a":
+        bundle, source_fit, _, sfams = load_synthetic()
+        roles = synthetic_roles(sfams, bundle)
+    else:
+        world = World()
+        source_fit = world.source_fit
+        roles = world.roles
+    model, _ = load_source(phase, candidate, source_fit, device)
     payload = {"schema": "rspl-ast-v1", "round": C.ROUND_ID, "candidate": candidate,
-               "ast": P.program_ast(candidate), "roles": {}}
+               "phase": phase, "ast": P.program_ast(candidate), "roles": {}}
     for role_name in ("E1", "E2"):
         role = roles[role_name]
         template, key = role["template"], role["key"]
         support_rows = np.asarray(role["support_rows"][:8], dtype=np.int64)
         adapter = A.StructuralAdapter()
-        adapter.load_state_dict(torch.load(_eval_dir("phase_b", role_name) / candidate / "REUSE_k8_adapter.pt",
+        adapter.load_state_dict(torch.load(_eval_dir(phase, role_name) / candidate / "REUSE_k8_adapter.pt",
                                            map_location="cpu", weights_only=True))
         adapter.eval()
         # rebuild the view of the first support graph and collect three occurrences
@@ -1036,6 +1040,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--role", choices=["E1", "E2"])
     parser.add_argument("--arm", choices=["full_reuse", "full_flat"])
     parser.add_argument("--device")
+    parser.add_argument("--phase", choices=["phase_a", "phase_b"], default="phase_b")
     args = parser.parse_args(argv)
 
     t0 = time.perf_counter()
@@ -1093,7 +1098,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif args.stage == "phase_c_finalize":
         stage_phase_c_finalize()
     elif args.stage == "ast":
-        stage_ast()
+        stage_ast(args.phase, args.device)
     C.log(f"{args.stage} finished in {time.perf_counter() - t0:.1f}s")
     return 0
 

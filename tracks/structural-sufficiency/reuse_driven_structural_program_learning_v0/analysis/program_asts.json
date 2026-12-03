@@ -1,0 +1,1668 @@
+{
+ "ast": {
+  "call_graph": "AtomMLP/EdgeMLP -> W -> B -> node reduction -> attention -> GraphMLP",
+  "graph_state": "one 2-head full-graph attention (distance bias) + one LayerNorm residual",
+  "level1": {
+   "anchor": "j",
+   "binding": "i,j,k pairwise distinct; edge(i,j); edge(j,k); i-k may be bonded",
+   "expression": "MLP_W(concat(P(i,j),P(j,k)))",
+   "name": "W",
+   "shared_parameters": true
+  },
+  "level2": {
+   "anchor": "j",
+   "binding": "i,j,k,l pairwise distinct; edge(i,j); edge(j,k); edge(k,l)",
+   "candidate": "K-WL",
+   "expression": "MLP_B(concat(W(i,j,k),P(k,l)))",
+   "name": "B",
+   "shared_parameters": true,
+   "structural_scope": "four-node walk (extends W along k->l)"
+  },
+  "node_state": "LayerNorm(NodeMLP(concat(a_v,E_v,A_v,B_v,log1p(n_E),log1p(n_A),log1p(n_B))))",
+  "program_id": "K-WL",
+  "readout": "GraphMLP(concat(sum(u)/sqrt(N), mean(u), max(u), log1p(N)))",
+  "reduction": {
+   "A_v": "mean of W(i,j,k) with anchor j == v",
+   "B_v": "mean of B(...,j,...) with anchor j == v",
+   "E_v": "mean of P(i,v) over real in-edges",
+   "empty": "exact 64-d zero"
+  },
+  "shared_base": {
+   "AtomMLP": "x_i -> Linear(atom_dim,128) -> SiLU -> Linear(128,64) = a_i",
+   "EdgeMLP": "concat(a_i,a_j,e_ij) -> Linear(128+bond_dim,128) -> SiLU -> Linear(128,64) = P(i,j)"
+  },
+  "width": 64
+ },
+ "candidate": "K-WL",
+ "phase": "phase_a",
+ "roles": {
+  "E1": {
+   "intervention": {
+    "adapted_vs_source_mean_abs_change": 0.8340861797332764,
+    "note": "internal computational changes, not property contributions",
+    "remove_advanced_slots_mean_abs_change": 0.3704181909561157,
+    "replace_W_B_with_fresh_mean_abs_change": 0.3724926710128784,
+    "unit": "standardized prediction"
+   },
+   "key": [
+    1,
+    2,
+    3,
+    2,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "n_query_occurrences": 186,
+   "occurrence_examples": [
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      2,
+      3,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(0,1,2,3)",
+       "anchor": 1,
+       "calls_W": "W(0,1,2)",
+       "extra_P": [
+        2,
+        3
+       ],
+       "real_nodes": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "B_call": "B(1,2,3,4)",
+       "anchor": 2,
+       "calls_W": "W(1,2,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(3,2,1,0)",
+       "anchor": 2,
+       "calls_W": "W(3,2,1)",
+       "extra_P": [
+        1,
+        0
+       ],
+       "real_nodes": [
+        3,
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "B_call": "B(4,3,2,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,2)",
+       "extra_P": [
+        2,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        2,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "W_call": "W(0,1,2)",
+       "anchor": 1,
+       "real_nodes": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         0
+        ]
+       ],
+       "W_call": "W(2,1,0)",
+       "anchor": 1,
+       "real_nodes": [
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "W_call": "W(1,2,3)",
+       "anchor": 2,
+       "real_nodes": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         2
+        ],
+        [
+         2,
+         1
+        ]
+       ],
+       "W_call": "W(3,2,1)",
+       "anchor": 2,
+       "real_nodes": [
+        3,
+        2,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(2,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "W_call": "W(4,3,2)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        2
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "graph_row_id": 0,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [
+      [
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     ],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "1-2": {
+       "atom_pair": [
+        2,
+        3
+       ],
+       "bond_type": 0
+      },
+      "2-3": {
+       "atom_pair": [
+        3,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    },
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      2,
+      3,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(0,1,2,3)",
+       "anchor": 1,
+       "calls_W": "W(0,1,2)",
+       "extra_P": [
+        2,
+        3
+       ],
+       "real_nodes": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "B_call": "B(1,2,3,4)",
+       "anchor": 2,
+       "calls_W": "W(1,2,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(3,2,1,0)",
+       "anchor": 2,
+       "calls_W": "W(3,2,1)",
+       "extra_P": [
+        1,
+        0
+       ],
+       "real_nodes": [
+        3,
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "B_call": "B(4,3,2,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,2)",
+       "extra_P": [
+        2,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        2,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "W_call": "W(0,1,2)",
+       "anchor": 1,
+       "real_nodes": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         0
+        ]
+       ],
+       "W_call": "W(2,1,0)",
+       "anchor": 1,
+       "real_nodes": [
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "W_call": "W(1,2,3)",
+       "anchor": 2,
+       "real_nodes": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         2
+        ],
+        [
+         2,
+         1
+        ]
+       ],
+       "W_call": "W(3,2,1)",
+       "anchor": 2,
+       "real_nodes": [
+        3,
+        2,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(2,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "W_call": "W(4,3,2)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        2
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "graph_row_id": 1,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [
+      [
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     ],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "1-2": {
+       "atom_pair": [
+        2,
+        3
+       ],
+       "bond_type": 0
+      },
+      "2-3": {
+       "atom_pair": [
+        3,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    },
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      2,
+      3,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(0,1,2,3)",
+       "anchor": 1,
+       "calls_W": "W(0,1,2)",
+       "extra_P": [
+        2,
+        3
+       ],
+       "real_nodes": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "B_call": "B(1,2,3,4)",
+       "anchor": 2,
+       "calls_W": "W(1,2,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(3,2,1,0)",
+       "anchor": 2,
+       "calls_W": "W(3,2,1)",
+       "extra_P": [
+        1,
+        0
+       ],
+       "real_nodes": [
+        3,
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "B_call": "B(4,3,2,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,2)",
+       "extra_P": [
+        2,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        2,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "W_call": "W(0,1,2)",
+       "anchor": 1,
+       "real_nodes": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         0
+        ]
+       ],
+       "W_call": "W(2,1,0)",
+       "anchor": 1,
+       "real_nodes": [
+        2,
+        1,
+        0
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "W_call": "W(1,2,3)",
+       "anchor": 2,
+       "real_nodes": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         2
+        ],
+        [
+         2,
+         1
+        ]
+       ],
+       "W_call": "W(3,2,1)",
+       "anchor": 2,
+       "real_nodes": [
+        3,
+        2,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(2,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       "W_call": "W(4,3,2)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        2
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "graph_row_id": 2,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [
+      [
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     ],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "1-2": {
+       "atom_pair": [
+        2,
+        3
+       ],
+       "bond_type": 0
+      },
+      "2-3": {
+       "atom_pair": [
+        3,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    }
+   ],
+   "template": "P5"
+  },
+  "E2": {
+   "intervention": {
+    "adapted_vs_source_mean_abs_change": 0.7938682436943054,
+    "note": "internal computational changes, not property contributions",
+    "remove_advanced_slots_mean_abs_change": 0.1617065668106079,
+    "replace_W_B_with_fresh_mean_abs_change": 0.16010171175003052,
+    "unit": "standardized prediction"
+   },
+   "key": [
+    1,
+    0,
+    3,
+    2,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "n_query_occurrences": 194,
+   "occurrence_examples": [
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      3,
+      0,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(1,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(1,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        2,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(2,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(2,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,2)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        2
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(1,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(1,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(2,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(2,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(3,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(3,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         0,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(0,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "W_call": "W(4,3,0)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        0
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "graph_row_id": 0,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        3
+       ],
+       "bond_type": 0
+      },
+      "0-2": {
+       "atom_pair": [
+        1,
+        0
+       ],
+       "bond_type": 0
+      },
+      "0-3": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    },
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      3,
+      0,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(1,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(1,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        2,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(2,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(2,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,2)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        2
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(1,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(1,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(2,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(2,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(3,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(3,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         0,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(0,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "W_call": "W(4,3,0)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        0
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "graph_row_id": 1,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        3
+       ],
+       "bond_type": 0
+      },
+      "0-2": {
+       "atom_pair": [
+        1,
+        0
+       ],
+       "bond_type": 0
+      },
+      "0-3": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    },
+    {
+     "C_H_outputs_scattered_to_nodes": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "atom_types_at_positions": [
+      1,
+      3,
+      0,
+      2,
+      1
+     ],
+     "called_B": [
+      {
+       "B_call": "B(1,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(1,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        2,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(2,0,3,4)",
+       "anchor": 0,
+       "calls_W": "W(2,0,3)",
+       "extra_P": [
+        3,
+        4
+       ],
+       "real_nodes": [
+        1,
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,1)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        1
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "B_call": "B(4,3,0,2)",
+       "anchor": 3,
+       "calls_W": "W(4,3,0)",
+       "extra_P": [
+        0,
+        2
+       ],
+       "real_nodes": [
+        4,
+        3,
+        0,
+        1
+       ]
+      }
+     ],
+     "called_W": [
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(1,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(1,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        2,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(2,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "W_call": "W(2,0,3)",
+       "anchor": 0,
+       "real_nodes": [
+        1,
+        0,
+        3
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "W_call": "W(3,0,1)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        2
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         3,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "W_call": "W(3,0,2)",
+       "anchor": 0,
+       "real_nodes": [
+        3,
+        0,
+        1
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         0,
+         3
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "W_call": "W(0,3,4)",
+       "anchor": 3,
+       "real_nodes": [
+        0,
+        3,
+        4
+       ]
+      },
+      {
+       "P_inputs": [
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "W_call": "W(4,3,0)",
+       "anchor": 3,
+       "real_nodes": [
+        4,
+        3,
+        0
+       ]
+      }
+     ],
+     "canonical_mapping": [
+      0,
+      2,
+      1,
+      3,
+      4
+     ],
+     "graph_row_id": 2,
+     "occurrence_nodes_sorted": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "other_legal_mappings": [],
+     "template_bonds": {
+      "0-1": {
+       "atom_pair": [
+        1,
+        3
+       ],
+       "bond_type": 0
+      },
+      "0-2": {
+       "atom_pair": [
+        1,
+        0
+       ],
+       "bond_type": 0
+      },
+      "0-3": {
+       "atom_pair": [
+        1,
+        2
+       ],
+       "bond_type": 0
+      },
+      "3-4": {
+       "atom_pair": [
+        2,
+        1
+       ],
+       "bond_type": 0
+      }
+     }
+    }
+   ],
+   "template": "T5"
+  }
+ },
+ "round": "reuse_driven_structural_program_learning_v0",
+ "schema": "rspl-ast-v1"
+}

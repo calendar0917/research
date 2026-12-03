@@ -1,0 +1,440 @@
+{
+ "schema": "rspl-metrics-v1",
+ "round": "reuse_driven_structural_program_learning_v0",
+ "decision_label": "SYNTHETIC_REUSE_NOT_ESTABLISHED",
+ "phases_executed": [
+  "phase_a"
+ ],
+ "phase_b_executed": false,
+ "phase_c_executed": false,
+ "reason": "Phase A promotion failed; the frozen protocol gates Phase B on it.",
+ "phase_a": {
+  "source": {
+   "K-WW": {
+    "source_dev_rmse": 0.32096017982988573,
+    "best_epoch": 154,
+    "final_dev_rmse": 0.32323300686277884,
+    "parameters": 356247,
+    "train_seconds": 318.0100599618163
+   },
+   "K-WL": {
+    "source_dev_rmse": 0.03257713837246621,
+    "best_epoch": 193,
+    "final_dev_rmse": 0.03287188723500255,
+    "parameters": 356247,
+    "train_seconds": 151.33595954393968
+   },
+   "K-WF": {
+    "source_dev_rmse": 0.13001011123387513,
+    "best_epoch": 177,
+    "final_dev_rmse": 0.1316131129308051,
+    "parameters": 356247,
+    "train_seconds": 320.55559949809685
+   }
+  },
+  "selection": {
+   "artifacts": {
+    "K-WF": {
+     "discovery_sha256": "586d63c4a414c31c05428a644b817dfd97db56488c608120759deb0804d479f0",
+     "source_checkpoint_sha256": "b8fc07345b65f40a3199af3f5f501ddd66af741af244d7b3ba7983f5c443a5f8"
+    },
+    "K-WL": {
+     "discovery_sha256": "94ed720b9887f19671217b25e798e13352fabafb90e604a47a4daa33444998d8",
+     "source_checkpoint_sha256": "a9a74a8fa30f13e40199f5deba6b53e4235d92bb5a70a5a0f172336106fbebe7"
+    },
+    "K-WW": {
+     "discovery_sha256": "bc9fa947f4f9d077743440b42e2ad6427a0f19b31a1d92c3932f9585a0846e88",
+     "source_checkpoint_sha256": "31aab91650c256f065cfad03a776c2169de317a06388da871c4612a0afe7547e"
+    }
+   },
+   "eligibility_margin": 0.023366164280508476,
+   "eligible": [
+    "K-WL"
+   ],
+   "k_pred": "K-WL",
+   "k_reuse": "K-WL",
+   "reuse_score": {
+    "K-WL": 1.112479379915449
+   },
+   "selection_rule": "reuse_score over D1/D2 REUSE k=8,32; eligible within 0.03*source_std of K_PRED",
+   "source_dev_rmse": {
+    "K-WF": 0.13001011123387513,
+    "K-WL": 0.03257713837246621,
+    "K-WW": 0.32096017982988573
+   },
+   "source_fit_std": 0.7788721426836159
+  },
+  "arm": {
+   "M_DIRECT": 1.3112608416239429,
+   "M_FRESH": 1.2560768624085479,
+   "M_REP": 1.4289766772259496,
+   "M_REUSE": 1.3087965862036253,
+   "M_UNBOUND": 1.2826063370010485,
+   "M_ZERO": 1.3055796365360304,
+   "gain_binding": -0.026190249202576732,
+   "gain_reuse": -0.05271972379507739
+  },
+  "family_means": {
+   "E1": {
+    "best_baseline": 1.2846125746251769,
+    "means": {
+     "DIRECT": 1.3589345920717832,
+     "FRESH": 1.2846125746251769,
+     "REP": 1.4799478389795528,
+     "REUSE": 1.3335482064384905,
+     "UNBOUND": 1.2676217713462865
+    },
+    "reuse_minus_best_baseline": 0.04893563181331362
+   },
+   "E2": {
+    "best_baseline": 1.2275411501919187,
+    "means": {
+     "DIRECT": 1.2635870911761025,
+     "FRESH": 1.2275411501919187,
+     "REP": 1.378005515472346,
+     "REUSE": 1.2840449659687598,
+     "UNBOUND": 1.2975909026558106
+    },
+    "reuse_minus_best_baseline": 0.05650381577684116
+   }
+  },
+  "roles": {
+   "E1": {
+    "DIRECT": {
+     "0": {
+      "mae_raw": 1.161002966986999,
+      "rmse_raw": 1.3705177707364502
+     },
+     "32": {
+      "mae_raw": 1.0126211821226714,
+      "rmse_raw": 1.3413636610833886
+     },
+     "8": {
+      "mae_raw": 1.1132729749813237,
+      "rmse_raw": 1.3765055230601777
+     }
+    },
+    "FRESH": {
+     "0": {
+      "mae_raw": 1.161002966986999,
+      "rmse_raw": 1.3705177707364502
+     },
+     "32": {
+      "mae_raw": 0.8781741893170789,
+      "rmse_raw": 1.196263288962181
+     },
+     "8": {
+      "mae_raw": 1.1246633422626564,
+      "rmse_raw": 1.372961860288173
+     }
+    },
+    "REP": {
+     "0": {
+      "mae_raw": 1.161002966986999,
+      "rmse_raw": 1.3705177707364502
+     },
+     "32": {
+      "mae_raw": 1.2195894102153946,
+      "rmse_raw": 1.5461493166918916
+     },
+     "8": {
+      "mae_raw": 1.1713400902825375,
+      "rmse_raw": 1.413746361267214
+     }
+    },
+    "REUSE": {
+     "0": {
+      "mae_raw": 1.161002966986999,
+      "rmse_raw": 1.3705177707364502
+     },
+     "32": {
+      "mae_raw": 0.9971148737683939,
+      "rmse_raw": 1.299393973578865
+     },
+     "8": {
+      "mae_raw": 1.085587399142097,
+      "rmse_raw": 1.3677024392981159
+     }
+    },
+    "UNBOUND": {
+     "0": {
+      "mae_raw": 1.161002966986999,
+      "rmse_raw": 1.3705177707364502
+     },
+     "32": {
+      "mae_raw": 0.8693936284346262,
+      "rmse_raw": 1.2012193290368112
+     },
+     "8": {
+      "mae_raw": 1.0393655297305027,
+      "rmse_raw": 1.3340242136557616
+     }
+    }
+   },
+   "E2": {
+    "DIRECT": {
+     "0": {
+      "mae_raw": 1.0512186089326363,
+      "rmse_raw": 1.2406415023356105
+     },
+     "32": {
+      "mae_raw": 1.106972395229247,
+      "rmse_raw": 1.3375985311056902
+     },
+     "8": {
+      "mae_raw": 1.015312410276617,
+      "rmse_raw": 1.189575651246515
+     }
+    },
+    "FRESH": {
+     "0": {
+      "mae_raw": 1.0512186089326363,
+      "rmse_raw": 1.2406415023356105
+     },
+     "32": {
+      "mae_raw": 1.0193648237512378,
+      "rmse_raw": 1.2623612323746363
+     },
+     "8": {
+      "mae_raw": 1.0161317221366493,
+      "rmse_raw": 1.192721068009201
+     }
+    },
+    "REP": {
+     "0": {
+      "mae_raw": 1.0512186089326363,
+      "rmse_raw": 1.2406415023356105
+     },
+     "32": {
+      "mae_raw": 1.1888675365906347,
+      "rmse_raw": 1.476993051066811
+     },
+     "8": {
+      "mae_raw": 1.102739032260122,
+      "rmse_raw": 1.2790179798778814
+     }
+    },
+    "REUSE": {
+     "0": {
+      "mae_raw": 1.0512186089326363,
+      "rmse_raw": 1.2406415023356105
+     },
+     "32": {
+      "mae_raw": 1.1609836905322135,
+      "rmse_raw": 1.4049180567059518
+     },
+     "8": {
+      "mae_raw": 0.9799889420972152,
+      "rmse_raw": 1.1631718752315678
+     }
+    },
+    "UNBOUND": {
+     "0": {
+      "mae_raw": 1.0512186089326363,
+      "rmse_raw": 1.2406415023356105
+     },
+     "32": {
+      "mae_raw": 1.1832266278843746,
+      "rmse_raw": 1.423726092441447
+     },
+     "8": {
+      "mae_raw": 0.9757666462836583,
+      "rmse_raw": 1.1714557128701741
+     }
+    }
+   }
+  },
+  "bootstrap": {
+   "E1": {
+    "32": {
+     "ci95": [
+      -0.16602160794472517,
+      -0.04005175903957077
+     ],
+     "mean": -0.10020970546745653
+    },
+    "8": {
+     "ci95": [
+      -0.10110174393518945,
+      0.0554478410047624
+     ],
+     "mean": -0.013525179019141959
+    }
+   },
+   "E2": {
+    "32": {
+     "ci95": [
+      -0.22819994117829792,
+      -0.059927765675732804
+     ],
+     "mean": -0.14107458237784473
+    },
+    "8": {
+     "ci95": [
+      -0.023146047830975885,
+      0.055116480079317944
+     ],
+     "mean": 0.016545672834576905
+    }
+   }
+  },
+  "promotion": {
+   "conditions": {
+    "m_reuse_vs_baselines": false,
+    "m_reuse_vs_zero": false,
+    "oracle_query_rmse": true,
+    "per_family_reuse": false,
+    "reuse_source_dev": true
+   },
+   "promoted": false,
+   "diagnosis": "the correct program has source ability but few-label adaptation did not establish a gain",
+   "oracle": {
+    "mean_query_rmse": 0.0,
+    "passed": true,
+    "roles": {
+     "E1": {
+      "32": {
+       "gamma": 1.4,
+       "query_rmse": 0.0,
+       "support_mse": 0.0
+      },
+      "8": {
+       "gamma": 1.4,
+       "query_rmse": 0.0,
+       "support_mse": 0.0
+      }
+     },
+     "E2": {
+      "32": {
+       "gamma": -1.4,
+       "query_rmse": 0.0,
+       "support_mse": 0.0
+      },
+      "8": {
+       "gamma": -1.4,
+       "query_rmse": 0.0,
+       "support_mse": 0.0
+      }
+     }
+    },
+    "threshold": 0.015577442853672319
+   }
+  },
+  "calls": {
+   "source_fit": {
+    "graphs": 3000,
+    "K_WL_W_calls": 70676,
+    "K_WL_B_calls": 70358
+   },
+   "source_dev": {
+    "graphs": 300,
+    "K_WL_W_calls": 7134,
+    "K_WL_B_calls": 7018
+   },
+   "D1": {
+    "support": {
+     "graphs": 32,
+     "target_occurrences": 40,
+     "K_WL_W_calls": 666,
+     "K_WL_B_calls": 626
+    },
+    "query": {
+     "graphs": 128,
+     "target_occurrences": 194,
+     "K_WL_W_calls": 2742,
+     "K_WL_B_calls": 2636
+    }
+   },
+   "D2": {
+    "support": {
+     "graphs": 32,
+     "target_occurrences": 48,
+     "K_WL_W_calls": 772,
+     "K_WL_B_calls": 764
+    },
+    "query": {
+     "graphs": 128,
+     "target_occurrences": 199,
+     "K_WL_W_calls": 3056,
+     "K_WL_B_calls": 3018
+    }
+   },
+   "E1": {
+    "support": {
+     "graphs": 32,
+     "target_occurrences": 45,
+     "K_WL_W_calls": 718,
+     "K_WL_B_calls": 690
+    },
+    "query": {
+     "graphs": 128,
+     "target_occurrences": 186,
+     "K_WL_W_calls": 2928,
+     "K_WL_B_calls": 2838
+    }
+   },
+   "E2": {
+    "support": {
+     "graphs": 32,
+     "target_occurrences": 44,
+     "K_WL_W_calls": 744,
+     "K_WL_B_calls": 734
+    },
+    "query": {
+     "graphs": 128,
+     "target_occurrences": 194,
+     "K_WL_W_calls": 3138,
+     "K_WL_B_calls": 3240
+    }
+   }
+  },
+  "adaptation_parameters": {
+   "REUSE": 8336,
+   "DIRECT": 8336,
+   "REP": 8336,
+   "UNBOUND": 8336,
+   "FRESH": 57872,
+   "source_model": 356247,
+   "fresh_extra": 49536
+  }
+ },
+ "gpu_time": {
+  "by_job_seconds": {
+   "rspl-timing": 20,
+   "rspl-a-src-ww": 325,
+   "rspl-a-src-wl": 159,
+   "rspl-a-src-wf": 328,
+   "rspl-a-disc-ww": 20,
+   "rspl-a-disc-wl": 16,
+   "rspl-a-disc-wf": 19,
+   "rspl-a-eval-e1": 43,
+   "rspl-a-eval-e2": 31
+  },
+  "total_gpu_seconds": 961,
+  "total_gpu_hours": 0.2669,
+  "budget_gpu_hours": 4.0,
+  "preflight_estimate_gpu_hours": 0.17295965939423896,
+  "note": "wall-clock durations of jobs scheduled on res-gpu0/res-gpu1; two jobs ran in parallel"
+ },
+ "checks": {
+  "all_passed": true,
+  "names": [
+   "data",
+   "program_enumeration",
+   "h_internal_calls",
+   "invariance",
+   "batch_invariance",
+   "adaptation",
+   "synthetic"
+  ]
+ },
+ "label_freeze": {
+  "n_files": 26,
+  "frozen_at": "2026-12-03T14:04:40Z",
+  "independent_query_labels_read_at_freeze": false,
+  "official_valid_used": false
+ },
+ "official_test_accessed": false,
+ "official_valid_used": false,
+ "created_at": "2026-12-03T14:25:53Z"
+}
