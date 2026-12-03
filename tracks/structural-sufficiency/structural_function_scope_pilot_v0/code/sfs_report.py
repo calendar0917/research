@@ -64,6 +64,31 @@ def _curve_series(curve: Sequence[Mapping[str, Any]], key: str) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
+def curve_contrasts(task: str, data: Mapping[str, Any], primary: str) -> dict[str, Any]:
+    """Epoch-wise contrasts over the settled part of the horizon (last 100 epochs)."""
+    curves = {arm: data["arms"][arm]["curve"] for arm in ARMS}
+    out: dict[str, Any] = {"primary": primary}
+    for a, b in (("real", "base"), ("real", "null"), ("null", "base")):
+        va = _curve_series(curves[a], primary)
+        vb = _curve_series(curves[b], primary)
+        n = min(va.size, vb.size)
+        va, vb = va[:n], vb[:n]
+        tail = min(100, n)
+        delta = va - vb
+        out[f"{a}_minus_{b}"] = {
+            "n_epochs": int(n),
+            "mean_delta_last100": float(np.mean(delta[-tail:])),
+            "median_delta_last100": float(np.median(delta[-tail:])),
+            "epochs_a_better_last100": int((delta[-tail:] < 0).sum()),
+            "epochs_a_better_all": int((delta < 0).sum()),
+            "max_abs_delta": float(np.max(np.abs(delta))),
+            "final_delta": float(delta[-1]),
+            "best_epoch_a": int(curves[a]["best"]["epoch"]),
+            "best_epoch_b": int(curves[b]["best"]["epoch"]),
+        }
+    return out
+
+
 def base_vs_history() -> dict[str, Any]:
     hist = S.read_json(S.ZINC_ROUND / "runs/lcrcA_s0/train.json")
     ours = _rm(S.RESULTS / "zinc/base/arm.json")
@@ -76,9 +101,16 @@ def base_vs_history() -> dict[str, Any]:
                   for i in range(n)]
     diff_online = [abs(float(ref_curve[i]["online_train_mae"]) - float(our_curve[i]["train_mae_online"]))
                    for i in range(n)]
+    tail = min(100, n)
     payload = {
         "available": True,
         "historical_run": str((S.ZINC_ROUND / "runs/lcrcA_s0/train.json").relative_to(S.REPO)),
+        "mean_abs_diff_valid_mae_last100": float(np.mean(diff_valid[-tail:])),
+        "mean_abs_diff_valid_mae_all": float(np.mean(diff_valid)),
+        "note_on_exactness": (
+            "bit-identity is not attainable: CUDA float32 scatter/index_add is not "
+            "run-to-run exact, so two identical runs diverge; see "
+            "results/determinism_probe.json and arm.json/eval_repeat_noise"),
         "historical_git_commit": hist["git_commit"],
         "n_epochs_compared": n,
         "max_abs_diff_valid_mae": float(max(diff_valid)) if diff_valid else None,
@@ -314,6 +346,7 @@ def build(tasks: Sequence[str] = S.TASKS) -> dict[str, Any]:
                 rows_csv.append(rows[arm])
             entry["decision"] = decision(task, rows, primary,
                                          S.DECISION["reference_improvement"][task])
+            entry["curve_contrasts"] = curve_contrasts(task, data, primary)
             entry["paired"] = paired_deltas(task, primary)
             entry["scope"] = scope_analysis(task, data)
             entry["prefix"] = {"epoch": data["prefix"]["prefix_epochs"],

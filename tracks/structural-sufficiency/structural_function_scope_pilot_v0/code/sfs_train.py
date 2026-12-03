@@ -399,6 +399,8 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
         if controller is not None and saved.get("scope") is not None:
             controller.reload(int(saved["epoch"]), saved["scope"]["keep_rows"],
                               bool(saved["scope"]["frozen"]))
+            if saved.get("freeze_info"):
+                controller.freeze_epoch = int(saved["freeze_info"]["epoch"])
             for epoch, keep in saved["scope"]["history"]:
                 controller.history.append({"epoch": int(epoch), "keep_rows": np.asarray(keep)})
         resume_from = int(saved["epoch"])
@@ -427,6 +429,13 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
     # -- end-of-run measurements -------------------------------------------
     final_state = cpu_state(model)
     final_out = task.evaluate(model, "valid")
+    repeat_out = task.evaluate(model, "valid")
+    eval_repeat = {
+        "max_abs_pred_diff": float(np.max(np.abs(repeat_out["pred_raw"] - final_out["pred_raw"]))),
+        "metric_delta": float(repeat_out[task.metric] - final_out[task.metric]),
+        "note": ("two evaluations of the same weights differ because CUDA float32 "
+                 "scatter/index_add is not run-to-run bit-exact"),
+    }
     train_final = task.evaluate(model, "train") if not TRAIN_EVAL_EACH_EPOCH[task_name] else None
     best_out = final_out
     train_best = train_final
@@ -452,8 +461,10 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
 
     if abs(best_out[task.metric] - float(state["best"]["value"])) > REPLAY_TOL:
         raise RuntimeError(f"best replay mismatch: {best_out[task.metric]} vs {state['best']['value']}")
-    if abs(final_out[task.metric] - float(state["curve"][-1][task.metric_key])) > 1e-9:
-        raise RuntimeError("final replay mismatch")
+    if abs(final_out[task.metric] - float(state["curve"][-1][task.metric_key])) > REPLAY_TOL:
+        raise RuntimeError(
+            f"final replay mismatch: {final_out[task.metric]} vs "
+            f"{state['curve'][-1][task.metric_key]}")
 
     np.savez(out / "valid_best.npz", **_predictions_payload(best_out))
     np.savez(out / "valid_final.npz", **_predictions_payload(final_out))
@@ -562,6 +573,7 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
         "stage": "prefix+continuation (prefix curve inherited verbatim)",
         "test_accessed": False,
         "local_frozen_violations": None if controller is None else int(controller.violations),
+        "eval_repeat_noise": eval_repeat,
     }
     S.write_json(out / "arm.json", record)
     S.write_curve_csv(out / "curve.csv", curve)
