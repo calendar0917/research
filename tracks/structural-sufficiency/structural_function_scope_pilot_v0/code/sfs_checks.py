@@ -685,14 +685,17 @@ def timing_probe(device, epochs: int = 2) -> dict[str, Any]:
             }
     plan = {}
     for name in S.TASKS:
-        rec = S.RECIPES[name]
-        cont = max(v for k, v in out.items() if k.startswith(name))
-        prefix = min(v["projected_prefix_seconds"] for k, v in out.items() if k.startswith(name))
+        arms = {k: v for k, v in out.items() if k.startswith(name)}
+        prefix_s = min(v["projected_prefix_seconds"] for v in arms.values())
+        cont_s = max(v["projected_continuation_seconds"] for v in arms.values())
+        full_s = max(v["projected_finish_from_zero_seconds"] for v in arms.values())
         plan[name] = {
-            "prefix_seconds": prefix,
-            "three_continuations_seconds": 3 * out[f"{name}/real"]["projected_continuation_seconds"],
-            "shared_prefix_total_seconds": prefix + 3 * out[f"{name}/real"]["projected_continuation_seconds"],
-            "three_full_runs_seconds": 3 * out[f"{name}/real"]["projected_finish_from_zero_seconds"],
+            "prefix_seconds": float(prefix_s),
+            "one_continuation_seconds": float(cont_s),
+            "three_continuations_seconds": float(3 * cont_s),
+            "shared_prefix_total_seconds": float(prefix_s + 3 * cont_s),
+            "three_full_runs_seconds": float(3 * full_s),
+            "per_arm_seconds_by_variant": {k: v["seconds_per_epoch"] for k, v in arms.items()},
         }
     plan["total_gpu_hours_shared_prefix"] = float((plan["zinc"]["shared_prefix_total_seconds"]
                                                   + plan["mollipo"]["shared_prefix_total_seconds"]) / 3600.0)
