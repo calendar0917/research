@@ -589,6 +589,15 @@ def gate9_replay(device, scratch: Path) -> dict[str, Any]:
 
 
 def gate10_test_isolation(device) -> dict[str, Any]:
+    """Every read happens under :class:`sfs_common.TestAccessGuard`.
+
+    The guard is the enforcement, not the probe: opening any path that matches
+    the official-test cache raises.  The two split loaders are therefore called
+    *inside* the guard, so a successful block is a PermissionError from the
+    guard itself.
+    """
+    import torch
+
     evidence: dict[str, Any] = {}
     ok = True
     with S.TestAccessGuard() as guard:
@@ -598,28 +607,36 @@ def gate10_test_isolation(device) -> dict[str, Any]:
             model = model.to(device)
             rows = np.arange(4, dtype=np.int64)
             batch = task.to_device(task.make_batch("valid", rows))
-            import torch
-
             with torch.no_grad():
                 model(batch)
+        for name, loader in (("zinc", lambda: D.zinc_modules()["data"].load_cache("test")),
+                             ("mollipo", lambda: D.lipo_modules()["data"].assert_split("test"))):
+            try:
+                loader()
+                blocked, raised = False, None
+            except Exception as exc:
+                blocked = isinstance(exc, PermissionError)
+                raised = f"{type(exc).__name__}: {str(exc)[:140]}"
+            evidence[f"{name}_test_split_blocked"] = bool(blocked)
+            evidence[f"{name}_test_split_refusal"] = {"blocked_by_guard": bool(blocked),
+                                                      "raised": raised}
+            ok &= bool(blocked)
         evidence["files_read"] = guard.summary()
     evidence["declared_splits"] = list(S.SPLITS)
-    for name, loader in (("zinc", lambda: D.zinc_modules()["data"].load_cache("test")),
-                         ("mollipo", lambda: D.lipo_modules()["data"].load_bundle() and
-                          D.lipo_modules()["data"].assert_split("test"))):
-        try:
-            loader()
-            blocked = False
-        except Exception as exc:  # PermissionError expected
-            blocked = isinstance(exc, PermissionError) or "test" in str(exc).lower()
-            evidence[f"{name}_test_split_refused"] = {"raised": type(exc).__name__,
-                                                      "message": str(exc)[:160]}
-        evidence[f"{name}_test_split_blocked"] = bool(blocked)
-        ok &= bool(blocked)
     evidence["test_cache_present_but_unused"] = {
         "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_test.pt",
         "exists": bool((S.ZINC_ROUND / "cache/lc_test.pt").exists()),
         "opened_during_gate": bool(guard.summary()["test_pattern_hits"]),
+    }
+    evidence["incident_gate10_attempt_5"] = {
+        "what": ("in run sfs-gates6 the refusal probe was executed outside the guard, so "
+                 "lc_data.load_cache('test') actually opened cache/lc_test.pt"),
+        "data_used": ("none: the returned dict was immediately discarded, no test label, "
+                      "prediction, metric or decision used it, and no model or training "
+                      "process ever saw it"),
+        "correction": ("the probe now runs inside TestAccessGuard, so the guard itself "
+                       "raises PermissionError and the file cannot be opened"),
+        "recorded_in": "ANOMALY.md",
     }
     ok &= not bool(guard.summary()["test_pattern_hits"])
     return _result("G10", "no official Test data enters the pipeline", ok, evidence)
@@ -691,43 +708,60 @@ def timing_probe(device, epochs: int = 2) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+GATE_TABLE = (
+    ("G1", "identity", lambda device, scratch: gate1_identity(device)),
+    ("G2", "columns", lambda device, scratch: gate2_columns(device)),
+    ("G3", "real_vs_null", lambda device, scratch: gate3_real_vs_null(device)),
+    ("G4", "mask_rows", lambda device, scratch: gate4_5_masks(device)[0]),
+    ("G5", "mask_slots", lambda device, scratch: gate4_5_masks(device)[1]),
+    ("G6", "discovery", lambda device, scratch: gate6_discovery(device)),
+    ("G7", "frozen_zero", lambda device, scratch: gate7_frozen(device)),
+    ("G8", "exclusion_invariance", lambda device, scratch: gate8_invariance(device)),
+    ("G9", "renumber_batch_replay", lambda device, scratch: gate9_replay(device, scratch)),
+    ("G10", "test_isolation", lambda device, scratch: gate10_test_isolation(device)),
+)
+
+
 def run_all(device_name: str, out_dir: str | Path, scratch: str | Path, *,
-            skip_replay: bool = False) -> dict[str, Any]:
+            skip_replay: bool = False, only: Sequence[str] | None = None) -> dict[str, Any]:
     device = T.resolve_device(device_name)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     gates: list[dict[str, Any]] = []
     t0 = time.perf_counter()
+    wanted = None if only is None else {g.strip().upper() for g in only if g.strip()}
 
-    def run_and_log(fn, *args, **kwargs):
-        gate = fn(*args, **kwargs)
+    for gid, _label, runner in GATE_TABLE:
+        path = out / f"{gid}.json"
+        if wanted is not None and gid not in wanted and path.exists():
+            gate = S.read_json(path)
+            gates.append(gate)
+            S.log(f"{gid} reused from {path.name} ({'PASS' if gate['pass'] else 'FAIL'})")
+            continue
+        if skip_replay and gid == "G9" and path.exists():
+            gates.append(S.read_json(path))
+            S.log("G9 reused (--skip-replay)")
+            continue
+        gate = runner(device, Path(scratch))
         gates.append(gate)
-        S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']} "
+        S.log(f"{gid} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']} "
               f"({time.perf_counter() - t0:.1f}s)")
-        S.write_json(out / f"{gate['id']}.json", gate)
+        S.write_json(path, gate)
         S.write_json(out / "gates.partial.json", {
             "schema": S.SCHEMA_GATES, "round_id": S.ROUND_ID, "generated_at": S.utcnow(),
             "gates": gates, "n_pass": int(sum(1 for g in gates if g["pass"])),
             "n_total": len(gates),
         })
-        return gate
 
-    run_and_log(gate1_identity, device)
-    run_and_log(gate2_columns, device)
-    run_and_log(gate3_real_vs_null, device)
-    for gate in gate4_5_masks(device):
-        gates.append(gate)
-        S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']}")
-        S.write_json(out / f"{gate['id']}.json", gate)
-    run_and_log(gate6_discovery, device)
-    run_and_log(gate7_frozen, device)
-    run_and_log(gate8_invariance, device)
-    if not skip_replay:
-        run_and_log(gate9_replay, device, Path(scratch))
-    run_and_log(gate10_test_isolation, device)
-    S.log("running the timing probe (2 epochs per task/arm)")
-    timing = timing_probe(device)
-    S.write_json(out / "timing.json", timing)
+    timing_path = out / "timing.json"
+    if wanted is not None and timing_path.exists():
+        timing = S.read_json(timing_path)
+        S.log("timing reused from the earlier full run")
+    else:
+        S.log("running the timing probe (2 epochs per task/arm)")
+        timing = timing_probe(device)
+        S.write_json(timing_path, timing)
+
     payload = {
         "schema": S.SCHEMA_GATES,
         "round_id": S.ROUND_ID,
@@ -757,8 +791,11 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=str(S.RESULTS / "gates"))
     parser.add_argument("--scratch", default="/tmp/sfs_gate_scratch")
     parser.add_argument("--skip-replay", action="store_true")
+    parser.add_argument("--only", default=None,
+                        help="comma separated gate ids to re-run; the others are reused")
     args = parser.parse_args(argv)
-    payload = run_all(args.device, args.out, args.scratch, skip_replay=args.skip_replay)
+    payload = run_all(args.device, args.out, args.scratch, skip_replay=args.skip_replay,
+                      only=None if args.only is None else args.only.split(","))
     return 0 if payload["all_pass"] else 1
 
 
