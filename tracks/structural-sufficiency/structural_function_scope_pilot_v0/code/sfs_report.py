@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -67,6 +68,7 @@ def _curve_series(curve: Sequence[Mapping[str, Any]], key: str) -> np.ndarray:
 def curve_contrasts(task: str, data: Mapping[str, Any], primary: str) -> dict[str, Any]:
     """Epoch-wise contrasts over the settled part of the horizon (last 100 epochs)."""
     curves = {arm: data["arms"][arm]["curve"] for arm in ARMS}
+    records = {arm: data["arms"][arm] for arm in ARMS}
     out: dict[str, Any] = {"primary": primary}
     for a, b in (("real", "base"), ("real", "null"), ("null", "base")):
         va = _curve_series(curves[a], primary)
@@ -83,8 +85,8 @@ def curve_contrasts(task: str, data: Mapping[str, Any], primary: str) -> dict[st
             "epochs_a_better_all": int((delta < 0).sum()),
             "max_abs_delta": float(np.max(np.abs(delta))),
             "final_delta": float(delta[-1]),
-            "best_epoch_a": int(curves[a]["best"]["epoch"]),
-            "best_epoch_b": int(curves[b]["best"]["epoch"]),
+            "best_epoch_a": int(records[a]["best"]["epoch"]),
+            "best_epoch_b": int(records[b]["best"]["epoch"]),
         }
     return out
 
@@ -148,9 +150,13 @@ def metrics_row(task: str, arm: str, record: Mapping[str, Any], primary: str) ->
         "train_at_best": _pick(best.get("train_at_best"), "mae" if primary == "valid_mae" else "rmse"),
         "train_final": _pick({"mae": final.get("train_mae"), "rmse": final.get("train_rmse")},
                              "mae" if primary == "valid_mae" else "rmse"),
-        "train_last20": last20.get("train_mae" if primary == "valid_mae" else "train_rmse"),
-        "gpu_hours": float(record.get("gpu_hours", float("nan"))),
-        "wall_seconds": float(record.get("seconds_total", float("nan"))),
+        "train_last20": (last20.get("train_mae") if primary == "valid_mae" else last20.get("train_rmse"))
+        or last20.get("train_mae_online"),
+        "gpu_hours": float(sum(record.get("epoch_seconds") or []) / 3600.0),
+        "wall_seconds": float(sum(record.get("epoch_seconds") or [])),
+        "segment_seconds_total": float(record.get("seconds_total", float("nan"))),
+        "resumed_segment": bool(len(record.get("epoch_seconds") or [])
+                                < int(record["plan"]["epochs"] - record["plan"]["prefix_epochs"])),
         "epochs": int(record["plan"]["epochs"]),
         "parameters": int(record["init"]["model_info"].get("parameters",
                                                            record["init"]["model_info"].get("parameters", 0))),
@@ -277,9 +283,9 @@ def scope_analysis(task: str, data: Mapping[str, Any]) -> dict[str, Any]:
 
 def decision(task: str, rows: Mapping[str, Mapping[str, Any]], primary: str,
              reference: float) -> dict[str, Any]:
-    b = rows["base"][primary]
-    r = rows["real"][primary]
-    n = rows["null"][primary]
+    b = rows["base"]["best"]
+    r = rows["real"]["best"]
+    n = rows["null"]["best"]
     delta_real_base = r - b
     delta_real_null = r - n
     delta_null_base = n - b
@@ -350,7 +356,7 @@ def build(tasks: Sequence[str] = S.TASKS) -> dict[str, Any]:
             entry["paired"] = paired_deltas(task, primary)
             entry["scope"] = scope_analysis(task, data)
             entry["prefix"] = {"epoch": data["prefix"]["prefix_epochs"],
-                               "valid": data["prefix"]["curve"][-1][data["arms"]["base"]["plan"]["metric"]],
+                               "valid": data["prefix"]["curve"][-1][primary],
                                "state_sha256": data["prefix"]["init_state_sha256"],
                                "seconds": data["prefix"]["seconds_total"]}
             entry["trajectory"] = {
@@ -370,6 +376,67 @@ def build(tasks: Sequence[str] = S.TASKS) -> dict[str, Any]:
                   if payload["tasks"][task]["present"]})
     _write_csv(S.ANALYSIS / "main_metrics.csv", rows_csv)
     return payload
+
+
+def job_ledger() -> dict[str, Any]:
+    """GPU ledger from the runner's own job records (one GPU per job)."""
+    try:
+        raw = subprocess.run(["rr", "jobs", "--json"], cwd=str(S.REPO), capture_output=True,
+                             text=True, check=True).stdout
+        jobs = json.loads(raw)
+        if isinstance(jobs, dict):
+            jobs = jobs.get("jobs", [])
+    except Exception as exc:  # pragma: no cover
+        return {"available": False, "error": str(exc)}
+    rows = []
+    for job in jobs:
+        name = str(job.get("experiment", ""))
+        if not name.startswith("sfs"):
+            continue
+        start = job.get("started_at")
+        stop = job.get("completed_at")
+        if not start:
+            continue
+        t0 = _parse_time(start)
+        t1 = _parse_time(stop) if stop else _parse_time(S.utcnow())
+        if t0 is None or t1 is None:
+            continue
+        if name.startswith("sfs-gates"):
+            kind = "gates"
+        elif name.startswith(("sfs-probe", "sfs-state", "sfs-determinism", "sfs-dbg")):
+            kind = "probe_and_retries"
+        else:
+            kind = "formal_training"
+        rows.append({"experiment": name, "run_id": job.get("run_id"), "kind": kind,
+                     "state": job.get("state"), "started_at": start, "completed_at": stop,
+                     "seconds": float((t1 - t0).total_seconds()),
+                     "gpu_hours": float((t1 - t0).total_seconds() / 3600.0),
+                     "commit": job.get("commit"), "gpus_used": 1})
+    by_kind: dict[str, float] = {}
+    for row in rows:
+        by_kind[row["kind"]] = by_kind.get(row["kind"], 0.0) + row["gpu_hours"]
+    starts = [r["started_at"] for r in rows if r["started_at"]]
+    stops = [r["completed_at"] for r in rows if r["completed_at"]]
+    wall = None
+    if starts and stops:
+        wall = float((_parse_time(max(stops)) - _parse_time(min(starts))).total_seconds() / 3600.0)
+    return {
+        "available": True,
+        "jobs": sorted(rows, key=lambda r: r["started_at"]),
+        "gpu_hours_by_kind": by_kind,
+        "gpu_hours_total": float(sum(by_kind.values())),
+        "wall_hours_first_to_last_job": wall,
+        "source": "rr jobs --json (one GPU per job; two jobs ran concurrently)",
+    }
+
+
+def _parse_time(text: str):
+    import datetime as dt
+
+    try:
+        return dt.datetime.fromisoformat(str(text))
+    except Exception:
+        return None
 
 
 def resource_ledger(tasks: Sequence[str]) -> dict[str, Any]:
@@ -404,15 +471,27 @@ def resource_ledger(tasks: Sequence[str]) -> dict[str, Any]:
             total += rec["gpu_hours"]
     gates = _rm(S.RESULTS / "gates" / "gates.json")
     gate_hours = None if gates is None else gates["seconds"] / 3600.0
+    jobs_l = job_ledger()
     payload = {
         "jobs": jobs,
-        "gpu_hours_formal_training": float(total),
+        "runner_jobs": jobs_l,
+        "gpu_hours_formal_training_from_records": float(total),
+        "gpu_hours_formal_training": float(jobs_l.get("gpu_hours_by_kind", {}).get("formal_training", total))
+        if jobs_l.get("available") else float(total),
+        "gpu_hours_gates_and_probes": float(jobs_l.get("gpu_hours_by_kind", {}).get("gates", 0.0)
+                                            + jobs_l.get("gpu_hours_by_kind", {}).get("probe_and_retries", 0.0))
+        if jobs_l.get("available") else None,
+        "gpu_hours_all_sfs_jobs": float(jobs_l.get("gpu_hours_total", 0.0)) if jobs_l.get("available") else None,
+        "wall_hours_all_sfs_jobs": jobs_l.get("wall_hours_first_to_last_job") if jobs_l.get("available") else None,
         "gpu_hours_gates": gate_hours,
-        "gpu_hours_total": float(total + (gate_hours or 0.0)),
         "budget": S.BUDGET,
-        "within_gpu_target": bool((total + (gate_hours or 0.0)) <= S.BUDGET["gpu_hours_target"]),
-        "within_gpu_hard": bool((total + (gate_hours or 0.0)) <= S.BUDGET["gpu_hours_hard"]),
     }
+    all_jobs = payload.get("gpu_hours_all_sfs_jobs")
+    payload["gpu_hours_total"] = float(all_jobs if all_jobs is not None else total + (gate_hours or 0.0))
+    payload["within_gpu_target"] = bool(payload["gpu_hours_total"] <= S.BUDGET["gpu_hours_target"])
+    payload["within_gpu_hard"] = bool(payload["gpu_hours_total"] <= S.BUDGET["gpu_hours_hard"])
+    wall = payload.get("wall_hours_all_sfs_jobs")
+    payload["within_wall_hard"] = bool(wall is None or wall <= S.BUDGET["wall_hours_hard"])
     S.write_json(S.ANALYSIS / "resource_ledger.json", payload)
     return payload
 

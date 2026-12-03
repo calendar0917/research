@@ -595,6 +595,7 @@ def gate10_test_isolation(device) -> dict[str, Any]:
         for name in S.TASKS:
             task = D.make_task(name, device)
             model, _ = task.build_model()
+            model = model.to(device)
             rows = np.arange(4, dtype=np.int64)
             batch = task.to_device(task.make_batch("valid", rows))
             import torch

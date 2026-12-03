@@ -1,0 +1,13 @@
+{
+ "probe": "same configuration, same seed, same commit-independent code, two independent processes",
+ "what": "ZINC native prefix (60 epochs) run twice on the same GPU",
+ "epochs": 60,
+ "max_abs_diff_valid_mae": 0.10530784437619148,
+ "mean_abs_diff_valid_mae": 0.018568021419200036,
+ "epoch1_abs_diff": 7.175654170854529e-08,
+ "epoch60_abs_diff": 0.027906392347067585,
+ "run_a_epoch60_valid_mae": 0.12471712407743325,
+ "run_b_epoch60_valid_mae": 0.15262351642450084,
+ "cause": "CUDA float32 scatter/index_add with duplicate indices is not run-to-run bit-exact",
+ "use": "lower bound on trajectory noise for any arm contrast in this pilot"
+}

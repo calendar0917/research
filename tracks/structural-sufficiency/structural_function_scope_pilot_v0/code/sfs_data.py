@@ -257,7 +257,7 @@ class LipoTask:
 
     # -- model / optimizer -------------------------------------------------
     def build_model(self, device=None):
-        model = self.M.build_unit("L-native-s1", self.b, seed=int(S.SEED))
+        model = self.M.build_unit("L-native-s1", self.b, seed=int(S.SEED)).to(device or self.device)
         info = {
             "unit": "L-native-s1",
             "reader": "native f/rho (cr_models.ArmA)",

@@ -1,0 +1,46 @@
+{
+ "batch_size": 128,
+ "betas": [
+  0.9,
+  0.999
+ ],
+ "data_order_seed": 0,
+ "epochs": 360,
+ "eps": 1e-08,
+ "eval_batch_size": 256,
+ "freeze_epoch": 180,
+ "grad_clip": 5.0,
+ "loss": "mse_standardised",
+ "metric": "rmse",
+ "min_lr": 1e-05,
+ "peak_lr": 0.001,
+ "prefix_epochs": 36,
+ "recipe_source": "common_readout_confirmation_v1/code/crc_train.py + crc_common.py (Rf, unit L-native)",
+ "schedule": "gr_common.lr_at('Rf', step, ...) (per-step, 0-based)",
+ "scope": {
+  "active_slots": 62352,
+  "drop_per_group": 48,
+  "group_sizes": {
+   "A": 105,
+   "B": 128,
+   "C": 200
+  },
+  "hidden": 192,
+  "keep_per_group": 144,
+  "null_perm_seed": 20261203,
+  "projection": "after every AdamW update until freeze, then frozen",
+  "removed_slots": 20784
+ },
+ "seed": 0,
+ "selection": "strict minimum valid raw RMSE (ties -> earlier epoch)",
+ "splits_evaluated": [
+  "train",
+  "valid"
+ ],
+ "steps_per_epoch": 27,
+ "task": "mollipo",
+ "test_accessed": false,
+ "total_steps": 9720,
+ "warmup_steps": 135,
+ "weight_decay": 1e-05
+}
