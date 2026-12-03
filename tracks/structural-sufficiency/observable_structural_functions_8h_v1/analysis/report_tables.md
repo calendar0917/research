@@ -43,26 +43,26 @@ forward vs M 1.7e-18, ratio vs explicit A 2.6e-18, scale invariance 5.2e-18, min
 
 ### Real source model (FIXED, scope arms/arms)
 
-SourceFit raw RMSE 1.0650, SourceDev raw RMSE 1.0296 (stage-1 only 1.0296); source pi = [1.0, 0.0, 0.0, 0.0]; alpha = 0.001
+SourceFit raw RMSE 1.0728, SourceDev raw RMSE 1.0280 (stage-1 only 1.0280); source pi = [1.0, 0.0, 0.0, 0.0]; alpha = 0.001
 
 | family | method | k=0 | k=4 | k=8 | k=16 | k=32 |
 |---|---|---|---|---|---|---|
-| D1 | ZERO | 1.2733 | — | — | — | — |
-| D1 | POINT | 1.2733 | 1.2732 | 1.2732 | 1.2733 | 1.2732 |
-| D1 | CARRY | — | 1.2732 | 1.2732 | 1.2732 | 1.2732 |
-| D1 | FREE-DIR | — | 1.2732 | 1.2843 | 1.2850 | 1.3059 |
-| D1 | REWIRE | — | 1.2878 | 1.2878 | 1.2878 | 1.2878 |
-| D1 | GLOBAL3 | — | 1.2890 | 1.2890 | 1.2890 | 1.2890 |
-| D1 | FRESH | — | 1.2800 | 1.2732 | 1.2735 | 1.2744 |
-| D2 | ZERO | 1.2512 | — | — | — | — |
-| D2 | POINT | 1.2512 | 1.2462 | 1.2512 | 1.2462 | 1.2512 |
-| D2 | CARRY | — | 1.2512 | 1.2512 | 1.2512 | 1.2512 |
-| D2 | FREE-DIR | — | 1.2512 | 1.2321 | 1.2249 | 1.2615 |
-| D2 | REWIRE | — | 1.2508 | 1.2508 | 1.2492 | 1.2508 |
-| D2 | GLOBAL3 | — | 1.2693 | 1.2512 | 1.3044 | 1.2512 |
-| D2 | FRESH | — | 1.2803 | 1.2832 | 1.2332 | 1.2501 |
+| D1 | ZERO | 1.2585 | — | — | — | — |
+| D1 | POINT | 1.2585 | 1.2585 | 1.2585 | 1.2585 | 1.2585 |
+| D1 | CARRY | — | 1.2585 | 1.2585 | 1.2585 | 1.2585 |
+| D1 | FREE-DIR | — | 1.2585 | 1.2608 | 1.2730 | 1.2756 |
+| D1 | REWIRE | — | 1.2781 | 1.2783 | 1.2783 | 1.2783 |
+| D1 | GLOBAL3 | — | 1.2741 | 1.2741 | 1.2741 | 1.2741 |
+| D1 | FRESH | — | 1.2602 | 1.2560 | 1.2555 | 1.2567 |
+| D2 | ZERO | 1.2394 | — | — | — | — |
+| D2 | POINT | 1.2394 | 1.2372 | 1.2372 | 1.2372 | 1.2394 |
+| D2 | CARRY | — | 1.2394 | 1.2394 | 1.2394 | 1.2394 |
+| D2 | FREE-DIR | — | 1.2394 | 1.2358 | 1.2386 | 1.2645 |
+| D2 | REWIRE | — | 1.2402 | 1.2402 | 1.2402 | 1.2425 |
+| D2 | GLOBAL3 | — | 1.2553 | 1.2394 | 1.3451 | 1.2394 |
+| D2 | FRESH | — | 1.2904 | 1.2531 | 1.2424 | 1.2540 |
 
-selection: {"alpha": 0.001, "candidate": "FIXED", "candidate_ranking": ["FIXED"], "carry_better": false, "d_carry_mean": 1.2621616492748602, "d_point_mean": 1.2613476318145913, "excluded_candidates": {}, "ft_triggered": false, "local_joint_ft": "not executed (neural arms not trained in this budget)", "method": "POINT", "point_gain_vs_zero": {"D1": -8.240585952427419e-05, "D2": -0.0016692378502994505}, "source_dev_rmse_raw": 1.0296045531196425, "stage1_relative_to_gx": null, "valid_carry_directions": false}
+selection: {"alpha": 0.001, "candidate": "FIXED", "candidate_ranking": ["FIXED"], "carry_better": false, "d_carry_mean": 1.248966956832108, "d_point_mean": 1.2482356300245607, "excluded_candidates": {}, "ft_triggered": false, "local_joint_ft": "not executed (neural arms not trained in this budget)", "method": "POINT", "point_gain_vs_zero": {"D1": -2.6846968352127003e-08, "D2": -0.001462667038578817}, "source_dev_rmse_raw": 1.027978266853214, "stage1_relative_to_gx": null, "valid_carry_directions": false}
 
 
 ### Independent E (main = FIXED+POINT, alpha=0.001)
@@ -116,4 +116,6 @@ bootstrap_E2_main_vs_zero_k32: {"hi": -0.0003638077319874118, "lo": -0.008094678
 ### Full Official Train performance (after the E seal)
 
 FIXED: Train RMSE 1.0760, Official Valid RMSE **1.0965** (unique bounded solution, no epochs)
+
+GX-COMMON-FIXED-s0: best 0.6035 (epoch 127), final 0.6536, last20 0.6505, 0.300 A100-h
 

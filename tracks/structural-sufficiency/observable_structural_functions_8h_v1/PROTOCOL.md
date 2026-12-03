@@ -145,3 +145,23 @@ python code/osf_full.py competitiveness
 ```
 
 Remote execution uses `rr` (host `res`, pool `res-gpu0`), commit-bound.
+
+## 8. Post-hoc deviations (recorded after execution, not part of the freeze)
+
+1. `osf_e.py predict` hard-codes `Scope("arms", "arms")` and does **not** read
+   `freeze.json["scope"]`. The nine-row scope table was added after the first D run,
+   so E executed under the fixed double-arm scope while the freeze record names the
+   selected `arm/centre` scope (SourceDev 1.0296 vs 1.0280). Every reported conclusion
+   is scope-invariant; E was not regenerated because that would have re-used already
+   scored query labels.
+2. The E seal was written twice (`2ef4c40c…`, then `28a2156f…`). The prediction arrays
+   are bit-identical (the score matches to 15 significant digits); only the embedded
+   `frozen` block changed (scope field). E query labels were therefore read twice after
+   a seal, with identical predictions and no selection between them.
+3. The D stage was run twice (`arms/arms` then the selected `arm/centre`); conclusions
+   identical (`analysis/d_stage.json` is the second run).
+4. Extension A (local joint fine-tuning) was rule-triggered but not executed: the round
+   forbids inheriting historical weights and has no neural arm trained on the same Fit
+   labels inside the budget. Recorded in `analysis/freeze.json`.
+5. The GX full-Train reproduction lands 0.032 (best) above the historical seed-0 record
+   despite the same recipe, seed and data sha; cause not identified.
