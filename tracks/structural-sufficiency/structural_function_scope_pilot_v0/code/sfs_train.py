@@ -485,9 +485,9 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
                                                                   controller.freeze_keep_rows))
         frozen = controller.freeze_keep_rows if controller.freeze_keep_rows is not None else controller.keep_rows
         payload = controller.history_payload()
-        np.savez(out / "scope_keep_rows.npz", **payload,
-                 final_rederived_keep_rows=final_selection,
-                 frozen_keep_rows=frozen)
+        payload["final_rederived_keep_rows"] = final_selection
+        payload["frozen_keep_rows"] = frozen
+        np.savez(out / "scope_keep_rows.npz", **payload)
         state["histories"] = len(controller.history)
         participation = unit_participation(task, model, frozen)
 
