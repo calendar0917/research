@@ -1,9 +1,0 @@
-{
- "attempt": 1,
- "run_id": "sfs-gates-20261203-095030-a3ec76af",
- "commit": "48f3a7a9d34d",
- "outcome": "G1/G2/G3/G9 failed on exact float equality, not on the logic under test",
- "diagnosis": "CUDA float32 scatter/index_add (duplicate indices) is not run-to-run bit-exact, so two identical model instances differ by ~1-5e-7 in a single forward. G1/G2/G3 asserted bitwise equality; G9's replay asserted 1e-9 on the re-evaluated metric. Measured: forward max|diff| 2.4e-7 (ZINC), 4.8e-7 (MolLipo); replay metric delta 1.2e-9.",
- "repair": "G1/G2 compare bit-exact on CPU (deterministic) and require <=1e-6 on GPU; G3 compares state hashes captured before any projection; the replay check uses 1e-6. No scientific quantity, threshold or mask rule was changed.",
- "independent_evidence": "results/determinism_probe.json"
-}
