@@ -86,6 +86,10 @@ MolLipo 1.20–1.25 s/epoch，投影 1.45 GPU·h / 双卡 0.73 h，与预期一�
 | **G9** 重编号 / batch / replay | 原子重编号 |Δ| = 0.0（ZINC）/ 1.2e-7（MolLipo）；batch 组合 7.2e-7 / 4.8e-7；model/optimizer state 回放**逐位相等**；独立进程 replay 差异 3.1e-7（ZINC）/ 8.2e-7（MolLipo） |
 | **G10** Test 隔离 | 全流程只读 `lc_train.pt`、`lc_valid.pt`、`mollipo_train_valid_v1.npz`、SSL encoder；test cache 存在但被 guard 拒绝打开（历史 probe 路径见 `ANOMALY.md`） |
 
+`gates.json` 是两次 pass 的合并（`--only` 机制）：G1–G9 来自 `sfs-gates6`
+（commit `5df056b9`），G10 与 timing 来自 `sfs-gates9`（commit `d8e0fc75`）；两次之间
+`gate9_replay`、训练循环与投影代码逐字节未变，逐条证据各自记录在自己的 `G*.json` 里。
+
 `results/gates_attempt1_too_strict/` 保留了第一次门禁（G1/G2/G3/G9 因**要求逐位相等**而失败）的
 原始记录与诊断：CUDA float32 的 `index_add`（重复索引 scatter）不是逐位可复现的。修复只改了
 比较容差与测量方式（CPU 逐位 + GPU ≤1e-6），没有改动任何科学量、阈值或 mask 规则。
