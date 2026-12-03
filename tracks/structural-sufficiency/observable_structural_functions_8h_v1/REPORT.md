@@ -46,6 +46,7 @@
 | 全量 Official Train · GX 复现（seal 之后） | `analysis/full_gx.json`、`results/FULL_GX_COMMON_FIXED_s0/` | signature `f6e89509a8c6f60b152066bbeb6844b912839b6df92d5faec7388444a644862a` |
 | GX 源参照（SourceFit→SourceDev） | `analysis/gx_source.json` | best 0.6005 / last20 0.6435（0.094 A100·h） |
 | 两个真实实例 | `analysis/real_examples.json` | — |
+| 竞争力判定 | `analysis/full_competitiveness.json` | — |
 | 汇总表 | `analysis/report_tables.md`、`analysis/summary.json` | — |
 
 七条 E 臂的 52 条预测、每条曲线的哈希、scaler、source 状态、模型类别与超参，全部写在
@@ -229,7 +230,9 @@ E seal（17:34:29Z）之后才启动，`require_seal()` 把关。
 | 历史 GX-FIXED seed0（同一协议记录） | — | 0.5712 / 0.5898 / 0.5842 | 作为门槛来源 |
 | 竞争力线 | best + 0.020 = **0.6235**（本轮复现）或 **0.5912**（历史） | — | — |
 
-FIXED 比线差 **0.47–0.51 RMSE**，比 GX 的 final 差 0.44。**Q4 的答案是明确的否**：
+FIXED 比"本轮 GX best + 0.020"（0.6235）差 **0.473**，比历史 GX best 差 **0.525**
+（`analysis/full_competitiveness.json`：`within_best_line=false`、`within_last20_line=false`、
+`beats_gx_this_seed=false`）。**Q4 的答案是明确的否**：
 在这套语言下，整图监督能学到的结构函数不是"可与 GNN 竞争"的预测器，顶多是可解释的
 低幅度修正项。
 
