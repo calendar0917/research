@@ -39,6 +39,10 @@ ARM_NOTE = {
 #: eval-mode full-Train RMSE each epoch.
 TRAIN_EVAL_EACH_EPOCH = {"zinc": False, "mollipo": True}
 
+#: CUDA float32 scatter/index_add is not run-to-run bit-exact, so the same
+#: checkpoint re-evaluated can differ at ~1e-7; the replay check uses 1e-6.
+REPLAY_TOL = 1.0e-6
+
 
 # ---------------------------------------------------------------------------
 # device / state helpers
@@ -262,7 +266,7 @@ def _state_payload(task, state, model, optimizer, rng_state, controller, device,
 
 
 def run_prefix(task_name: str, out_dir: str | Path, device_name: str = "cuda:0",
-               save_interval: int = 20) -> dict[str, Any]:
+               save_interval: int = 20, epochs: int | None = None) -> dict[str, Any]:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     device = resolve_device(device_name)
@@ -285,8 +289,9 @@ def run_prefix(task_name: str, out_dir: str | Path, device_name: str = "cuda:0",
     init_state_sha = S.sha256_state(cpu_state(model))
     S.log(f"[{task_name}] prefix: {plan['prefix_epochs']} epochs from the native initialisation "
           f"(state {init_state_sha[:12]})")
+    prefix_epochs = int(plan["prefix_epochs"] if epochs is None else epochs)
     timings = _epochs(task=task, model=model, optimizer=optimizer, rng_state=rng_state,
-                      controller=None, state=state, start=1, end=int(plan["prefix_epochs"]),
+                      controller=None, state=state, start=1, end=prefix_epochs,
                       device=device, out_dir=out, save_interval=save_interval,
                       log_every=10)
     payload = _state_payload(task, state, model, optimizer, rng_state, None, device)
@@ -294,7 +299,9 @@ def run_prefix(task_name: str, out_dir: str | Path, device_name: str = "cuda:0",
         "schema": S.SCHEMA_PREFIX,
         "model_info": model_info,
         "init_state_sha256": init_state_sha,
-        "prefix_epochs": int(plan["prefix_epochs"]),
+        "prefix_epochs": int(prefix_epochs),
+        "formal_prefix_epochs": int(plan["prefix_epochs"]),
+        "debug_short_prefix": bool(prefix_epochs != int(plan["prefix_epochs"])),
         "timings": timings,
         "seconds_total": float(timings["wall_seconds"]),
         "status": "completed",
@@ -443,7 +450,7 @@ def run_arm(task_name: str, arm: str, prefix_path: str | Path, out_dir: str | Pa
             train_best = task.evaluate(model, "train")
         model.load_state_dict({k: v.to(device) for k, v in final_state.items()})
 
-    if abs(best_out[task.metric] - float(state["best"]["value"])) > 1e-9:
+    if abs(best_out[task.metric] - float(state["best"]["value"])) > REPLAY_TOL:
         raise RuntimeError(f"best replay mismatch: {best_out[task.metric]} vs {state['best']['value']}")
     if abs(final_out[task.metric] - float(state["curve"][-1][task.metric_key])) > 1e-9:
         raise RuntimeError("final replay mismatch")

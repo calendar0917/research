@@ -45,7 +45,8 @@ def cmd_prefix(args) -> int:
     import sfs_train as T
 
     out = Path(args.out) if args.out else _task_dir(args.task) / "prefix"
-    record = T.run_prefix(args.task, out, args.device, save_interval=int(args.save_interval))
+    record = T.run_prefix(args.task, out, args.device, save_interval=int(args.save_interval),
+                          epochs=args.epochs)
     S.log(f"prefix valid={record['curve'][-1]}")
     return 0
 
@@ -102,6 +103,8 @@ def main(argv=None) -> int:
     p.add_argument("--task", required=True, choices=list(S.TASKS))
     p.add_argument("--device", default="cuda:0")
     p.add_argument("--out", default=None)
+    p.add_argument("--epochs", type=int, default=None,
+                   help="debug only: shorten the prefix (never used for a formal arm)")
     p.add_argument("--save-interval", type=int, default=20)
     p.set_defaults(func=cmd_prefix)
 

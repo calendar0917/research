@@ -335,7 +335,7 @@ def _sources(trunk, local, batch, device):
             "path_agg": path_agg, "content_agg": content, "scal": scal}
 
 
-def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
+def verify_columns(model, task: str, batch, device="cpu", atol: float = 0.0) -> dict[str, Any]:
     """Prove the declared A/B/C column sets against the *running* forward.
 
     1. exact equality of every declared source block with the tensor that the
@@ -363,16 +363,21 @@ def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
         lo, hi = blocks[name]
         reference = src[name]
         slice_ = x[:, lo:hi]
-        ok = bool(reference.shape[1] == hi - lo and torch.equal(slice_, reference))
+        same_width = bool(reference.shape[1] == hi - lo)
+        diff = float((slice_ - reference).abs().max().item()) if same_width else float("inf")
+        ok = bool(same_width and (torch.equal(slice_, reference) if atol == 0
+                                  else diff <= float(atol)))
         exact[name] = {
             "range": [int(lo), int(hi)],
             "width": int(hi - lo),
             "exact_match": ok,
-            "max_abs_diff": float((slice_ - reference).abs().max().item()) if ok else None,
+            "max_abs_diff": diff if same_width else None,
         }
         rebuilt.append((lo, hi, reference))
     rebuilt_x = torch.cat([ref for _, _, ref in sorted(rebuilt, key=lambda t: t[0])], dim=1)
-    layout_exact = bool(rebuilt_x.shape == x.shape and torch.equal(rebuilt_x, x))
+    layout_diff = float((rebuilt_x - x).abs().max().item()) if rebuilt_x.shape == x.shape else float("inf")
+    layout_exact = bool(rebuilt_x.shape == x.shape
+                        and (torch.equal(rebuilt_x, x) if atol == 0 else layout_diff <= float(atol)))
 
     groups = S.group_columns(task)
     partition = {
@@ -384,9 +389,11 @@ def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
                                       for a in S.GROUPS for b in S.GROUPS if a < b) == 0),
     }
 
+    tol = max(float(atol), 0.0)
+
     def changed_columns() -> np.ndarray:
         after = _capture_local_input(model, batch, device)
-        diff = (after - x).abs().amax(dim=0) > 0
+        diff = (after - x).abs().amax(dim=0) > tol
         return np.nonzero(diff.cpu().numpy())[0]
 
     markers: dict[str, Any] = {}
@@ -417,7 +424,7 @@ def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
     # scalar block: perturb the raw atom scalars
     scaled = dict(batch)
     scaled["atom_scalar"] = scaled["atom_scalar"] * 1.75 + 0.25
-    moved = changed_columns_of(model, scaled, x, device)
+    moved = changed_columns_of(model, scaled, x, device, tol=tol)
     lo, hi = blocks["scal"]
     moved_by_marker["atom_scalars"] = moved
     markers["atom_scalars"] = {
@@ -469,6 +476,8 @@ def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
         "exact_source_equality": exact,
         "all_blocks_exact": bool(all(v["exact_match"] for v in exact.values())),
         "declare_order_equals_real_concat": layout_exact,
+        "layout_max_abs_diff": layout_diff,
+        "atol": float(atol),
         "partition": partition,
         "groups": {name: {"n_cols": int(g.size), "blocks": spec["groups"][name]["blocks"],
                           "definition": spec["groups"][name]["definition"]}
@@ -481,9 +490,9 @@ def verify_columns(model, task: str, batch, device="cpu") -> dict[str, Any]:
     }
 
 
-def changed_columns_of(model, batch, reference_x, device="cpu") -> np.ndarray:
+def changed_columns_of(model, batch, reference_x, device="cpu", tol: float = 0.0) -> np.ndarray:
     after = _capture_local_input(model, batch, device)
-    diff = (after - reference_x).abs().amax(dim=0) > 0
+    diff = (after - reference_x).abs().amax(dim=0) > float(tol)
     return np.nonzero(diff.cpu().numpy())[0]
 
 

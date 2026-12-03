@@ -71,6 +71,15 @@ def gate1_identity(device) -> dict[str, Any]:
     with torch.no_grad():
         reference.eval()
         pred_ref = reference(batch).detach().double().cpu().numpy()
+    # bit-exact reference on CPU (index_add atomics on CUDA are not run-to-run exact)
+    cpu_model, _ = zinc.build_model(device="cpu")
+    cpu_ref, _ = zinc.M.build_model("A", zinc.norm, S.SEED, "cpu", dict(zinc.M.DEFAULT_CONFIG))
+    cpu_batch = zinc.make_batch("valid", probe_rows)
+    with torch.no_grad():
+        cpu_model.eval()
+        cpu_ref.eval()
+        cpu_ours = cpu_model(cpu_batch).detach().double().numpy()
+        cpu_hist = cpu_ref(cpu_batch).detach().double().numpy()
     evidence["zinc"] = {
         "init_state_sha256_ours": ours,
         "init_state_sha256_historical_record": hist["model_info"]["initial_state_sha256"],
@@ -79,7 +88,10 @@ def gate1_identity(device) -> dict[str, Any]:
         "parameters_historical_record": int(hist["model_info"]["parameters"]),
         "parameters_match": bool(params == int(hist["model_info"]["parameters"])),
         "forward_max_abs_diff_vs_historical_builder": float(np.max(np.abs(pred_ours - pred_ref))),
-        "forward_identical": bool(np.array_equal(pred_ours, pred_ref)),
+        "forward_identical_cpu": bool(np.array_equal(cpu_ours, cpu_hist)),
+        "forward_identical": bool(np.max(np.abs(pred_ours - pred_ref)) <= 1e-6),
+        "note": ("CUDA float32 scatter/index_add is not run-to-run bit-exact; the CPU "
+                 "comparison pins exactness and the GPU comparison is bounded by 1e-6"),
         "ssl_encoder_source": ref_info["ssl"]["source"],
         "ssl_encoder_sha256": ref_info["ssl"]["sha256"],
         "recipe_inherited": hist["recipe"],
@@ -107,6 +119,14 @@ def gate1_identity(device) -> dict[str, Any]:
     with torch.no_grad():
         ref_l.eval()
         pred_l_ref = ref_l(batch_l).detach().double().cpu().numpy()
+    cpu_l, _ = lipo.build_model(device="cpu")
+    cpu_ref_l = lipo.M.build_unit("L-native-s1", lipo.b, seed=S.SEED)
+    cpu_batch_l = lipo.make_batch("valid", rows_l)
+    with torch.no_grad():
+        cpu_l.eval()
+        cpu_ref_l.eval()
+        cpu_l_ours = cpu_l(cpu_batch_l).detach().double().numpy()
+        cpu_l_hist = cpu_ref_l(cpu_batch_l).detach().double().numpy()
     evidence["mollipo"] = {
         "encoder_state_sha256_ours": trunk_hash,
         "encoder_state_sha256_frozen_record": C.FROZEN_INIT["lcrc_encoder_seed0"],
@@ -115,7 +135,8 @@ def gate1_identity(device) -> dict[str, Any]:
         "parameters_frozen_record": int(C.TOTAL_PARAMS["L-native-s1"]),
         "parameters_match": bool(params_l == int(C.TOTAL_PARAMS["L-native-s1"])),
         "forward_max_abs_diff_vs_historical_builder": float(np.max(np.abs(pred_l - pred_l_ref))),
-        "forward_identical": bool(np.array_equal(pred_l, pred_l_ref)),
+        "forward_identical_cpu": bool(np.array_equal(cpu_l_ours, cpu_l_hist)),
+        "forward_identical": bool(np.max(np.abs(pred_l - pred_l_ref)) <= 1e-6),
         "recipe_inherited": {k: lipo.recipe[k] for k in
                              ("epochs", "batch_size", "peak_lr", "min_lr", "weight_decay",
                               "warmup_epochs", "grad_clip", "loss")},
@@ -147,9 +168,21 @@ def gate2_columns(device) -> dict[str, Any]:
         model = model.to(device)
         rows = np.arange(6, dtype=np.int64)
         batch = task.make_batch("valid", rows)
-        report = P.verify_columns(model, name, batch, device)
+        report = P.verify_columns(model, name, batch, device, atol=1e-6)
+        cpu_model, _ = task.build_model(device="cpu")
+        cpu_report = P.verify_columns(cpu_model, name, batch, "cpu", atol=0.0)
+        report = dict(report)
+        report["cpu_exact"] = {
+            "all_blocks_exact": cpu_report["all_blocks_exact"],
+            "declare_order_equals_real_concat": cpu_report["declare_order_equals_real_concat"],
+            "layout_max_abs_diff": cpu_report["layout_max_abs_diff"],
+            "exact_source_equality": cpu_report["exact_source_equality"],
+        }
         evidence[name] = report
-        ok &= bool(report["all_blocks_exact"] and report["declare_order_equals_real_concat"]
+        ok &= bool(cpu_report["all_blocks_exact"]
+                   and cpu_report["declare_order_equals_real_concat"]
+                   and report["all_blocks_exact"]
+                   and report["declare_order_equals_real_concat"]
                    and report["partition"]["union_is_all_columns"]
                    and report["partition"]["pairwise_disjoint"]
                    and report["all_markers_consistent"])
@@ -175,6 +208,7 @@ def gate3_real_vs_null(device) -> dict[str, Any]:
         model.eval()
         with torch.no_grad():
             before = model(batch).detach().double().cpu().numpy()
+        hash_before = S.sha256_state({k: v.detach().cpu() for k, v in model.state_dict().items()})
         real = S.group_columns(name)
         null = S.null_groups(name)
         # same model, two groupings: the *input* is untouched, only the mask differs
@@ -185,6 +219,9 @@ def gate3_real_vs_null(device) -> dict[str, Any]:
         model2, _ = task.build_model()
         model2 = model2.to(device)
         model2.eval()
+        hash_before2 = S.sha256_state({k: v.detach().cpu() for k, v in model2.state_dict().items()})
+        with torch.no_grad():
+            before2 = model2(batch).detach().double().cpu().numpy()
         p_null = P.ScopeController(D.scope_param(model2), null, label="g3-null")
         p_null.apply()
         with torch.no_grad():
@@ -196,10 +233,9 @@ def gate3_real_vs_null(device) -> dict[str, Any]:
         same_slots = bool(p_real.mask_bool.sum().item() == p_null.mask_bool.sum().item())
         entry = {
             "inputs_identical": True,
-            "same_initial_weights": bool(
-                S.sha256_state({k: v.detach().cpu() for k, v in model.state_dict().items()})
-                == S.sha256_state({k: v.detach().cpu() for k, v in model2.state_dict().items()})),
-            "forward_before_projection_max_abs_diff": float(np.max(np.abs(before - before))),
+            "same_initial_weights": bool(hash_before == hash_before2),
+            "initial_state_sha256": hash_before,
+            "forward_before_projection_max_abs_diff": float(np.max(np.abs(before - before2))),
             "real_group_sizes": real_sizes,
             "null_group_sizes": null_sizes,
             "group_sizes_equal": bool(real_sizes == null_sizes),
