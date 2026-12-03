@@ -555,9 +555,10 @@ def gate9_replay(device, scratch: Path) -> dict[str, Any]:
         fresh_opt.load_state_dict(saved["optimizer_state"])
         opt_saved = saved["optimizer_state"]["state"]
         opt_new = fresh_opt.state_dict()["state"]
+        _torch = T.torch_module()
         opt_exact = bool(all(
-            all(T.torch_module().equal(v, opt_new[k][key])
-                for key, v in opt_saved[k].items() if T.torch_module().is_tensor(v))
+            all(_torch.equal(v.detach().cpu(), opt_new[k][key].detach().cpu())
+                for key, v in opt_saved[k].items() if _torch.is_tensor(v))
             for k in opt_saved
         ))
         a = T.run_arm(name, arm, prefix_dir / "prefix.pt", scratch / f"replay_{name}_a",
