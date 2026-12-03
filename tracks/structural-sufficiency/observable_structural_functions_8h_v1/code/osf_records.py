@@ -38,7 +38,7 @@ ANCHOR_POS = {"P5": 2, "T5": 0}
 def type_key(g, mapping: Sequence[int], template: str) -> tuple[int, ...]:
     nodes = [int(x) for x in mapping]
     node_part = tuple(int(g.atom_cat[v, 0]) for v in nodes)
-    edge_part = tuple(int(g.bond_cat[int(g.edge_bond[int(g.edge_index[a, b])]), 0])
+    edge_part = tuple(int(g.bond_cat[int(g.edge_bond[int(g.edge_index[nodes[a], nodes[b]])]), 0])
                       for a, b in TEMPLATES[template])
     return node_part + edge_part
 
@@ -184,6 +184,7 @@ class RecordBundle:
     pt_base: dict[str, np.ndarray]
     pt_pairs: dict[str, dict[str, np.ndarray]]
     pt_rewire: dict[str, dict[str, np.ndarray]]
+    pt_keys: dict[str, list[tuple]]
     present: tuple[str, ...]
 
     @property
@@ -235,6 +236,7 @@ def build_bundle(g, gid: int = -1) -> RecordBundle:
 
     # --- P5 / T5 -------------------------------------------------------
     pt_lists: dict[str, list[PTInstance]] = {}
+    pt_keys: dict[str, list[tuple]] = {}
     wedge_index = {(w.centre, w.end0, w.end1): i for i, w in enumerate(wedges)}
     for template, call_spec in (("P5", C.P5_CALLS), ("T5", C.T5_CALLS)):
         occ = enumerate_template(g, template)
@@ -255,6 +257,7 @@ def build_bundle(g, gid: int = -1) -> RecordBundle:
                                        np.asarray(legal, dtype=np.int64),
                                        tuple(item["mappings"])))
         pt_lists[template] = instances
+        pt_keys[template] = [tuple(int(x) for x in item["key"]) for item in occ]
 
     present: list[str] = []
     base: dict[str, np.ndarray] = {}
@@ -338,6 +341,7 @@ def build_bundle(g, gid: int = -1) -> RecordBundle:
         pt_base=pt_base,
         pt_pairs=pt_pairs,
         pt_rewire=pt_rewire,
+        pt_keys=pt_keys,
         present=tuple(present),
     )
 

@@ -290,6 +290,7 @@ class GraphPieces:
     pt_rewire: dict[str, dict[str, np.ndarray]]
     pt_ctx: dict[str, np.ndarray]
     pt_idx: dict[str, dict[str, np.ndarray]]
+    pt_keys: dict[str, list[tuple]]
     present: tuple[str, ...]
 
 
@@ -362,6 +363,7 @@ def build_pieces(g, bundle: R.RecordBundle, scope: Scope, stats: ContextStats,
         pt_rewire=bundle.pt_rewire,
         pt_ctx=pt_ctx,
         pt_idx=pt_idx,
+        pt_keys=bundle.pt_keys,
         present=bundle.present,
     )
 
