@@ -23,6 +23,10 @@
 | 教师/蒸馏/集成/堆叠/特殊化学规则/ZINC 公式/新 PCQM4M 训练 | 全部未使用 |
 | 历史权重继承 | 无；所有臂都从本轮自己的 source 状态开始（E 的七条臂共用同一个 source 状态，由同一份 SourceFit 拟合得到） |
 
+划分的行号哈希（sha256 前 32 位，manifest 内的 array row index）：
+D1 support `5f69d3e0…`、D1 query `4f3a1e5f…`、D2 support `f499a47e…`、D2 query `69884d11…`；
+E1 query `dead1609…`、E2 query `448b7c7a…`（完整值见 `results/E_predictions.json` 的 `row_ids`）。
+
 代码：`tracks/structural-sufficiency/observable_structural_functions_8h_v1/code/`；协议：同目录 `PROTOCOL.md`。
 分支 `exp/observable-structural-functions-8h-v1`，起点 `9934383b`，全部结果 commit 在本分支。
 
