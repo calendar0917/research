@@ -1,0 +1,543 @@
+{
+  "schema": "clss-v0-decision",
+  "config_sha256": "18adee0fcbd24178b76223afd54201ee75212c34a08afa51878c16a72fd43c5b",
+  "datasets_judged_separately": true,
+  "no_cross_dataset_averaging": true,
+  "mollipo": {
+    "dataset": "mollipo",
+    "status": "INSUFFICIENT_CROSS_LEVEL_SUPPORT",
+    "reasons": [
+      "MolLipo structural support is far below the pre-registered main analysis line",
+      "anchor_pairs=6",
+      "panel_disjoint=2",
+      "Phase B/C were not executed and labels_train was not read"
+    ],
+    "support": {
+      "anchor_library_size": 78,
+      "parent_library_size": 3282,
+      "legal_cuts_oriented": 26311,
+      "anchored_cuts": 123,
+      "anchored_fraction": 0.0046748508,
+      "parents_with_anchor": 109,
+      "parents_with_anchor_fraction": 0.0332519829,
+      "observations_raw": 6,
+      "observations_dedup": 6,
+      "n_anchor_pairs": 6,
+      "panel_disjoint_size": 2,
+      "matched_all_size": 1,
+      "matched_disjoint_size": 1,
+      "support_status": "INSUFFICIENT_CROSS_LEVEL_SUPPORT"
+    },
+    "phase_b_status": "NOT_EXECUTED_INSUFFICIENT_SUPPORT"
+  },
+  "pcqm4m-v2": {
+    "status": "COMPOSITION_CONFOUND_UNRESOLVED",
+    "gates": {
+      "main_support_ok": true,
+      "matched_support_ok": false,
+      "panel_disjoint_spearman_ge_0.25": true,
+      "panel_disjoint_bootstrap_lower_gt_0": true,
+      "sign_agreement_ge_0.60": true,
+      "matched_direction_matches_main": true,
+      "permutation_percentile_ge_95": true,
+      "permutation_support_ok": false,
+      "permutation_condition_ok": false,
+      "remove_top_anchor_ok": true,
+      "leave_one_pair_out_all_same_sign": true,
+      "positive_screen": true
+    },
+    "reasons": [
+      "general panel passes the positive screen but composition-matched, permutation or independence gates are not all satisfied",
+      "gate failed: matched_support_ok",
+      "gate failed: permutation_support_ok",
+      "gate failed: permutation_condition_ok"
+    ],
+    "evidence": {
+      "panel_disjoint": {
+        "n": 193,
+        "pearson": 0.5901669904,
+        "spearman": 0.5908897806,
+        "sign_agreement": 0.7277486911,
+        "bootstrap_spearman": {
+          "q025": 0.4892600335,
+          "q50": 0.5915173881,
+          "q975": 0.683493934,
+          "mean": 0.5893261519,
+          "sd": 0.0485647551
+        },
+        "sign": {
+          "n_nonzero": 191,
+          "agreement": 0.7277486911,
+          "same": 139,
+          "opposite": 52,
+          "positive_positive": 61,
+          "positive_negative": 31,
+          "negative_positive": 21,
+          "negative_negative": 78
+        },
+        "zero_predictor": {
+          "n": 193,
+          "mae": 0.5355144181,
+          "rmse": 0.8552408662,
+          "median_ae": 0.3102097896
+        },
+        "anchor_predictor": {
+          "n": 193,
+          "mae": 1.2964744564,
+          "rmse": 1.7901411489,
+          "median_ae": 1.0204269394
+        },
+        "anchor_mae_improvement": -0.7609600383
+      },
+      "panel_all_pair_equal": {
+        "n": 40576,
+        "pearson": 0.6478395161,
+        "spearman": 0.7089822708,
+        "sign": {
+          "n_nonzero": 40414,
+          "agreement": 0.7845301133,
+          "same": 31706,
+          "opposite": 8708,
+          "positive_positive": 14014,
+          "positive_negative": 4323,
+          "negative_positive": 4385,
+          "negative_negative": 17692
+        },
+        "sign_proportions": {
+          "n": 40576,
+          "d0_positive": 18395,
+          "d0_negative": 22164,
+          "d0_zero": 17,
+          "dC_positive": 18406,
+          "dC_negative": 22025,
+          "dC_zero": 145
+        },
+        "zero_predictor": {
+          "n": 40576,
+          "mae": 0.510971698,
+          "rmse": 0.8187081587,
+          "median_ae": 0.2884406815
+        },
+        "anchor_predictor": {
+          "n": 40576,
+          "mae": 1.5403821634,
+          "rmse": 2.03062948,
+          "median_ae": 1.2054643577
+        },
+        "large_near_zero": {
+          "sd0": 2.445584786,
+          "sdC": 0.812238635,
+          "defined": true,
+          "large_d0_near_zero_dC": 4524,
+          "large_d0_near_zero_dC_fraction": 0.1114944795,
+          "large_dC_near_zero_d0": 768,
+          "large_dC_near_zero_d0_fraction": 0.0189274448,
+          "large_d0": 24057,
+          "large_dC": 16509,
+          "near_zero_d0": 3572,
+          "near_zero_dC": 10109
+        },
+        "anchor_mae_improvement": -1.0294104654,
+        "anchor_mae_improvement_relative": -2.0146134696
+      },
+      "matched_all_pair_equal": {
+        "n": 36,
+        "pearson": 0.7159571121,
+        "spearman": 0.6839124839,
+        "sign": {
+          "n_nonzero": 35,
+          "agreement": 0.7714285714,
+          "same": 27,
+          "opposite": 8,
+          "positive_positive": 15,
+          "positive_negative": 6,
+          "negative_positive": 2,
+          "negative_negative": 12
+        },
+        "sign_proportions": {
+          "n": 36,
+          "d0_positive": 22,
+          "d0_negative": 14,
+          "d0_zero": 0,
+          "dC_positive": 17,
+          "dC_negative": 18,
+          "dC_zero": 1
+        },
+        "zero_predictor": {
+          "n": 36,
+          "mae": 0.2424647789,
+          "rmse": 0.3481081605,
+          "median_ae": 0.1605471718
+        },
+        "anchor_predictor": {
+          "n": 36,
+          "mae": 0.3880078953,
+          "rmse": 0.5057383449,
+          "median_ae": 0.2972843817
+        },
+        "large_near_zero": {
+          "sd0": 0.6891423004,
+          "sdC": 0.3464553429,
+          "defined": true,
+          "large_d0_near_zero_dC": 3,
+          "large_d0_near_zero_dC_fraction": 0.0833333333,
+          "large_dC_near_zero_d0": 1,
+          "large_dC_near_zero_d0_fraction": 0.0277777778,
+          "large_d0": 19,
+          "large_dC": 18,
+          "near_zero_d0": 5,
+          "near_zero_dC": 10
+        },
+        "anchor_mae_improvement": -0.1455431164,
+        "anchor_mae_improvement_relative": -0.6002649832
+      },
+      "matched_disjoint": {
+        "n": 27,
+        "pearson": 0.6044610017,
+        "spearman": 0.4389499389,
+        "sign": {
+          "n_nonzero": 27,
+          "agreement": 0.5925925926,
+          "same": 16,
+          "opposite": 11,
+          "positive_positive": 11,
+          "positive_negative": 5,
+          "negative_positive": 6,
+          "negative_negative": 5
+        },
+        "sign_proportions": {
+          "n": 27,
+          "d0_positive": 16,
+          "d0_negative": 11,
+          "d0_zero": 0,
+          "dC_positive": 17,
+          "dC_negative": 10,
+          "dC_zero": 0
+        },
+        "zero_predictor": {
+          "n": 27,
+          "mae": 0.2952939192,
+          "rmse": 0.4159582264,
+          "median_ae": 0.2095276649
+        },
+        "anchor_predictor": {
+          "n": 27,
+          "mae": 0.4021238013,
+          "rmse": 0.5189811643,
+          "median_ae": 0.3047675126
+        },
+        "large_near_zero": {
+          "sd0": 0.6509825961,
+          "sdC": 0.4104739482,
+          "defined": true,
+          "large_d0_near_zero_dC": 3,
+          "large_d0_near_zero_dC_fraction": 0.1111111111,
+          "large_dC_near_zero_d0": 1,
+          "large_dC_near_zero_d0_fraction": 0.037037037,
+          "large_d0": 13,
+          "large_dC": 14,
+          "near_zero_d0": 4,
+          "near_zero_dC": 6
+        },
+        "anchor_mae_improvement": -0.106829882,
+        "anchor_mae_improvement_relative": -0.361774744
+      },
+      "matched_halogen_sensitivity": {
+        "n": 5692,
+        "pearson": 0.1441897124,
+        "spearman": 0.096657376,
+        "sign": {
+          "n_nonzero": 5635,
+          "agreement": 0.5531499556,
+          "same": 3117,
+          "opposite": 2518,
+          "positive_positive": 1146,
+          "positive_negative": 1156,
+          "negative_positive": 1362,
+          "negative_negative": 1971
+        },
+        "sign_proportions": {
+          "n": 5692,
+          "d0_positive": 2321,
+          "d0_negative": 3371,
+          "d0_zero": 0,
+          "dC_positive": 2508,
+          "dC_negative": 3127,
+          "dC_zero": 57
+        },
+        "zero_predictor": {
+          "n": 5692,
+          "mae": 0.2071985386,
+          "rmse": 0.3209818077,
+          "median_ae": 0.1197300942
+        },
+        "anchor_predictor": {
+          "n": 5692,
+          "mae": 0.3603254449,
+          "rmse": 0.5857148839,
+          "median_ae": 0.2204122189
+        },
+        "large_near_zero": {
+          "sd0": 0.5046598364,
+          "sdC": 0.3150112038,
+          "defined": true,
+          "large_d0_near_zero_dC": 358,
+          "large_d0_near_zero_dC_fraction": 0.0628952916,
+          "large_dC_near_zero_d0": 49,
+          "large_dC_near_zero_d0_fraction": 0.0086085734,
+          "large_d0": 1043,
+          "large_dC": 2418,
+          "near_zero_d0": 198,
+          "near_zero_dC": 1294
+        },
+        "anchor_mae_improvement": -0.1531269063,
+        "anchor_mae_improvement_relative": -0.7390346829
+      },
+      "permutation": {
+        "matched_disjoint_spearman": {
+          "real": 0.4389499389,
+          "permutation": {
+            "n": 1000,
+            "mean": 0.0062549277,
+            "sd": 0.2183200922,
+            "min": -0.6318681319,
+            "max": 0.5824175824,
+            "q025": -0.4221340303,
+            "q25": -0.1468421727,
+            "q50": 0.0122109442,
+            "q75": 0.1654519797,
+            "q95": 0.3653459867,
+            "q975": 0.419491609
+          },
+          "fraction_perm_below_real": 0.981,
+          "percentile": 98.1,
+          "p_upper": 0.01998002,
+          "n_finite": 1000
+        },
+        "panel_disjoint_spearman": {
+          "real": 0.5908897806,
+          "permutation": {
+            "n": 1000,
+            "mean": 0.5779294526,
+            "sd": 0.0084378734,
+            "min": 0.554277926,
+            "max": 0.6037987261,
+            "q025": 0.5613094176,
+            "q25": 0.5719451912,
+            "q50": 0.5781915909,
+            "q75": 0.5837830067,
+            "q95": 0.5908210149,
+            "q975": 0.5937091684
+          },
+          "fraction_perm_below_real": 0.95,
+          "percentile": 95.0,
+          "p_upper": 0.0509490509,
+          "n_finite": 1000
+        },
+        "coverage": {
+          "changed_anchors_mean": 77.727,
+          "changed_anchors_min": 52,
+          "changed_anchors_max": 104,
+          "affected_observation_fraction_mean": 0.1495288736,
+          "affected_observation_fraction_min": 0.0355576409,
+          "affected_observation_fraction_max": 0.2459218378,
+          "permutation_support_ok": false,
+          "thresholds": {
+            "changed_anchors_min": 20,
+            "affected_obs_fraction_min": 0.2
+          }
+        }
+      },
+      "remove_top_anchor": {
+        "top_anchor_library_id": 16717,
+        "top_anchor_smiles": "CCC",
+        "top_anchor_occurrences": 193635,
+        "fraction_observations_removed": 0.1026585127,
+        "panel_disjoint_after": {
+          "n": 192,
+          "pearson": 0.5921885439,
+          "spearman": 0.5929718297,
+          "sign": {
+            "n_nonzero": 190,
+            "agreement": 0.7263157895,
+            "same": 138,
+            "opposite": 52,
+            "positive_positive": 61,
+            "positive_negative": 31,
+            "negative_positive": 21,
+            "negative_negative": 77
+          },
+          "sign_proportions": {
+            "n": 192,
+            "d0_positive": 92,
+            "d0_negative": 99,
+            "d0_zero": 1,
+            "dC_positive": 82,
+            "dC_negative": 109,
+            "dC_zero": 1
+          },
+          "zero_predictor": {
+            "n": 192,
+            "mae": 0.5381051394,
+            "rmse": 0.8574607558,
+            "median_ae": 0.3142914973
+          },
+          "anchor_predictor": {
+            "n": 192,
+            "mae": 1.2923282009,
+            "rmse": 1.7884322171,
+            "median_ae": 1.0190663701
+          },
+          "large_near_zero": {
+            "sd0": 2.1491593572,
+            "sdC": 0.834923644,
+            "defined": true,
+            "large_d0_near_zero_dC": 24,
+            "large_d0_near_zero_dC_fraction": 0.125,
+            "large_dC_near_zero_d0": 6,
+            "large_dC_near_zero_d0_fraction": 0.03125,
+            "large_d0": 96,
+            "large_dC": 85,
+            "near_zero_d0": 23,
+            "near_zero_dC": 53
+          },
+          "anchor_mae_improvement": -0.7542230616,
+          "anchor_mae_improvement_relative": -1.4016276865
+        },
+        "matched_disjoint_after": {
+          "n": 27,
+          "pearson": 0.6044610017,
+          "spearman": 0.4389499389,
+          "sign": {
+            "n_nonzero": 27,
+            "agreement": 0.5925925926,
+            "same": 16,
+            "opposite": 11,
+            "positive_positive": 11,
+            "positive_negative": 5,
+            "negative_positive": 6,
+            "negative_negative": 5
+          },
+          "sign_proportions": {
+            "n": 27,
+            "d0_positive": 16,
+            "d0_negative": 11,
+            "d0_zero": 0,
+            "dC_positive": 17,
+            "dC_negative": 10,
+            "dC_zero": 0
+          },
+          "zero_predictor": {
+            "n": 27,
+            "mae": 0.2952939192,
+            "rmse": 0.4159582264,
+            "median_ae": 0.2095276649
+          },
+          "anchor_predictor": {
+            "n": 27,
+            "mae": 0.4021238013,
+            "rmse": 0.5189811643,
+            "median_ae": 0.3047675126
+          },
+          "large_near_zero": {
+            "sd0": 0.6509825961,
+            "sdC": 0.4104739482,
+            "defined": true,
+            "large_d0_near_zero_dC": 3,
+            "large_d0_near_zero_dC_fraction": 0.1111111111,
+            "large_dC_near_zero_d0": 1,
+            "large_dC_near_zero_d0_fraction": 0.037037037,
+            "large_d0": 13,
+            "large_dC": 14,
+            "near_zero_d0": 4,
+            "near_zero_dC": 6
+          },
+          "anchor_mae_improvement": -0.106829882,
+          "anchor_mae_improvement_relative": -0.361774744
+        }
+      },
+      "loo": {
+        "n": 193,
+        "min": 0.5844741059,
+        "max": 0.6051521266,
+        "range": 0.0206780207,
+        "n_negative": 0,
+        "n_positive": 193,
+        "values_quantiles": {
+          "q00": 0.5844741059,
+          "q05": 0.5853876281,
+          "q25": 0.58893575,
+          "q50": 0.5905436583,
+          "q75": 0.5928701011,
+          "q95": 0.597408449,
+          "q100": 0.6051521266,
+          "mean": 0.5908759688,
+          "sd": 0.003534607,
+          "n": 193
+        }
+      },
+      "environment": {
+        "n_pairs_with_ge2": 24481,
+        "n_pairs_with_ge5": 13881,
+        "n_pairs_with_ge10": 9816,
+        "range_quantiles": {
+          "q00": 0.0,
+          "q05": 0.0653073241,
+          "q25": 0.4598724073,
+          "q50": 1.083013125,
+          "q75": 1.9592197236,
+          "q95": 3.3170678376,
+          "q100": 6.2178014839,
+          "mean": 1.308942149,
+          "sd": 1.0303108123,
+          "n": 24481
+        },
+        "iqr_quantiles": {
+          "q00": 0.0,
+          "q05": 0.0299325236,
+          "q25": 0.1632683103,
+          "q50": 0.3306183284,
+          "q75": 0.5591939628,
+          "q95": 1.0476383244,
+          "q100": 3.4197908162,
+          "mean": 0.4063729581,
+          "sd": 0.3330771084,
+          "n": 24481
+        },
+        "n_pairs_both_signs": 15657,
+        "fraction_pairs_both_signs": 0.6395572076,
+        "n_pairs_range_gt_global_sd": 17561,
+        "fraction_pairs_range_gt_global_sd": 0.7173318083,
+        "sign_reversal_fraction_quantiles": {
+          "q00": 0.0,
+          "q05": 0.0,
+          "q25": 0.0,
+          "q50": 0.2,
+          "q75": 0.3571428571,
+          "q95": 0.5,
+          "q100": 0.5,
+          "mean": 0.2025720502,
+          "sd": 0.1843099329,
+          "n": 24481
+        },
+        "max_range": 6.2178014839,
+        "eta_squared_pair_median": 0.3553357615
+      },
+      "eta_squared": {
+        "panel_all": 0.3553357615
+      }
+    },
+    "dataset": "pcqm4m-v2",
+    "basis": "pcqm_1m",
+    "prefix_audit": {
+      "pcqm_100k": {
+        "support_status": "INSUFFICIENT_CROSS_LEVEL_SUPPORT",
+        "n_anchor_pairs": 379,
+        "panel_disjoint_size": 19,
+        "matched_all_size": 0,
+        "matched_disjoint_size": 0,
+        "note": "100k did not meet the main support line; the label-free extension rule selected the frozen 1M prefix."
+      }
+    }
+  }
+}
