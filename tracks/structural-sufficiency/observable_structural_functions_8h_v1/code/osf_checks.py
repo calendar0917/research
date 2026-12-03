@@ -71,7 +71,8 @@ class Toy:
 
 
 def _paths(n: int, edges, extra: int = 0) -> Toy:
-    return Toy([1] * n, edges + [(n, n + 1 + i) for i in range(extra)])
+    """A graph of ``n`` chain nodes plus ``extra`` isolated atoms."""
+    return Toy([1] * (n + extra), edges)
 
 
 def check_records() -> dict[str, Any]:

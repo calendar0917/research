@@ -280,7 +280,8 @@ def build_bundle(g, gid: int = -1) -> RecordBundle:
     share = 1.0 / len(present)
     inv = share
     base["V"] = np.full(n_v, inv / n_v)
-    base["E"] = np.full(2 * n_e_inst, inv / (2 * n_e_inst))
+    base["E"] = (np.full(2 * n_e_inst, inv / (2 * n_e_inst)) if n_e_inst
+                 else np.zeros(0))
     base["W0"] = np.zeros(len(wedges))
     base["W1"] = np.zeros(len(wedges))
     if n_w0:

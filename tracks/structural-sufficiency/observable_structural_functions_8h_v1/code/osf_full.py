@@ -62,6 +62,86 @@ def train_gx(device: str = "cuda", epochs: int = C.EPOCHS,
     return summary
 
 
+def train_gx_subset(device: str = "cuda", epochs: int = C.EPOCHS,
+                    out: Path | None = None) -> dict[str, Any]:
+    """The same GX recipe restricted to SourceFit rows, scored on SourceDev."""
+    import torch
+    CC, D, M, T = _crc()
+    GC = __import__("gr_common")
+    C.require_seal("source GX reference")
+    real = G.load()
+    store = real.store
+    m = store.manifest
+    fit_rows = np.asarray(m.source_fit_rows, dtype=np.int64)
+    dev_rows = np.asarray(m.source_dev_rows, dtype=np.int64)
+    store.policy("source-gx", allowed={"train": set(fit_rows.tolist())}, strict=True)
+    y_raw_fit = store.labels("train", fit_rows, purpose="source fit")
+    y_raw_dev = store.labels("train", dev_rows, purpose="source dev")
+    mean, std = float(np.mean(y_raw_fit)), float(np.std(y_raw_fit))
+    b = D.bundle()
+    model = M.build_unit("GX-COMMON-FIXED-s0", b).to(torch.device(device))
+    n_fit = int(fit_rows.size)
+    spe = max(1, int(np.ceil(n_fit / C.BATCH_SIZE)))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=C.PEAK_LR, betas=tuple(C.ADAM_BETAS),
+                                  eps=C.ADAM_EPS, weight_decay=C.WEIGHT_DECAY)
+    GC.set_global_seeds(0)
+    rng = np.random.default_rng(0)
+    y_std = (np.asarray(b.targets_raw["train"], dtype=np.float64) - mean) / std
+
+    def predict(rows):
+        model.eval()
+        out = []
+        with torch.no_grad():
+            for start in range(0, rows.size, C.EVAL_BATCH_SIZE):
+                chunk = rows[start:start + C.EVAL_BATCH_SIZE]
+                batch = D.collate(b, "train", chunk)
+                batch = {k: (v.to(device) if hasattr(v, "to") else v) for k, v in batch.items()}
+                out.append(model(batch).detach().cpu().numpy().reshape(-1))
+        return np.concatenate(out)
+
+    curves = []
+    best = {"rmse": float("inf"), "epoch": None}
+    step = 0
+    t0 = time.time()
+    for epoch in range(1, epochs + 1):
+        model.train()
+        order = fit_rows[rng.permutation(n_fit)]
+        for start in range(0, n_fit, C.BATCH_SIZE):
+            chunk = order[start:start + C.BATCH_SIZE]
+            batch = D.collate(b, "train", chunk)
+            batch = {k: (v.to(device) if hasattr(v, "to") else v) for k, v in batch.items()}
+            yb = torch.as_tensor(y_std[chunk], dtype=torch.float32, device=device)
+            lr = float(GC.lr_at("Rf", step, n_fit, epochs))
+            optimizer.param_groups[0]["lr"] = lr
+            optimizer.zero_grad(set_to_none=True)
+            loss = torch.nn.functional.mse_loss(model(batch), yb)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), C.GRAD_CLIP)
+            optimizer.step()
+            step += 1
+        p_fit = predict(fit_rows) * std + mean
+        p_dev = predict(dev_rows) * std + mean
+        row = {"epoch": epoch,
+               "train_rmse_raw": F.rmse(p_fit, y_raw_fit),
+               "dev_rmse_raw": F.rmse(p_dev, y_raw_dev)}
+        curves.append(row)
+        if row["dev_rmse_raw"] < best["rmse"]:
+            best = {"rmse": row["dev_rmse_raw"], "epoch": epoch}
+        if epoch % 20 == 0:
+            C.log(f"GX-source: epoch {epoch} fit {row['train_rmse_raw']:.4f} "
+                  f"dev {row['dev_rmse_raw']:.4f}")
+    summary = {"unit": "GX-COMMON-FIXED-s0-sourcefit", "epochs": epochs,
+               "n_fit": n_fit, "n_dev": int(dev_rows.size),
+               "best_dev": best, "final_dev": curves[-1]["dev_rmse_raw"],
+               "last20_dev": float(np.mean([r["dev_rmse_raw"] for r in curves[-20:]])),
+               "curves": curves, "seconds": time.time() - t0,
+               "gpu_hours": (time.time() - t0) / 3600.0, "device": str(device),
+               "environment": C.environment()}
+    out_dir = out or (C.ANALYSIS / "gx_source.json")
+    C.write_json(out_dir, summary)
+    return summary
+
+
 def _full_train_rows() -> np.ndarray:
     """All 3360 Official Train rows (allowed only after the seal)."""
     seal = C.require_seal("full Train fitting")
@@ -174,6 +254,9 @@ def main() -> None:
         print(json.dumps({k: s[k] for k in ("best", "final", "last20", "gpu_hours")}, indent=1))
     elif cmd == "fixed":
         print(json.dumps(fit_fixed_full(), indent=1))
+    elif cmd == "gx-source":
+        print(json.dumps(train_gx_subset(device=sys.argv[2] if len(sys.argv) > 2 else "cuda"),
+                         indent=1)[:800])
     elif cmd == "competitiveness":
         print(json.dumps(competitiveness(), indent=1))
     elif cmd == "all":
