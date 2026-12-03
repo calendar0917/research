@@ -111,6 +111,7 @@ def run_phase_b(X_train: sp.csr_matrix, y_train: np.ndarray, row_ids_train: np.n
         "solver": {"method": "scipy.optimize.linprog(method='highs')", "n_features": int(D)},
     }
     Bs: dict[str, sp.csr_matrix] = {}
+    witnesses: dict[str, np.ndarray] = {}
     Rs: dict[str, float] = {}
     keep_idx: dict[str, np.ndarray] = {}
     for name, t in quant.items():
@@ -129,6 +130,7 @@ def run_phase_b(X_train: sp.csr_matrix, y_train: np.ndarray, row_ids_train: np.n
             Rs[name] = float("nan")
             continue
         w = feas.pop("w")
+        witnesses[name] = w
         # independent feasibility witness re-check
         margins = np.asarray(Bs[name] @ w).reshape(-1)
         rec.update({"feasible": True, "m_t": feas["m"], "R_t": feas["R"],
@@ -157,6 +159,7 @@ def run_phase_b(X_train: sp.csr_matrix, y_train: np.ndarray, row_ids_train: np.n
                     out.setdefault("budget_exhausted", True)
                     break
                 cert = joint_certificate(B, qq, R)
+                w_wit = witnesses[name]
                 rec = {"threshold": name, "target_index": int(tg_idx),
                        "target_row_id": int(tg["row_id"]),
                        "direction": direction, "R_t": float(R),
@@ -176,6 +179,10 @@ def run_phase_b(X_train: sp.csr_matrix, y_train: np.ndarray, row_ids_train: np.n
                                                                    for i in nz}))
                     rec["trivial_single_graph_scaling"] = bool(
                         nz.size == 1 or cert["max_lambda_share"] > 0.999)
+                    rec["witness_q_dot_w"] = float(qq @ w_wit)
+                    rec["witness_l1"] = float(np.abs(w_wit).sum())
+                    rec["witness_certificate_holds"] = bool(
+                        rec["witness_q_dot_w"] >= cert["recomputed_lower_bound"] - 1e-8)
                     rec["verdict"] = ("EVIDENCE" if cert["certified"] else "UNDETERMINED")
                 else:
                     rec["verdict"] = "UNSOLVED"
@@ -219,6 +226,23 @@ def summarise_phase_b(phase_b: dict[str, Any], y_valid: np.ndarray,
     correct = [r for r in outside if r["correct"]]
     distinct_targets = len({r["row_id"] for r in records})
     acc = float(len(correct) / len(outside)) if outside else float("nan")
+    attempted = len(certs)
+    per_thr_attempt_counts = {name: len([c for c in certs if c["threshold"] == name])
+                              for name in quant}
+    completion = {
+        "planned": planned,
+        "attempted": attempted,
+        "solved": len(solved),
+        "unsolved": len(unsolved),
+        "not_attempted_time_cap": planned - attempted,
+        "per_threshold_attempted": per_thr_attempt_counts,
+        "per_threshold_planned": {name: phase_b["planned"]["targets"] * 2 for name in quant},
+        "threshold_level_verdicts": {name: phase_b["thresholds"][name].get("verdict", "FEASIBLE")
+                                     for name in quant},
+        "budget_exhausted": bool(phase_b.get("budget_exhausted")),
+        "note": ("the 20-minute Phase B cap was reached; no additional resources were spent. "
+                 "All coverage statistics use the full planned denominator of 192."),
+    }
     gate_c = {
         "n_evidence": len(evidence),
         "n_distinct_target_graphs": distinct_targets,
@@ -255,6 +279,7 @@ def summarise_phase_b(phase_b: dict[str, Any], y_valid: np.ndarray,
         "per_threshold": per_thr,
         "gate_C": gate_c,
         "records": records,
+        "completion": completion,
         "trivial_scaling_count": int(sum(1 for c in evidence
                                         if c.get("trivial_single_graph_scaling"))),
         "max_evidence_graphs_used": int(max([c["n_evidence_graphs"] for c in evidence], default=0)),

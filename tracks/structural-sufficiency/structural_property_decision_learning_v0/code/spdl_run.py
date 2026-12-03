@@ -49,17 +49,36 @@ def load_design() -> dict[str, Any]:
 
 
 def test_isolation_audit() -> dict[str, Any]:
-    """Static + dynamic evidence that no Test row can enter this round."""
+    """Static + dynamic evidence that no Test row can enter this round.
+
+    The meaningful check is *which files the code can open*: every data-access
+    expression in this round's code is extracted and must not mention a Test
+    container, the OGB raw tree or a historic 4200-row artefact.  Documentation
+    strings that name those paths as avoided are reported separately and do not
+    count as access.
+    """
+    import re
+
     iso = C.read_json(C.ISOLATED_MANIFEST)
     code_files = sorted(p.name for p in C.CODE.glob("*.py"))
-    forbidden_tokens = ("graph-label.csv.gz", "test_idx", "ogbg_mollipo/raw", "lipo_design_cf")
-    hits: dict[str, list[str]] = {}
+    access_re = re.compile(r"(?:np\.load|np\.loadtxt|torch\.load|open)\(\s*([^,\n)]{1,120})")
+    forbidden = ("test_idx", "graph-label", "ogbg_mollipo/raw", "lipo_design_cf", "/test")
+    accesses: list[dict[str, str]] = []
     for name in code_files:
         text = (C.CODE / name).read_text()
-        for tok in forbidden_tokens:
-            if tok in text:
-                hits.setdefault(tok, []).append(name)
+        for m in access_re.finditer(text):
+            accesses.append({"file": name, "argument": m.group(1).strip()})
+    bad_access = [a for a in accesses
+                  if any(tok in a["argument"] for tok in forbidden)]
+    doc_hits = {name: [tok for tok in forbidden if tok in (C.CODE / name).read_text()]
+                for name in code_files}
+    doc_hits = {k: v for k, v in doc_hits.items() if v}
     design = np.load(C.DESIGN_CACHE, allow_pickle=False)
+    ok = (not bad_access
+          and not iso.get("contains_test_rows")
+          and not iso.get("contains_full_label_array")
+          and not [m for m in iso["members"] if "test" in m.lower()]
+          and int(design["X_shape"][0]) == 3780)
     return {
         "input_cache": C.rel(C.ISOLATED_CACHE),
         "input_sha256": C.sha256_file(C.ISOLATED_CACHE),
@@ -68,15 +87,14 @@ def test_isolation_audit() -> dict[str, Any]:
         "input_members_with_test": [m for m in iso["members"] if "test" in m.lower()],
         "rows_in_design_cache": int(design["X_shape"][0]),
         "rows_expected": 3780,
-        "expected_rows_only": bool(int(design["X_shape"][0]) == 3780),
-        "forbidden_token_hits": hits,
-        "forbidden_token_allowlist": {
-            "graph-label.csv.gz": "spdl_prepare.py lists it only as an avoided path in prepare.json",
-            "ogbg_mollipo/raw": "spdl_prepare.py lists it only as an avoided path",
-            "lipo_design_cf": "spdl_prepare.py lists it only as an avoided path",
-            "test_idx": "must not appear anywhere",
-        },
-        "verdict": "PASS" if not hits.get("test_idx") and int(design["X_shape"][0]) == 3780 else "FAIL",
+        "n_data_access_expressions": len(accesses),
+        "data_access_expressions": accesses,
+        "forbidden_access_expressions": bad_access,
+        "documentation_path_mentions": doc_hits,
+        "documentation_mention_note": ("string mentions are confined to prepare/audit records "
+                                       "that list the avoided containers; no read expression "
+                                       "references them"),
+        "verdict": "PASS" if ok else "FAIL",
     }
 
 
@@ -148,6 +166,9 @@ def main(stages: str = "all") -> int:
                  for arm in A.ARMS for split in ("train", "valid")
                  for variant in ("mean", "root")}
         # H for the direct arms is derived inside the analysis from their mean prediction
+        for arm in ("F", "V"):
+            for split in ("train", "valid"):
+                pdict[(arm, split, "H")] = np.asarray(res["preds"][(arm, split)]["H"])
         pdict.update({(arm, split, "H"): np.zeros((0, 0)) for arm in ("R", "M")
                       for split in ("train", "valid")})
         main_m = A.main_metrics(pdict, ydict, meta)
@@ -224,7 +245,11 @@ def main(stages: str = "all") -> int:
                           | {"n_evidence_graphs_listed": len(c.get("evidence", []))}
                           for c in phase_b["certificates"]]})
         log["stages"]["phase_b_eval"] = stage("phase_b_eval")
-        gate_c = summary["gate_C"]
+        gate_c = dict(summary["gate_C"])
+        gate_c["completion"] = summary["completion"]
+        gate_c["completion_note"] = (
+            "C is reported as not established when fewer than the required evidence "
+            "certificates are found; the attempted-vs-planned block is always disclosed.")
     else:
         jc = C.read_json(C.ANALYSIS / "joint_certificates.json")
         gate_c = jc["summary"]["gate_C"]
@@ -275,6 +300,16 @@ def main(stages: str = "all") -> int:
                               "note": "descriptive only; not a matched control in this round"},
         "gap_to_L_COMMON_seed0": rmse[("V", "valid")] - 0.629572,
     }
+    if "summary" in dir():
+        decision["phase_b"] = {
+            "threshold_state": summary["completion"]["threshold_level_verdicts"],
+            "m_t": {k: v.get("m_t") for k, v in
+                    C.read_json(C.ANALYSIS / "joint_certificates.json")["thresholds"].items()},
+            "R_t": {k: v.get("R_t") for k, v in
+                    C.read_json(C.ANALYSIS / "joint_certificates.json")["thresholds"].items()},
+            "n_evidence": summary["n_evidence"],
+            "solved_fraction": summary["solved_fraction"],
+        }
     if not decision["core_analysis_valid"]:
         decision["route"] = "INSUFFICIENT_OR_INVALID"
     elif gate_p["P"] and gate_c["C"]:
@@ -313,7 +348,8 @@ def main(stages: str = "all") -> int:
         rk = {a: np.asarray(res["preds"][(a, "valid")]["root_info"]) for a in ("F", "V")}
         verification["root_info"] = rk
         verification["root_clamp"] = {
-            a: M.root_clamp_fraction(np.asarray(res["preds"][(a, "valid")]["root"]), ctx)
+            a: M.root_clamp_fraction(
+                (np.asarray(res["preds"][(a, "valid")]["root"]) - ctx.mu) / ctx.sigma, ctx)
             for a in ("F", "V")}
     verification["holds"] = bool(
         verification["synthetic_controls_all_pass"]

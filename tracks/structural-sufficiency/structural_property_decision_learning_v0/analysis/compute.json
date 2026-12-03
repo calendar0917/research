@@ -1,0 +1,50 @@
+{
+  "device": "cpu",
+  "gpu_used": false,
+  "n_parameters": {
+    "F": 1643,
+    "M": 226049,
+    "R": 1635,
+    "V": 14715
+  },
+  "per_model_fit_seconds": {
+    "F": 3.907,
+    "M": 0.52,
+    "R": 0.0,
+    "V": 0.935
+  },
+  "phase_b_seconds": null,
+  "prediction_cost_measured": {
+    "F": {
+      "operation": "x @ W^T @ C^T + sigmoid integral",
+      "seconds_per_420_graphs_mean_integral": 0.0001922570401802659
+    },
+    "M": {
+      "operation": "MLP forward, CPU, float32",
+      "seconds_per_420_graphs": 0.0007746499002678319
+    },
+    "R": {
+      "operation": "single matvec",
+      "seconds_per_420_graphs": 0.0037685687403427436
+    },
+    "V": {
+      "operation": "x @ W^T @ C^T + sigmoid integral",
+      "seconds_per_420_graphs_mean_integral": 0.00045596594049129635
+    }
+  },
+  "prediction_seconds": "single forward pass (numpy / torch CPU)",
+  "stages": {
+    "phase_a": 119.72821125001065,
+    "phase_b_eval": 1339.0965512990078,
+    "phase_b_lp": 1338.911192360014,
+    "predictions_frozen": 102.01782427800936,
+    "select_refit": 101.89736655101296,
+    "start": 1.125822583999252,
+    "synthetic": 12.4648288449971
+  },
+  "thread_cap": 8,
+  "threads_available": 16,
+  "wall_clock_hard_cap_seconds": 5400,
+  "wall_clock_seconds": 1339.5,
+  "wall_clock_target_seconds": 3600
+}

@@ -1,0 +1,694 @@
+{
+  "convergence_ok": true,
+  "gradient_check_full": {
+    "eps": 1e-06,
+    "f0": 0.9273687140951774,
+    "max_abs_error": 2.205951983986999e-10,
+    "max_rel_error": 9.072539727252658e-06,
+    "n_probe": 10,
+    "pass": true
+  },
+  "holds": true,
+  "mlp_selection": {
+    "architecture": "Linear(1635,128)-ReLU-Dropout(0.1)-Linear(128,128)-ReLU-Dropout(0.1)-Linear(128,1)",
+    "batches_per_epoch": 20,
+    "check_rmse": 0.727176168137692,
+    "optimiser": "AdamW lr=1e-3 wd=1e-4 batch=128 clip=5.0",
+    "seconds": 6.99,
+    "selected_epoch": 13,
+    "updates_at_selection": 260
+  },
+  "monotonicity_full": {
+    "max_positive_increment": -0.49714685541776227,
+    "min_decrease_per_step": 0.49714685541776227,
+    "n_edges": 3360,
+    "n_rows": 420,
+    "n_violations": 0,
+    "violation_rate": 0.0
+  },
+  "monotonicity_full_F": {
+    "max_positive_increment": -1.946768878941307,
+    "min_decrease_per_step": 1.946768878941307,
+    "n_edges": 3360,
+    "n_rows": 420,
+    "n_violations": 0,
+    "violation_rate": 0.0
+  },
+  "optimisation": {
+    "F": [
+      {
+        "check_rmse": 0.7241591580387593,
+        "check_root_mae": 0.5400996662976735,
+        "check_root_rmse": 0.729854317321893,
+        "lambda": 0.0001,
+        "nfev": 458,
+        "nit": 409,
+        "objective": 0.15396394288665133,
+        "projected_gradient_inf": 9.478776511195885e-07,
+        "seconds": 2.6,
+        "status": "converged"
+      },
+      {
+        "check_rmse": 0.753211682286091,
+        "check_root_mae": 0.5731123596017575,
+        "check_root_rmse": 0.7580306532887577,
+        "lambda": 0.001,
+        "nfev": 308,
+        "nit": 261,
+        "objective": 0.19849326207789134,
+        "projected_gradient_inf": 9.361274767305527e-07,
+        "seconds": 1.735,
+        "status": "converged"
+      },
+      {
+        "check_rmse": 0.8789302385381521,
+        "check_root_mae": 0.688320830796366,
+        "check_root_rmse": 0.879804434403741,
+        "lambda": 0.01,
+        "nfev": 325,
+        "nit": 291,
+        "objective": 0.2621606455853681,
+        "projected_gradient_inf": 9.310469644141506e-07,
+        "seconds": 1.843,
+        "status": "converged"
+      }
+    ],
+    "V": [
+      {
+        "check_rmse": 0.7447916353663243,
+        "check_root_mae": 0.5610620790077449,
+        "check_root_rmse": 0.7710634038003614,
+        "lambda": 0.0001,
+        "nfev": 186,
+        "nit": 85,
+        "objective": 0.13726193402132675,
+        "projected_gradient_inf": 0.0004921414508160949,
+        "seconds": 1.131,
+        "status": "converged"
+      },
+      {
+        "check_rmse": 0.7440132368354908,
+        "check_root_mae": 0.5678576789411127,
+        "check_root_rmse": 0.7623434927730592,
+        "lambda": 0.001,
+        "nfev": 2565,
+        "nit": 239,
+        "objective": 0.1836301111566109,
+        "projected_gradient_inf": 0.0006467736314459513,
+        "seconds": 14.978,
+        "status": "converged"
+      },
+      {
+        "check_rmse": 0.8648169174541301,
+        "check_root_mae": 0.666263462993238,
+        "check_root_rmse": 0.8615891979190524,
+        "lambda": 0.01,
+        "nfev": 84,
+        "nit": 27,
+        "objective": 0.250619656969349,
+        "projected_gradient_inf": 0.0005949153023888406,
+        "seconds": 0.506,
+        "status": "converged"
+      }
+    ]
+  },
+  "prepare": {
+    "design": {
+      "all_non_negative": true,
+      "cache": {
+        "git_ignored": true,
+        "path": "tracks/structural-sufficiency/structural_property_decision_learning_v0/data/spdl_design_v1.npz",
+        "sha256": "22502995db77e7c323025a05727b1db031a8f0f0da1f651a0af918df39ec8b1a"
+      },
+      "columns": {
+        "coarse": 423,
+        "const": 1,
+        "full": 1209,
+        "size": 2
+      },
+      "min_value": 0.09325048082403138,
+      "nnz": 360483,
+      "per_molecule": {
+        "active_coarse_mean": 51.44603174603174,
+        "active_full_mean": 40.91984126984127,
+        "oov_full_mean": 47.26587301587302,
+        "valid_oov_molecules": 420
+      },
+      "scaling": "computed per fit range at fit time (D_fit for selection, full train for refit)",
+      "shape": [
+        3780,
+        1635
+      ],
+      "size_values": [
+        "log1p(n_atoms)",
+        "log1p(n_bonds)"
+      ],
+      "structural_value": "count / sqrt(max(N_G,1))"
+    },
+    "enumeration": {
+      "coarse_instances": 519705,
+      "code": "tracks/structural-sufficiency/molhiv_multigranular_structure_sharing_v0/code/msds_enum.py",
+      "full_instances": 519705,
+      "n_atoms_total": 101981,
+      "n_bonds_total": 111146,
+      "n_molecules": 3780,
+      "seconds": 6.73,
+      "workers": 8
+    },
+    "environment": {
+      "cpu_count": 16,
+      "numpy": "2.1.3",
+      "platform": "Linux-6.18.63-x86_64-with-glibc2.44",
+      "python": "3.12.15",
+      "rdkit": "2026.09.1",
+      "scipy": "1.14.1",
+      "sklearn": "1.5.2",
+      "thread_cap": 8,
+      "thread_env": {
+        "MKL_NUM_THREADS": "8",
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8"
+      },
+      "torch": "2.5.1+cu124"
+    },
+    "full_type_buckets": {
+      "distinct_types_seen_in_train": 12999,
+      "dropped_no_coarse_parent": 0,
+      "kept_columns": 1209,
+      "kept_with_coarse_parent": 1209,
+      "note": "train-seen but truncated types (below rule / family cap / missing COARSE parent) are counted separately from genuinely Train-unseen types",
+      "train_seen_below_rule": 8750,
+      "train_seen_dropped_by_family_cap": 3040,
+      "train_unseen_distinct_instances": 1723,
+      "train_unseen_distinct_types": 1413
+    },
+    "git": {
+      "branch": "main",
+      "commit": "9bedb54624f005922330264da53986287f10f604",
+      "dirty_tracked": true
+    },
+    "input": {
+      "manifest_sha256": "1866362c782e623d98f32c7e0c73b86a8b8ca65c823b6c2d1535f61d73d54bf3",
+      "members": [
+        "format",
+        "dataset",
+        "split_names",
+        "source_graph_sha256",
+        "source_lipo_sha256",
+        "row_ids_train",
+        "labels_train",
+        "label_sha256_train",
+        "row_id_sha256_train",
+        "raw_train_atom_ptr",
+        "raw_train_edge_ptr",
+        "raw_train_atom_class",
+        "raw_train_atom_charge",
+        "raw_train_atom_h",
+        "raw_train_edge_u",
+        "raw_train_edge_v",
+        "raw_train_edge_class",
+        "raw_train_edge_stereo",
+        "raw_train_n_components",
+        "raw_train_smiles",
+        "gine_train_node_ptr",
+        "gine_train_bond_ptr",
+        "gine_train_atom_feat",
+        "gine_train_degree",
+        "gine_train_min_ring",
+        "gine_train_bond_u",
+        "gine_train_bond_v",
+        "gine_train_bond_feat",
+        "row_ids_valid",
+        "labels_valid",
+        "label_sha256_valid",
+        "row_id_sha256_valid",
+        "raw_valid_atom_ptr",
+        "raw_valid_edge_ptr",
+        "raw_valid_atom_class",
+        "raw_valid_atom_charge",
+        "raw_valid_atom_h",
+        "raw_valid_edge_u",
+        "raw_valid_edge_v",
+        "raw_valid_edge_class",
+        "raw_valid_edge_stereo",
+        "raw_valid_n_components",
+        "raw_valid_smiles",
+        "gine_valid_node_ptr",
+        "gine_valid_bond_ptr",
+        "gine_valid_atom_feat",
+        "gine_valid_degree",
+        "gine_valid_min_ring",
+        "gine_valid_bond_u",
+        "gine_valid_bond_v",
+        "gine_valid_bond_feat",
+        "digest_lcrc_train",
+        "digest_gine_train",
+        "digest_lcrc_valid",
+        "digest_gine_valid"
+      ],
+      "n_rows": 3780,
+      "n_train": 3360,
+      "n_valid": 420,
+      "path": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+      "sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+      "test_members": []
+    },
+    "internal_split": {
+      "duplicate_smiles_across_internal": 0,
+      "expected_n_check": 701,
+      "expected_n_fit": 2659,
+      "identical_to_historic_internal_splits": true,
+      "n_check": 701,
+      "n_fit": 2659,
+      "n_scaffolds_fit_check": [
+        1262,
+        319
+      ],
+      "rule": "historic USK scaffold-group blake2b(round_id|seed|scaffold) ordering; D_check = greedy prefix >= 20% of official Train rows"
+    },
+    "round_id": "structural-property-decision-learning-v0",
+    "test_isolation": {
+      "historic_4200_row_files_avoided": [
+        "understandable_structural_knowledge_v0/data/lipo_design_cf_v1.npz",
+        "data/ogb/ogbg_mollipo/raw/graph-label.csv.gz"
+      ],
+      "official_test_loaded": false,
+      "official_test_members_in_cache": [],
+      "policy": "only Train/Valid rows of the physically isolated cache are read; the historic 4200-row design/label containers are never opened",
+      "rows_written": 3780
+    },
+    "vocabulary": {
+      "coarse": {
+        "expected": 423,
+        "match": true,
+        "n_candidates": 499,
+        "n_columns": 423,
+        "per_family_candidates": {
+          "cycle-5": 18,
+          "cycle-6": 15,
+          "size-2": 35,
+          "size-3": 99,
+          "size-4": 332
+        },
+        "per_family_kept": {
+          "cycle-5": 18,
+          "cycle-6": 15,
+          "size-2": 35,
+          "size-3": 99,
+          "size-4": 256
+        },
+        "support_doc_max": 3319,
+        "support_doc_min": 20
+      },
+      "fit_rows": "official train (3360)",
+      "full": {
+        "distinct_types_seen_in_train": 12999,
+        "expected": 1209,
+        "match": true,
+        "n_candidates": 4249,
+        "n_columns": 1209,
+        "n_full_with_coarse_parent": 1209,
+        "per_family_kept": {
+          "cycle-5": 76,
+          "cycle-6": 119,
+          "size-2": 301,
+          "size-3": 1024,
+          "size-4": 1024
+        },
+        "support_doc_max": 3259,
+        "support_doc_min": 5
+      },
+      "historic_reference": {
+        "coarse_columns": 423,
+        "full_columns": 1209,
+        "note": "compile-time counts re-derived here from the isolated rows",
+        "path": "tracks/structural-sufficiency/understandable_structural_knowledge_v0/analysis/lipo_structures.json"
+      }
+    }
+  },
+  "refit": {
+    "F": {
+      "arm": "F",
+      "ftol": 1e-14,
+      "grad_inf": 8.493310506864993e-07,
+      "gtol": 1e-06,
+      "lambda": 0.0001,
+      "linesearch_failures": 0,
+      "maxcor": 10,
+      "maxls": 50,
+      "message": "projected gradient below gtol",
+      "n_free_structure_directions": 8,
+      "n_params": 1643,
+      "nfev": 510,
+      "nit": 453,
+      "objective": 0.1613347185807957,
+      "objective_history_head": [
+        0.6931125164989766,
+        0.6546990983637244,
+        0.6320763969922397,
+        0.5330945466749467,
+        0.4532979483060401
+      ],
+      "objective_history_tail": [
+        0.16133472032866691,
+        0.16133471961353543,
+        0.1613347185807957
+      ],
+      "optimizer": "projected L-BFGS (numpy), Armijo backtracking",
+      "projected_gradient_inf": 8.493310506840768e-07,
+      "seconds": 3.907,
+      "status": "converged",
+      "success": true
+    },
+    "M": {
+      "batches_per_epoch": 26,
+      "epochs": 13,
+      "n_params": 226049,
+      "refit_train_mse_std": 0.04992837101281594,
+      "seconds": 0.52,
+      "updates": 338,
+      "updates_at_selection": 260
+    },
+    "R": {
+      "iterations": 1,
+      "lambda": 0.01,
+      "n_params": 1635,
+      "seconds": 0.0
+    },
+    "V": {
+      "arm": "V",
+      "ftol": 1e-14,
+      "grad_inf": 0.0013874447792163358,
+      "gtol": 1e-06,
+      "lambda": 0.001,
+      "linesearch_failures": 0,
+      "maxcor": 10,
+      "maxls": 50,
+      "message": "relative objective decrease below ftol",
+      "n_free_structure_directions": 13080,
+      "n_params": 14715,
+      "nfev": 101,
+      "nit": 34,
+      "objective": 0.19072955014680337,
+      "objective_history_head": [
+        0.1908803644720436,
+        0.19087588248502896,
+        0.19087562245833384,
+        0.19087002601111125,
+        0.19086282323495993
+      ],
+      "objective_history_tail": [
+        0.19073352322864046,
+        0.19072955014680337,
+        0.19072955014680337
+      ],
+      "optimizer": "projected L-BFGS (numpy), Armijo backtracking",
+      "projected_gradient_inf": 0.0008742783376582963,
+      "seconds": 0.935,
+      "status": "converged",
+      "success": true
+    },
+    "total_refit_seconds": 13.83
+  },
+  "ridge_scan": {
+    "scan": [
+      {
+        "check_mae": 0.6151092492751128,
+        "check_rmse": 0.8390822640304845,
+        "lambda": 0.0001,
+        "train_rmse": 0.35613518561103874
+      },
+      {
+        "check_mae": 0.55727345224759,
+        "check_rmse": 0.752726105063947,
+        "lambda": 0.001,
+        "train_rmse": 0.4276421319784041
+      },
+      {
+        "check_mae": 0.5695798923992564,
+        "check_rmse": 0.7511068485606853,
+        "lambda": 0.01,
+        "train_rmse": 0.5414685142057151
+      }
+    ],
+    "seconds": 1.18,
+    "selected_check_rmse": 0.7511068485606853,
+    "selected_lambda": 0.01
+  },
+  "root_clamp": {
+    "F": {
+      "frac_at_or_above_u": 0.004761904761904762,
+      "frac_at_or_below_l": 0.002380952380952381,
+      "n": 420
+    },
+    "V": {
+      "frac_at_or_above_u": 0.0,
+      "frac_at_or_below_l": 0.0,
+      "n": 420
+    }
+  },
+  "root_clamp_note": "fraction of Valid roots clamped at a training-range endpoint (standardised units)",
+  "root_info": {
+    "F": {
+      "max_abs_root_residual_std": 1.7763568394002505e-15,
+      "n_root_above_range": 2,
+      "n_root_below_range": 1,
+      "n_root_interior": 417
+    },
+    "V": {
+      "max_abs_root_residual_std": 8.881784197001252e-16,
+      "n_root_above_range": 0,
+      "n_root_below_range": 0,
+      "n_root_interior": 420
+    }
+  },
+  "synthetic_controls": {
+    "S1": {
+      "F_objective": 0.10428417703290932,
+      "F_sign_accuracy": 0.9883854166666667,
+      "V_contains_F_max_abs_H_diff": 0.0,
+      "V_objective": 0.10095742511899099,
+      "V_sign_accuracy": 0.9881770833333333,
+      "analytic_H_max_abs_error_vs_closed_form": 2.6645352591003757e-15,
+      "analytic_sign_accuracy": 1.0,
+      "cosine_aF_vs_truth": 0.9995684187513859,
+      "max_abs_H_at_sign_mismatch": 0.0,
+      "n": 300,
+      "n_sign_mismatches": 0,
+      "pass": true,
+      "rmse_F": 0.08426254090352941,
+      "rmse_V": 0.08823580717381545
+    },
+    "S2": {
+      "F_common_shift_max_abs_dev": 4.884981308350689e-13,
+      "F_ordering_threshold_dependence": 7.412964091668695e-05,
+      "F_sign_accuracy": 0.94321875,
+      "V_analytic_root_info": {
+        "max_abs_root_residual_std": 2.220446049250313e-16,
+        "n_root_above_range": 32,
+        "n_root_below_range": 50,
+        "n_root_interior": 1418
+      },
+      "V_analytic_root_mae_raw": 3.788080960021034e-16,
+      "V_analytic_root_max_abs_error_raw": 8.881784197001252e-16,
+      "V_analytic_sign_accuracy": 1.0,
+      "V_common_shift_max_abs_dev": 14.645472747557637,
+      "V_ordering_threshold_dependence": 0.018037527909333162,
+      "analytic_max_abs_error_vs_closed_form": 7.105427357601002e-15,
+      "analytic_weights_non_negative": true,
+      "b_direction_changes_sign_in_range": true,
+      "b_direction_weight_first_threshold": 1.9609375,
+      "b_direction_weight_last_threshold": -2.9609375,
+      "label_additivity_residual_vs_best_linear": 0.48173593119122116,
+      "n": 1500,
+      "n_held_out_combinations": 7,
+      "n_held_out_rows": 274,
+      "n_structure_combinations": 36,
+      "pass": true,
+      "true_formula": "y=(a+2b)/(1+b)"
+    },
+    "S3": {
+      "feasible": false,
+      "linprog_status": 2,
+      "n_constraints": 400,
+      "n_negative": 197,
+      "n_positive": 203,
+      "pass": true,
+      "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is At lower/fixed bound)",
+      "threshold": 2.0
+    },
+    "S4": {
+      "D": 5,
+      "R": 4.348934888359444,
+      "feasibility": {
+        "R": 4.348934888359444,
+        "feasible": true,
+        "l1": 2.174467444179722,
+        "m": 2.174467444179722,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "min_margin": 1.0,
+        "status": 0
+      },
+      "l1_witness": 2.174467444179722,
+      "min_margin_witness": 1.0,
+      "n": 120,
+      "pass": true,
+      "targets": {
+        "negative_minus_A": {
+          "certificate_holds_for_witness": true,
+          "certified": false,
+          "lambda_sum": 0.0,
+          "objective": -3.543318389802111,
+          "r": 0.8147554471984203,
+          "recomputed_lower_bound": -3.543318389802111,
+          "residual_inf": 0.8147554471984203,
+          "solver_status": 0,
+          "status": "SOLVED",
+          "witness_l1_within_R": true,
+          "witness_q_dot_w": -1.3521976944823326
+        },
+        "opposite_side_of_minus_A": {
+          "certificate_holds_for_witness": true,
+          "certified": true,
+          "lambda_sum": 1.3081838683787321,
+          "objective": 1.3081838683787321,
+          "r": 0.0,
+          "recomputed_lower_bound": 1.3081838683787306,
+          "residual_inf": 3.3306690738754696e-16,
+          "solver_status": 0,
+          "status": "SOLVED",
+          "witness_l1_within_R": true,
+          "witness_q_dot_w": 1.3521976944823326
+        },
+        "positive_2A_minus_B": {
+          "certificate_holds_for_witness": true,
+          "certified": true,
+          "lambda_sum": 3.9148901635970597,
+          "objective": 3.91489016359706,
+          "r": 0.0,
+          "recomputed_lower_bound": 3.9148901635970432,
+          "residual_inf": 3.774758283725532e-15,
+          "solver_status": 0,
+          "status": "SOLVED",
+          "witness_l1_within_R": true,
+          "witness_q_dot_w": 3.9179025048638136
+        },
+        "zero": {
+          "certificate_holds_for_witness": true,
+          "certified": false,
+          "lambda_sum": 0.0,
+          "objective": -0.0,
+          "r": 0.0,
+          "recomputed_lower_bound": 0.0,
+          "residual_inf": 0.0,
+          "solver_status": 0,
+          "status": "SOLVED",
+          "witness_l1_within_R": true,
+          "witness_q_dot_w": 0.0
+        }
+      },
+      "true_direction_negative_side_margin": -1.2241793970579293,
+      "true_direction_positive_side_margin": 1.4040167234042984
+    },
+    "S5": {
+      "bce_mean": 0.07514441518000248,
+      "bce_recompute_max_abs_diff": 1.3877787807814457e-17,
+      "column_permutation_max_abs_H_diff": 3.9968028886505635e-15,
+      "gradient_check": {
+        "eps": 1e-06,
+        "f0": 0.6748137746380423,
+        "max_abs_error": 9.013421953252276e-11,
+        "max_rel_error": 2.3909835628692746e-09,
+        "n_probe": 12,
+        "pass": true
+      },
+      "integral_recompute_max_abs_diff": 6.661338147750939e-16,
+      "monotonicity_knots": {
+        "max_positive_increment": -9.999999999976694e-05,
+        "min_decrease_per_step": 9.999999999976694e-05,
+        "n_edges": 1200,
+        "n_rows": 150,
+        "n_violations": 0,
+        "violation_rate": 0.0
+      },
+      "monotonicity_thresholds": {
+        "max_positive_increment": -1.24999999986386e-05,
+        "min_decrease_per_step": 1.24999999986386e-05,
+        "n_edges": 9450,
+        "n_rows": 150,
+        "n_violations": 0,
+        "violation_rate": 0.0
+      },
+      "pass": true,
+      "root": {
+        "max_abs_root_residual_std": 1.7763568394002505e-15,
+        "n_root_above_range": 0,
+        "n_root_below_range": 0,
+        "n_root_interior": 150
+      },
+      "row_permutation_max_abs_H_diff": 0.0
+    }
+  },
+  "synthetic_controls_all_pass": true,
+  "test_isolation": {
+    "data_access_expressions": [
+      {
+        "argument": "path",
+        "file": "spdl_common.py"
+      },
+      {
+        "argument": "path",
+        "file": "spdl_data.py"
+      },
+      {
+        "argument": "path",
+        "file": "spdl_data.py"
+      },
+      {
+        "argument": "C.USK_INTERNAL_SPLITS",
+        "file": "spdl_prepare.py"
+      },
+      {
+        "argument": "C.DESIGN_CACHE",
+        "file": "spdl_run.py"
+      },
+      {
+        "argument": "C.DESIGN_CACHE",
+        "file": "spdl_run.py"
+      },
+      {
+        "argument": "C.ANALYSIS / \"freeze_stamp.json\"",
+        "file": "spdl_run.py"
+      },
+      {
+        "argument": "C.ANALYSIS / \"predictions.npz\"",
+        "file": "spdl_run.py"
+      }
+    ],
+    "documentation_mention_note": "string mentions are confined to prepare/audit records that list the avoided containers; no read expression references them",
+    "documentation_path_mentions": {
+      "spdl_prepare.py": [
+        "graph-label",
+        "ogbg_mollipo/raw",
+        "lipo_design_cf"
+      ],
+      "spdl_run.py": [
+        "test_idx",
+        "graph-label",
+        "ogbg_mollipo/raw",
+        "lipo_design_cf",
+        "/test"
+      ]
+    },
+    "forbidden_access_expressions": [],
+    "input_cache": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+    "input_contains_full_label_array": false,
+    "input_contains_test_rows": false,
+    "input_members_with_test": [],
+    "input_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+    "n_data_access_expressions": 8,
+    "rows_expected": 3780,
+    "rows_in_design_cache": 3780,
+    "verdict": "PASS"
+  }
+}
