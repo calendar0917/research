@@ -1,0 +1,271 @@
+{
+  "schema": "clss-v0-frozen-config",
+  "round": "cross-level-structural-supervision-audit-v0",
+  "track": "tracks/structural-sufficiency/cross_level_structural_supervision_audit_v0",
+  "reference_commit": "a182c06f",
+  "seed": 0,
+  "threads": 8,
+  "gpu": false,
+  "random": {
+    "numpy_rng": "PCG64",
+    "permutation_seed": 0,
+    "bootstrap_seed": 0,
+    "case_hash_salt": "clss-v0"
+  },
+  "paths": {
+    "mollipo_npz": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+    "mollipo_npz_manifest": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/manifest.json",
+    "pcqm_gids": "tracks/structural-sufficiency/lcrc_pcqm4mv2_transfer_pilot_v1/cache/pcqm_train1m/gids.npy",
+    "pcqm_smiles": "tracks/structural-sufficiency/lcrc_pcqm4mv2_transfer_pilot_v1/cache/pcqm_train1m/smiles.jsonl",
+    "pcqm_labels": "tracks/structural-sufficiency/lcrc_pcqm4mv2_transfer_pilot_v1/cache/pcqm_labels_trainvalid.npy",
+    "pcqm_label_artifact": "tracks/structural-sufficiency/lcrc_pcqm4mv2_transfer_pilot_v1/analysis/pcqm_label_artifact.json",
+    "pcqm_split_dict": "data/ogb/pcqm4m-v2/split_dict.pt",
+    "pcqm_asset_100k": "tracks/structural-sufficiency/structural_functional_equivalence_v0/data/cells_pcqm_train_100k",
+    "pcqm_asset_1m": "tracks/structural-sufficiency/structural_functional_equivalence_v0/data/cells_pcqm_train_1m"
+  },
+  "datasets": {
+    "mollipo": {
+      "enabled": true,
+      "label_units": "MolLipo lipophilicity (raw task label)",
+      "may_enter_phase_b": "only_if_main_support_ok",
+      "npz_members_structural": [
+        "row_ids_train",
+        "raw_train_smiles",
+        "raw_train_n_components",
+        "raw_train_atom_ptr",
+        "raw_train_edge_ptr",
+        "raw_train_atom_class",
+        "raw_train_edge_class"
+      ],
+      "npz_members_forbidden": [
+        "labels_train",
+        "row_ids_valid",
+        "labels_valid",
+        "raw_valid_smiles",
+        "raw_valid_atom_ptr",
+        "raw_valid_edge_ptr",
+        "raw_valid_atom_class",
+        "raw_valid_edge_class",
+        "raw_valid_n_components"
+      ]
+    },
+    "pcqm": {
+      "enabled": true,
+      "label_units": "HOMO-LUMO gap (eV), raw PCQM4Mv2 label",
+      "prefixes": [
+        {
+          "tag": "pcqm_100k",
+          "rows": 100000,
+          "asset": "pcqm_asset_100k"
+        },
+        {
+          "tag": "pcqm_1m",
+          "rows": 1000000,
+          "asset": "pcqm_asset_1m"
+        }
+      ],
+      "extension_rule": {
+        "start_with": "pcqm_100k",
+        "expand_if": "main_pairs < 100 or panel_disjoint < 30",
+        "expand_to": "pcqm_1m",
+        "expand_only_on": "label_free_support",
+        "maximum": "pcqm_1m"
+      },
+      "historical_limits": {
+        "max_s_heavy": 8,
+        "min_c_heavy": 6,
+        "c_at_least_2s": true,
+        "note": "Reused SFEC Train-only records; the effective anchor range is 1-8 heavy atoms, not the full 1-12 census."
+      }
+    }
+  },
+  "roles": {
+    "anchor_min_heavy": 1,
+    "anchor_max_heavy": 12,
+    "parent_min_heavy": 13,
+    "min_env_heavy": 4,
+    "max_s_heavy": 12,
+    "require_single_component": true,
+    "exclude_parse_failures": true
+  },
+  "cuts": {
+    "bond_types": ["SINGLE"],
+    "acyclic_only": true,
+    "dedupe_parent_symmetric_cuts": true,
+    "require_unique_dummy": true,
+    "require_dummy_single_neighbor": true
+  },
+  "identity": {
+    "canonical_isomeric_smiles": true,
+    "preserve_isotopes": true,
+    "preserve_formal_charge": true,
+    "preserve_stereo": true,
+    "salt_stripping": false,
+    "protonation_adjustment": false,
+    "largest_component": false,
+    "wl_hash_as_identity": false,
+    "multi_component_main_analysis": false
+  },
+  "capping": {
+    "method": "dummy_to_h_then_remove_hs",
+    "verify_atom_properties": true,
+    "verify_bond_properties": true,
+    "verify_root_stereo": true,
+    "ambiguous_stereo_action": "exclude_from_main_analysis"
+  },
+  "parent_reconstruction": {
+    "require_exact_isomeric_smiles": true,
+    "graph_only_action": "AMBIGUOUS_STEREO_exclude",
+    "graph_mismatch_action": "INVALID_OR_BLOCKED_stop_dataset",
+    "sample_size_for_full_cells": "all_cells_in_multi_contexts",
+    "sample_size_for_panel_checks": "all_panel_observations"
+  },
+  "signature": {
+    "primary": {
+      "heavy_atoms": true,
+      "elements": "exact_symbol_counts",
+      "formal_charges": "exact_integer_charge_counts",
+      "aromatic_atoms": true,
+      "nonaromatic_atoms": true,
+      "hydrogen_counts": {
+        "bins": ["0", "1", "2", "3", "4+"],
+        "per_heavy_atom_total_h": true
+      },
+      "bond_types": ["SINGLE", "DOUBLE", "TRIPLE", "AROMATIC", "OTHER"]
+    },
+    "sensitivity_halogen_grouped": {
+      "enabled": true,
+      "used_for_decision": false,
+      "elements": "F/Cl/Br/I -> HAL; all other elements exact",
+      "formal_charges": "exact_integer_charge_counts",
+      "aromatic_atoms": true,
+      "nonaromatic_atoms": true,
+      "hydrogen_counts": ["0", "1", "2", "3", "4+"],
+      "bond_types": ["SINGLE", "DOUBLE", "TRIPLE", "AROMATIC", "OTHER"]
+    },
+    "freeze_note": "Signature rules are fixed before any label is read."
+  },
+  "panels": {
+    "observation_key": ["C_key", "bond_type", "A_identity", "B_identity", "S_A_rooted_key", "S_B_rooted_key"],
+    "orientation": "ascending canonical isomeric SMILES lexicographic; swap S/G/row_ids with it",
+    "dedupe": "one record per observation_key",
+    "panel_all": {
+      "weighting_main": "anchor_pair_equal",
+      "weighting_secondary": "observation_equal",
+      "within_pair_aggregation": "median_dC"
+    },
+    "panel_disjoint": {
+      "order": "blake2b_8byte_of_salt_and_packed_observation_key",
+      "salt": "clss-v0",
+      "tie_break": "lexicographic_full_key",
+      "constraints": ["no_shared_anchor_identity", "no_shared_parent_identity", "no_shared_exact_context_key", "at_most_one_per_unordered_anchor_pair"]
+    },
+    "matched": {
+      "primary_signature": "signature.primary",
+      "independent_greedy_on_matched_subset": true,
+      "sensitivity_signature": "signature.sensitivity_halogen_grouped"
+    }
+  },
+  "support_lines": {
+    "main_min_anchor_pairs": 100,
+    "main_min_panel_disjoint": 30,
+    "matched_min_panel_disjoint": 30,
+    "permutation_min_changed_anchors": 20,
+    "permutation_min_affected_obs_fraction": 0.20
+  },
+  "metrics": {
+    "correlations": ["pearson", "spearman"],
+    "sign_agreement_exclude_zero": true,
+    "zero_predictor": 0.0,
+    "anchor_predictor": "d0",
+    "large_response_threshold": 0.5,
+    "near_zero_threshold": 0.1,
+    "large_near_zero_sd_reference": {
+      "d0": "std_over_unique_anchor_pairs",
+      "dC": "std_over_observations"
+    },
+    "environment_eta_squared": true,
+    "min_environments_for_dependence": 2
+  },
+  "permutation": {
+    "n": 1000,
+    "seed": 0,
+    "group": "primary_signature",
+    "level": "anchor_identity",
+    "keep_parent_labels": true,
+    "keep_structure_panels": true,
+    "preserve_group_label_multiset": true,
+    "singleton_groups": "unchanged_report_separately",
+    "metrics": [
+      "panel_all_pair_spearman",
+      "panel_all_pair_sign_agreement",
+      "panel_disjoint_spearman",
+      "panel_disjoint_sign_agreement",
+      "matched_disjoint_spearman",
+      "matched_disjoint_sign_agreement",
+      "panel_disjoint_anchor_mae_improvement",
+      "matched_disjoint_anchor_mae_improvement"
+    ],
+    "percentile_rule": "real_metric >= 95th_percentile_of_permutations"
+  },
+  "bootstrap": {
+    "n": 2000,
+    "seed": 0,
+    "level": "observation_with_replacement",
+    "panels": ["panel_disjoint", "matched_disjoint"],
+    "interval": [0.025, 0.5, 0.975],
+    "metrics": ["pearson", "spearman", "sign_agreement", "anchor_mae_improvement"],
+    "disclose_dependence": true
+  },
+  "robustness": {
+    "remove_highest_frequency_anchor": true,
+    "leave_one_anchor_pair_out": {
+      "panel_disjoint": "exact",
+      "matched_disjoint": "exact",
+      "panel_all": {
+        "pearson": "exact",
+        "spearman": "fixed_hash_sample_2000_pairs"
+      }
+    },
+    "one_fixed_hash_environment_per_pair": true,
+    "no_duplicate_identity_sensitivity": true
+  },
+  "cases": {
+    "main_n": 10,
+    "main_source": "panel_disjoint_then_panel_all_by_hash",
+    "descriptive_n": 5,
+    "consistent": "panel_disjoint d0*dC>0 by hash",
+    "opposite": "panel_disjoint d0*dC<0 by hash",
+    "environment_variation": "panel_all anchor pairs with >=2 environments sorted by dC range desc then hash"
+  },
+  "decision": {
+    "cross_level_signal": {
+      "min_panel_disjoint_spearman": 0.25,
+      "bootstrap_lower_bound_strictly_positive": true,
+      "min_sign_agreement": 0.60,
+      "matched_disjoint_support_required": 30,
+      "matched_direction_must_match_main": true,
+      "matched_real_percentile_min": 95,
+      "remove_top_anchor_min_spearman": 0.20,
+      "remove_top_anchor_must_keep_sign": true,
+      "leave_one_pair_out_all_same_sign": true
+    },
+    "positive_screen_for_composition_confound": {
+      "min_panel_disjoint_spearman": 0.25,
+      "bootstrap_lower_bound_strictly_positive": true
+    },
+    "no_supported_when_main_support_ok_and_positive_screen_fails": true,
+    "invalid_on_core_check_failure": true,
+    "datasets_judged_separately": true,
+    "no_cross_dataset_averaging": true
+  },
+  "budget": {
+    "target_wall_minutes": [30, 45],
+    "hard_wall_minutes": 90,
+    "reserve_minutes": 10,
+    "cpu_only": true,
+    "max_threads": 8,
+    "gpu_usage": 0,
+    "no_model_training": true
+  }
+}
