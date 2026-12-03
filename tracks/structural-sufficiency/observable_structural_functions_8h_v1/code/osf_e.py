@@ -159,6 +159,57 @@ def _bootstrap_pair(err_a: np.ndarray, err_b: np.ndarray, scaffolds: list[str],
             "hi": float(np.quantile(diffs, 0.975)), "n_resamples": int(n)}
 
 
+def verify_predictions() -> dict[str, Any]:
+    """Recompute the sealed E predictions without ever reading an E query label.
+
+    This is the post-hoc repair of the eager-load bug in ``load_stage``: the
+    predictions must be a function of graphs + support labels only.  If the
+    recomputed arrays match the sealed ones bit for bit, no E query label can
+    have influenced them.
+    """
+    seal = C.require_seal("verify-predictions")
+    payload = C.read_json(C.ROUND / seal["predictions"])
+    frozen = C.read_json(C.ANALYSIS / "freeze.json")
+    roles = ("E1", "E2")
+    data = RL.load_stage(roles, B.Scope("arms", "arms"), with_query_labels=False)
+    allowed = {"train": set(data.manifest.source_fit_rows.tolist())
+               | set(data.manifest.source_dev_rows.tolist())}
+    for role in roles:
+        allowed["train"] |= set(data.manifest.families[role].support_rows)
+    data.real.store.policy("verify-e", allowed=allowed, strict=True)
+    src = RL.fit_source(data)
+    model = src["model"]
+    L = RL.source_equation_matrix(data.M["source_fit"], data.y_std["source_fit"], model.d)
+    out: dict[str, Any] = {}
+    worst = 0.0
+    for role in roles:
+        fam = data.families[role]
+        for method in METHODS:
+            for k in KS:
+                key = f"{role}|{method}|k{k}"
+                if key not in payload["predictions"]:
+                    continue
+                res = RL.arm_predictions(fam, model, k=k, method=method,
+                                         alpha=frozen["alpha"], L=L,
+                                         M_src=data.M["source_fit"],
+                                         y_src=data.y_std["source_fit"])
+                fresh = np.asarray(res["pred_std"], dtype=np.float64)
+                sealed = np.asarray(payload["predictions"][key], dtype=np.float64)
+                diff = float(np.max(np.abs(fresh - sealed))) if fresh.size == sealed.size else float("inf")
+                worst = max(worst, diff)
+                out[key] = {"max_abs_diff": diff,
+                            "sha256": C.sha256_array(fresh),
+                            "sealed_sha256": payload["prediction_sha256"].get(key)}
+    identical = all(v["max_abs_diff"] == 0.0 for v in out.values())
+    verdict = {"round": C.ROUND_ID, "seal": seal["predictions_sha256"],
+               "n_checked": len(out), "max_abs_diff": worst,
+               "bit_identical": bool(identical), "e_query_labels_read": 0,
+               "note": ("recomputed with with_query_labels=False; the store refused every "
+                        "E query row") , "keys": out}
+    C.write_json(C.ANALYSIS / "E_verify_no_query_labels.json", verdict)
+    return verdict
+
+
 def score() -> dict[str, Any]:
     seal = C.require_seal("score-e")
     payload = C.read_json(C.ROUND / seal["predictions"])
@@ -263,7 +314,9 @@ def score() -> dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("freeze", "predict", "score", "all-but-score"))
+    ap.add_argument("command",
+                    choices=("freeze", "predict", "score", "all-but-score",
+                             "verify-predictions"))
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if args.command in ("freeze", "all-but-score"):
@@ -272,6 +325,8 @@ def main() -> None:
         print(json.dumps(predict(force=args.force), indent=1))
     if args.command == "score":
         print(json.dumps(score(), indent=1)[:4000])
+    if args.command == "verify-predictions":
+        print(json.dumps(verify_predictions(), indent=1)[:2000])
 
 
 if __name__ == "__main__":

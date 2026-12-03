@@ -163,5 +163,11 @@ Remote execution uses `rr` (host `res`, pool `res-gpu0`), commit-bound.
 4. Extension A (local joint fine-tuning) was rule-triggered but not executed: the round
    forbids inheriting historical weights and has no neural arm trained on the same Fit
    labels inside the budget. Recorded in `analysis/freeze.json`.
-5. The GX full-Train reproduction lands 0.032 (best) above the historical seed-0 record
+5. `load_stage` eagerly read the E query labels (3 times, in the predict path) before narrowing
+   the store to support rows. The labels were never used by any computation, and
+   `osf_e.py verify-predictions` recomputes all 52 sealed predictions with
+   `with_query_labels=False` and reproduces them bit for bit
+   (`analysis/E_verify_no_query_labels.json`). The access-control claim is therefore
+   post-hoc verified rather than guaranteed by construction.
+6. The GX full-Train reproduction lands 0.032 (best) above the historical seed-0 record
    despite the same recipe, seed and data sha; cause not identified.

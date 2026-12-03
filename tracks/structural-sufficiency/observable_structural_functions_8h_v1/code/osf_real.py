@@ -60,7 +60,7 @@ def _scaffold_clusters(real, rows: np.ndarray) -> list[list[int]]:
 
 
 def load_stage(roles: Sequence[str], scope: B.Scope, *, seed: int = 0,
-               source: str = "source") -> StageData:
+               source: str = "source", with_query_labels: bool = True) -> StageData:
     t0 = time.time()
     real = G.load()
     manifest = real.store.manifest
@@ -70,7 +70,8 @@ def load_stage(roles: Sequence[str], scope: B.Scope, *, seed: int = 0,
                | set(manifest.source_dev_rows.tolist())}
     for role in roles:
         allowed["train"] |= set(manifest.families[role].support_rows)
-        allowed["train"] |= set(manifest.families[role].query_rows)
+        if with_query_labels:
+            allowed["train"] |= set(manifest.families[role].query_rows)
     store.policy("stage", allowed=allowed, strict=True)
     store.log_path = C.ANALYSIS / "label_access.jsonl"
 
@@ -115,7 +116,8 @@ def load_stage(roles: Sequence[str], scope: B.Scope, *, seed: int = 0,
     for role in roles:
         fam = manifest.families[role]
         y_raw[f"{role}_support"] = store.labels("train", list(fam.support_rows), purpose=f"{role} support")
-        y_raw[f"{role}_query"] = store.labels("train", list(fam.query_rows), purpose=f"{role} query")
+        if with_query_labels:
+            y_raw[f"{role}_query"] = store.labels("train", list(fam.query_rows), purpose=f"{role} query")
     mean = float(np.mean(y_raw["source_fit"]))
     std = float(np.std(y_raw["source_fit"]))
     y_std = {k: (v - mean) / std for k, v in y_raw.items()}
@@ -152,7 +154,7 @@ def load_stage(roles: Sequence[str], scope: B.Scope, *, seed: int = 0,
             support=[pieces[str(int(x))] for x in fam.support_rows],
             query=[pieces[str(int(x))] for x in fam.query_rows],
             y_support=y_std[f"{role}_support"],
-            y_query=y_std[f"{role}_query"],
+            y_query=y_std[f"{role}_query"] if with_query_labels else None,
         )
     return StageData(real=real, manifest=manifest, stats=stats, parts=parts, scope=scope,
                      M=M, y_std=y_std, y_raw=y_raw, scaler={"mean": mean, "std": std},

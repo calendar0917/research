@@ -41,7 +41,8 @@
 | 可达幅度分析 | `analysis/amplitude_d.json` | — |
 | **E 预测（sealed）** | `results/E_predictions.json` | `28a2156fbb73778e1d93c910dc7ccf568cc1563bbabf89b26f31eb2c6c7b2411` |
 | **E seal 记录** | `analysis/E_SEALED.json` | sealed_utc `2026-12-03T17:34:29Z` |
-| E 计分（seal 之后唯一读 E query 标签的步骤） | `analysis/E_score.json` | — |
+| E 计分（seal 之后读 E query 标签的步骤） | `analysis/E_score.json` | — |
+| **E 预测的无标签复算**（不读任何 E query 标签，逐位重现 sealed 数组） | `analysis/E_verify_no_query_labels.json` | 52/52 `max_abs_diff = 0.0` |
 | 全量 Official Train · FIXED | `analysis/full_fixed.json`、`results/FULL_FIXED_valid_predictions.npz` | npz `aebb7db486514e886016e8667f173feb225d945bf27f60b09085f2052ae0192f` |
 | 全量 Official Train · GX 复现（seal 之后） | `analysis/full_gx.json`、`results/FULL_GX_COMMON_FIXED_s0/` | signature `f6e89509a8c6f60b152066bbeb6844b912839b6df92d5faec7388444a644862a` |
 | GX 源参照（SourceFit→SourceDev） | `analysis/gx_source.json` | best 0.6005 / last20 0.6435（0.094 A100·h） |
@@ -49,6 +50,8 @@
 | 竞争力判定 | `analysis/full_competitiveness.json` | — |
 | 汇总表 | `analysis/report_tables.md`、`analysis/summary.json` | — |
 
+52 条预测只对应 **27 个互不相同的数组**（α=0.001 下几乎所有 k/方法都落在同一个顶点上，
+这正是第 5 节幅度分析的直接后果）。
 七条 E 臂的 52 条预测、每条曲线的哈希、scaler、source 状态、模型类别与超参，全部写在
 `results/E_predictions.json` 里一次写出；`E_SEALED.json` 记录该文件的 sha256 与 UTC 时间。
 任何全量 Train 训练（含 GX 复现）都由 `require_seal()` 强制在 seal 之后才能启动。
@@ -379,6 +382,13 @@ $PY code/osf_report.py                      # 汇总表
 4. **GX 复现低于历史**：0.6035 vs 0.5712（best）。同 recipe、同 seed、同数据 sha。
    未查到原因（远端环境/torch 版本/批次顺序或历史代码版本差异），已在第 7 节标注。
 5. **extension A 未执行**（第 10 节），这是本轮唯一"规则触发但未做"的步骤。
+6. **`load_stage` 曾经急加载 E query 标签**：审计日志里 `stage` 有 3 次 `E1/E2 query` 读取
+   （`predict` 在收窄权限之前就一次性读了 support+query）。标签只进入 `y_query` 字段，从未参与
+   任何拟合或预测，但确实是权限设计上的漏洞。已修：`load_stage(..., with_query_labels=False)`，
+   并新增 `osf_e.py verify-predictions`——**不读任何 E query 标签**重算全部 52 条预测，
+   与 sealed 数组逐位相同（`max_abs_diff = 0.0`，52/52），记录在
+   `analysis/E_verify_no_query_labels.json`。因此"E 预测不依赖 E 标签"这一条是**事后验证**的，
+   而不是当初的执行保证。
 
 ---
 
