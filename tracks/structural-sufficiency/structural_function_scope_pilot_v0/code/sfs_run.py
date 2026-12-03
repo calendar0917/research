@@ -37,7 +37,8 @@ def cmd_gates(args) -> int:
 
     payload = G.run_all(args.device, args.out or (S.RESULTS / "gates"),
                         args.scratch or "/tmp/sfs_gate_scratch",
-                        skip_replay=bool(args.skip_replay))
+                        skip_replay=bool(args.skip_replay),
+                        only=None if not args.only else args.only.split(","))
     return 0 if payload["all_pass"] else 1
 
 
@@ -97,6 +98,8 @@ def main(argv=None) -> int:
     p.add_argument("--out", default=None)
     p.add_argument("--scratch", default=None)
     p.add_argument("--skip-replay", action="store_true")
+    p.add_argument("--only", default=None,
+                   help="comma separated gate ids to re-run; the others are reused")
     p.set_defaults(func=cmd_gates)
 
     p = sub.add_parser("prefix")
