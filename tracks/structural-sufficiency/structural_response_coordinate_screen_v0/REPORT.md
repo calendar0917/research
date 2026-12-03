@@ -387,4 +387,4 @@ OMP_NUM_THREADS=8 uv run python code/srcs_analysis.py
 OMP_NUM_THREADS=8 uv run python code/srcs_verify.py
 ```
 
-实际墙钟：面板构造约 15 s，分析约 0.7 s，验证约 14 s；远低于 30 分钟硬上限。所有输入/输出 SHA256 记录在 `panel_build.json` 与 `metrics.json`。最终一次分析在 `f4ab2e85` 上重跑，`metrics.json::environment` 记录 `git_commit=f4ab2e85`、`git_dirty=false`；该提交已包含协议、固定配置、精确 cell manifest 和全部分析代码。本次提交只更新重跑后的 `metrics.json` 与本报告。复现只依赖 `f4ab2e85` 及只读父缓存。
+实际墙钟：面板构造约 15 s，分析约 0.7 s，验证约 14 s；远低于 30 分钟硬上限。所有输入/输出 SHA256 记录在 `panel_build.json` 与 `metrics.json`。最终一次分析在 `f4ab2e85` 上重跑，`metrics.json::environment` 记录 `git_commit=f4ab2e85`、`git_dirty=false`；该提交已包含协议、固定配置、精确 cell manifest 和全部分析代码。重跑后的提交只更新 `metrics.json` 与本报告。复现只依赖 `f4ab2e85` 及只读父缓存。
