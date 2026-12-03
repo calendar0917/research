@@ -1,0 +1,43 @@
+{
+ "evidence": {
+  "declared_splits": [
+   "train",
+   "valid"
+  ],
+  "files_read": {
+   "files_read": [
+    "lc_train.pt",
+    "lc_valid.pt",
+    "mollipo_train_valid_v1.npz",
+    "pretrain_encoder_s0.pt"
+   ],
+   "n_reads": 4,
+   "official_test_loaded": false,
+   "test_pattern_hits": []
+  },
+  "incident_gate10_attempt_5": {
+   "correction": "the probe now runs inside TestAccessGuard, so the guard itself raises PermissionError and the file cannot be opened",
+   "data_used": "none: the returned dict was immediately discarded, no test label, prediction, metric or decision used it, and no model or training process ever saw it",
+   "recorded_in": "ANOMALY.md",
+   "what": "in run sfs-gates6 the refusal probe was executed outside the guard, so lc_data.load_cache('test') actually opened cache/lc_test.pt"
+  },
+  "mollipo_test_split_blocked": true,
+  "mollipo_test_split_refusal": {
+   "blocked_by_guard": true,
+   "raised": "PermissionError: split 'test' is outside this round's frozen split set ('train', 'valid') (Official Test is never accessed)"
+  },
+  "test_cache_present_but_unused": {
+   "exists": true,
+   "opened_during_gate": false,
+   "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_test.pt"
+  },
+  "zinc_test_split_blocked": true,
+  "zinc_test_split_refusal": {
+   "blocked_by_guard": true,
+   "raised": "PermissionError: test cache access blocked: /home/hxy/cy/research/tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_test.pt"
+  }
+ },
+ "id": "G10",
+ "name": "no official Test data enters the pipeline",
+ "pass": true
+}

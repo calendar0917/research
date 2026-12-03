@@ -1,0 +1,43 @@
+{
+ "batch_size": 128,
+ "betas": null,
+ "data_order_seed": 101,
+ "epochs": 600,
+ "eps": null,
+ "eval_batch_size": 256,
+ "freeze_epoch": 300,
+ "grad_clip": 5.0,
+ "loss": "l1_raw",
+ "metric": "mae",
+ "min_lr": 1e-05,
+ "peak_lr": 0.001,
+ "prefix_epochs": 60,
+ "recipe_source": "zinc_local_relation_composition_v1/code/lc_train.py RECIPE (+arm A)",
+ "schedule": "cosine_with_warmup_lr (per-step, 1-based)",
+ "scope": {
+  "active_slots": 76176,
+  "drop_per_group": 48,
+  "group_sizes": {
+   "A": 105,
+   "B": 224,
+   "C": 200
+  },
+  "hidden": 192,
+  "keep_per_group": 144,
+  "null_perm_seed": 20261203,
+  "projection": "after every AdamW update until freeze, then frozen",
+  "removed_slots": 25392
+ },
+ "seed": 0,
+ "selection": "strict minimum valid raw MAE (ties -> earlier epoch)",
+ "splits_evaluated": [
+  "train",
+  "valid"
+ ],
+ "steps_per_epoch": 79,
+ "task": "zinc",
+ "test_accessed": false,
+ "total_steps": 47400,
+ "warmup_steps": 500,
+ "weight_decay": 1e-05
+}

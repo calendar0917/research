@@ -1,0 +1,64 @@
+{
+ "evidence": {
+  "mollipo": {
+   "encoder_matches_frozen": true,
+   "encoder_state_sha256_frozen_record": "ed0afdfaea50d4cd5568e7a2aca8ec9164cff12d9383dbad54a93e17817d9ae9",
+   "encoder_state_sha256_ours": "ed0afdfaea50d4cd5568e7a2aca8ec9164cff12d9383dbad54a93e17817d9ae9",
+   "forward_identical": true,
+   "forward_identical_cpu": true,
+   "forward_max_abs_diff_vs_historical_builder": 4.76837158203125e-07,
+   "local_mlp_W_shape": [
+    192,
+    433
+   ],
+   "parameters_frozen_record": 228674,
+   "parameters_match": true,
+   "parameters_ours": 228674,
+   "readout": "native f/rho (ArmA), C1 local trunk (NO_BOND_MEAN)",
+   "recipe_inherited": {
+    "batch_size": 128,
+    "epochs": 360,
+    "grad_clip": 5.0,
+    "loss": "mse_standardised",
+    "min_lr": 1e-05,
+    "peak_lr": 0.001,
+    "warmup_epochs": 5,
+    "weight_decay": 1e-05
+   }
+  },
+  "zinc": {
+   "forward_identical": true,
+   "forward_identical_cpu": true,
+   "forward_max_abs_diff_vs_historical_builder": 3.5762786865234375e-07,
+   "init_matches_historical": true,
+   "init_state_sha256_historical_record": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+   "init_state_sha256_ours": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+   "local_mlp_W_shape": [
+    192,
+    529
+   ],
+   "note": "CUDA float32 scatter/index_add is not run-to-run bit-exact; the CPU comparison pins exactness and the GPU comparison is bounded by 1e-6",
+   "parameters_historical_record": 237519,
+   "parameters_match": true,
+   "parameters_ours": 237519,
+   "recipe_inherited": {
+    "batch_size": 128,
+    "dropout": 0.0,
+    "epochs": 600,
+    "grad_clip": 5.0,
+    "loss": "l1",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "optimizer": "adamw",
+    "valid_batch_size": 256,
+    "warmup_steps": 500,
+    "weight_decay": 1e-05
+   },
+   "ssl_encoder_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+   "ssl_encoder_source": "tracks/structure-contribution/results/bjoc_full10k_pretraining_transfer_v1/pretrain_encoder_s0.pt"
+  }
+ },
+ "id": "G1",
+ "name": "BASE == historical model (forward / params / init)",
+ "pass": true
+}
