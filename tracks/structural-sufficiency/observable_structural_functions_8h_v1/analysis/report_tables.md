@@ -108,14 +108,19 @@ bootstrap_E2_main_vs_zero_k32: {"hi": -0.0003638077319874118, "lo": -0.008094678
 
 | row set | mean spread (std) | mean spread (raw) | oracle interval RMSE | zero RMSE |
 |---|---|---|---|---|
-| D1_query | 0.0169 | 0.0206 | 1.0414 | 1.0484 |
-| D1_support | 0.0178 | 0.0217 | nan | nan |
-| D2_query | 0.0343 | 0.0417 | 1.0147 | 1.0302 |
-| D2_support | 0.0273 | 0.0331 | nan | nan |
+| D1_query | 0.0227 | 0.0275 | 1.0269 | 1.0363 |
+| D1_support | 0.0243 | 0.0296 | nan | nan |
+| D2_query | 0.0244 | 0.0296 | 1.0116 | 1.0206 |
+| D2_support | 0.0269 | 0.0327 | nan | nan |
 
 ### Full Official Train performance (after the E seal)
 
 FIXED: Train RMSE 1.0760, Official Valid RMSE **1.0965** (unique bounded solution, no epochs)
 
 GX-COMMON-FIXED-s0: best 0.6035 (epoch 127), final 0.6536, last20 0.6505, 0.300 A100-h
+
+
+### GX source reference (SourceFit 2027 -> SourceDev 226)
+
+best dev {'epoch': 78, 'rmse': 0.6004531867042097}, final 0.6406, last20 0.6435, 0.094 A100-h
 

@@ -18,7 +18,7 @@
 |---|---|
 | 数据使用 | 仅 `tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz`，sha256 `f737da46…8dd38c4`（Official Train 3360 / Valid 420） |
 | 隔离训练的 cache sha256 | `f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4`（全轮所有 run 的 `isolated_cache_sha256` 一致） |
-| 机制划分 manifest | `reuse_driven_structural_program_learning_v0/analysis/split_manifest.json`，sha256 `b666c541c476e4f65440cc5fa7a76411f738c5512e95b265c786f4630d3d0b17`；SourceFit 2027 / SourceDev 226，D1/D2/E1/E2 各 32 support + 32 query |
+| 机制划分 manifest | `reuse_driven_structural_program_learning_v0/analysis/split_manifest.json`，sha256 `b666c541c476e4f65440cc5fa7a76411f738c5512e95b265c786f4630d3d0b17`；SourceFit 2027 / SourceDev 226，D1/D2/E1/E2 各 32 support + 32 query；SourceDev 中含目标 H 的图：D1 0/226、D2 0/226 |
 | Official Test | **未读取**（所有 run 的 `test_accessed=false`；`LabelStore` 只有 `train`/`valid` 两个 split，代码里不存在 test 路径） |
 | 教师/蒸馏/集成/堆叠/特殊化学规则/ZINC 公式/新 PCQM4M 训练 | 全部未使用 |
 | 历史权重继承 | 无；所有臂都从本轮自己的 source 状态开始（E 的七条臂共用同一个 source 状态，由同一份 SourceFit 拟合得到） |
@@ -44,7 +44,7 @@
 | E 计分（seal 之后唯一读 E query 标签的步骤） | `analysis/E_score.json` | — |
 | 全量 Official Train · FIXED | `analysis/full_fixed.json`、`results/FULL_FIXED_valid_predictions.npz` | npz `aebb7db486514e886016e8667f173feb225d945bf27f60b09085f2052ae0192f` |
 | 全量 Official Train · GX 复现（seal 之后） | `analysis/full_gx.json`、`results/FULL_GX_COMMON_FIXED_s0/` | signature `f6e89509a8c6f60b152066bbeb6844b912839b6df92d5faec7388444a644862a` |
-| GX 源参照（SourceFit→SourceDev） | `analysis/gx_source.json` | — |
+| GX 源参照（SourceFit→SourceDev） | `analysis/gx_source.json` | best 0.6005 / last20 0.6435（0.094 A100·h） |
 | 两个真实实例 | `analysis/real_examples.json` | — |
 | 汇总表 | `analysis/report_tables.md`、`analysis/summary.json` | — |
 
@@ -119,8 +119,9 @@ second source、unidentifiable、bridge、noise、misspecification）均为 true
 规则"最优 + 0.003 内取总范围最短"→ 选 `arm/centre`；固定双臂 `arms/arms` 同样在容差内
 （差 0.0016）→ **未建立自适应范围价值**（`adaptive_scope_value=false`）。
 
-**源参照**：同一 SourceFit 上训练的 GX（GraphGPS 类、46.4 万参数）在 SourceDev 上
-**0.6553**（last20），本轮的有界语言是 **1.0280**。也就是说，这个语言在真实数据上
+**源参照**：同一 SourceFit（2027 行）上训练的 GX（GraphGPS 类、46.4 万参数）在 SourceDev（226 行）上
+best **0.6005**（epoch 78）、final 0.6406、last20 **0.6435**（`analysis/gx_source.json`，0.094 A100·h）；
+本轮的有界语言是 **1.0280**。也就是说，这个语言在真实数据上
 比自由 GNN 差约 0.37 RMSE——它不是"等价表达"，而是一个**强约束、欠拟合**的语言。
 这一点是后面一切结论的根因。
 
@@ -147,13 +148,16 @@ D 阶段只能读 D1/D2 的 support 标签（32 条）。曲线（raw RMSE，k =
 | D2 | GLOBAL3 | — | 1.2553 | 1.2394 | 1.3451 | 1.2394 |
 | D2 | FRESH | — | 1.2904 | 1.2531 | 1.2424 | 1.2540 |
 
-α 扫描（0.001 / 0.01 / 0.1）在 POINT 上是 1.2482 / 1.2482 / 1.2481（几乎不动）。
+α 扫描（0.001 / 0.01 / 0.1）在 POINT 上是 1.2482 / 1.2490 / 1.2490（几乎不动）。
 POINT 相对 ZERO 的增益：D1 −2.7e-08、D2 −1.46e-03（负号 = 更好，但量级可忽略）。
 
 **冻结决策**（`analysis/freeze.json`）：候选 `FIXED`，方法 `POINT`，α = 0.001；
-CARRY 未优于 POINT（1.2482 vs 1.2490），未触发扩展；SourceDev 与 GX 的差距使
-`stage1_relative_to_gx` 远超 1.5，按规则本应触发本地联合微调（extension A）——
-但本轮没有训练神经臂（预算与"同一 Fit 标签"约束下无可用神经臂），此处**显式记为未执行**。
+CARRY 未优于 POINT（1.2482 vs 1.2490），未触发 CARRY 扩展。
+事后（GX 源参照就绪后）计算 stage-1 相对差：1.0280 / 0.6435 = **1.60 倍**，
+即 source 模型明显弱于正确的 GX 源监督；`freeze.json` 里 `stage1_relative_to_gx` 为 `null`
+是因为 freeze 发生在该参照跑完之前（该字段当时是占位）。extension A（本地联合微调）
+因此**规则上应当触发**，但本轮没有训练神经臂（预算 + "只在同一 Fit 标签上训练"的约束下
+无可用神经臂），此处**显式记为未执行**，`analysis/ft_trigger_check.json` 记录了这个事后判定。
 
 **为什么没有增益**：`analysis/amplitude_d.json`——四个算子顶点在同一张图上能拉开的距离
 （D1 query 0.0244σ，D2 query 0.0269σ；raw 0.030/0.033），而标签标准差是 1.27/1.33 raw。
@@ -329,8 +333,8 @@ H 秩 127（唯一零空间是公共尺度）。
 
 | 项 | 用量 |
 |---|---|
-| 墙钟 | 起 2026-12-03T15:38:56Z，终 ~2026-12-03T19:10Z（≈3.5 h，未用满 8 h） |
-| GPU（A100-SXM4-40GB） | GX 全量复现 0.300 A100·h + GX 源参照 ≈0.20 A100·h ≈ **0.50 A100·h**（预算 16） |
+| 墙钟 | 起 2026-12-03T15:38:56Z，终 2026-12-03T17:52Z（**2 h 13 min**；8 h 硬上限未接近） |
+| GPU（A100-SXM4-40GB） | GX 全量复现 0.300 A100·h + GX 源参照 0.094 A100·h ≈ **0.394 A100·h**（预算 16） |
 | 本地 CPU | D/E 两轮链 + scope 九行 + 检查 + 幅度 + 全量 FIXED ≈ 0.6 core·h（峰值 RSS ≈ 1.1 GB，无 OOM） |
 | 远程主机 | `res`（2×A100），process 后端，无 DDP；GPU0 = 全量 GX，GPU1 = 源参照 |
 | Official Test | 0 次访问 |
