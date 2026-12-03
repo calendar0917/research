@@ -83,7 +83,7 @@ coordinate; no new training is authorised by this result.
   per-column RMS of the non-zero values inside the fitting range, no centring, no clipping.
 * **Arms** — R (ridge, λ = 1e−2), F (fixed direction, λ = 1e−4), V (variable direction,
   λ = 1e−3), M (MLP, epoch 13 of ≤ 240). λ/epoch chosen on D_check only
-  (`analysis/model_info.json`); compliance: 1643 / 1643 / 14 715 / 226 049 parameters.
+  (`analysis/model_info.json`); parameters: R 1635, F 1643, V 14 715, M 226 049.
 * **Recovery** — primary: survival-integral mean; auxiliary: exact piecewise-linear root.
   F/V monotonicity violations: **0 / 3360** raw threshold edges (min decrease per step 1.95 and
   0.50), root residual ≤ 1.8e−15, root clamps: F 2 above / 1 below, V 0 / 0.
