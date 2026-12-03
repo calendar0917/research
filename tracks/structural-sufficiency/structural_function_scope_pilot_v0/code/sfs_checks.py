@@ -463,7 +463,8 @@ def gate9_replay(device, scratch: Path) -> dict[str, Any]:
         n_atoms = int(batch["atom_batch"].shape[0])
         rng = np.random.default_rng(11)
         perm = rng.permutation(n_atoms)
-        permuted = permute_atoms({k: v.cpu() for k, v in batch.items()}, perm)
+        permuted = permute_atoms({k: v.cpu() if hasattr(v, "cpu") else v
+                                 for k, v in batch.items()}, perm)
         permuted = task.to_device(permuted)
         with torch.no_grad():
             base = float(model(batch).item())
@@ -627,17 +628,29 @@ def run_all(device_name: str, out_dir: str | Path, scratch: str | Path, *,
     out.mkdir(parents=True, exist_ok=True)
     gates: list[dict[str, Any]] = []
     t0 = time.perf_counter()
-    gates.append(gate1_identity(device))
-    gates.append(gate2_columns(device))
-    gates.append(gate3_real_vs_null(device))
-    g4, g5 = gate4_5_masks(device)
-    gates.extend([g4, g5])
-    gates.append(gate6_discovery(device))
-    gates.append(gate7_frozen(device))
-    gates.append(gate8_invariance(device))
+
+    def run_and_log(fn, *args, **kwargs):
+        gate = fn(*args, **kwargs)
+        gates.append(gate)
+        S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']} "
+              f"({time.perf_counter() - t0:.1f}s)")
+        S.write_json(out / f"{gate['id']}.json", gate)
+        return gate
+
+    run_and_log(gate1_identity, device)
+    run_and_log(gate2_columns, device)
+    run_and_log(gate3_real_vs_null, device)
+    for gate in gate4_5_masks(device):
+        gates.append(gate)
+        S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']}")
+        S.write_json(out / f"{gate['id']}.json", gate)
+    run_and_log(gate6_discovery, device)
+    run_and_log(gate7_frozen, device)
+    run_and_log(gate8_invariance, device)
     if not skip_replay:
-        gates.append(gate9_replay(device, Path(scratch)))
-    gates.append(gate10_test_isolation(device))
+        run_and_log(gate9_replay, device, Path(scratch))
+    run_and_log(gate10_test_isolation, device)
+    S.log("running the timing probe (2 epochs per task/arm)")
     timing = timing_probe(device)
     S.write_json(out / "timing.json", timing)
     payload = {
@@ -656,10 +669,6 @@ def run_all(device_name: str, out_dir: str | Path, scratch: str | Path, *,
         "test_accessed": False,
     }
     S.write_json(out / "gates.json", payload)
-    for gate in gates:
-        S.write_json(out / f"{gate['id']}.json", gate)
-    for gate in gates:
-        S.log(f"{gate['id']} {'PASS' if gate['pass'] else 'FAIL'}  {gate['name']}")
     S.log(f"gates {payload['n_pass']}/{payload['n_total']} pass in {payload['seconds']:.1f}s")
     plan = timing["plan"]
     S.log(f"projected GPU hours (shared prefix): {plan['total_gpu_hours_shared_prefix']:.3f} h, "
