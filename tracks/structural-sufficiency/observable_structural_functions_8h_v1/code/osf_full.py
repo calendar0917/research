@@ -76,7 +76,9 @@ def train_gx_subset(device: str = "cuda", epochs: int = C.EPOCHS,
     m = store.manifest
     fit_rows = np.asarray(m.source_fit_rows, dtype=np.int64)
     dev_rows = np.asarray(m.source_dev_rows, dtype=np.int64)
-    store.policy("source-gx", allowed={"train": set(fit_rows.tolist())}, strict=True)
+    store.policy("source-gx",
+                 allowed={"train": set(fit_rows.tolist()) | set(dev_rows.tolist())},
+                 strict=True)
     y_raw_fit = store.labels("train", fit_rows, purpose="source fit")
     y_raw_dev = store.labels("train", dev_rows, purpose="source dev")
     mean, std = float(np.mean(y_raw_fit)), float(np.std(y_raw_fit))

@@ -33,12 +33,19 @@ def freeze(path: Path | None = None) -> dict[str, Any]:
     sel = RL.select_main(d)
     src = d["source"]
     amp = C.read_json(C.ANALYSIS / "amplitude_d.json")
+    scope_sel = C.read_json(C.ANALYSIS / "scope_selection.json")
+    label = scope_sel["selected"]
+    w0 = label.split("w0=")[1].split(",")[0]
+    w1 = label.split("w1=")[1]
     payload = {
         "round": C.ROUND_ID,
         "candidate": sel["candidate"],
         "method": sel["method"],
         "alpha": sel["alpha"],
-        "scope": {"w0": "arms", "w1": "arms"},
+        "scope": {"w0": w0, "w1": w1},
+        "scope_selection": {"selected": label, "best_dev": scope_sel["best_dev"],
+                            "adaptive_scope_value": scope_sel["adaptive_scope_value"],
+                            "fixed_arms_dev": scope_sel["fixed_arms_also"]},
         "source_dev_rmse_raw": src["rmse_dev_raw"],
         "source_fit_rmse_raw": src["rmse_fit_raw"],
         "d_point_mean": sel["d_point_mean"],
