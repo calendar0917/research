@@ -1,7 +1,7 @@
 # CLSS-v0 — Cross-Level Structural Supervision Audit
 
 **参考 commit**: `a182c06f`  
-**分析 commit**: `3743700b833fadcb58cff20bf50209f787e1614f`  
+**分析 commit**: `fa3f92c4dc1c86c2dc89fcc01eca58f6388857fe`  
 **协议**: `PROTOCOL.md`，sha256 `433cafece9307cbe84633af6a98c0f7d5895a0a635a48bbd1a32d86286ecc358`  
 **冻结配置**: `configs/frozen.json`，文件 sha256 `91ce6c0c5c1a36ce732917dbd8fca7cda44ef768cecfbd0cc0017cddbdcda17f`；canonical config sha256 `18adee0fcbd24178b76223afd54201ee75212c34a08afa51878c16a72fd43c5b`  
 **日期**: 2026-12-03  
@@ -433,7 +433,7 @@ OUT=/home/calendar/code/research/tracks/structural-sufficiency/cross_level_struc
 
 - Python 3.12.15；numpy 2.1.3；RDKit 2026.09.1；pyarrow 25.0.1。
 - Linux x86_64；16 cores；约 27 GB RAM。
-- `git` 分析 commit：`3743700b833fadcb58cff20bf50209f787e1614f`。
+- `git` 分析 commit：`fa3f92c4dc1c86c2dc89fcc01eca58f6388857fe`。
 - 协议/配置哈希见首屏；标签工件哈希见 `provenance.json`。
 
 ---
