@@ -1,0 +1,60 @@
+{
+  "round": "structural_response_coordinate_screen_v0",
+  "parent_commit": "be3bbda8f2f158dd32172a417ad291801a1c26b8",
+  "data": {
+    "parent_prefix": "../structural_functional_equivalence_v0/data/cells_pcqm_train_1m",
+    "train_gids": "../lcrc_pcqm4mv2_transfer_pilot_v1/cache/pcqm_train1m/gids.npy",
+    "label_cache": "../structural_functional_equivalence_followup_v1/data/pcqm_labels.npy",
+    "bond_type": 1,
+    "primary_only": true
+  },
+  "panel": {
+    "max_panels": 300,
+    "min_panels": 50,
+    "min_shared_contexts_per_triple": 5,
+    "min_distinct_triples": 20,
+    "min_distinct_target_types": 10,
+    "contexts_per_panel": 5,
+    "support_contexts": 2,
+    "query_contexts": 3,
+    "role_order": [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]],
+    "hash_salts": {
+      "triple": "srcs-v0/triple|",
+      "role": "srcs-v0/perm|",
+      "context": "srcs-v0/ctx|"
+    }
+  },
+  "estimators": {
+    "denominator_min_ev": 0.20,
+    "absolute_beta_max": 3.0,
+    "query_span_multiplier": 3.0,
+    "fallback": "OFFSET-A"
+  },
+  "analysis": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 0,
+    "bootstrap_ci": [0.025, 0.975],
+    "per_target_min_panels_for_ci": 5,
+    "composition_min_panels_for_subset_inference": 10,
+    "target_type_equal_scope": "all_target_types_with_at_least_one_panel"
+  },
+  "decision": {
+    "relative_mae_reduction_threshold": 0.15,
+    "min_true_coord_coverage": 0.50,
+    "max_single_target_share_of_error_reduction": 0.50,
+    "require_all_loo_positive": true
+  },
+  "synthetic_controls": {
+    "positive": {
+      "y_A": [1.0, 2.0, 3.0, 4.0, 5.0],
+      "d_B": [0.20, 0.70, 0.45, 0.90, 1.00],
+      "alpha": 0.37,
+      "beta": -1.40
+    },
+    "negative": {
+      "y_A": [1.0, 2.0, 3.0, 4.0, 5.0],
+      "d_B": [0.20, 0.90, 0.50, 1.10, 0.70],
+      "d_X": [0.10, 0.80, 1.80, -0.50, 1.50]
+    }
+  }
+}
