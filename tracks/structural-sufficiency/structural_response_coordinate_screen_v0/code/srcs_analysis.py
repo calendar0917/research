@@ -269,11 +269,16 @@ def bootstrap_pair_target_type(
     mb = np.nanmean(mb_type, axis=1)
     diff = ma - mb
     rel = 1.0 - ma / mb
+    a_type_sum = a_pt.sum(axis=0)
+    b_type_sum = b_pt.sum(axis=0)
+    c_type_sum = c_pt.sum(axis=0)
+    type_mae_a = np.divide(a_type_sum, c_type_sum, out=np.full_like(a_type_sum, np.nan), where=c_type_sum > 0)
+    type_mae_b = np.divide(b_type_sum, c_type_sum, out=np.full_like(b_type_sum, np.nan), where=c_type_sum > 0)
     return {
         "n_boot": int(n_boot),
         "seed": int(seed),
-        "mae_a": float(np.nanmean(np.divide(a_pt, c_pt, out=np.full_like(a_pt, np.nan), where=c_pt > 0))),
-        "mae_b": float(np.nanmean(np.divide(b_pt, c_pt, out=np.full_like(b_pt, np.nan), where=c_pt > 0))),
+        "mae_a": float(np.nanmean(type_mae_a)),
+        "mae_b": float(np.nanmean(type_mae_b)),
         "mean_diff": float(np.nanmean(diff)),
         "diff_ci": [float(np.nanquantile(diff, ci[0])), float(np.nanquantile(diff, ci[1]))],
         "relative_reduction": float(1.0 - np.nanmean(ma) / np.nanmean(mb)),
