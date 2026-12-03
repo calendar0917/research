@@ -60,8 +60,12 @@ NULL 用 `default_rng(20261203).permutation` 后按 REAL 的三个组大小切�
 500-update warm-up；MolLipo：360 ep / 标准化 MSE / 5-epoch warm-up / dropout 0.10）。
 未加载任何监督 checkpoint、未使用 Official Test、未加结构特征、辅助监督、GNN、教师、修正器或融合。
 
-GPU 实测（门禁内的 timing probe，2 epoch/配置）：ZINC 2.08–2.37 s/epoch，MolLipo 1.20–1.25
-s/epoch；共享前缀方案预计 1.45 GPU·h / 双卡 0.73 h 墙钟，因此按"两任务全做"执行。
+计时：启动决定用的是继承轮次已记录的 epoch 时间（ZINC `lcrcA_s0` 2.14 s/epoch、MolLipo
+`L-native-s1` 1.39 s/epoch），据此预计共享前缀方案 ~1.5 GPU·h、双卡 <1 h 墙钟，所以两任务都做。
+本轮自己的 timing probe（`results/gates/timing.json`，2 epoch/配置）实测 ZINC 2.08–2.37 s/epoch、
+MolLipo 1.20–1.25 s/epoch，投影 1.45 GPU·h / 双卡 0.73 h，与预期一致。**偏离记录**：协议写"计时在
+正式臂之前"，实际首次门禁的 timing probe 因一个 plan 汇总 bug 崩掉，最终数值来自跑完后的
+`--only G10` 合并 pass；正式训练的首轮失败（epilogue 容差，见 §8.1）也说明这个偏离有代价。
 
 ---
 
