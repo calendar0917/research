@@ -224,7 +224,7 @@ def read_json(path: Path | str) -> Any:
 def atomic_write_text(path: Path | str, text: str) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
     with tmp.open("w", encoding="utf-8") as handle:
         handle.write(text)
         handle.flush()
@@ -239,7 +239,7 @@ def write_json(path: Path | str, payload: Any) -> None:
 def atomic_write_npz(path: Path | str, payload: Mapping[str, np.ndarray]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
     with tmp.open("wb") as handle:
         np.savez_compressed(handle, **payload)
         handle.flush()

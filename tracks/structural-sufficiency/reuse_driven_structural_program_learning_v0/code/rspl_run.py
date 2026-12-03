@@ -64,16 +64,24 @@ def _atomic_json(path: Path, payload: Any) -> None:
 
 
 def append_run(entry: Mapping[str, Any]) -> None:
+    """Append one run record under an exclusive lock (parallel GPU jobs)."""
+    import fcntl
+
     path = C.ANALYSIS / "run_manifest.json"
-    payload = {"round": C.ROUND_ID, "runs": [], "artifacts": {}}
-    if path.is_file():
-        payload = C.read_json(path)
-    entry = dict(entry)
-    entry.setdefault("finished_at", C.utcnow())
-    entry.setdefault("git", C.git_state())
-    entry.setdefault("environment", C.environment())
-    payload["runs"].append(entry)
-    C.write_json(path, payload)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.with_suffix(".lock")
+    with lock_path.open("w") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        payload = {"round": C.ROUND_ID, "runs": [], "artifacts": {}}
+        if path.is_file():
+            payload = C.read_json(path)
+        entry = dict(entry)
+        entry.setdefault("finished_at", C.utcnow())
+        entry.setdefault("git", C.git_state())
+        entry.setdefault("environment", C.environment())
+        payload["runs"].append(entry)
+        C.write_json(path, payload)
+        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def hash_file(path: Path) -> str:
