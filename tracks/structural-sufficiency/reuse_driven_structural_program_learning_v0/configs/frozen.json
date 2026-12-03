@@ -1,0 +1,180 @@
+{
+  "protocol_id": "rspl-v0",
+  "round_id": "reuse_driven_structural_program_learning_v0",
+  "reference_commit": "3009e035",
+  "frozen_before_formal_gpu_training": true,
+  "dataset": {
+    "name": "ogbg-mollipo",
+    "isolated_cache": "tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz",
+    "sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+    "splits": ["train", "valid"],
+    "n_train": 3360,
+    "n_valid": 420,
+    "official_test_access": "forbidden",
+    "atom_fields": 9,
+    "bond_fields": 3,
+    "atom_feature_dims_source": "ogb.graphproppred.mol_encoder.get_atom_feature_dims()",
+    "bond_feature_dims_source": "ogb.graphproppred.mol_encoder.get_bond_feature_dims()",
+    "atom_feature_dims": [119, 5, 12, 12, 10, 6, 6, 2, 2],
+    "bond_feature_dims": [5, 6, 2],
+    "structure_identity_fields": {"atom": 0, "bond": 0}
+  },
+  "model": {
+    "width": 64,
+    "atom_mlp": [174, 128, 64],
+    "edge_mlp": [141, 128, 64],
+    "mlp_w": [128, 128, 64],
+    "mlp_b": [128, 128, 64],
+    "node_mlp": [259, 192, 128],
+    "attention_heads": 2,
+    "attention_head_dim": 64,
+    "distance_buckets": 11,
+    "graph_mlp": [385, 256, 128, 1],
+    "dropout": 0.10,
+    "batchnorm": false,
+    "structure_type_embedding": false,
+    "node_index_embedding": false,
+    "attention_layers": 1,
+    "bc": false
+  },
+  "candidates": ["K-WW", "K-WL", "K-WF"],
+  "candidate_expressions": {
+    "K-WW": "B(i,j,k) = MLP_B(concat(W(i,j,k), P(i,j)))",
+    "K-WL": "B(i,j,k,l) = MLP_B(concat(W(i,j,k), P(k,l)))",
+    "K-WF": "B(i,j,k,l) = MLP_B(concat(W(i,j,k), P(j,l)))"
+  },
+  "structure": {
+    "templates": {
+      "P5": [[0, 1], [1, 2], [2, 3], [3, 4]],
+      "T5": [[0, 1], [0, 2], [0, 3], [3, 4]]
+    },
+    "role_order": ["D1", "D2", "E1", "E2"],
+    "role_template": {"D1": "P5", "D2": "T5", "E1": "P5", "E2": "T5"},
+    "doc_freq_range": [80, 450],
+    "target_doc_freq": 128,
+    "pool_per_template": 128,
+    "beam_width": 16,
+    "min_source_pool": 2200,
+    "min_exclusive_scaffolds": 64,
+    "min_substructure_support": 20,
+    "support_per_family": 32,
+    "query_per_family": 32,
+    "support_budgets": [0, 8, 32],
+    "source_dev_fraction": 0.10,
+    "scaffold": "rdkit Bemis-Murcko, includeChirality=False",
+    "support_selection_hash": "sha256(\"rspl-v0|family_key|canonical_smiles\")"
+  },
+  "source_training": {
+    "seed": 0,
+    "epochs": 240,
+    "batch_size": 128,
+    "optimizer": "AdamW",
+    "peak_lr": 0.001,
+    "min_lr": 0.00001,
+    "weight_decay": 0.00001,
+    "betas": [0.9, 0.999],
+    "eps": 1e-8,
+    "gradient_clip": 5.0,
+    "warmup_epochs": 5,
+    "schedule": "per-step linear warmup from 0 to peak then step-wise cosine",
+    "loss": "standardized-target MSE",
+    "standardization": "SourceFit only",
+    "selection": "lowest SourceDev raw RMSE, ties to the earlier epoch"
+  },
+  "adaptation": {
+    "seed": 0,
+    "lr": 0.002,
+    "weight_decay": 0.001,
+    "updates": 150,
+    "gradient_clip": 5.0,
+    "batch": "all k support graphs",
+    "loss": "standardized-target MSE (SourceFit statistics)",
+    "source_model_mode": "eval, frozen",
+    "adapter_dropout": false,
+    "fresh_trainable": ["fresh W copy", "fresh B copy", "C_H"],
+    "no_query_early_stopping": true,
+    "methods": ["REUSE", "DIRECT", "REP", "FRESH", "UNBOUND"],
+    "adapter": {
+      "shared_projection": [64, 8],
+      "mlp_c": [184, 32, 40],
+      "positional_output": [8, 64],
+      "zero_init_output": true,
+      "inputs": 23
+    }
+  },
+  "selection": {
+    "k_pred": "lowest source_dev_RMSE",
+    "eligibility_abs_margin_frac_std": 0.03,
+    "reuse_score": "mean(RMSE(D1,k=8), RMSE(D1,k=32), RMSE(D2,k=8), RMSE(D2,k=32))",
+    "tie_break": ["lower SourceDev RMSE", "K-WW then K-WL then K-WF"],
+    "independent_evaluation_freeze": "E1/E2 predictions frozen before any E1/E2 label is read"
+  },
+  "phase_a": {
+    "seed": 0,
+    "source_fit": 3000,
+    "source_dev": 300,
+    "support": 32,
+    "query": 128,
+    "node_count": [8, 12],
+    "max_degree": 4,
+    "node_types": 4,
+    "source_epochs": 200,
+    "targets": {
+      "D1": {"template": "P5", "types": [0, 1, 2, 1, 0], "gamma": 1.0},
+      "D2": {"template": "T5", "types": [0, 1, 2, 3, 0], "gamma": -1.0},
+      "E1": {"template": "P5", "types": [1, 2, 3, 2, 1], "gamma": 1.4},
+      "E2": {"template": "T5", "types": [1, 0, 3, 2, 1], "gamma": -1.4}
+    },
+    "target_formula": {
+      "source": "z_v = 0.8*mean(W_true anchored at v) + 1.2*mean(L_true anchored at v); y = max(z)+0.5*mean(z)+0.2*mean(z)^2",
+      "P5": "q_H = W_true(0,1,2)*W_true(2,3,4)",
+      "T5": "q_H = W_true(1,0,2)*W_true(0,3,4)"
+    },
+    "oracle_gamma_grid": {"min": -2.0, "max": 2.0, "step": 0.01},
+    "promotion": {
+      "oracle_rmse_max_frac_std": 0.02,
+      "reuse_source_dev_max_frac_std": 0.35,
+      "m_reuse_max_frac_m_zero": 0.90,
+      "m_reuse_max_frac_best_baseline": 0.90
+    }
+  },
+  "phase_b": {
+    "signal": {"gain_reuse_min": 0.02, "zero_gain_min": 0.02},
+    "bootstrap": {"n_resamples": 1000, "seed": 1703}
+  },
+  "phase_c": {
+    "epochs": 360,
+    "training_data": "all 3360 Official Train graphs",
+    "evaluation_data": "all 420 Official Valid graphs",
+    "standardization": "full Official Train",
+    "full_reuse": "selected K_REUSE without any target-specific C_H",
+    "full_flat_second_level": {
+      "K-WW": "MLP_flat(concat(P(i,j),P(j,k))), 128->128->64",
+      "K-WL": "MLP_flat(concat(P(i,j),P(j,k),P(k,l))), 192->96->64",
+      "K-WF": "MLP_flat(concat(P(i,j),P(j,k),P(j,l))), 192->96->64"
+    },
+    "performance_coordinates": {"L_COMMON_s0": 0.630, "worth_research": 0.600, "GX_EGO2": 0.588, "GX_FIXED": 0.571}
+  },
+  "budget": {
+    "gpu_hours_hard": 4.0,
+    "gpus": 2,
+    "host": "res",
+    "ddp": false,
+    "seeds": [0],
+    "extra_datasets": false,
+    "extra_candidates": false
+  },
+  "forbidden": [
+    "official test access",
+    "teacher",
+    "distillation",
+    "ensemble",
+    "stacking",
+    "historical supervised model initialization",
+    "independent property correction head",
+    "artificial local property supervision",
+    "known property formulas or chemistry rules",
+    "extra datasets, seeds, model variants or hyperparameter search"
+  ],
+  "execution_order": ["checks", "timing", "phase_a", "phase_b", "phase_c", "analysis"]
+}
