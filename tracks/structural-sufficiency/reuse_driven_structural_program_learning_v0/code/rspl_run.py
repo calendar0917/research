@@ -261,6 +261,11 @@ def stage_timing(device_name: str | None = None) -> None:
     results: dict[str, Any] = {"schema": "rspl-timing-v1", "round": C.ROUND_ID, "device": str(device),
                                "measured_at": C.utcnow()}
 
+    def peak_mb() -> float | None:
+        if torch.cuda.is_available():
+            return float(torch.cuda.max_memory_allocated() / (1024.0 ** 2))
+        return None
+
     def epoch_time(table: T.Table, candidate: str, epochs_for_schedule: int, steps_limit: int) -> float:
         model = M.build_model(T.atom_input_dim(table), T.bond_input_dim(table), candidate).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=C.PEAK_LR, weight_decay=C.WEIGHT_DECAY)
@@ -281,10 +286,37 @@ def stage_timing(device_name: str | None = None) -> None:
             opt.step()
         return (time.perf_counter() - start) / max(1, min(steps_limit, math.ceil(rows.size / C.BATCH_SIZE)))
 
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     t_syn = epoch_time(sfit, "K-WL", C.SYNTH_SOURCE_EPOCHS, 6)
+    mem_syn = peak_mb()
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     t_real = epoch_time(world.source_fit, "K-WL", C.SOURCE_EPOCHS, 6)
+    mem_real = peak_mb()
     full_table = T.Table("full", world.train, world.data.labels["train"], world.data.atom_dims, world.data.bond_dims)
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     t_full = epoch_time(full_table, "K-WL", C.FULL_EPOCHS, 6)
+    mem_full = peak_mb()
+    # one full batch per candidate: binding-count / memory cost of the three libraries
+    memory_by_candidate = {}
+    rows_batch = np.arange(min(C.BATCH_SIZE, len(world.source_fit.graphs)), dtype=np.int64)
+    for candidate in C.CANDIDATES:
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()
+        model = M.build_model(world.atom_dim(), world.bond_dim(), candidate).to(device)
+        model.train()
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+        batch = {k: (v.to(device) if hasattr(v, "to") else v)
+                 for k, v in world.source_fit.batch(candidate, rows_batch).items()}
+        y = torch.zeros(rows_batch.size, device=device)
+        loss = torch.nn.functional.mse_loss(model(batch), y)
+        loss.backward()
+        memory_by_candidate[candidate] = peak_mb()
+        del model, batch, loss
 
     # adaptation timing: one full 150-step run on k=32
     model = M.build_model(world.atom_dim(), world.bond_dim(), "K-WL").to(device)
@@ -320,6 +352,8 @@ def stage_timing(device_name: str | None = None) -> None:
     total = float(sum(estimates.values()))
     results.update({
         "epoch_seconds": {"synthetic_source": t_syn, "real_source": t_real, "full_train": t_full},
+        "peak_memory_mb": {"synthetic_source": mem_syn, "real_source": mem_real, "full_train": mem_full,
+                           "one_train_batch_by_candidate": memory_by_candidate},
         "steps_per_epoch": {"synthetic": n_spe_syn, "real_source": n_spe_real, "full": n_spe_full},
         "adaptation_seconds_k32_150": t_adapt,
         "binding_counts_source_fit": binding_counts,
