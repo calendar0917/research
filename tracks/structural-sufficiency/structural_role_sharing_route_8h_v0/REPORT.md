@@ -7,8 +7,9 @@ formal training run. Research-context baseline: `1a55b0d7`.
 Execution regime: `res` (hostname `a100-2`), two `NVIDIA A100-SXM4-40GB`,
 driver `550.163.01`, torch `2.5.1+cu124`, CUDA 12.4, Python 3.12.14, `rr`
 process backend, pools `res-gpu0` / `res-gpu1` (one sequential arm batch per
-GPU). Training revision: the commits listed in §11 (each batch's `commit` is in
-its `rr` metadata). Analysis/trace revision: closing commits.
+GPU). Training revision: each batch's commit is recorded in its `rr` metadata
+(the run ids are listed in §11); analysis and report revision: the closing
+commits.
 
 Data: isolated MolLipo Train/Valid cache
 `common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz`, sha256
@@ -54,7 +55,7 @@ optimisation, capacity, coverage or supervision?**
 The *representation* is not the limiting factor for explaining the Teacher
 response: with the untruncated role space the unregularised linear solve
 reaches standardised Teacher **R² 0.9950** (lower bound; LSMR hit its iteration
-limit) vs **0.8206** for the 1018-role CORE space (§3.4). The failure is in the
+limit) vs **0.8206** for the 1018-role CORE space (§3.3). The failure is in the
 **capacity/bias trade-off of the shared parameterisation for the downstream
 graph-level task**: the compressed generator has 11.7k–20.9k parameters and
 cannot match the free map's Fit (best-epoch Fit 0.43 vs 0.23), and adding
@@ -101,7 +102,7 @@ coordinates `RAW-GNN-V` 0.6295, Teacher probe 0.6551, `DICT-COUNT` 0.7828,
 NLRE arms 0.793–0.906. So the best explicit dictionary model in this round is
 trained in **0.070 A100·h** and clearly the best dictionary model so far, but it
 is still 0.0459 behind the same-split R2 reference and 0.0555 behind
-RAW-GNN-V on Valid; it misses the ≤0.68 absolute coordinate by 0.0050.**
+RAW-GNN-V on Valid; it misses the ≤0.68 absolute coordinate by 0.0050.
 
 **8. Can credible real structural contribution rules be found from the actual
 computation?**
@@ -151,7 +152,7 @@ tensors), `rs_prepare.py` (per-split assets, Valid encoding), `rs_data.py`
 `rs_evidence.py`, `rs_figures.py`, `rs_final.py`. Tests: `tests/test_rs_units.py`
 (9 CPU tests, pass).
 
-Checks (`analysis/checks_D0.json`, 18 checks, **all pass**; thresholds in
+Checks (`analysis/checks_D0.json`, 20 checks, **all pass**; thresholds in
 `PROTOCOL.md` §14): cache/split identity, no Test key, Fit-only dictionary
 (all 499 D0 CORE keys are reachable in the Fit enumeration; no zero-DF role),
 sparse X equals an independent dense `srr_match` reference on 60 graphs
