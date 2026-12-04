@@ -1,0 +1,90 @@
+# SSO-pilot-v0 frozen configuration.  Nothing below is searched or tuned.
+round: shared_slot_operator_pilot_v0
+protocol: sso-pilot-v0
+seed: 0
+
+data:
+  isolated_cache: tracks/structural-sufficiency/common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  isolated_cache_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  splits: [train, valid]
+  expected: {train: {graphs: 3360, atoms: 90514}, valid: {graphs: 420, atoms: 11467}}
+  official_test: never_accessed
+
+teacher:
+  arm: RAW-GNN-V
+  seed: 0
+  checkpoint: tracks/structural-sufficiency/structure_role_response_v0/results/RAW-GNN-V_s0/checkpoint_final.pt
+  response: post_128_to_4_projection_pre_SN_V_reader
+  frozen: true
+  reference_valid_rmse: 0.629515
+
+representation:
+  role_counts: tracks/structural-sufficiency/structure_role_response_v0/data/cache_v1.npz
+  role_count_dim: 1018
+  dictionary: tracks/structural-sufficiency/structure_role_response_v0/data/dictionary_v1.npz
+  ego_radius: 2
+  ego_identity: root_position + raw_atom_labels + physical_bonds + bond_labels
+  wl_rounds: 3
+  wl_used_as: filter_only
+  exact_check: vf2_rooted_labelled
+
+probes:
+  LINEAR:
+    form: zhat = X A + b
+    fit: unregularised_least_squares
+    solver: symmetric_eigendecomposition_of_normal_equations
+    ridge_search: false
+  MLP:
+    hidden: [1018, 128, 4]
+    activation: SiLU
+    input_normalisation: train_per_column_rms_zero_to_one
+    dropout: 0.0
+  SHARED-ALL:
+    sizes: [1, 2, 3, 4, 5]
+    root_rule: all_nodes_within_distance_2_inside_structure
+    one_instance_per: [node_set, root]
+    templates: rooted_unlabelled_topology_from_train
+    symmetric_average: full_root_fixing_automorphism_group
+    rank: 16
+    node_input: {atom_type: 16, formal_charge: 6, n_hydrogens: 6, scale: 0.5773502691896258}
+    edge_input: {bond_class: 5}
+    u_init: {dist: normal, mean: 0.0, std: 0.1}
+    w_init: {dist: normal, mean: 0.0, std: 0.1}
+    c_init: {dist: normal, mean: 0.0, std: 0.025}
+    bias_init: zeros
+    scale: "s_k = max(1, sqrt(mean_v n_{v,k}^2)) train-only"
+    extra_nonlinearity: false
+
+target:
+  standardisation: train_teacher_per_channel_mean_std
+  loss: mse_on_standardised_response
+  labels_used_for_probe_fit_or_selection: false
+
+recipe:
+  epochs: 30
+  root_batch: 2048
+  optimiser: AdamW
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 5.0
+  betas: [0.9, 0.999]
+  eps: 0.00000001
+  dropout: 0.0
+  early_stopping: false
+  valid_based_changes: false
+  result_epoch: 30
+
+evaluation:
+  local: [response_mse_raw, per_channel_r2, pooled_standardised_r2, train_valid_gap]
+  whole_graph: frozen_teacher_sn_v_reader
+  reader_retrained: false
+  metrics: [fidelity_rmse, task_rmse]
+  main_table_columns: [Arm, Params, Train R2, Valid R2, Valid response MSE,
+                       Whole-graph Fidelity RMSE, Valid Task RMSE, Cost]
+
+budget:
+  cpu_prepare_target_minutes: 15
+  cpu_prepare_hard_minutes: 25
+  gpu_target_a100_hours: 0.15
+  gpu_hard_a100_hours: 0.30
+  timing_precheck_epochs: 2
