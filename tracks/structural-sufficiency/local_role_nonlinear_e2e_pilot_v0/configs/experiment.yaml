@@ -1,0 +1,121 @@
+round_id: local_role_nonlinear_e2e_pilot_v0
+protocol_id: nlre-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                    # official test is never constructed or read
+split_sizes: {train: 3360, valid: 420}
+atoms: {train: 90514, valid: 11467}
+
+data_isolation:
+  isolated_cache: ../../common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  isolated_cache_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  contains_test_rows: false
+  test_accessed: false
+  teacher_used: false
+
+frozen_role_space:
+  source_round: ../../structure_role_response_v0
+  srr_cache_v1: ../../structure_role_response_v0/data/cache_v1.npz
+  srr_cache_v1_sha256: 8178ebc1326fc02e837df2cd7454ba28b8a03fb61a77af73e0ab8893a3fba6d2
+  dictionary_npz_sha256: 0eebb62d43562d7609fdf74bbb1ef323121416e0f2ef61c867dc57b1e561b375
+  dictionary_content_sha256: 82fc1fa74ace99ff8dd9f48e7fa7c21eef7350e60734849a715366c2c4f3976a
+  dictionary_role_sha256: e75ea37a461af28dcebe75550d029a8aaa90ac569ad441be3739dda199790e32
+  n_roles: 1018
+  n_types: 501
+  role_rule: strict radius-2 eligible real attributed roles
+
+model:
+  per_atom_map: |
+    u_v = x_v (raw) or log1p(x_v)
+    h_v = Dropout_p(SiLU(LayerNorm(W1 u_v + b1))) in R^r
+    z_v = W2 h_v + b2 in R^4
+  init_order: [w1, ln, w2, dropout_module, predictor]
+  init_stream: torch.manual_seed(seed) before w1/ln/w2; phi on the inherited CommonReader seed stream
+  readout: [sum_z, mean_z, mean_z_squared, N, log1p_N]
+  readout_width: 14
+  predictor: [14, 192, silu, dropout_0.10, 1]
+  predictor_init: original CommonReader activation columns, seed 0 (identical to SRR-v0 DICT-V)
+  learned_pooling: false
+  global_descriptors: false
+  message_passing: false
+  cross_atom_interaction: false
+
+arms:
+  NL-R16-RAW:       {r: 16, transform: raw,   dropout: 0.0, variant: orig}
+  NL-R32-LOG:       {r: 32, transform: log1p, dropout: 0.1, variant: orig}
+  NL-R64-LOG:       {r: 64, transform: log1p, dropout: 0.2, variant: orig}
+  NL-R32-LOG-PERM:  {r: 32, transform: log1p, dropout: 0.1, variant: perm}
+
+permutation:
+  arm: NL-R32-LOG-PERM
+  seed: 1703
+  stream: single numpy.random.default_rng(1703)
+  order: train rows 0..3359, then valid rows 0..419
+  group_key: ((atom_class*6 + atom_charge)*6 + atom_h)
+  group_key_identity: same as SRR-v0 DICT-V-NULL
+  operation: Generator.permuted(group_rows, axis=0) independently per role column
+  applied: once before training, frozen to data/perm_v1.npz, applied to train and valid
+  preserved: graph role totals, atom counts, root-category composition, per-group per-column multiset
+  destroyed: physical cross-role co-occurrence on the same atom
+
+training:
+  inheritance: SRR-v0 DICT-V formal recipe, unchanged
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  lr_schedule: linear 0.1x to 1x warmup then cosine to min_lr
+  grad_clip: 5.0
+  loss: mse_on_train_standardised_target
+  predictor_dropout: 0.10
+  early_stopping: false
+  batch_order: numpy.random.default_rng(0) permutation once per epoch, identical across arms
+  seeds: [0]
+  eval_every_epoch: [train_rmse_raw, valid_rmse_raw]
+
+budget:
+  timing_precheck_epochs: 2
+  target_a100_hours: 0.08
+  hard_a100_hours: 0.15
+  abort_if: total_extrapolated_a100_hours > hard_a100_hours
+
+checks:
+  locality_graphs: 10
+  locality_ceiling_nontarget: 0.0
+  perm_b_max_abs_diff: 0.0
+  perm_multiset_failures: 0
+  replay_rmse_tol: 1.0e-6
+
+metrics:
+  primary: [final_valid_rmse_raw, last20_valid_rmse_raw]
+  secondary: [best_valid_rmse_raw, train_rmse_raw_at_final]
+  bootstrap: {n_resamples: 2000, seed: 1703, split: valid, unit: official_row_id}
+  references:
+    RAW-GNN-V_s0: {final: 0.6295152191216795, last20: 0.626065171380659,
+                   best: 0.6037466031933965, params: 464646}
+    DICT-V_s0: {final: 0.787535620959525, last20: 0.7875704748254224, params: 7145}
+    DICT-COUNT_s0: {final: 0.7827688222618935, last20: 0.782229490378404, params: 196225}
+    teacher_probe_MLP_XG: {valid_rmse: 0.6551, note: reference coordinate only, never trained against}
+
+decision:
+  A:
+    min_main_final_le: 0.680
+    perm_minus_log_final_ge: 0.030
+    perm_minus_log_ci95_excludes_zero: true
+  B:
+    all_main_train_final_lt: 0.35
+    all_main_final_valid_gt: 0.720
+  C: otherwise
+
+artifacts:
+  protocol: PROTOCOL.md
+  report: REPORT.md
+  results: results/<arm>_s0/
+  analysis: analysis/
+  figure: figures/training_curves.png
