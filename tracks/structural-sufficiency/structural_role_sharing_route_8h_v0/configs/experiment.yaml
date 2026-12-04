@@ -1,0 +1,110 @@
+round: structural_role_sharing_route_8h_v0
+protocol_id: srsr-v0
+research_context_baseline: 1a55b0d7545e150623c0df764273f9f9d9131f7a
+dataset: ogbg-mollipo
+official_test_access: forbidden
+teacher_access:
+  main_models: forbidden
+  all_linear_diagnostic: isolated_read_only_optional
+
+data:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  isolated_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  splits:
+    D0:
+      identity_sha256: 60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e
+      fit: 2856
+      dev: 504
+    D1:
+      identity_sha256: c94e2d4bd92e51ab91119923d61e955f5a2f686fc1751883e858fce88dab6bee
+      fit: 2856
+      dev: 504
+    TR:
+      fit: 3360
+      dev: 0
+  historical_core_anchor:
+    n_types: 501
+    n_roles: 1018
+    content_sha256_prefix: 82fc1fa74ace
+    role_sha256_prefix: e75ea37a
+
+dictionary:
+  sizes: [1, 2, 3, 4, 5]
+  exact_attribute_isomorphism: true
+  root_role: automorphism_orbit
+  strict_internal_radius: 2
+  min_doc_freq_nonsingle: 10
+  max_per_size: 128
+  modes: [CORE, ALL]
+
+architecture:
+  k_response: 4
+  local_hidden: 64
+  reader_hidden: 192
+  reader_dropout: 0.10
+  local_dropout_log: 0.20
+  readout: [S, M, V, N, log1p(N)]
+
+recipe:
+  epochs_max: 360
+  batch_size: 128
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  grad_clip: 5.0
+  loss: MSE on Fit-standardised target + arm penalty
+  seed: 0
+  min_epochs: 80
+  patience: 50
+  selection: Dev RMSE (D0/D1); fixed epoch count (TR)
+
+descriptors:
+  blocks:
+    - rooted_unlabelled_topology
+    - root_raw_category
+    - node_counts_by_root_distance_0_1_2
+    - bond_counts_by_distance_bucket_and_class
+    - joint_atom_class_atom_class_bond_class
+    - canonical_slot_features_automorphism_averaged
+  block_normalisation: row_l2_equal_weight
+  svd_rank_cap: 128
+  row_scale: mean_squared_row_norm_1
+  null_permutation:
+    strata: [size, fit_df_quartile]
+    seed: 1703
+  slot_generator:
+    generator: Linear(slot,64)-SiLU-Linear(64,64)
+    variants: root_preserving_automorphisms_output_average
+    init_calibration: rms_matched_to_free_init
+
+regularisation:
+  ridge_lambdas: [0.01, 0.1]
+  residual_lambda: 0.1
+  residual_weight: "a_p = clip(sqrt((median DF+1)/(DF_p+1)), 0.25, 4)"
+
+evaluation:
+  metric: raw_rmse
+  secondary: [raw_mae, fit_rmse, gap, best_epoch, last20, parameters, a100_hours]
+  bootstrap:
+    resamples: 2000
+    seed: 1703
+    schemes: [molecule_paired, scaffold_cluster]
+  regression_controls: [RIDGE, XPCA, NULL]
+
+budget:
+  gpu_pool: [res-gpu0, res-gpu1]
+  target_a100_hours: 12
+  hard_cap_a100_hours: 14
+  stop_new_branches_after_hours: 6.5
+  stop_new_training_after_hours: 7.2
+
+gates:
+  share_real_vs_free: 0.02
+  share_real_vs_null: 0.015
+  coverage_all_vs_core: 0.02
+  composition_local_s_vs_early_s: 0.02
+  final_official_valid_competitive: 0.68
