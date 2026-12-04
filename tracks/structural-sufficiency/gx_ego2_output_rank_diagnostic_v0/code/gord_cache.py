@@ -106,7 +106,7 @@ def encode_split(model, b, split: str, *, batch_graphs: int = 64) -> tuple[np.nd
     written = 0
     for start in range(0, sd.n_graphs, int(batch_graphs)):
         rows = np.arange(start, min(start + int(batch_graphs), sd.n_graphs), dtype=np.int64)
-        batch = C.SD.collate(b, split, rows)
+        batch = to_device(C.SD.collate(b, split, rows), next(model.parameters()).device)
         with t.no_grad():
             h = model.encode(batch)
         h = h.detach().cpu().numpy().astype(np.float32)
@@ -130,6 +130,12 @@ def encode_split(model, b, split: str, *, batch_graphs: int = 64) -> tuple[np.nd
         "root_state_abs_max": float(np.abs(out).max()),
     }
     return out, report
+
+
+def to_device(batch: Mapping[str, Any], device) -> dict[str, Any]:
+    """Move every tensor of an inherited collate batch to the compute device."""
+    return {key: (value.to(device) if hasattr(value, "to") else value)
+            for key, value in batch.items()}
 
 
 def pooled_sums(root: np.ndarray, graph_ptr: np.ndarray) -> np.ndarray:

@@ -51,7 +51,7 @@ def _max_abs(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def check_cache(model, b, cache, device) -> dict[str, Any]:
-    from gord_cache import encode_split, load_cache, pooled_sums
+    from gord_cache import encode_split, load_cache, to_device, pooled_sums
 
     t = torch()
     arrays = load_cache()
@@ -66,7 +66,7 @@ def check_cache(model, b, cache, device) -> dict[str, Any]:
         fresh = np.zeros((int(sd.n_atom[rows].sum()), C.HIDDEN), dtype=np.float32)
         written = 0
         for g in rows.tolist():
-            batch = C.SD.collate(b, split, np.asarray([g], dtype=np.int64))
+            batch = to_device(C.SD.collate(b, split, np.asarray([g], dtype=np.int64)), device)
             with t.no_grad():
                 h = model.encode(batch).detach().cpu().numpy().astype(np.float32)
             fresh[written:written + h.shape[0]] = h
