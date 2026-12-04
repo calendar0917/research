@@ -325,7 +325,7 @@ def check_k_and_bypass(b, models, egos, device) -> dict[str, Any]:
             z = parts["z"]
             reader_input = parts["reader_input"]
             base_pred = parts["pred_std"]
-            delta = (null[:4] * 10.0)
+            delta = (null[:4].to(h.device) * 10.0)
             h_pert = h + delta.sum(0, keepdim=True)
             z_pert = model.bottleneck(h_pert)
             tilde = C.GM.pad_to_hidden(z_pert)
