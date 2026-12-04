@@ -1,0 +1,164 @@
+round_id: local_structure_computation_scope_diagnostic_v0
+protocol_id: lscd-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+root_atoms: {train: 90514, valid: 11467}
+seed: 1
+
+inherited:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  read_only_rounds:
+    - structural_encoder_bottleneck_v0
+    - gx_ego2_output_rank_diagnostic_v0
+    - low_dimensional_readout_decomposition_v0
+    - common_readout_confirmation_v1
+    - lcrc_cross_task_preparation_v1
+    - end_to_end_local_response_sufficiency_v0
+  encoders_and_readers: untrained seed-1 initial states only; no supervised weight is loaded
+  shared_encoder_width: 128
+  local_output_dim: 4
+  local_projection: "unbiased W in R^{4x128}, rows[:4] of the deterministic orthonormal matrix (seed 20261202)"
+  reader_input_dim: 556
+  reader_global_dim: 42
+
+model:
+  encoder: "original GX-EGO2: 5-layer GINE, width 128, residual, SiLU, root-only BatchNorm, physical-atom-shared dropout 0.10"
+  root_states: "one per real atom; no message exchange between egos"
+  readout: "inherited CommonReader with a fixed pre-predictor block mask; disabled blocks exactly zero"
+  readers:
+    SN-D: [sum, mean, second_moment, learned_pooling, size]
+    SN-V: [sum, mean, second_moment, size]
+  all_arms_global: false
+
+arms:
+  CLEAN-s1:        {input: INHERITED,    radius: 2, reader: SN-D}
+  RAW-s1:          {input: RAW,          radius: 2, reader: SN-D}
+  CLEAN-V-s1:      {input: INHERITED,    radius: 2, reader: SN-V}
+  LOCAL-s1:        {input: LOCAL,        radius: 2, reader: SN-D}
+  INHERITED-NS-s1: {input: INHERITED-NS, radius: 2, reader: SN-D}
+  RAW-R3-s1:       {input: RAW,          radius: 3, reader: SN-D}
+
+inputs:
+  node_width: 60                      # 51 atom features + 9 scalars
+  edge_width: 13
+  raw:
+    node_kept:
+      - {field: atom_type, offset: 0, dim: 16}
+      - {field: formal_charge, offset: 16, dim: 6}
+      - {field: n_hydrogens, offset: 22, dim: 6}
+    edge_kept:
+      - {field: bond_class, offset: 0, dim: 5}
+    enabled_node_columns: 28
+    enabled_edge_columns: 5
+    zeroed: "all other atom_feat/scalar and bond/tensor columns, exactly zero after inherited standardisation"
+  local:
+    base: "the RAW whitelist labels"
+    recomputed_per_ego:
+      atom_feature_fields:
+        - degree
+        - in_ring
+        - min_ring_size
+        - ring_bond_count_over_4
+        - ring_bond_fraction
+        - incident_bond_class_fraction
+        - is_terminal
+        - is_fused_or_spiro
+      atom_scalar_fields:
+        - log1p_n_d2
+        - log1p_n_paths2
+        - closure_ratio
+        - log1p_degree
+        - in_ring
+        - min_ring_size_over_8
+        - ring_bond_count_over_4
+        - is_terminal
+        - is_fused_or_spiro
+      bond_feature_fields:
+        - is_ring
+        - exactly_one_endpoint_in_ring
+        - both_endpoints_in_ring
+    definition_source:
+      - lcrc_cross_task_preparation_v1/code/adapters.py:lipo_atom_features
+      - lcrc_cross_task_preparation_v1/code/adapters.py:lipo_bond_features
+      - lcrc_cross_task_preparation_v1/code/lcrc_data.py:_atom_scalars
+      - lcrc_cross_task_preparation_v1/code/molecular_graph.py:analyse_graph
+    standardization: "inherited Train-only scalar mean/scale, unchanged"
+    stereo: false
+    global: false
+  inherited_ns:
+    base: "INHERITED 60+13"
+    edge_enabled_columns: 8
+    stereo: false
+
+training:
+  recipe: Rf
+  seed: 1
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  total_steps: 9720
+  optimizer: AdamW
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  warmup_epochs: 5
+  lr_schedule: "per-step linear warmup then cosine"
+  grad_clip: 5.0
+  loss: mse_on_train_standardised_target
+  dropout: 0.10
+  root_only_batch_norm: true
+  physical_atom_shared_dropout: true
+  early_stopping: false
+  eval_every_epoch: "full Train and Valid"
+  checkpointing: "best and final; aligned per-graph predictions"
+
+gates:
+  strong_final_max: 0.6257809881113435
+  strong_last20_max: 0.6233203543110923
+  history_clean_final_plus_020: 0.585739
+  history_clean_last20_plus_020: 0.584007
+  raw_gap_trigger: 0.030
+  practical_margin: 0.020
+  stage_a: [CLEAN-s1, RAW-s1]
+  stage_b1: [CLEAN-V-s1]
+  stage_b2: [LOCAL-s1]
+  stage_c: [INHERITED-NS-s1, RAW-R3-s1]
+  rules:
+    - "CLEAN-V only if CLEAN-s1 Final <= 0.6257809881 and Last20 <= 0.6233203543"
+    - "LOCAL only if CLEAN is strong and RAW-CLEAN >= 0.030 on Final and Last20"
+    - "Stage C only if LOCAL is more than 0.020 worse than CLEAN on Final or Last20"
+    - "no extra seed, no extra arm, no recipe change"
+
+analysis:
+  primary_metrics: [Final, Last20]
+  secondary: [Best, Train@final]
+  bootstrap: {n_resamples: 2000, seed: 1703, split: valid, pairing: official_row_id}
+  comparisons:
+    - RAW-s1 vs CLEAN-s1
+    - CLEAN-V-s1 vs CLEAN-s1
+    - LOCAL-s1 vs RAW-s1
+    - LOCAL-s1 vs CLEAN-s1
+    - INHERITED-NS-s1 vs CLEAN-s1
+    - LOCAL-s1 vs INHERITED-NS-s1
+    - RAW-R3-s1 vs RAW-s1
+    - RAW-R3-s1 vs CLEAN-s1
+
+budget:
+  target_a100_hours: 1.45
+  hard_a100_hours: 1.80
+  local_prep_cpu_target_minutes: 30
+  max_formal_units: 6
+  timing_precheck_epochs: 2
+
+references:
+  seed0:
+    CLEAN: {arm: E4-CLEAN, best: 0.551457, final: 0.565739, last20: 0.564007}
+    RAW:   {arm: RAW4,     best: 0.609289, final: 0.641820, last20: 0.639754}
+  historical_gx_ego2: {best: 0.5880013407576922, final: 0.6057809881113435, last20: 0.6033203543110923}
+
+test_policy: "Official Test is never constructed, read or evaluated"
