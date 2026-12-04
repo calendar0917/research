@@ -263,7 +263,7 @@ def check_four_dim(arm: str, b, cache, device) -> dict[str, Any]:
         out["tail_max_abs"] = float(rin[:, C.K:].abs().max().item())
         out["tail_is_exact_zero"] = bool((rin[:, C.K:] == 0).all().item())
     # null space of W: a large perturbation of h must not change z or the prediction
-    null = M.null_space_basis(C.K)
+    null = M.null_space_basis(C.K).to(device)
     rng = np.random.default_rng(11)
     coef = t.as_tensor(rng.standard_normal((null.shape[0], 1)), dtype=t.float32, device=device)
     delta = (null.T @ coef).view(1, C.HIDDEN) * 10.0
