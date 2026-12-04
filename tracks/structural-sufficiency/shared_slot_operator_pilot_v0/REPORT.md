@@ -427,3 +427,10 @@ results,main_table,checks_train,failure_cases,stage_ledger}.json|csv`,
 `results/{LINEAR,MLP,SHARED-ALL}_s0/{run.json,curve.csv,predictions.npz,
 parameters.npz}`, `results/TEACHER_reference/run.json`,
 `figures/training_curves.png`.
+
+Note on one artefact label: `analysis/results.json` →
+`probe_details.MLP.state` contains the literal string
+`"saved in results/MLP_s0/state.npz"`. The tensors are in fact stored in
+`results/MLP_s0/parameters.npz` (the file listed above), and
+`probe_details.MLP.state_sha256` matches exactly those tensors. The string is a
+cosmetic pointer written by the run; no artefact was edited after the run.
