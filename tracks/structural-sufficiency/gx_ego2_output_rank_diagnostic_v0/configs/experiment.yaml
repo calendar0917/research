@@ -1,0 +1,133 @@
+round_id: gx_ego2_output_rank_diagnostic_v0
+protocol_id: gord-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+seed: 0
+
+question: >
+  Can the 128-dim per-atom root state that GX-EGO2 extracts from every radius-2
+  local structure be compressed to very few dimensions while keeping most of the
+  molecule-level predictive power?  (Only the extractability of the *existing*
+  representation is tested; end-to-end low-dimensional learning is out of scope.)
+
+frozen_encoder:
+  checkpoint: structural_encoder_bottleneck_v0/results/GX_EGO2_s0/checkpoint_final.pt
+  choice: final (not best) to avoid inheriting Valid-best selection bias
+  mode: eval
+  requires_grad: false
+  batch_norm_running_stats: frozen
+  retraining: forbidden
+
+cached_shared_representation:
+  per_atom: "h_v in R^128, original atom order"
+  extra: [atom_to_graph, per_graph_global_42, graph_size, labels, row_ids, eval_order]
+  family_b_extra: "per_graph sum_v h_v (float64); training may use it, reported predictions use the node-level path"
+  reproduced_history_final_valid_rmse: 0.6057809881
+  reproduction_tolerance: 1.0e-6
+
+bottleneck:
+  form: "z_v = W_K h_v, no bias, K x 128"
+  k_values: [0, 1, 4, 16, 128]
+  init: "first K rows of one deterministic orthonormal 128x128 matrix (seed 20261202, QR + sign fix)"
+  extra_layers: none
+  activation: none
+
+family_a:
+  arms: [A0, A1, A4, A16, A128]
+  readout: inherited CommonReader on zero-padded [z_v, 0...0]
+  keeps: [sum_pooling, mean_pooling, second_moment, learned_nonlinear_pooling,
+          global_features_42, graph_size_terms]
+  reader_init: "fresh seed-0 stream, identical across all Family A arms"
+  a0: "all local states zeroed; no bottleneck parameters; global features + graph size only"
+
+family_b:
+  arms: [B1, B4, B16, B128]
+  form: "phi(pad_128(sum_v z_v))"
+  phi: "Linear(128,192) -> SiLU -> Dropout(0.10) -> Linear(192,1)"
+  phi_init: "fresh seed-0 stream, identical across all Family B arms"
+  forbidden_inputs: [global_features, graph_size, mean_pooling, second_moments,
+                     attention_pooling, raw_128_bypass]
+  commutation_caveat: "linear projection commutes with sum pooling; this measures the low-rank
+                       predictive capacity of the pooled representation, not per-structure semantics"
+
+training:
+  arms_total: 9
+  batch_size: 128
+  steps_per_epoch: 27
+  epochs: 120
+  total_steps: 3240
+  optimizer: AdamW
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  peak_lr: 3.0e-4
+  min_lr: 1.0e-5
+  lr_schedule: "per-step cosine, no warmup"
+  weight_decay: 1.0e-3
+  grad_clip: 5.0
+  loss: mse_on_train_standardised_target
+  evaluation: "full Train/Valid every epoch, raw-target RMSE"
+  early_stopping: false
+  valid_tuned_recipe: false
+  trainable: [bottleneck_projection, reader_or_mlp]
+  batch_order: "numpy default_rng(0); reproduces the inherited 360-epoch stream 85582e73..."
+
+correctness_checks:
+  1_cache: "other chunking re-encode <=1e-5; cached states + original reader reproduce 0.6057809881 <=1e-6"
+  2_data: "isolated cache sha256, sizes 3360/420, row ids, labels, scaler, global features, no Test key, batch order"
+  3_encoder: "parameters/buffers bit-identical to the checkpoint before and after; frozen; eval mode"
+  4_bottleneck: "z width == K, padded tail exactly zero, W_K h equals the leading columns, null-space invariance"
+  5_family_b_no_globals: "NaN global features leave predictions bit-identical; no global parameters"
+  6_a0_independence: "random root states leave A0 predictions bit-identical"
+  7_gradients: "all finite, bottleneck gradient non-zero for K>0, reader gradient non-zero"
+  8_pooled_consistency: "node-level sum == pooled sum predictions <=1e-5"
+  fail_action: "fix the implementation error and re-run; never relax the design"
+
+execution:
+  order: [[A128, B128, A0], [A1, A4, B1, B4], [A16, B16]]
+  single_process: true
+  resume: "completed arms are skipped"
+  timing_precheck: "3 truncated epochs for A128 and B128, extrapolate 9x120; COMPUTE_BLOCKED if over the hard cap"
+
+budget:
+  target_gpu_hours: 0.20
+  hard_gpu_hours: 0.30
+  target_wall_clock_minutes: 25
+  hard_wall_clock_minutes: 30
+
+analysis:
+  main_metrics: [train_rmse_at_final, best_valid, final_valid, last20_valid,
+                 delta_final_vs_family_k128, gpu_hours]
+  curves: [k_curves_A, k_curves_B, training_curves]
+  bootstrap:
+    metric: "final Valid RMSE difference vs the family K=128 arm"
+    n_resamples: 2000
+    seed: 1703
+    pairing: "per Valid row, aligned predictions"
+  report_also:
+    - "A0 vs other Family A arms"
+    - "A128 vs B128"
+    - "A128 vs historical GX-EGO2 final"
+    - "Best Valid <= 0.600 coordinate (descriptive only)"
+
+decision:
+  tolerance: 0.020
+  tolerance_note: "exploratory practical band, not a statistical equivalence threshold"
+  per_nonzero_k:
+    LOW_DIMENSION_SIGNAL: "final <= family K128 + 0.020 AND last20 <= family K128 + 0.020"
+    COMPRESSION_LOSS: otherwise
+  forbidden_claims:
+    - "a truly minimal sufficient structural dimension was found"
+    - "low-dimensional channels have structural semantics or physical meaning"
+    - "K dimensions correspond to K basic structures"
+    - "compression failure proves low-dimensional models cannot succeed"
+    - "a single seed establishes a general law"
+    - "the linear bottleneck increases the expressiveness of the original representation"
+
+stop:
+  no_extra_seeds: true
+  no_extra_dimensions: true
+  no_extra_datasets: true
+  no_end_to_end_training: true
+  no_recipe_changes: true
+  no_architecture_search: true
