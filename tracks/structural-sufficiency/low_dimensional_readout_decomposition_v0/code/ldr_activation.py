@@ -572,6 +572,15 @@ def draw_structure(ax, payload: Mapping[str, Any], z: np.ndarray, title: str) ->
     ax.axis("off")
 
 
+def _graph_from_payload(payload: Mapping[str, Any]):
+    from edit_graph import LGraph
+
+    labels = [(n["element"], bool(n["aromatic"]), int(n["charge_index"]),
+               int(n["hydrogen_index"]), bool(n["is_root"])) for n in payload["nodes"]]
+    edges = [(int(e["u"]), int(e["v"]), BOND_NAMES.index(e["bond"])) for e in payload["edges"]]
+    return LGraph(labels, edges)
+
+
 def plot_extremes(b, split: str, selected: Mapping[int, Mapping[str, Sequence[int]]],
                   keys: np.ndarray, z: np.ndarray, ego_cache) -> dict[str, Any]:
     import matplotlib
@@ -582,8 +591,10 @@ def plot_extremes(b, split: str, selected: Mapping[int, Mapping[str, Sequence[in
     OUT.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
     figures: dict[str, str] = {}
+    distinctness: dict[str, Any] = {}
     for c in range(C.K):
         for side in ("high", "low"):
+            graphs = []
             fig, axes = plt.subplots(2, 5, figsize=(15.0, 6.2))
             axes = axes.ravel()
             for slot, atom in enumerate(selected[c][side]):
@@ -593,6 +604,7 @@ def plot_extremes(b, split: str, selected: Mapping[int, Mapping[str, Sequence[in
                          f"row {payload['row_id']} atom {payload['atom_id']} | "
                          f"{payload['smiles'][:44]}")
                 draw_structure(axes[slot], payload, z, title)
+                graphs.append(_graph_from_payload(payload))
                 records.append({
                     "channel": c + 1, "direction": side, "rank": slot + 1,
                     "row_id": payload["row_id"], "atom_id": payload["atom_id"],
@@ -603,6 +615,19 @@ def plot_extremes(b, split: str, selected: Mapping[int, Mapping[str, Sequence[in
                     "rooted_signature": payload["rooted_signature"],
                     "z": [float(z[atom, k]) for k in range(C.K)],
                 })
+            pairs = 0
+            isomorphic_pairs = []
+            for i in range(len(graphs)):
+                for j in range(i + 1, len(graphs)):
+                    pairs += 1
+                    if graphs[i].is_isomorphic(graphs[j]):
+                        isomorphic_pairs.append([i + 1, j + 1])
+            distinctness[f"channel_{c + 1}_{side}"] = {
+                "n_instances": len(graphs), "n_pairs": pairs,
+                "all_pairwise_distinct": not isomorphic_pairs,
+                "isomorphic_pair_ranks": isomorphic_pairs,
+                "method": "exact LGraph labelled isomorphism (element/aromatic/charge/H + bond type)",
+            }
             for ax in axes[len(selected[c][side]):]:
                 ax.axis("off")
             fig.suptitle(f"A4 local response — channel {c + 1} {side} activations "
@@ -612,7 +637,7 @@ def plot_extremes(b, split: str, selected: Mapping[int, Mapping[str, Sequence[in
             fig.savefig(path, dpi=160)
             plt.close(fig)
             figures[f"channel_{c + 1}_{side}"] = str(path.relative_to(C.REPO))
-    return {"records": records, "figures": figures}
+    return {"records": records, "figures": figures, "distinctness": distinctness}
 
 
 # ---------------------------------------------------------------------------
@@ -823,6 +848,7 @@ def run_activation_analysis(device: str = "cpu") -> dict[str, Any]:
         "counts": {f"channel_{c + 1}": {side: len(v) for side, v in selected[c].items()}
                    for c in range(C.K)},
         "records": plots["records"], "figures": plots["figures"],
+        "exact_distinctness": plots["distinctness"],
     })
     _write_csv(OUT / "structure_extremes.csv", plots["records"],
                ["channel", "direction", "rank", "row_id", "atom_id", "molecule_row", "root_type",
@@ -835,6 +861,7 @@ def run_activation_analysis(device: str = "cpu") -> dict[str, Any]:
         "consistency_full_key_seconds": consistency["full_input_key_seconds"],
         "n_atoms": int(z.shape[0]), "n_molecules": int(key_info["n_molecules"]),
         "figures": plots["figures"],
+        "exact_distinctness": plots["distinctness"],
         "outputs": sorted(str(p.relative_to(C.REPO)) for p in OUT.glob("*")),
         "test_accessed": False,
         "note": "descriptive only; channel indices are not semantic labels",
