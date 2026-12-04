@@ -31,6 +31,11 @@ def _runs() -> dict[str, dict[str, Any]]:
     return out
 
 
+def _trajectory(key: str) -> dict[str, Any]:
+    path = C.RESULTS / key / "trajectory.json"
+    return C.read_json(path) if path.is_file() else {}
+
+
 def _predictions(arm: str, seed: int, which: str = "final") -> dict[str, np.ndarray]:
     path = C.RESULTS / f"{arm}_s{seed}" / f"{which}_predictions.npz"
     with np.load(path, allow_pickle=False) as handle:
@@ -232,7 +237,6 @@ def _flags(runs: Mapping[str, Mapping[str, Any]], comps: Mapping[str, Any],
         "available": bool(org.get("available")),
     }
     # overall cases A-E
-    dict_v = runs.get("DICT-V_s0")
     count_gap = comps["pairs"]["lowdim_vs_count"].get("means", {}).get("final")
     dict_v_better_count = bool(count_gap is not None and count_gap < 0)
     if competitive and org_ok and dict_v_better_count:
@@ -537,7 +541,7 @@ def _efficiency(runs: Mapping[str, Mapping[str, Any]], stage: Mapping[str, Any],
     timings = stage.get("timings_seconds", {})
     per_epoch = {}
     for key, run in runs.items():
-        curve = run.get("curve", [])
+        curve = run.get("curve", []) or _trajectory(key).get("curve", [])
         if curve:
             per_epoch[key] = float(np.mean([r["epoch_seconds"] for r in curve]))
     return {
@@ -645,7 +649,8 @@ def _plot_curves(runs: Mapping[str, Mapping[str, Any]]) -> None:
         if not arm_runs:
             continue
         for seed_run in arm_runs:
-            curve = seed_run.get("curve", [])
+            curve = seed_run.get("curve", []) or _trajectory(
+                f"{arm}_s{seed_run['seed']}").get("curve", [])
             if not curve:
                 continue
             epochs = [r["epoch"] for r in curve]
