@@ -486,7 +486,7 @@ def _standardise(x_fit: sp.csr_matrix, x_dev: sp.csr_matrix):
     sd = np.asarray(x_fit.multiply(x_fit).mean(axis=0)).ravel() - mu * mu
     sd = np.sqrt(np.maximum(sd, 0.0))
     sd = np.where(sd > 1e-12, sd, 1.0)
-    return ((x_fit - mu) / sd), ((x_dev - mu) / sd)
+    return (sp.csr_matrix((x_fit - mu) / sd), sp.csr_matrix((x_dev - mu) / sd))
 
 
 def kernel_baselines(splits: Sequence[str] = ("D0",)) -> dict[str, Any]:
