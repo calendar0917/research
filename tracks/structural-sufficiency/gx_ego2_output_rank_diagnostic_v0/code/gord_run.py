@@ -299,7 +299,7 @@ def cmd_post(args: argparse.Namespace) -> dict[str, Any]:
             "row_ids_identical": bool(np.array_equal(replay["row_ids"], stored["valid_row_id"])),
         }
         if C.ARM_FAMILY[arm] == "B":
-            pooled = T.pooled_predictions(arm_model, cache, "valid",
+            pooled = T.pooled_predictions(arm_model, cache, "valid", device,
                                           np.arange(cache.splits["valid"].n_graphs))
             pooled_raw = pooled * C.SCALER_STD + C.SCALER_MEAN
             arm_out["pooled_valid_rmse"] = C.rmse(pooled_raw, cache.splits["valid"].y_raw)
