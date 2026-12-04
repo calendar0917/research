@@ -105,10 +105,11 @@ def _plot_k_curves(rows: Sequence[Mapping[str, Any]], family: str, path) -> None
     fam.sort(key=lambda r: r["k"])
     ks = [r["k"] for r in fam]
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    for key, label, marker in (("best_valid", "Best Valid", "o"),
-                               ("final_valid", "Final Valid", "s"),
-                               ("last20_valid", "Last20 Valid", "^")):
-        ax.plot(range(len(ks)), [r[key] for r in fam], marker=marker, label=label, linewidth=1.6)
+    for key, label, marker, style in (("best_valid", "Best Valid", "o", "-"),
+                                      ("final_valid", "Final Valid", "s", "--"),
+                                      ("last20_valid", "Last20 Valid", "^", "-.")):
+        ax.plot(range(len(ks)), [r[key] for r in fam], marker=marker, label=label,
+                linewidth=1.6, linestyle=style)
     ax.set_xticks(range(len(ks)))
     ax.set_xticklabels([str(k) for k in ks])
     ax.set_xlabel("bottleneck width K")
@@ -134,14 +135,18 @@ def _plot_training_curves(rows: Sequence[Mapping[str, Any]], path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.4), sharey=True)
     for ax, family in zip(axes, ("A", "B")):
         fam = sorted([r for r in rows if r["family"] == family], key=lambda r: r["k"])
-        for row in fam:
+        styles = ["-", (0, (5, 1)), (0, (3, 1, 1, 1)), (0, (1, 1)), (0, (6, 1, 1, 1, 1, 1))]
+        colors = ["tab:blue", "tab:green", "tab:purple", "tab:pink", "tab:brown"]
+        for i, row in enumerate(fam):
             curves = _curves(row["arm"])
             epochs = [int(c["epoch"]) for c in curves]
             ax.plot(epochs, [float(c["valid_rmse_raw"]) for c in curves],
-                    linewidth=1.3, label=f"{row['arm']} valid")
+                    linewidth=1.4, color=colors[i % len(colors)],
+                    linestyle=styles[i % len(styles)], label=f"{row['arm']} valid")
             ax.plot(epochs, [float(c["train_rmse_raw"]) for c in curves],
-                    linewidth=0.9, linestyle="--", alpha=0.6)
-        ax.set_title(f"Family {family} (solid = Valid, dashed = Train)")
+                    linewidth=1.0, color=colors[i % len(colors)],
+                    linestyle=(0, (1, 2)), alpha=0.75)
+        ax.set_title(f"Family {family} (solid = Valid, dotted = Train)")
         ax.set_xlabel("epoch")
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7)
