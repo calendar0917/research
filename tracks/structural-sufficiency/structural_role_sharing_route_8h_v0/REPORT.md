@@ -268,8 +268,8 @@ Dev error must improve — §5.2 shows it does not, stably.
 | `FREE-LOG-RIDGE0.1` | 68 357 | 104 | 0.2574 | 0.6136 | 0.6674 | 0.6511 | 0.016 |
 
 Paired bootstraps (2 000, seed 1703; molecule / scaffold-cluster 95 % CI):
-FREE-LOG − LINEAR **+0.0957** [+0.1327…−0.0579]; − COUNT **+0.0775**
-[−0.1201,−0.0359]; − FREE-RMS128 **+0.0439** [−0.0735,−0.0146].
+FREE-LOG − LINEAR **+0.0957** [+0.0579,+0.1327]; − COUNT **+0.0775**
+[+0.0359,+0.1201]; − FREE-RMS128 **+0.0439** [+0.0146,+0.0735].
 Ridge: **+0.0015** [−0.0039,+0.0066] and **+0.0001** [−0.0212,+0.0211].
 **Q1 partial answer:** free local nonlinearity (not width, not input scaling,
 not first-layer L2) is what closes most of the gap between a role bag and a
@@ -295,7 +295,7 @@ local map; ordinary regularisation is essentially inert here.
 met**. Real descriptors do, however, beat the matched NULL and the data-driven
 `XPCA` basis, so this is **not** `GENERIC_REGULARIZATION_ONLY`. The correct
 label for the screen is **`SHARING_CAPACITY_OR_BIAS_LIMITED` with a
-structural-specificity component** (Fit 0.433 vs FREE 0.231 shows the compressed
+structural-specificity component** (Fit-at-best 0.430 vs FREE 0.252 shows the compressed
 generator cannot use its capacity the way free weights do).
 
 The B4 residual gate was **not** triggered in D0/CORE (REAL is within 0.020 of
