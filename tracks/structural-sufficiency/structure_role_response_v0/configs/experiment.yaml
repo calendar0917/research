@@ -1,0 +1,126 @@
+round_id: structure_role_response_v0
+protocol_id: srr-v0
+dataset: ogbg-mollipo
+splits: [train, valid]              # official test is never accessed
+split_sizes: {train: 3360, valid: 420}
+root_atoms: {train: 90514, valid: 11467}
+
+data_isolation:
+  isolated_cache: ../common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  contains_test_rows: false
+  test_accessed: false
+
+raw_whitelist:
+  node_fields: [atom_type_16, formal_charge_6, n_hydrogens_6]
+  edge_fields: [bond_class_5]
+  node_label_encoding: (atom_class * 6 + charge) * 6 + h    # 0..575
+  bond_label_encoding: edge_class + 1                        # 0 = non-edge
+  forbidden: [degree, ring_size, ring_membership, neighbourhood_size, path_count,
+              closure_ratio, stereo, global_42, molecule_id, atom_index, labels]
+
+dictionary:
+  sizes: [1, 2, 3, 4, 5]
+  min_document_frequency_non_single: 10
+  max_per_size: 128
+  max_non_single_entries: 512
+  selection: document_frequency_desc_then_canonical_key_asc
+  single_node: all_train_types
+  canonical_key: exact_min_over_label_sorting_permutations
+  wl_use: candidate_restriction_only
+  source_instances: first_real_train_instance_per_type
+
+roles:
+  definition: exact_node_automorphism_orbit_within_type
+  eligibility: max_internal_distance_from_root_at_most_2
+  merge_across_types: false
+  response_dim: 4
+
+codec:
+  strategy: greedy_max_actual_byte_gain
+  accept: strictly_positive_net_bytes
+  tie_break: [canonical_key, stable_instance_order]
+  decoder_reads: [frozen_dictionary, code]
+  target_graph: raw_whitelist_attributed_graph
+
+response:
+  A_shape: [P, 4]
+  bias: false
+  init:
+    q: mean_over_train_atoms_of_squared_row_norm
+    scale: 1 / sqrt(max(1, q))
+    stream: numpy_default_rng([seed, 17])
+  readout: [sum, mean, second_origin_moment, size, log1p_size]
+  predictor: [14, 192, silu, dropout_0.10, 1]
+  predictor_init: original_common_reader_activation_columns
+
+arms:
+  RAW-GNN-V:
+    input: RAW 28 node + 5 edge, radius 2 induced ego
+    encoder: original 5-layer GX-EGO2 GINE width 128
+    projection: unbiased 128 -> 4, fixed orthonormal seed 20261202
+    readout: SN-V
+    params_expected: 464646
+  DICT-S:
+    z: X A
+    readout: [sum, mean, size, log1p_size]
+    v_columns: exact_zero
+  DICT-V:
+    z: X A
+    readout: [sum, mean, second_origin_moment, size, log1p_size]
+  DICT-V-NULL:
+    z: X A
+    readout: [sum, mean, analytic_deorganised_second_moment, size, log1p_size]
+  DICT-COUNT:
+    input: [b_G / sqrt(N), N, log1p N]
+    normalisation: train_column_mean_std_zero_std_scale_1
+    head: [(P+2), 192, silu, dropout_0.10, 1]
+    init: torch_default_linear_seed
+
+null_control:
+  probes: 8
+  seed: 1703
+  relative_change_floor: 0.001
+  min_fraction_graphs: 0.10
+  fail_flag: ORGANISATION_CONTRAST_TOO_WEAK
+
+training:                            # inherited Rf recipe, unchanged
+  epochs: 360
+  batch_size: 128
+  eval_batch_size: 256
+  steps_per_epoch: 27
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  grad_clip: 5.0
+  loss: mse_on_train_standardised_target
+  dropout: 0.10
+  early_stopping: false
+  batch_order: numpy_default_rng(seed)_permutation_of_train_rows
+  seeds: [0, 1, 2]
+  max_units: 15
+
+metrics:
+  primary: [final_valid_rmse_raw, last20_valid_rmse_raw]
+  descriptive: [best_valid_rmse_raw]
+  bootstrap: {n_resamples: 2000, seed: 1703, split: valid, unit: official_row_id}
+  strong_coordinates: {final: 0.6257809881113435, last20: 0.6233203543110923}
+  competitive_margin: 0.020
+  moment_gain_mean_final_min: 0.010
+  organisation_gain_mean_final_min: 0.010
+
+budget:
+  cpu_prepare_target_minutes: 60
+  cpu_prepare_hard_minutes: 120
+  gpu_target_a100_hours: 1.40
+  gpu_hard_a100_hours: 2.00
+  timing_precheck_epochs: 2
+
+bootstrap:
+  n_resamples: 2000
+  seed: 1703
+  split: valid
