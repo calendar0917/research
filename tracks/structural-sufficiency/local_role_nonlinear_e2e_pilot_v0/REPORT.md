@@ -32,8 +32,8 @@ role map does **not** break the graph-level-supervision bottleneck: with the
 frozen 360-epoch recipe all three main arms drive Train RMSE to `0.117–0.160`
 while Final Valid RMSE rises to `0.793–0.906` (Best Valid, descriptive only,
 `0.736–0.777` at epochs 29–44), the de-organised `PERM` control is not
-significantly worse than `NL-R32-LOG` (`+0.0191`, 95% CI `[−0.0646, +0.1105]`),
-and the frozen rule returns **`BRANCH_B_E2E_OVERFIT_BOTTLENECK`**.
+significantly worse than `NL-R32-LOG` (`+0.0191`, 95% CI `[−0.0646, +0.1105]`), and the frozen rule returns
+**`BRANCH_B_E2E_OVERFIT_BOTTLENECK`**.
 
 ---
 
@@ -165,8 +165,10 @@ Positive delta means the first arm is worse. 2,000 resamples, seed 1703.
 | `NL-R32-LOG-PERM − DICT-COUNT` | +0.053061 | [+0.001352, +0.108890] | 0.980 |
 
 `NL-R64-LOG` is numerically closest to `DICT-COUNT`, but its CI includes 0 and
-its point estimate is worse. All four arms are significantly worse than
-`RAW-GNN-V` on Final.
+its point estimate is worse; `NL-R16-RAW` is significantly worse than
+`DICT-COUNT` (CI low `+0.0077`), while `NL-R32-LOG` and `NL-R64-LOG` are worse
+but not significantly. All four arms are significantly worse than `RAW-GNN-V`
+on Final.
 
 ## 5. Branch decision (frozen rule)
 
@@ -187,10 +189,10 @@ its point estimate is worse. All four arms are significantly worse than
 | timing precheck (accepted, cold-start corrected) | 0.111848 A100·h |
 | timing precheck, naive wall/epochs (same run) | 0.251976 A100·h |
 | first precheck, fully cold-inflated (attempt 1) | 0.282475 A100·h → `COMPUTE_BLOCKED` |
-| actual `NL-R16-RAW` | 0.031700 A100·h |
-| actual `NL-R32-LOG` | 0.035000 A100·h |
-| actual `NL-R64-LOG` | 0.037300 A100·h |
-| actual `NL-R32-LOG-PERM` | 0.034600 A100·h |
+| actual `NL-R16-RAW` | 0.031692 A100·h |
+| actual `NL-R32-LOG` | 0.035038 A100·h |
+| actual `NL-R64-LOG` | 0.037343 A100·h |
+| actual `NL-R32-LOG-PERM` | 0.034596 A100·h |
 | **total actual (4 arms)** | **0.138669 A100·h** |
 
 The hard cap `0.15 A100·h` was respected (`0.1387 < 0.15`); the target
