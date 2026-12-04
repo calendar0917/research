@@ -182,6 +182,8 @@ def prepare(device: Any = "cpu", *, batch_size: int = 256) -> dict[str, Any]:
         if not np.array_equal(row_ids[eval_order], stored_rows[order]):
             raise RuntimeError(f"{split}: row id order mismatch with the stored run")
         stored_raw_order = stored_raw[order]
+        labels_raw = np.asarray(C.raw_data()["targets_raw"][split],
+                                dtype=np.float64)[eval_order]
         reader_raw = res["reader_std_cache_order"] * C.SCALER_STD + C.SCALER_MEAN
         replay[split] = {
             "n_atoms": int(res["z"].shape[0]),
@@ -189,7 +191,10 @@ def prepare(device: Any = "cpu", *, batch_size: int = 256) -> dict[str, Any]:
                 reader_raw - res["pred_raw_cache_order"]))),
             "stored_prediction_max_abs_diff": float(np.max(np.abs(
                 res["pred_raw_cache_order"][eval_order] - stored_raw_order))),
-            "rmse_raw": C.rmse(res["pred_raw_cache_order"][eval_order], stored_raw_order),
+            "replay_rmse_vs_stored": C.rmse(res["pred_raw_cache_order"][eval_order],
+                                            stored_raw_order),
+            "task_rmse_raw": C.rmse(res["pred_raw_cache_order"][eval_order], labels_raw),
+            "stored_task_rmse_raw": C.rmse(stored_raw_order, labels_raw),
             "forward_seconds": res["seconds"],
         }
         # response independent of batch composition
@@ -223,9 +228,10 @@ def prepare(device: Any = "cpu", *, batch_size: int = 256) -> dict[str, Any]:
                                      + C.sha256_array(payload["valid_z"]))
     path = C.DATA / "teacher_z_v1.npz"
     C.atomic_write_npz(path, payload)
-    valid_rmse = replay["valid"]["rmse_raw"]
+    valid_rmse = replay["valid"]["task_rmse_raw"]
     checks = [
         replay["train"]["stored_prediction_max_abs_diff"] <= 1e-4,
+        replay["valid"]["replay_rmse_vs_stored"] <= 1e-4,
         replay["valid"]["stored_prediction_max_abs_diff"] <= 1e-4,
         replay["train"]["reader_replay_max_abs_diff"] <= 1e-4,
         replay["valid"]["reader_replay_max_abs_diff"] <= 1e-4,
@@ -241,8 +247,9 @@ def prepare(device: Any = "cpu", *, batch_size: int = 256) -> dict[str, Any]:
         "passes": bool(all(checks)), "seconds": time.perf_counter() - t0,
     })
     C.write_json(C.ANALYSIS / "teacher_replay.json", out)
-    C.log(f"teacher replay: valid RMSE {valid_rmse:.6f}, "
-          f"stored diff {replay['valid']['stored_prediction_max_abs_diff']:.2e}, "
+    C.log(f"teacher replay: valid task RMSE {valid_rmse:.6f} "
+          f"(reference {out['valid_reference_rmse']:.6f}), "
+          f"replay diff {replay['valid']['stored_prediction_max_abs_diff']:.2e}, "
           f"passes={out['passes']}")
     if not out["passes"]:
         raise RuntimeError("teacher replay failed; stopping before any probe training")
