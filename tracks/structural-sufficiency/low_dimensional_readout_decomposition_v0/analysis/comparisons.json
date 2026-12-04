@@ -1,0 +1,100 @@
+{
+ "bootstrap": {
+  "n_resamples": 2000,
+  "note": "validation-set row resampling uncertainty only, not seed variability",
+  "pairing": "per Valid row, aligned predictions",
+  "seed": 1703
+ },
+ "comparisons": {
+  "S vs FULL": {
+   "ci_high": 0.08406655834421235,
+   "ci_low": 0.031098949927054004,
+   "first": "S",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "S vs FULL: total readout-information gain",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 1.0,
+   "point": 0.05817998843145045,
+   "second": "FULL",
+   "seed": 1703
+  },
+  "S vs SN": {
+   "ci_high": 0.022209868954977993,
+   "ci_low": 0.0013386331017544773,
+   "first": "S",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "S vs SN: scale/size handling gain",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.9855,
+   "point": 0.011781527423239235,
+   "second": "SN",
+   "seed": 1703
+  },
+  "SN vs SN-D": {
+   "ci_high": 0.053270298272710986,
+   "ci_low": 0.017347581770234433,
+   "first": "SN",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "SN vs SN-D: D gain without Global",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 1.0,
+   "point": 0.03554668205697031,
+   "second": "SN-D",
+   "seed": 1703
+  },
+  "SN vs SN-G": {
+   "ci_high": 0.03861443042291521,
+   "ci_low": 0.008268242794139938,
+   "first": "SN",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "SN vs SN-G: Global gain without D",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 1.0,
+   "point": 0.023158761581409948,
+   "second": "SN-G",
+   "seed": 1703
+  },
+  "SN-D vs FULL": {
+   "ci_high": 0.024302998850747794,
+   "ci_low": -0.0020121390664893128,
+   "first": "SN-D",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "SN-D vs FULL: Global gain with D",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.943,
+   "point": 0.010851778951240898,
+   "second": "FULL",
+   "seed": 1703
+  },
+  "SN-G vs FULL": {
+   "ci_high": 0.043487917830208944,
+   "ci_low": 0.003347577601147814,
+   "first": "SN-G",
+   "interpretation_direction": "positive = the second arm has lower Final Valid RMSE",
+   "label": "SN-G vs FULL: D gain with Global",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.9915,
+   "point": 0.023239699426801264,
+   "second": "FULL",
+   "seed": 1703
+  }
+ },
+ "interaction": {
+  "ci_high": 0.0004608093269436174,
+  "ci_low": -0.024588469014559876,
+  "definition": "(R_SN-G - R_FULL) - (R_SN - R_SN-D)",
+  "n_resamples": 2000,
+  "n_rows": 420,
+  "p_interaction_gt_0": 0.0315,
+  "point": -0.01230698263016905,
+  "seed": 1703
+ },
+ "metric": "Final Valid raw-target RMSE difference",
+ "test_accessed": false
+}

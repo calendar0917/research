@@ -1,0 +1,95 @@
+{
+ "round_id": "low_dimensional_readout_decomposition_v0",
+ "protocol_id": "ldr-v0",
+ "host": "res",
+ "node": "a100-2",
+ "backend": "process",
+ "pool": "res-gpu0",
+ "regime": {
+  "driver": "550.163.01",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "gpu": "NVIDIA A100-SXM4-40GB x2 (all runs pinned to CUDA_VISIBLE_DEVICES=0)",
+  "python": "3.12.14",
+  "cpu_only_analysis": true
+ },
+ "protocol_commit": "49eac0704aa38f579179dfc98f90d783a948029b",
+ "check_fix_commits": [
+  "457af9ada380 (null-space basis moved to the compute device)",
+  "2fc5fd90d53a (check 5/7 tolerances anchored to the GPU repeat-call noise floor)"
+ ],
+ "formal_commit": "2fc5fd90d53a",
+ "activation_commit": "db02d4c815c7",
+ "runs": [
+  {
+   "experiment": "ldr-v0-all",
+   "run_id": "ldr-v0-all-20261204-114856-99dd8269",
+   "commit": "49eac0704aa3",
+   "state": "failed",
+   "exit_code": 1,
+   "started": "2026-12-04T11:48:58+08:00",
+   "completed": "2026-12-04T11:49:25+08:00",
+   "seconds": 27,
+   "reason": "implementation bug in check 4: null-space basis stayed on the CPU (CUDA/CPU matmul)"
+  },
+  {
+   "experiment": "ldr-v0-all",
+   "run_id": "ldr-v0-all-20261204-115229-46752a74",
+   "commit": "457af9ada380",
+   "state": "failed",
+   "exit_code": 1,
+   "started": "2026-12-04T11:52:31+08:00",
+   "completed": "2026-12-04T11:52:58+08:00",
+   "seconds": 27,
+   "reason": "checks 5/7 used bitwise equality; GPU reduction order gives a ~2e-7 repeat-call noise floor. Tolerances were anchored to that measured noise; the design was not changed."
+  },
+  {
+   "experiment": "ldr-v0-all",
+   "run_id": "ldr-v0-all-20261204-115648-4bc4469c",
+   "commit": "2fc5fd90d53a",
+   "state": "completed",
+   "exit_code": 0,
+   "started": "2026-12-04T11:56:50+08:00",
+   "completed": "2026-12-04T12:04:00+08:00",
+   "seconds": 430,
+   "parts": {
+    "pretrain_checks_seconds": 5.7615525249857455,
+    "timing_precheck_seconds": 3.554006117163226,
+    "five_arms_seconds": 377.69565291261773,
+    "other_setup_post_analyze_activation_seconds": 42.99
+   },
+   "gpu_hours_round_summary": 0.1075052796368901,
+   "gpu_hours_arms": 0.1049176244585154,
+   "note": "cache verification did not rebuild the inherited cache (reused read-only)"
+  },
+  {
+   "experiment": "ldr-v0-activation",
+   "run_id": "ldr-v0-activation-20261204-120800-632b22a3",
+   "commit": "db02d4c815c7",
+   "state": "completed",
+   "exit_code": 0,
+   "started": "2026-12-04T12:08:03+08:00",
+   "completed": "2026-12-04T12:08:33+08:00",
+   "seconds": 30,
+   "device": "cpu",
+   "note": "re-ran the descriptive A4 activation analysis after adding the exact pairwise-distinctness check for the 80 extreme structures; no model was trained"
+  }
+ ],
+ "totals": {
+  "gpu_hours_formal_round": 0.1075052796368901,
+  "gpu_hours_failed_iterations": 0.015,
+  "gpu_hours_including_failed_iterations": 0.1225052796368901,
+  "gpu_target_hours": 0.15,
+  "gpu_hard_limit_hours": 0.25,
+  "wall_clock_job_seconds": 514,
+  "wall_clock_job_minutes": 8.57,
+  "activation_analysis_seconds": 25.083546041045338
+ },
+ "plan_change_note": "The five training units, masks, seed, batch order and evaluation are exactly those frozen in PROTOCOL.md. Only check implementation/tolerances were fixed; no training recipe, arm, dimension, dataset or seed was added or changed.",
+ "remote_housekeeping": {
+  "reason": "rr deploy refused to check out the new commit because the previous round's generated (but then-untracked) artefacts at commit 70f00685 would have been overwritten.",
+  "action": "the 66 untracked files of the previous round were moved to /home/hxy/cy/research_untracked_backup_gord_v0_20261204T034824Z on res before deployment; 60 were byte-identical to the committed copies, 5 differed only in regenerated plots/decision/summary metadata, and checks_pretrain_FAILED.json existed only on the remote.",
+  "effect_on_this_round": "none; the ignored shared cache, data and A4 checkpoint/predictions stayed in place"
+ },
+ "test_accessed": false
+}
