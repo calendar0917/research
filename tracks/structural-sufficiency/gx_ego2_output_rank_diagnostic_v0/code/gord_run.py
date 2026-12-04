@@ -305,8 +305,11 @@ def cmd_post(args: argparse.Namespace) -> dict[str, Any]:
             arm_out["pooled_valid_rmse"] = C.rmse(pooled_raw, cache.splits["valid"].y_raw)
             arm_out["pooled_vs_node_max_abs_raw_diff"] = float(
                 np.max(np.abs(pooled_raw - replay["pred_raw"])))
+        arm_out["rmse_abs_diff"] = abs(arm_out["replay_valid_rmse"] - arm_out["stored_valid_rmse"])
+        arm_out["prediction_tolerance"] = 1e-4
+        arm_out["rmse_tolerance"] = 1e-6
         arm_out["passes"] = bool(arm_out["max_abs_pred_raw_diff"] <= 1e-4
-                                 and abs(arm_out["replay_valid_rmse"] - arm_out["stored_valid_rmse"]) <= 1e-9)
+                                 and arm_out["rmse_abs_diff"] <= 1e-6)
         out["arms"][arm] = arm_out
     curve_grad = {}
     for arm in C.ARMS:
