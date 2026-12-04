@@ -108,23 +108,32 @@ def _within_candidate(cand: Mapping[str, Any], ref: Mapping[str, Any]) -> bool:
 
 
 def _skipped_reason(arm: str, flags: Mapping[str, Any]) -> str:
+    a = flags.get("stage_a", {})
+    b1 = flags.get("stage_b1")
     if arm == "CLEAN-V-s1":
-        return ("not trained: CLEAN-s1 did not reach the strong coordinates"
-                if not flags["stage_a"]["strong_clean_replicated"]
-                else "not completed")
+        if not a.get("strong_clean_replicated"):
+            return ("SKIPPED_GATE_STRONG_CLEAN_NOT_REPLICATED: CLEAN-s1 did not reach the "
+                    "strong coordinates, so all formal training stops")
+        if b1 is None:
+            return "not completed: gate allowed this arm but it was not run"
+        return "not applicable (arm completed)"
     if arm == "LOCAL-s1":
-        a = flags["stage_a"]
-        if not a["strong_clean_replicated"]:
-            return "not trained: CLEAN-s1 did not reach the strong coordinates"
-        if not a["raw_gap_replicated"]:
-            return "not trained: RAW gap did not reach the 0.030 trigger scale"
-        return "not completed"
+        if not a.get("strong_clean_replicated"):
+            return ("SKIPPED_GATE_STRONG_CLEAN_NOT_REPLICATED: CLEAN-s1 did not reach the "
+                    "strong coordinates")
+        if not a.get("raw_gap_replicated"):
+            return ("SKIPPED_GATE_RAW_GAP_NOT_REPLICATED: RAW-CLEAN was "
+                    f"{a.get('raw_gap_final'):+.6f} Final / {a.get('raw_gap_last20'):+.6f} "
+                    "Last20, below the 0.030 trigger; LOCAL and everything gated on it "
+                    "were not trained")
+        return "not completed: gate allowed this arm but it was not run"
     if arm in C.STAGE_C:
         if "LOCAL-s1" not in flags["completed_arms"]:
-            return "not trained: LOCAL-s1 did not complete"
+            return ("SKIPPED_GATE_LOCAL_NOT_TRIGGERED: Stage C requires a completed LOCAL-s1 "
+                    "with RESIDUAL_GAP_REMAINS; LOCAL-s1 was never allowed to run")
         if flags.get("stage_b2", {}).get("flag") != "RESIDUAL_GAP_REMAINS":
-            return "not trained: LOCAL-s1 was within the 0.020 margin of CLEAN-s1"
-        return "not completed (budget or run failure)"
+            return "SKIPPED_GATE_LOCAL_COMPUTATION_WITHIN_MARGIN: Stage C not triggered"
+        return "not completed: gate allowed this arm but it was not run"
     return "not completed"
 
 
@@ -311,6 +320,33 @@ def analyze() -> dict[str, Any]:
     # skips
     flags["skipped"] = {arm: _skipped_reason(arm, flags) for arm in C.ARMS
                         if runs[arm] is None}
+    # fixed interpretation case (protocol section 13)
+    decision: dict[str, Any] = {"case": None, "reading": None}
+    a = flags.get("stage_a", {})
+    if a and not a.get("strong_clean_replicated"):
+        decision = {
+            "case": "A", "flag": "STRONG_CLEAN_NOT_REPLICATED",
+            "reading": ("the historical 0.5657-level CLEAN performance is not established; "
+                        "formal training stops and the 0.0761 RAW gap is not pursued"),
+        }
+    elif a and a.get("strong_clean_replicated") and not a.get("raw_gap_replicated"):
+        decision = {
+            "case": "B", "flag": "RAW_GAP_NOT_REPLICATED_AT_PRACTICAL_SCALE",
+            "reading": ("CLEAN reaches strong coordinates on the second seed while the large "
+                        "RAW loss does not repeat; CLEAN-V may complete and the input-scope "
+                        "diagnosis stops"),
+        }
+    elif a and a.get("raw_gap_replicated"):
+        b2 = flags.get("stage_b2")
+        if b2 is None:
+            decision = {"case": "C-pending", "flag": "LOCAL_NOT_RUN"}
+        elif b2.get("within_margin") and b2.get("at_strong_coordinates"):
+            decision = {"case": "C", "flag": b2["flag"]}
+        elif b2.get("within_margin"):
+            decision = {"case": "C-weak", "flag": b2["flag"]}
+        else:
+            decision = {"case": "D/E-pending", "flag": b2["flag"]}
+    flags["decision"] = decision
     # costs
     formal_seconds = float(sum((r["seconds_total"] for r in runs.values() if r), 0.0))
     timing = {}

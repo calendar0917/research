@@ -1,0 +1,38 @@
+{
+ "round": "local_structure_computation_scope_diagnostic_v0",
+ "execution_regime": {
+  "host": "res",
+  "node": "a100-2",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "driver": "550.163.01",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "backend": "process",
+  "pool_used": "res-gpu1 (CUDA_VISIBLE_DEVICES=1) for every unit",
+  "gpu0_note": "GPU0 was occupied by an unrelated external process (98% util, 21 GB) throughout; never used"
+ },
+ "runs": [
+  {"experiment": "lscd-gpu-survey", "run_id": "lscd-gpu-survey-20261204-152104-c563c444", "state": "completed", "commit": "22ea925a", "purpose": "GPU contention survey"},
+  {"experiment": "lscd-checks", "run_id": "lscd-checks-20261204-152214-b8811fc7", "state": "failed", "commit": "22ea925a", "purpose": "checks (device bug in the null-space perturbation)", "seconds": 86},
+  {"experiment": "lscd-checks", "run_id": "lscd-checks-20261204-152507-f9bb828c", "state": "completed", "commit": "8052d9b5", "purpose": "12/12 pre-training check groups + 5 two-epoch timing prechecks", "seconds": 99},
+  {"experiment": "lscd-a-clean", "run_id": "lscd-a-clean-20261204-152833-99db76dc", "state": "completed", "commit": "8052d9b5", "purpose": "formal CLEAN-s1", "seconds": 751, "gpu_hours": 0.202852},
+  {"experiment": "lscd-a-raw", "run_id": "lscd-a-raw-20261204-154438-f2785df5", "state": "failed", "commit": "8052d9b5", "purpose": "formal RAW-s1 refused: no PASSing timing precheck", "seconds": 19},
+  {"experiment": "lscd-timing-raw", "run_id": "lscd-timing-raw-20261204-155412-7f95720d", "state": "completed", "commit": "8052d9b5", "purpose": "two-epoch RAW-s1 timing precheck", "seconds": 26},
+  {"experiment": "lscd-a-raw2", "run_id": "lscd-a-raw2-20261204-155616-6ac890e4", "state": "completed", "commit": "8052d9b5", "purpose": "formal RAW-s1", "seconds": 770, "gpu_hours": 0.208009},
+  {"experiment": "lscd-timing-cv", "run_id": "lscd-timing-cv-20261204-161147-f6ae62c8", "state": "completed", "commit": "8052d9b5", "purpose": "two-epoch CLEAN-V-s1 timing precheck", "seconds": 26},
+  {"experiment": "lscd-b1", "run_id": "lscd-b1-20261204-161345-7360a0a0", "state": "completed", "commit": "8052d9b5", "purpose": "formal CLEAN-V-s1", "seconds": 770, "gpu_hours": 0.207926},
+  {"experiment": "lscd-post", "run_id": "lscd-post-20261204-162933-94ff9f4e", "state": "completed", "commit": "8052d9b5", "purpose": "post-training replay + invariants (4/4 groups)", "seconds": 79}
+ ],
+ "formal_units": 3,
+ "formal_units_planned": 6,
+ "skipped_by_gate": ["LOCAL-s1", "INHERITED-NS-s1", "RAW-R3-s1"],
+ "gpu_hours": {
+  "formal": 0.618787,
+  "timing_prechecks": 0.00529,
+  "checks_pre_and_post": 0.04944,
+  "failed_starts": 0.02917,
+  "recorded_total": 0.703
+ },
+ "budget": {"target": 1.45, "hard": 1.80, "verdict": "inside target"},
+ "test_accessed": false
+}

@@ -1,0 +1,315 @@
+{
+ "comparisons": {
+  "CLEAN-V-s1 vs CLEAN-s1": {
+   "bootstrap": {
+    "candidate": "CLEAN-V-s1",
+    "ci_high": 0.03555182612414595,
+    "ci_low": -0.0210080643560688,
+    "n_resamples": 2000,
+    "n_rows": 420,
+    "p_delta_gt_0": 0.666,
+    "point": 0.00684894569068617,
+    "reference": "CLEAN-s1",
+    "seed": 1703
+   },
+   "ci_excludes_zero": false,
+   "delta_best": 0.014719523955644132,
+   "delta_final": 0.00684894569068617,
+   "delta_last20": 0.006265217549104585,
+   "label": "Q disabled (SN-V) vs SN-D",
+   "status": "completed",
+   "within_020": true
+  },
+  "INHERITED-NS-s1 vs CLEAN-s1": {
+   "label": "stereo removed vs inherited",
+   "reason": "missing completed arm INHERITED-NS-s1",
+   "status": "skipped"
+  },
+  "LOCAL-s1 vs CLEAN-s1": {
+   "label": "ego-local derived computation vs inherited",
+   "reason": "missing completed arm LOCAL-s1",
+   "status": "skipped"
+  },
+  "LOCAL-s1 vs INHERITED-NS-s1": {
+   "label": "ego-local vs full-molecule derived, stereo matched",
+   "reason": "missing completed arm LOCAL-s1",
+   "status": "skipped"
+  },
+  "LOCAL-s1 vs RAW-s1": {
+   "label": "ego-local derived computation vs raw",
+   "reason": "missing completed arm LOCAL-s1",
+   "status": "skipped"
+  },
+  "RAW-R3-s1 vs CLEAN-s1": {
+   "label": "radius 3 RAW vs inherited CLEAN",
+   "reason": "missing completed arm RAW-R3-s1",
+   "status": "skipped"
+  },
+  "RAW-R3-s1 vs RAW-s1": {
+   "label": "radius 3 vs radius 2 under RAW",
+   "reason": "missing completed arm RAW-R3-s1",
+   "status": "skipped"
+  },
+  "RAW-s1 vs CLEAN-s1": {
+   "bootstrap": {
+    "candidate": "RAW-s1",
+    "ci_high": 0.041766614465662086,
+    "ci_low": -0.045481125494320804,
+    "n_resamples": 2000,
+    "n_rows": 420,
+    "p_delta_gt_0": 0.44,
+    "point": -0.0017071660907030939,
+    "reference": "CLEAN-s1",
+    "seed": 1703
+   },
+   "ci_excludes_zero": false,
+   "delta_best": 0.008719807557893255,
+   "delta_final": -0.0017071660907030939,
+   "delta_last20": -0.0013083477079190997,
+   "label": "RAW vs CLEAN under SN-D",
+   "status": "completed",
+   "within_020": true
+  }
+ },
+ "completed_arms": [
+  "CLEAN-s1",
+  "RAW-s1",
+  "CLEAN-V-s1"
+ ],
+ "created_at": "2026-12-04T08:39:32Z",
+ "flags": {
+  "completed_arms": [
+   "CLEAN-s1",
+   "RAW-s1",
+   "CLEAN-V-s1"
+  ],
+  "cost": {
+   "budget_hard_gpu_hours": 1.8,
+   "budget_target_gpu_hours": 1.45,
+   "formal_gpu_hours": 0.6187868644791888,
+   "formal_seconds": 2227.6327121250797,
+   "per_arm_gpu_hours": {
+    "CLEAN-V-s1": 0.2079258611247254,
+    "CLEAN-s1": 0.2028519723455732,
+    "INHERITED-NS-s1": null,
+    "LOCAL-s1": null,
+    "RAW-R3-s1": null,
+    "RAW-s1": 0.2080090310088902
+   },
+   "timing_precheck_extrapolated_gpu_hours": {
+    "CLEAN-V-s1": 0.2101511155953631,
+    "CLEAN-s1": 0.16756391449598595,
+    "LOCAL-s1": 0.1777517722453922,
+    "RAW-R3-s1": 0.19607939765555785,
+    "RAW-s1": 0.20060204410692678
+   },
+   "timing_precheck_reports": {
+    "CLEAN-V-s1": "analysis/timing_CLEAN_V_s1.json",
+    "CLEAN-s1": "analysis/timing_CLEAN_s1.json",
+    "LOCAL-s1": "analysis/timing_LOCAL_s1.json",
+    "RAW-R3-s1": "analysis/timing_RAW_R3_s1.json",
+    "RAW-s1": "analysis/timing_RAW_s1.json"
+   }
+  },
+  "decision": {
+   "case": "B",
+   "flag": "RAW_GAP_NOT_REPLICATED_AT_PRACTICAL_SCALE",
+   "reading": "CLEAN reaches strong coordinates on the second seed while the large RAW loss does not repeat; CLEAN-V may complete and the input-scope diagnosis stops"
+  },
+  "seed_gap": {
+   "seed0_clean_final": 0.565739,
+   "seed0_clean_last20": 0.564007,
+   "seed0_raw_final": 0.64182,
+   "seed0_raw_last20": 0.639754,
+   "seed0_raw_minus_clean_final": 0.07608099999999995,
+   "seed0_raw_minus_clean_last20": 0.07574700000000001,
+   "seed1_clean_final": 0.6124193143452744,
+   "seed1_clean_last20": 0.6121037324151041,
+   "seed1_raw_final": 0.6107121482545713,
+   "seed1_raw_last20": 0.610795384707185,
+   "seed1_raw_minus_clean_final": -0.0017071660907030939,
+   "seed1_raw_minus_clean_last20": -0.0013083477079190997
+  },
+  "skipped": {
+   "INHERITED-NS-s1": "SKIPPED_GATE_LOCAL_NOT_TRIGGERED: Stage C requires a completed LOCAL-s1 with RESIDUAL_GAP_REMAINS; LOCAL-s1 was never allowed to run",
+   "LOCAL-s1": "SKIPPED_GATE_RAW_GAP_NOT_REPLICATED: RAW-CLEAN was -0.001707 Final / -0.001308 Last20, below the 0.030 trigger; LOCAL and everything gated on it were not trained",
+   "RAW-R3-s1": "SKIPPED_GATE_LOCAL_NOT_TRIGGERED: Stage C requires a completed LOCAL-s1 with RESIDUAL_GAP_REMAINS; LOCAL-s1 was never allowed to run"
+  },
+  "stage_a": {
+   "clean_best": 0.5920781533266563,
+   "clean_final": 0.6124193143452744,
+   "clean_final_at_or_below_0.585739": false,
+   "clean_last20": 0.6121037324151041,
+   "clean_last20_at_or_below_0.584007": false,
+   "clean_within_history_plus_020": false,
+   "raw_final": 0.6107121482545713,
+   "raw_gap_final": -0.0017071660907030939,
+   "raw_gap_flag": "RAW_GAP_NOT_REPLICATED_AT_PRACTICAL_SCALE",
+   "raw_gap_last20": -0.0013083477079190997,
+   "raw_gap_replicated": false,
+   "raw_last20": 0.610795384707185,
+   "strong_clean_flag": "STRONG_CLEAN_REPLICATED",
+   "strong_clean_replicated": true,
+   "trigger_clean_v": true,
+   "trigger_local": false
+  },
+  "stage_b1": {
+   "at_strong_coordinates": true,
+   "delta_final_vs_clean": 0.00684894569068617,
+   "delta_last20_vs_clean": 0.006265217549104585,
+   "flag": "MOMENT_READER_WITHIN_MARGIN",
+   "readout_conclusion": "simple second-moment readout is a viable direction (within margin and strong)",
+   "within_margin": true
+  }
+ },
+ "formal_commit": "8052d9b5be949725243fb262097ccd60c3d8540c",
+ "git": {
+  "branch": "main",
+  "commit": "8052d9b5be949725243fb262097ccd60c3d8540c",
+  "dirty": true
+ },
+ "main_table": [
+  {
+   "arm": "CLEAN-s1",
+   "batch_order_sha256": "359c135511da62a7149850ad0669c4653a02396faf265b3b5809351e21dfddf1",
+   "best": 0.5920781533266563,
+   "best_epoch": 164,
+   "final": 0.6124193143452744,
+   "gpu_hours": 0.2028519723455732,
+   "input": "INHERITED",
+   "last20": 0.6121037324151041,
+   "radius": 2,
+   "reader": "SN-D",
+   "seed": 1,
+   "seed0_arm": "E4-CLEAN",
+   "seed0_best": 0.551457,
+   "seed0_final": 0.565739,
+   "seed0_last20": 0.564007,
+   "status": "completed",
+   "train_at_final": 0.1064297726132029
+  },
+  {
+   "arm": "RAW-s1",
+   "batch_order_sha256": "359c135511da62a7149850ad0669c4653a02396faf265b3b5809351e21dfddf1",
+   "best": 0.6007979608845495,
+   "best_epoch": 260,
+   "final": 0.6107121482545713,
+   "gpu_hours": 0.2080090310088902,
+   "input": "RAW",
+   "last20": 0.610795384707185,
+   "radius": 2,
+   "reader": "SN-D",
+   "seed": 1,
+   "seed0_arm": "RAW4",
+   "seed0_best": 0.609289,
+   "seed0_final": 0.64182,
+   "seed0_last20": 0.639754,
+   "status": "completed",
+   "train_at_final": 0.12632003519028792
+  },
+  {
+   "arm": "CLEAN-V-s1",
+   "batch_order_sha256": "359c135511da62a7149850ad0669c4653a02396faf265b3b5809351e21dfddf1",
+   "best": 0.6067976772823004,
+   "best_epoch": 251,
+   "final": 0.6192682600359606,
+   "gpu_hours": 0.2079258611247254,
+   "input": "INHERITED",
+   "last20": 0.6183689499642087,
+   "radius": 2,
+   "reader": "SN-V",
+   "seed": 1,
+   "seed0_arm": null,
+   "seed0_best": null,
+   "seed0_final": null,
+   "seed0_last20": null,
+   "status": "completed",
+   "train_at_final": 0.10433487024743315
+  },
+  {
+   "arm": "LOCAL-s1",
+   "batch_order_sha256": null,
+   "best": null,
+   "best_epoch": null,
+   "final": null,
+   "gpu_hours": null,
+   "input": "LOCAL",
+   "last20": null,
+   "radius": 2,
+   "reader": "SN-D",
+   "seed": 1,
+   "seed0_arm": null,
+   "seed0_best": null,
+   "seed0_final": null,
+   "seed0_last20": null,
+   "status": "skipped/not completed",
+   "train_at_final": null
+  },
+  {
+   "arm": "INHERITED-NS-s1",
+   "batch_order_sha256": null,
+   "best": null,
+   "best_epoch": null,
+   "final": null,
+   "gpu_hours": null,
+   "input": "INHERITED-NS",
+   "last20": null,
+   "radius": 2,
+   "reader": "SN-D",
+   "seed": 1,
+   "seed0_arm": null,
+   "seed0_best": null,
+   "seed0_final": null,
+   "seed0_last20": null,
+   "status": "skipped/not completed",
+   "train_at_final": null
+  },
+  {
+   "arm": "RAW-R3-s1",
+   "batch_order_sha256": null,
+   "best": null,
+   "best_epoch": null,
+   "final": null,
+   "gpu_hours": null,
+   "input": "RAW",
+   "last20": null,
+   "radius": 3,
+   "reader": "SN-D",
+   "seed": 1,
+   "seed0_arm": null,
+   "seed0_best": null,
+   "seed0_final": null,
+   "seed0_last20": null,
+   "status": "skipped/not completed",
+   "train_at_final": null
+  }
+ ],
+ "protocol": "lscd-v0",
+ "protocol_commit": "22ea925a007b624279de072b63bc2fb788f1a5f4",
+ "report": "REPORT.md",
+ "round": "local_structure_computation_scope_diagnostic_v0",
+ "seed": 1,
+ "seed_comparison": [
+  {
+   "arm": "CLEAN-s1",
+   "seed0_arm": "E4-CLEAN",
+   "seed0_best": 0.551457,
+   "seed0_final": 0.565739,
+   "seed0_last20": 0.564007,
+   "seed1_best": 0.5920781533266563,
+   "seed1_final": 0.6124193143452744,
+   "seed1_last20": 0.6121037324151041
+  },
+  {
+   "arm": "RAW-s1",
+   "seed0_arm": "RAW4",
+   "seed0_best": 0.609289,
+   "seed0_final": 0.64182,
+   "seed0_last20": 0.639754,
+   "seed1_best": 0.6007979608845495,
+   "seed1_final": 0.6107121482545713,
+   "seed1_last20": 0.610795384707185
+  }
+ ],
+ "test_accessed": false
+}

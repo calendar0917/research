@@ -1,0 +1,510 @@
+{
+ "completed_arms": [
+  "CLEAN-s1",
+  "RAW-s1",
+  "CLEAN-V-s1"
+ ],
+ "created_at": "2026-12-04T08:30:53Z",
+ "environment": {
+  "cuda": "12.4",
+  "cuda_available": true,
+  "cwd": "/home/hxy/cy/research",
+  "device": {
+   "index": 0,
+   "name": "NVIDIA A100-SXM4-40GB",
+   "total_memory": 42285268992,
+   "uuid": "7c4f57e5-21e9-d1e6-c7c6-779b2624700d"
+  },
+  "hostname": "a100-2",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python": "3.12.14",
+  "torch": "2.5.1+cu124"
+ },
+ "git": {
+  "branch": "main",
+  "commit": "8052d9b5be949725243fb262097ccd60c3d8540c",
+  "dirty": true
+ },
+ "group_passes": {
+  "global": true,
+  "inputs": true,
+  "q": true,
+  "replay": true
+ },
+ "groups": {
+  "global": {
+   "CLEAN-V-s1": {
+    "global_block_exactly_zero": true,
+    "passes": true,
+    "perturbation": {
+     "nan": {
+      "finite": true,
+      "max_abs_diff": 2.980232238769531e-07
+     },
+     "random": {
+      "finite": true,
+      "max_abs_diff": 2.384185791015625e-07
+     }
+    }
+   },
+   "CLEAN-s1": {
+    "global_block_exactly_zero": true,
+    "passes": true,
+    "perturbation": {
+     "nan": {
+      "finite": true,
+      "max_abs_diff": 3.2782554626464844e-07
+     },
+     "random": {
+      "finite": true,
+      "max_abs_diff": 2.980232238769531e-07
+     }
+    }
+   },
+   "FULL_reader_control": {
+    "detects_global": true,
+    "max_abs_diff": 61.75125163048506
+   },
+   "RAW-s1": {
+    "global_block_exactly_zero": true,
+    "passes": true,
+    "perturbation": {
+     "nan": {
+      "finite": true,
+      "max_abs_diff": 1.4901161193847656e-07
+     },
+     "random": {
+      "finite": true,
+      "max_abs_diff": 2.384185791015625e-07
+     }
+    }
+   },
+   "passes": true
+  },
+  "inputs": {
+   "CLEAN-V-s1": {
+    "edge_disabled_exact_zero": true,
+    "edge_enabled_nonzero": true,
+    "edge_width": 13,
+    "enabled_edge_columns": 13,
+    "enabled_node_columns": 60,
+    "global_block_exactly_zero": true,
+    "input_mode": "INHERITED",
+    "node_disabled_exact_zero": true,
+    "node_enabled_nonzero": true,
+    "node_width": 60,
+    "passes": true,
+    "q_block_exactly_zero": true,
+    "radius": 2,
+    "stereo_exactly_zero": false
+   },
+   "CLEAN-s1": {
+    "edge_disabled_exact_zero": true,
+    "edge_enabled_nonzero": true,
+    "edge_width": 13,
+    "enabled_edge_columns": 13,
+    "enabled_node_columns": 60,
+    "global_block_exactly_zero": true,
+    "input_mode": "INHERITED",
+    "node_disabled_exact_zero": true,
+    "node_enabled_nonzero": true,
+    "node_width": 60,
+    "passes": true,
+    "q_block_exactly_zero": false,
+    "radius": 2,
+    "stereo_exactly_zero": false
+   },
+   "RAW-s1": {
+    "edge_disabled_exact_zero": true,
+    "edge_enabled_nonzero": true,
+    "edge_width": 13,
+    "enabled_edge_columns": 5,
+    "enabled_node_columns": 28,
+    "global_block_exactly_zero": true,
+    "input_mode": "RAW",
+    "node_disabled_exact_zero": true,
+    "node_enabled_nonzero": true,
+    "node_width": 60,
+    "passes": true,
+    "q_block_exactly_zero": false,
+    "radius": 2,
+    "stereo_exactly_zero": true
+   },
+   "audit_rows": [
+    {
+     "dim": 16,
+     "field": "atom_type",
+     "local_ego_computed": false,
+     "local_enabled": true,
+     "offset": 0,
+     "raw": true,
+     "reason": "whitelisted raw chemical label",
+     "source": "raw atom_class",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 6,
+     "field": "formal_charge",
+     "local_ego_computed": false,
+     "local_enabled": true,
+     "offset": 16,
+     "raw": true,
+     "reason": "whitelisted raw chemical label",
+     "source": "raw atom_charge index",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 6,
+     "field": "n_hydrogens",
+     "local_ego_computed": false,
+     "local_enabled": true,
+     "offset": 22,
+     "raw": true,
+     "reason": "whitelisted raw chemical label",
+     "source": "raw atom_h index",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 6,
+     "field": "degree",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 28,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "in_ring",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 34,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 7,
+     "field": "min_ring_size",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 35,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "ring_bond_count_over_4",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 42,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "ring_bond_fraction",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 43,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 5,
+     "field": "incident_bond_class_fraction",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 44,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "raw edge_class",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "is_terminal",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 49,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "is_fused_or_spiro",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 50,
+     "raw": false,
+     "reason": "derived descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_feat"
+    },
+    {
+     "dim": 1,
+     "field": "log1p_n_d2",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 51,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "log1p_n_paths2",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 52,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "S2 enumeration",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "closure_ratio",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 53,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "S2 enumeration",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "log1p_degree",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 54,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "in_ring",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 55,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "min_ring_size_over_8",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 56,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "ring_bond_count_over_4",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 57,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "is_terminal",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 58,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 1,
+     "field": "is_fused_or_spiro",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 59,
+     "raw": false,
+     "reason": "derived scalar: standardised with the inherited Train scaler, recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "atom_scalar"
+    },
+    {
+     "dim": 5,
+     "field": "bond_class",
+     "local_ego_computed": false,
+     "local_enabled": true,
+     "offset": 0,
+     "raw": true,
+     "reason": "raw physical bond class",
+     "source": "raw edge_class",
+     "tensor": "bond_feat"
+    },
+    {
+     "dim": 1,
+     "field": "is_ring",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 5,
+     "raw": false,
+     "reason": "derived bond descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "bond_feat"
+    },
+    {
+     "dim": 1,
+     "field": "exactly_one_endpoint_in_ring",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 6,
+     "raw": false,
+     "reason": "derived bond descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "bond_feat"
+    },
+    {
+     "dim": 1,
+     "field": "both_endpoints_in_ring",
+     "local_ego_computed": true,
+     "local_enabled": true,
+     "offset": 7,
+     "raw": false,
+     "reason": "derived bond descriptor: recomputed inside the ego for LOCAL",
+     "source": "physical-bond graph",
+     "tensor": "bond_feat"
+    },
+    {
+     "dim": 5,
+     "field": "stereo",
+     "local_ego_computed": true,
+     "local_enabled": false,
+     "offset": 8,
+     "raw": false,
+     "reason": "stereo label: disabled in LOCAL / INHERITED-NS",
+     "source": "raw edge_stereo",
+     "tensor": "bond_feat"
+    }
+   ],
+   "passes": true
+  },
+  "q": {
+   "CLEAN-V-s1": {
+    "nan_q_error": "None",
+    "nan_q_max_abs_diff": 3.2782554626464844e-07,
+    "nan_q_prediction_finite": true,
+    "passes": true,
+    "q_block_zero": true,
+    "q_gradient_max_abs": 0.0
+   },
+   "CLEAN-s1": {
+    "nan_q_error": "None",
+    "nan_q_max_abs_diff": NaN,
+    "nan_q_prediction_finite": false,
+    "passes": true,
+    "q_block_zero": false,
+    "q_gradient_max_abs": 0.17034392431378365
+   },
+   "passes": true
+  },
+  "replay": {
+   "arms": {
+    "CLEAN-V-s1": {
+     "load": {
+      "arm": "CLEAN-V-s1",
+      "epoch": 360,
+      "seed": 1,
+      "valid_rmse_raw": null
+     },
+     "passes": true,
+     "splits": {
+      "train": {
+       "delta_vs_run_final": 1.356793080664609e-09,
+       "max_abs_pred_raw_diff_vs_stored": 1.1554144290215618e-06,
+       "rmse_raw": 0.10433486889064007,
+       "row_id_identical": true
+      },
+      "valid": {
+       "delta_vs_run_final": 2.0645148479658815e-08,
+       "max_abs_pred_raw_diff_vs_stored": 1.1554144290215618e-06,
+       "rmse_raw": 0.6192682393908121,
+       "row_id_identical": true
+      }
+     }
+    },
+    "CLEAN-s1": {
+     "load": {
+      "arm": "CLEAN-s1",
+      "epoch": 360,
+      "seed": 1,
+      "valid_rmse_raw": null
+     },
+     "passes": true,
+     "splits": {
+      "train": {
+       "delta_vs_run_final": 6.589651602162405e-10,
+       "max_abs_pred_raw_diff_vs_stored": 8.665608217661713e-07,
+       "rmse_raw": 0.10642977195423774,
+       "row_id_identical": true
+      },
+      "valid": {
+       "delta_vs_run_final": 6.4215698314384895e-09,
+       "max_abs_pred_raw_diff_vs_stored": 6.499206164356508e-07,
+       "rmse_raw": 0.6124193079237046,
+       "row_id_identical": true
+      }
+     }
+    },
+    "RAW-s1": {
+     "load": {
+      "arm": "RAW-s1",
+      "epoch": 360,
+      "seed": 1,
+      "valid_rmse_raw": null
+     },
+     "passes": true,
+     "splits": {
+      "train": {
+       "delta_vs_run_final": 4.299813283203946e-11,
+       "max_abs_pred_raw_diff_vs_stored": 1.1554144290215618e-06,
+       "rmse_raw": 0.12632003523328605,
+       "row_id_identical": true
+      },
+      "valid": {
+       "delta_vs_run_final": 6.948938535700222e-09,
+       "max_abs_pred_raw_diff_vs_stored": 1.010987625171822e-06,
+       "rmse_raw": 0.6107121413056328,
+       "row_id_identical": true
+      }
+     }
+    }
+   },
+   "passes": true
+  }
+ },
+ "passes": true,
+ "schema": "lscd-checks-v1",
+ "seconds": 3.9726168802008033,
+ "test_accessed": false
+}
