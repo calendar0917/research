@@ -25,6 +25,28 @@ import srr_enum as E
 import srr_match as SM
 
 
+def _raw_arrays(split: str, mode: str, variant: str = "real") -> dict[str, np.ndarray]:
+    """Raw (untransformed) role-count arrays."""
+    with np.load(C.DATA / split / f"{mode}_x.npz", allow_pickle=False) as handle:
+        out = {k: np.asarray(handle[k]) for k in
+               ("graph_atom_ptr", "x_ptr", "x_idx", "x_val", "row_id", "y_raw", "n_atoms")}
+    if variant == "perm":
+        with np.load(C.DATA / split / "perm_x.npz", allow_pickle=False) as handle:
+            for k in ("x_ptr", "x_idx", "x_val"):
+                out[k] = np.asarray(handle[k])
+    return out
+
+
+def _block(rawx: Mapping[str, np.ndarray], gi: int, p: int) -> np.ndarray:
+    a0, a1 = int(rawx["graph_atom_ptr"][gi]), int(rawx["graph_atom_ptr"][gi + 1])
+    block = np.zeros((a1 - a0, p), np.float64)
+    for r in range(a1 - a0):
+        v0, v1 = int(rawx["x_ptr"][a0 + r]), int(rawx["x_ptr"][a0 + r + 1])
+        if v1 > v0:
+            block[r, rawx["x_idx"][v0:v1]] = rawx["x_val"][v0:v1]
+    return block
+
+
 def _load_run(split: str, mode: str, arm: str, frac: float = 1.0) -> tuple[Any, dict, RD.SplitTensors, dict]:
     suffix = "" if frac >= 1.0 else f"_frac{int(round(frac * 100))}"
     run_dir = C.RESULTS / split / mode / f"{arm}_s0{suffix}"
@@ -80,6 +102,8 @@ def _forward_from_x(model, x_block: np.ndarray, n_atoms: int, scale: dict) -> di
     s = z_np.sum(axis=0)
     m = z_np.mean(axis=0)
     v = (z_np ** 2).mean(axis=0)
+    if getattr(model, "reader", "snv") == "s":
+        v = np.zeros_like(v)
     t = np.asarray([n_atoms, np.log1p(n_atoms)], np.float64)
     inp = np.concatenate([s, m, v, t])
     with torch.no_grad():
@@ -104,7 +128,7 @@ def trace(split: str, mode: str, arm: str, n_cases: int = 18) -> dict[str, Any]:
     d = S.load_dictionary(C.DATA / split / f"{mode}_dict.npz")
     index = SM.DictionaryIndex(d)
     raw = S.load_raw("train")
-    info = C.load_split(split)
+    rawx = _raw_arrays(split, mode, str(M.spec_for(arm).get("variant", "real")))
     pos = {int(rid): i for i, rid in enumerate(raw["row_ids"].tolist())}
     # dev predictions to pick success/failure cases
     with np.load(C.RESULTS / split / mode / f"{arm}_s0" / "best_predictions.npz",
@@ -122,13 +146,7 @@ def trace(split: str, mode: str, arm: str, n_cases: int = 18) -> dict[str, Any]:
         row_id = int(pred["dev_row_id"][dev_pos])
         gi = int(data.fit_index.size + dev_pos)
         graph = S.graph_at(raw, pos[row_id])
-        a0 = int(data.graph_atom_ptr[gi])
-        a1 = int(data.graph_atom_ptr[gi + 1])
-        block = np.zeros((a1 - a0, data.p), np.float64)
-        for r in range(a1 - a0):
-            v0, v1 = int(data.x_ptr[a0 + r]), int(data.x_ptr[a0 + r + 1])
-            if v1 > v0:
-                block[r, data.x_idx[v0:v1]] = data.x_val[v0:v1]
+        block = _block(rawx, gi, data.p)
         fwd = _forward_from_x(model, block, graph.n, ctx)
         match = SM.match_graph(graph, index, return_instances=True)
         W = fwd["w"]
@@ -151,9 +169,11 @@ def trace(split: str, mode: str, arm: str, n_cases: int = 18) -> dict[str, Any]:
                                "score": float(sum(e["contrib_norm"] for e in entries))})
         # verification: sum of per-entry contributions + b equals preactivation
         pre_recon = np.zeros_like(fwd["pre"])
-        for a in range(a1 - a0):
-            v0, v1 = int(data.x_ptr[a0 + a]), int(data.x_ptr[a0 + a + 1])
-            for col, val in zip(data.x_idx[v0:v1].tolist(), data.x_val[v0:v1].tolist()):
+        a0 = int(rawx["graph_atom_ptr"][gi])
+        for a in range(block.shape[0]):
+            v0, v1 = int(rawx["x_ptr"][a0 + a]), int(rawx["x_ptr"][a0 + a + 1])
+            for col, val in zip(rawx["x_idx"][v0:v1].tolist(),
+                                rawx["x_val"][v0:v1].tolist()):
                 u = _u_value(val, model.transform, col_scale=ctx["col_scale"][col])
                 pre_recon[a] += u * W[col]
         pre_recon += fwd["b"]
@@ -200,7 +220,7 @@ def intervene(split: str, mode: str, arm: str, n_graphs: int = 40,
     d = S.load_dictionary(C.DATA / split / f"{mode}_dict.npz")
     index = SM.DictionaryIndex(d)
     raw = S.load_raw("train")
-    info = C.load_split(split)
+    rawx = _raw_arrays(split, mode, str(M.spec_for(arm).get("variant", "real")))
     pos = {int(rid): i for i, rid in enumerate(raw["row_ids"].tolist())}
     n_fit = int(data.fit_index.size)
     rng = np.random.default_rng(C.BOOTSTRAP_SEED)
@@ -210,13 +230,7 @@ def intervene(split: str, mode: str, arm: str, n_graphs: int = 40,
     for gi in pick.tolist():
         row_id = int(data.row_id[gi])
         graph = S.graph_at(raw, pos[row_id])
-        a0 = int(data.graph_atom_ptr[gi])
-        a1 = int(data.graph_atom_ptr[gi + 1])
-        block = np.zeros((a1 - a0, data.p), np.float64)
-        for r in range(a1 - a0):
-            v0, v1 = int(data.x_ptr[a0 + r]), int(data.x_ptr[a0 + r + 1])
-            if v1 > v0:
-                block[r, data.x_idx[v0:v1]] = data.x_val[v0:v1]
+        block = _block(rawx, gi, data.p)
         base = _forward_from_x(model, block, graph.n, ctx)
         match = SM.match_graph(graph, index, return_instances=True)
         W = base["w"]
@@ -288,6 +302,7 @@ def consistency(split: str, mode: str, arms: Sequence[str], n_graphs: int = 120)
     """Role-level contribution-direction stability and REAL/NULL weight geometry."""
     raw = S.load_raw("train")
     data = RD.load_split(split, mode, "raw")
+    rawx = _raw_arrays(split, mode)
     n_fit = int(data.fit_index.size)
     out: dict[str, Any] = {"split": split, "mode": mode, "arms": {}}
     rng = np.random.default_rng(C.BOOTSTRAP_SEED)
@@ -306,15 +321,55 @@ def consistency(split: str, mode: str, arms: Sequence[str], n_graphs: int = 120)
                                @ np.linalg.norm(basis, axis=1)[None, :])[iu]
         wnorm = np.linalg.norm(W, axis=1)
         cos_w = ((W @ W.T) / (wnorm[:, None] * wnorm[None, :]))[iu]
+        # prediction-level role-effect directions (context dependent)
+        gdirs: dict[int, list[np.ndarray]] = defaultdict(list)
+        kk = int(model.out)
+        for gi in pick.tolist():
+            batch = RD.make_batch(data, np.asarray([gi]), "cpu")
+            pre = model.atom_pre(batch).detach().clone().requires_grad_(True)
+            h = pre
+            if model.use_ln:
+                h = model.ln(h)
+            h = torch.nn.functional.silu(h)
+            z = model.w2(h)
+            n = float(batch["n"].item())
+            s_vec = z.sum(axis=0)
+            m_vec = s_vec / n
+            v_vec = (z * z).sum(axis=0) / n
+            if getattr(model, "reader", "snv") == "s":
+                v_vec = torch.zeros_like(v_vec)
+            t = torch.stack([batch["n"].view(-1)[0], torch.log1p(batch["n"].view(-1)[0])])
+            inp = torch.cat([s_vec, m_vec, v_vec, t])
+            y = model.predictor(inp.view(1, -1)).view(-1)
+            gpre = torch.autograd.grad(y, pre)[0].numpy().astype(np.float64)
+            a0 = int(rawx["graph_atom_ptr"][gi])
+            a1 = int(rawx["graph_atom_ptr"][gi + 1])
+            for r in range(a1 - a0):
+                v0, v1 = int(rawx["x_ptr"][a0 + r]), int(rawx["x_ptr"][a0 + r + 1])
+                for col, val in zip(rawx["x_idx"][v0:v1].tolist(),
+                                    rawx["x_val"][v0:v1].tolist()):
+                    effect = gpre[r] * W[int(col)]
+                    nrm = np.linalg.norm(effect)
+                    if nrm > 1e-12:
+                        gdirs[int(col)].append(effect / nrm)
+        gsims = []
+        for role, vecs in gdirs.items():
+            if len(vecs) < 3:
+                continue
+            mat = np.asarray(vecs)
+            g = mat @ mat.T
+            iu3 = np.triu_indices_from(g, k=1)
+            gsims.append(float(np.mean(g[iu3])))
         # contribution directions per role across molecules
         dirs: dict[int, list[np.ndarray]] = defaultdict(list)
         mols: dict[int, list[int]] = defaultdict(list)
         for gi in pick.tolist():
-            a0 = int(data.graph_atom_ptr[gi])
-            a1 = int(data.graph_atom_ptr[gi + 1])
+            a0 = int(rawx["graph_atom_ptr"][gi])
+            a1 = int(rawx["graph_atom_ptr"][gi + 1])
             for r in range(a1 - a0):
-                v0, v1 = int(data.x_ptr[a0 + r]), int(data.x_ptr[a0 + r + 1])
-                for col, val in zip(data.x_idx[v0:v1].tolist(), data.x_val[v0:v1].tolist()):
+                v0, v1 = int(rawx["x_ptr"][a0 + r]), int(rawx["x_ptr"][a0 + r + 1])
+                for col, val in zip(rawx["x_idx"][v0:v1].tolist(),
+                                    rawx["x_val"][v0:v1].tolist()):
                     u = _u_value(val, model.transform, col_scale=ctx["col_scale"][col])
                     dirs[int(col)].append(u * W[int(col)])
                     mols[int(col)].append(int(gi))
@@ -337,6 +392,10 @@ def consistency(split: str, mode: str, arms: Sequence[str], n_graphs: int = 120)
             "median_within_role_contribution_cosine": float(np.median(sims)) if sims else None,
             "p10_within_role_cosine": float(np.quantile(sims, 0.1)) if sims else None,
             "descriptor_cosine_vs_weight_cosine_spearman": _spearman(cos_desc, cos_w),
+            "mean_within_role_prediction_effect_cosine": float(np.mean(gsims)) if gsims else None,
+            "median_within_role_prediction_effect_cosine": float(np.median(gsims)) if gsims else None,
+            "p10_within_role_prediction_effect_cosine": float(np.quantile(gsims, 0.1)) if gsims else None,
+            "n_roles_with_effect_data": int(len(gsims)),
             "weight_cosine_median": float(np.median(cos_w)),
             "effective_w_rank": int(np.linalg.matrix_rank(W)),
             "effective_w_rms": float(np.sqrt((W ** 2).mean())),

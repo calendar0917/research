@@ -216,7 +216,7 @@ def standard_comparisons(splits: Sequence[str]) -> list[dict[str, Any]]:
         for mode, a, b in plan:
             if (split, mode, a, 1.0) in runs and (split, mode, b, 1.0) in runs:
                 res = compare(split, mode, a, b)
-                res["comparison"] = f"{b} vs {a}"
+                res["comparison"] = f"{b} vs {a} [{mode}]"
                 out.append(res)
         # coverage contrast CORE -> ALL (same arm)
         for arm in ("SHARE-LIN-REAL", "FREE-LOG", "SHARE-LIN-NULL", "SLOT-REAL"):
