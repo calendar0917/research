@@ -216,8 +216,9 @@ not channel meanings):
 * channel 1 high: aromatic C/N roots carrying N/O/P/B substituents
   (aminoheteroaromatic, carboxamide, phosphonate/boronate contexts);
   low: saturated aliphatic C environments (CH₃/CH₂/CH in alkyl chains).
-* channel 2 high: aliphatic C with aromatic neighbours, one Br root; low:
-  S, aromatic N, B and carbonyl C roots.
+* channel 2 high: seven aliphatic C roots with aromatic neighbours, two
+  aromatic C roots and one Br root; low: S, aromatic N, B, one aromatic C and
+  carbonyl C roots.
 * channel 3 high: almost all carbonyl C roots (C doubly bonded to O in
   carboxyl/ester/amide contexts) plus one protonated N; low: aromatic ring
   carbons (fused and N-heteroaromatic).
