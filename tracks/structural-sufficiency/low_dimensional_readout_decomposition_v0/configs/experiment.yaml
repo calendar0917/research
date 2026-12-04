@@ -1,0 +1,143 @@
+round_id: low_dimensional_readout_decomposition_v0
+protocol_id: ldr-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+root_atoms: {train: 90514, valid: 11467}
+seed: 0
+
+question: >
+  Which piece of the inherited CommonReader explains the A4 vs B4 gap: simple
+  scale/size handling, the local response's second moment and learned nonlinear
+  pooling, or the 42 extra whole-graph descriptors?  Five matched readouts on
+  the same frozen GX-EGO2 root states, all with K=4 and one identical
+  CommonReader (556-dim predictor input).
+
+frozen_encoder:
+  checkpoint: structural_encoder_bottleneck_v0/results/GX_EGO2_s0/checkpoint_final.pt
+  sha256_prefix: 3d6a4d2b
+  mode: eval
+  requires_grad: false
+  retraining: forbidden
+
+shared_root_state_cache:
+  path: gx_ego2_output_rank_diagnostic_v0/analysis/cache/gx_ego2_root_states_v1.npz
+  usage: read-only inherited cache; not rebuilt
+  per_atom: "h_v in R^128, original atom order"
+  extra: [atom_to_graph, graph_ptr, per_graph_global_42, graph_size, labels, row_ids, eval_order]
+  manifest_note: >
+    The pulled npz file hash differs from the remote manifest because it comes
+    from a different caching pass (float32 reassociation).  Identity is decided
+    by re-encoding against the frozen encoder and by reproducing the historical
+    GX-EGO2 and A4 readouts, not by byte equality.
+
+local_state:
+  form: "z_v = W h_v, W in R^{4x128}, no bias, no activation, no local MLP"
+  zero_padding: "tilde z_v = [z_v, 0, ..., 0] in R^128"
+  init: "rows [:4] of the previous round's deterministic orthonormal 128x128 matrix (seed 20261202)"
+
+reader:
+  class: crc_models.CommonReader  (unchanged)
+  z_reader: "[S | M | V | Q | G_std | N | log1p(N)]  (128+128+128+128+42+2 = 556)"
+  q: "Linear(128,128)"
+  predictor: "Linear(556,192) -> SiLU -> Dropout(0.10) -> Linear(192,1)"
+  parameters_all_arms: 124161
+  mask_application: "torch.where(block_mask, value, 0) after the inherited computation and before reader.predictor"
+
+blocks:
+  sum: [0, 128]
+  mean: [128, 256]
+  second_moment: [256, 384]
+  learned_pooling: [384, 512]
+  global: [512, 554]
+  size: [554, 556]
+
+arms:
+  S:     [sum]
+  SN:    [sum, mean, size]
+  SN-D:  [sum, mean, second_moment, learned_pooling, size]
+  SN-G:  [sum, mean, global, size]
+  FULL:  [sum, mean, second_moment, learned_pooling, global, size]
+rows:
+  - "S vs SN: scale/size handling gain"
+  - "SN vs SN-D: D gain without Global"
+  - "SN-G vs FULL: D gain with Global"
+  - "SN vs SN-G: Global gain without D"
+  - "SN-D vs FULL: Global gain with D"
+  - "S vs FULL: total readout-information gain"
+interaction: "I = (R_SN-G - R_FULL) - (R_SN - R_SN-D)"
+
+training:
+  arms_total: 5
+  batch_size: 128
+  steps_per_epoch: 27
+  epochs: 120
+  total_steps: 3240
+  optimizer: AdamW
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  peak_lr: 3.0e-4
+  min_lr: 1.0e-5
+  lr_schedule: "per-step cosine, no warmup"
+  weight_decay: 1.0e-3
+  grad_clip: 5.0
+  loss: mse_on_train_standardised_target
+  evaluation: "full Train/Valid every epoch, raw-target RMSE"
+  early_stopping: false
+  valid_tuned_recipe: false
+  trainable: [projection, reader]
+  batch_order: "numpy default_rng(0); reproduces c7c3c973..."
+
+correctness_checks:
+  1_data_cache: "isolated sha256, 3360/420, row ids/labels/scaler/globals; re-encode <=1e-5 relative; GX-EGO2 historical Final Valid 0.6057809881 <=1e-6; A4 replay 0.623016 <=1e-5 RMSE, <=1e-4 predictions"
+  2_no_test: "split set {train, valid}; no Test key; test_accessed=false"
+  3_encoder: "parameters/buffers bit-identical before and after; frozen; eval"
+  4_four_dim: "z width 4; reader input leading 4 columns == W h; tail exactly zero; null-space invariance"
+  5_blocks_zero: "disabled blocks exactly zero before the predictor; prediction == predictor(masked z); raw blocks nonzero"
+  6_disabled_global: "NaN/random global leaves G-free predictions unchanged; G arms change"
+  7_sum_only: "S nonzero only on [:128]; prediction == predictor([S,0...0]); no size information"
+  8_matched: "same names/shapes/count; same 556 input width; bit-identical W and reader parameter initial states; FULL init == fresh A4 init"
+  9_gradients: "finite; W and enabled paths nonzero; one step updates enabled parameters; q disabled -> no gradient and q.bias cannot change prediction"
+  10_full_eq_a4: "A4 checkpoint in FULL reproduces A4 stored predictions and Final Valid 0.623016"
+  fail_action: "fix the implementation error and re-run; never relax the design"
+
+execution:
+  order: [FULL, S, SN, SN-D, SN-G]
+  single_process: true
+  resume: "completed arms are skipped"
+  timing_precheck: "3 truncated epochs of FULL and S, extrapolate 5x120"
+
+budget:
+  target_gpu_hours: 0.15
+  hard_gpu_hours: 0.25
+  target_wall_clock_minutes: 20
+  analysis_target_wall_clock_minutes: 10
+  analysis_hard_wall_clock_minutes: 15
+
+analysis:
+  main_metrics: [train_rmse_at_final, best_valid, final_valid, last20_valid, delta_final_vs_full, gpu_hours]
+  curves: [training_curves, readout_decomposition]
+  bootstrap:
+    metric: "final Valid raw-target RMSE difference"
+    n_resamples: 2000
+    seed: 1703
+    pairing: "per Valid row, aligned predictions"
+  flags:
+    tolerance: 0.020
+    WITHIN_PRACTICAL_MARGIN: "final <= FULL + 0.020 AND last20 <= FULL + 0.020"
+    OBSERVED_READOUT_LOSS: otherwise
+    REFERENCE_MISMATCH: "FULL final or last20 differs from historical A4 by more than 0.020"
+  activation:
+    checkpoint: gx_ego2_output_rank_diagnostic_v0/results/A4/checkpoint_final.pt
+    split: train
+    extreme_instances: "10 highest + 10 lowest distinct root structures per channel"
+    structure_identity: "LGraph WL candidate key + exact labelled isomorphism"
+
+stop:
+  no_extra_seeds: true
+  no_extra_dimensions: true
+  no_extra_datasets: true
+  no_end_to_end_training: true
+  no_recipe_changes: true
+  no_architecture_search: true
+  no_extra_experiments_after_intermediate_results: true
