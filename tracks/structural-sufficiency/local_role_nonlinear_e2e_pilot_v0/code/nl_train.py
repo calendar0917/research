@@ -105,7 +105,8 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
               perm_arrays: Mapping[str, np.ndarray] | None, device,
               out_dir: Path, epochs: int = C.EPOCHS, save: bool = True,
               log_every: int = 20, audit_summary: Mapping[str, Any] | None = None,
-              asset_report: Mapping[str, Any] | None = None) -> dict[str, Any]:
+              asset_report: Mapping[str, Any] | None = None,
+              timing_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
     spec = C.ARMS[arm]
     variant = str(spec["variant"])
     transform = str(spec["transform"])
@@ -159,8 +160,10 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
             grad_max = max(grad_max, gn)
             if not torch.isfinite(pred).all() or not np.isfinite(loss.item()):
                 finite = False
-        state["train_seconds"] += time.perf_counter() - t_train
-        metrics: dict[str, Any] = {"epoch": epoch, "global_step": state["global_step"]}
+        train_seconds = time.perf_counter() - t_train
+        state["train_seconds"] += train_seconds
+        metrics: dict[str, Any] = {"epoch": epoch, "global_step": state["global_step"],
+                                   "train_seconds": train_seconds}
         t_eval = time.perf_counter()
         preds_epoch: dict[str, dict[str, Any]] = {}
         for split, data in (("train", train), ("valid", valid)):
@@ -168,7 +171,9 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
             metrics[f"{split}_rmse_raw"] = out["rmse_raw"]
             metrics[f"{split}_mae_raw"] = out["mae_raw"]
             preds_epoch[split] = out
-        state["eval_seconds"] += time.perf_counter() - t_eval
+        eval_seconds = time.perf_counter() - t_eval
+        state["eval_seconds"] += eval_seconds
+        metrics["eval_seconds"] = eval_seconds
         metrics["lr"] = float(optimizer.param_groups[0]["lr"])
         metrics["grad_norm_max"] = float(grad_max)
         metrics["finite"] = bool(finite and np.isfinite(
@@ -242,6 +247,7 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
         "code_hashes": C.code_hashes(),
         "asset_verification": dict(asset_report or {}),
         "open_audit": dict(audit_summary or {}),
+        "timing_precheck": dict(timing_record or {}),
         "status": "completed",
         "epochs_requested": int(epochs),
         "epochs_run": len(state["curve"]),
@@ -272,7 +278,8 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
         run = {key: summary[key] for key in (
             "schema", "round", "arm", "seed", "dataset", "parameters", "init", "inputs",
             "recipe", "k", "test_accessed", "teacher_accessed", "git", "environment",
-            "code_hashes", "asset_verification", "open_audit", "status", "epochs_requested",
+            "code_hashes", "asset_verification", "open_audit", "timing_precheck",
+            "status", "epochs_requested",
             "epochs_run", "stopped_early", "batch_order_sha256", "best", "final", "last20",
             "train_seconds", "eval_seconds", "seconds_total", "gpu_hours", "device",
             "started_at", "finished_at")}
@@ -292,9 +299,18 @@ def train_arm(*, arm: str, seed: int, cache: Mapping[str, np.ndarray],
 def timing(cache: Mapping[str, np.ndarray], perm_arrays: Mapping[str, np.ndarray],
            device, audit_summary: Mapping[str, Any], asset_report: Mapping[str, Any],
            epochs: int = C.BUDGET["timing_precheck_epochs"]) -> dict[str, Any]:
-    rows = []
-    total = 0.0
+    """Two-epoch per-arm precheck with a cold-start-corrected extrapolation.
+
+    A two-epoch wall-clock/epochs estimate charges the one-time CUDA/process
+    cold start to every one of the 360 epochs (the first epoch of the first arm
+    is visibly cold).  The frozen estimator below therefore separates the
+    measured fixed setup cost from the steady-state epoch time (last epoch) and
+    charges the *maximum* observed setup cost to each formal arm, because each
+    formal arm runs in its own process.  The naive wall-clock estimate is still
+    recorded for auditability.
+    """
     out_root = C.ANALYSIS / "timing"
+    info: list[dict[str, Any]] = []
     for arm in C.ARM_ORDER:
         out_dir = out_root / f"{arm}_s0"
         t_wall = time.perf_counter()
@@ -303,34 +319,51 @@ def timing(cache: Mapping[str, np.ndarray], perm_arrays: Mapping[str, np.ndarray
                             log_every=1, audit_summary=audit_summary,
                             asset_report=asset_report)
         wall_seconds = time.perf_counter() - t_wall
-        per_epoch = wall_seconds / max(int(summary["epochs_run"]), 1)
-        extrapolated = per_epoch * C.EPOCHS / 3600.0
-        total += extrapolated
-        report = {
-            "schema": C.SCHEMA_TIMING,
+        detail = [float(row["epoch_seconds"]) for row in summary["curve"]]
+        fixed_seconds = max(0.0, float(wall_seconds) - float(np.sum(detail)))
+        steady = float(np.mean(detail[1:])) if len(detail) > 1 else float(detail[-1])
+        info.append({
             "arm": arm,
-            "seed": C.SEED,
+            "epoch_seconds_detail": detail,
+            "wall_seconds_including_setup": float(wall_seconds),
+            "fixed_setup_seconds_measured": fixed_seconds,
+            "steady_state_epoch_seconds": steady,
+            "naive_per_epoch_seconds_wall": float(wall_seconds) / max(int(epochs), 1),
             "epochs": int(epochs),
-            "wall_seconds_including_setup": wall_seconds,
-            "per_epoch_seconds": per_epoch,
-            "extrapolated_arm_a100_hours": extrapolated,
-            "epoch_seconds_detail": [row["epoch_seconds"] for row in summary["curve"]],
             "actual_timing_gpu_hours": float(summary["gpu_hours"]),
-            "created_at": C.utcnow(),
-        }
-        C.write_json(C.ANALYSIS / f"timing_{arm.replace('-', '_')}_s0.json", report)
-        C.write_json(out_dir / "timing.json", report)
-        rows.append(report)
-        C.log(f"{arm} timing: {per_epoch:.4f} s/epoch -> {extrapolated:.4f} A100-h")
+        })
+    startup = max(a["fixed_setup_seconds_measured"] for a in info)
+    total = 0.0
+    naive_total = 0.0
+    for a in info:
+        per_arm_seconds = startup + a["steady_state_epoch_seconds"] * C.EPOCHS
+        a["cold_start_seconds_charged"] = float(startup)
+        a["extrapolated_arm_seconds"] = float(per_arm_seconds)
+        a["extrapolated_arm_a100_hours"] = float(per_arm_seconds) / 3600.0
+        a["naive_extrapolated_arm_a100_hours"] = (
+            a["naive_per_epoch_seconds_wall"] * C.EPOCHS / 3600.0)
+        total += a["extrapolated_arm_a100_hours"]
+        naive_total += a["naive_extrapolated_arm_a100_hours"]
+        report = {"schema": C.SCHEMA_TIMING, "seed": C.SEED, **a,
+                  "created_at": C.utcnow()}
+        C.write_json(C.ANALYSIS / f"timing_{a['arm'].replace('-', '_')}_s0.json", report)
+        C.write_json(out_root / f"{a['arm']}_s0" / "timing.json", report)
+        C.log(f"{a['arm']} timing: steady {a['steady_state_epoch_seconds']:.4f} s/epoch, "
+              f"setup {startup:.3f} s -> {a['extrapolated_arm_a100_hours']:.4f} A100-h "
+              f"(naive {a['naive_extrapolated_arm_a100_hours']:.4f})")
     target = float(C.BUDGET["target_a100_hours"])
     hard = float(C.BUDGET["hard_a100_hours"])
     verdict = "PASS" if total <= hard else "COMPUTE_BLOCKED"
     summary = {
         "schema": C.SCHEMA_TIMING + "-summary",
-        "arms": [r["arm"] for r in rows],
+        "arms": [a["arm"] for a in info],
         "epochs_per_arm": C.EPOCHS,
-        "per_arm": rows,
-        "total_extrapolated_a100_hours": total,
+        "per_arm": info,
+        "estimator": ("cold_start_corrected: max(fixed setup seconds measured across arms) "
+                      "+ steady_state_epoch_seconds(last epoch) * 360 per arm"),
+        "cold_start_seconds_charged_per_arm": float(startup),
+        "total_extrapolated_a100_hours": float(total),
+        "total_naive_wall_extrapolated_a100_hours": float(naive_total),
         "target_a100_hours": target,
         "hard_a100_hours": hard,
         "target_met": bool(total <= target),
@@ -344,7 +377,8 @@ def timing(cache: Mapping[str, np.ndarray], perm_arrays: Mapping[str, np.ndarray
         "teacher_accessed": False,
     }
     C.write_json(C.ANALYSIS / "timing_summary.json", summary)
-    C.log(f"timing total {total:.4f} A100-h (target {target}, hard {hard}) -> {verdict}")
+    C.log(f"timing total {total:.4f} A100-h (naive wall {naive_total:.4f}; "
+          f"target {target}, hard {hard}) -> {verdict}")
     return summary
 
 
@@ -397,10 +431,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     if total > float(C.BUDGET["hard_a100_hours"]):
         raise SystemExit(f"timing total {total} > hard cap {C.BUDGET['hard_a100_hours']}")
     out_dir = C.RESULTS / f"{args.arm}_s{int(args.seed)}"
+    timing_record = {
+        "verdict": timing_summary.get("verdict"),
+        "estimator": timing_summary.get("estimator"),
+        "total_extrapolated_a100_hours": total,
+        "total_naive_wall_extrapolated_a100_hours":
+            timing_summary.get("total_naive_wall_extrapolated_a100_hours"),
+        "cold_start_seconds_charged_per_arm":
+            timing_summary.get("cold_start_seconds_charged_per_arm"),
+        "file_sha256": C.sha256_file(timing_path),
+    }
     summary = train_arm(arm=args.arm, seed=int(args.seed), cache=cache,
                         perm_arrays=perm_arrays, device=device, out_dir=out_dir,
                         epochs=int(args.epochs), save=True, log_every=20,
-                        audit_summary=audit.summary(), asset_report=assets)
+                        audit_summary=audit.summary(), asset_report=assets,
+                        timing_record=timing_record)
     C.log(f"{args.arm} s{args.seed} done: final valid {summary['final']['valid_rmse_raw']:.6f} "
           f"train {summary['final']['train_rmse_raw']:.6f} in {summary['gpu_hours']:.4f} A100-h")
     return 0
