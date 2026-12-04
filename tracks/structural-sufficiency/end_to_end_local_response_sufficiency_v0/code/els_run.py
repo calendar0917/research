@@ -55,7 +55,7 @@ def cmd_checks(args: argparse.Namespace) -> dict[str, Any]:
     b = _bundle()
     device = _device(args.device)
     ego = B.build_ego_index(b)
-    models = K.build_models(b, ego)
+    models = {arm: model.to(device) for arm, model in K.build_models(b, ego).items()}
     checks = K.run_checks(b, ego, device, models=models)
     if checks["passes"] and not args.skip_timing:
         B.timing_precheck(b, ego, device, epochs=C.BUDGET["part_b_timing_precheck_epochs"])
