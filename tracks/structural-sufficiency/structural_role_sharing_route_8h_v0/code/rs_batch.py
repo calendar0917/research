@@ -18,7 +18,7 @@ import rs_train as T
 
 def run_batch(*, split: str, mode: str, arms: list[str], seed: int, tag: str,
               epochs: int, fit_fraction: float, early_stop: bool,
-              mode_label: str | None = None) -> dict:
+              mode_label: str | None = None, stop_at: int | None = None) -> dict:
     root = C.RESULTS / split / mode
     ledger = C.ANALYSIS / f"batch_{tag}.jsonl"
     ledger.parent.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,7 @@ def run_batch(*, split: str, mode: str, arms: list[str], seed: int, tag: str,
             res = T.train(split=split, mode=mode, arm=arm, seed=seed,
                           out_dir=out_dir, fit_fraction=fit_fraction,
                           epochs=epochs, early_stop=early_stop,
-                          mode_label=mode_label)
+                          mode_label=mode_label, stop_at=stop_at)
             rec = {"arm": arm, "status": "ok", "out": str(out_dir),
                    "best_epoch": res["best"]["epoch"],
                    "best_dev": res["best"]["dev_rmse_raw"],
@@ -67,13 +67,14 @@ def main() -> None:
     parser.add_argument("--fit-fraction", type=float, default=1.0)
     parser.add_argument("--no-early-stop", action="store_true")
     parser.add_argument("--mode-label", default=None)
+    parser.add_argument("--stop-at", type=int, default=None)
     args = parser.parse_args()
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     run_batch(split=args.split, mode=args.mode, arms=arms, seed=args.seed,
               tag=args.tag, epochs=args.epochs,
               fit_fraction=args.fit_fraction,
               early_stop=not args.no_early_stop,
-              mode_label=args.mode_label)
+              mode_label=args.mode_label, stop_at=args.stop_at)
 
 
 if __name__ == "__main__":

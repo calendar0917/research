@@ -110,7 +110,8 @@ def build_model(arm: str, split: str, mode: str, seed: int = C.SEED,
 def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
           fit_fraction: float = 1.0, epochs: int = C.EPOCHS,
           early_stop: bool = True, device=None, log_every: int = 20,
-          save: bool = True, mode_label: str | None = None) -> dict[str, Any]:
+          save: bool = True, mode_label: str | None = None,
+          stop_at: int | None = None) -> dict[str, Any]:
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t_start = time.perf_counter()
     meta = C.read_json(C.DATA / split / "meta.json")
@@ -262,6 +263,8 @@ def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
                 _write_curve(out_dir / "curve.csv", curve)
         if stopped_early:
             break
+        if stop_at is not None and epoch >= int(stop_at):
+            break
     elapsed = time.perf_counter() - t0
     if save:
         _save_checkpoint(out_dir / "checkpoint_final.pt", model, {
@@ -320,7 +323,8 @@ def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
             "weight_decay": C.WEIGHT_DECAY, "warmup_epochs": C.WARMUP_EPOCHS,
             "grad_clip": C.GRAD_CLIP, "loss": "MSE(standardised target) + arm penalty",
             "early_stop": bool(early_stop), "min_epochs": C.MIN_EPOCHS,
-            "patience": C.PATIENCE,
+            "patience": C.PATIENCE, "stop_at": stop_at,
+            "lr_horizon_epochs": int(epochs),
             "batch_order": "numpy.default_rng(seed).permutation(n_fit) per epoch",
         },
         "status": "completed",
@@ -361,12 +365,14 @@ def main() -> None:
     parser.add_argument("--no-early-stop", action="store_true")
     parser.add_argument("--mode-label", default=None)
     parser.add_argument("--log-every", type=int, default=20)
+    parser.add_argument("--stop-at", type=int, default=None)
     args = parser.parse_args()
     summary = train(split=args.split, mode=args.mode, arm=args.arm,
                     seed=args.seed, out_dir=Path(args.out),
                     fit_fraction=args.fit_fraction, epochs=args.epochs,
                     early_stop=not args.no_early_stop,
-                    log_every=args.log_every, mode_label=args.mode_label)
+                    log_every=args.log_every, mode_label=args.mode_label,
+                    stop_at=args.stop_at)
     print(json.dumps({"arm": summary["arm"], "split": summary["split"],
                       "mode": summary["mode"], "best": summary["best"],
                       "final": summary["final"], "gpu_hours": summary["gpu_hours"]},

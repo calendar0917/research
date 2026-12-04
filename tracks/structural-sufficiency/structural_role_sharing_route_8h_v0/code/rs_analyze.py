@@ -106,48 +106,34 @@ def _clusters_for(split: str) -> dict[int, str]:
     return info["scaffold_by_row"]
 
 
-def compare(split: str, mode: str, arm_a: str, arm_b: str,
-            frac: float = 1.0) -> dict[str, Any]:
-    """gain = RMSE(arm_a control) - RMSE(arm_b candidate); positive = b better."""
-    dirs = {}
-    for arm in (arm_a, arm_b):
-        suffix = "" if frac >= 1.0 else f"_frac{int(round(frac * 100))}"
-        p = C.RESULTS / split / mode / f"{arm}_s0{suffix}"
-        if not (p / "best_predictions.npz").is_file():
-            return {"comparison": f"{arm_b} - {arm_a}", "status": "missing",
-                    "missing": str(p)}
-        dirs[arm] = p
-    pa = _pred(dirs[arm_a])
-    pb = _pred(dirs[arm_b])
-    idx_a = pa["dev_index"] if "dev_index" in pa else pa["dev_index"]
-    ra = pa["dev_row_id"]
-    rb = pb["dev_row_id"]
+def _run_dir(split: str, mode: str, arm: str, frac: float) -> Path:
+    suffix = "" if frac >= 1.0 else f"_frac{int(round(frac * 100))}"
+    return C.RESULTS / split / mode / f"{arm}_s0{suffix}"
+
+
+def _bootstrap_pair(split: str, pa: dict, pb: dict) -> dict[str, Any]:
+    ra = np.asarray(pa["dev_row_id"])
+    rb = np.asarray(pb["dev_row_id"])
     if not np.array_equal(ra, rb):
         order_a = np.argsort(ra)
         order_b = np.argsort(rb)
-        ra, rb = ra[order_a], rb[order_b]
-        pa = {f"dev_{k}" if k.startswith("dev_") else k: v[order_a]
-              for k, v in pa.items()}
-        pb = {f"dev_{k}" if k.startswith("dev_") else k: v[order_b]
-              for k, v in pb.items()}
+        pa = {k: np.asarray(v)[order_a] for k, v in pa.items()}
+        pb = {k: np.asarray(v)[order_b] for k, v in pb.items()}
+        ra = np.asarray(pa["dev_row_id"])
+        rb = np.asarray(pb["dev_row_id"])
         if not np.array_equal(ra, rb):
             raise RuntimeError("dev rows do not align")
-    y = pa["dev_y_raw"]
-    ea = pa["dev_pred_raw"] - y
-    eb = pb["dev_pred_raw"] - y
+    y = np.asarray(pa["dev_y_raw"], np.float64)
+    ea = np.asarray(pa["dev_pred_raw"], np.float64) - y
+    eb = np.asarray(pb["dev_pred_raw"], np.float64) - y
     rng = np.random.default_rng(SEED)
     n = y.size
     deltas = np.zeros(BOOT)
-    rmses_a = np.zeros(BOOT)
-    rmses_b = np.zeros(BOOT)
     for b in range(BOOT):
         s = rng.integers(0, n, n)
-        rmses_a[b] = np.sqrt(np.mean(ea[s] ** 2))
-        rmses_b[b] = np.sqrt(np.mean(eb[s] ** 2))
-        deltas[b] = rmses_a[b] - rmses_b[b]
+        deltas[b] = (np.sqrt(np.mean(ea[s] ** 2)) - np.sqrt(np.mean(eb[s] ** 2)))
     rmse_a = float(np.sqrt(np.mean(ea ** 2)))
     rmse_b = float(np.sqrt(np.mean(eb ** 2)))
-    # scaffold-cluster bootstrap on the same molecules
     clusters = _clusters_for(split)
     cl = np.asarray([clusters[int(r)] for r in ra.tolist()], dtype=object)
     uniq = np.asarray(sorted(set(cl.tolist())), dtype=object)
@@ -159,9 +145,7 @@ def compare(split: str, mode: str, arm_a: str, arm_b: str,
         rows = np.concatenate([members[uniq[i]] for i in pick.tolist()])
         cdelta[b] = (np.sqrt(np.mean(ea[rows] ** 2))
                      - np.sqrt(np.mean(eb[rows] ** 2)))
-    out = {
-        "split": split, "mode": mode, "fit_fraction": frac,
-        "arm_a_control": arm_a, "arm_b_candidate": arm_b,
+    return {
         "rmse_a": rmse_a, "rmse_b": rmse_b, "gain": rmse_a - rmse_b,
         "molecule_bootstrap": {
             "gain_mean": float(deltas.mean()),
@@ -178,9 +162,29 @@ def compare(split: str, mode: str, arm_a: str, arm_b: str,
             "n_clusters": int(uniq.size), "resamples": BOOT, "seed": SEED,
         },
         "n_dev": int(n),
-        "status": "ok",
     }
+
+
+def compare_mode(split: str, mode_a: str, arm_a: str, mode_b: str, arm_b: str,
+                 frac_a: float = 1.0, frac_b: float = 1.0) -> dict[str, Any]:
+    """gain = RMSE(a control) - RMSE(b candidate); positive = b better."""
+    da = _run_dir(split, mode_a, arm_a, frac_a)
+    db = _run_dir(split, mode_b, arm_b, frac_b)
+    for d in (da, db):
+        if not (d / "best_predictions.npz").is_file():
+            return {"comparison": f"{arm_b}[{mode_b}] - {arm_a}[{mode_a}]",
+                    "status": "missing", "missing": str(d)}
+    out = {"split": split, "mode_a": mode_a, "mode_b": mode_b,
+           "arm_a_control": arm_a, "arm_b_candidate": arm_b,
+           "fit_fraction_a": frac_a, "fit_fraction_b": frac_b,
+           "status": "ok"}
+    out.update(_bootstrap_pair(split, _pred(da), _pred(db)))
     return out
+
+
+def compare(split: str, mode: str, arm_a: str, arm_b: str,
+            frac: float = 1.0) -> dict[str, Any]:
+    return compare_mode(split, mode, arm_a, mode, arm_b, frac, frac)
 
 
 def standard_comparisons(splits: Sequence[str]) -> list[dict[str, Any]]:
@@ -215,15 +219,25 @@ def standard_comparisons(splits: Sequence[str]) -> list[dict[str, Any]]:
                 res["comparison"] = f"{b} vs {a}"
                 out.append(res)
         # coverage contrast CORE -> ALL (same arm)
-        for arm in ("SHARE-LIN-REAL", "FREE-LOG", "SHARE-LIN-NULL"):
+        for arm in ("SHARE-LIN-REAL", "FREE-LOG", "SHARE-LIN-NULL", "SLOT-REAL"):
             if (split, "CORE", arm, 1.0) in runs and (split, "ALL", arm, 1.0) in runs:
-                res = compare(split, "CORE", arm, arm)
-                res["mode"] = "CORE-vs-ALL"
+                res = compare_mode(split, "CORE", arm, "ALL", arm)
                 res["comparison"] = f"{arm}: ALL vs CORE"
                 out.append(res)
+        if (split, "ALL", "SHARE-LIN-REAL", 1.0) in runs and (split, "CORE", "FREE-LOG", 1.0) in runs:
+            res = compare_mode(split, "CORE", "FREE-LOG", "ALL", "SHARE-LIN-REAL")
+            res["comparison"] = "SHARE-LIN-REAL[ALL] vs FREE-LOG[CORE]"
+            out.append(res)
+        if (split, "ALL", "HYBRID-REAL", 1.0) in runs:
+            res = compare_mode(split, "ALL", "SHARE-LIN-REAL", "ALL", "HYBRID-REAL")
+            res["comparison"] = "HYBRID-REAL vs SHARE-LIN-REAL [ALL]"
+            out.append(res)
+            res = compare_mode(split, "ALL", "HYBRID-NULL", "ALL", "HYBRID-REAL")
+            res["comparison"] = "HYBRID-REAL vs HYBRID-NULL [ALL]"
+            out.append(res)
         # label efficiency
         for frac in (0.25, 0.5):
-            for arm in ("FREE-LOG", "SHARE-LIN-REAL", "SHARE-LIN-NULL"):
+            for arm in ("SHARE-LIN-REAL", "SHARE-LIN-NULL"):
                 if (split, "CORE", arm, frac) in runs:
                     res = compare(split, "CORE", "FREE-LOG", arm, frac=frac)
                     res["comparison"] = f"{arm} vs FREE-LOG at {frac:.0%} labels"

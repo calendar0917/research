@@ -232,13 +232,65 @@ def prepare(split: str, modes: tuple[str, ...] = ("CORE", "ALL")) -> dict[str, A
     return meta
 
 
+def prepare_valid(modes: tuple[str, ...] = ("CORE", "ALL")) -> dict[str, Any]:
+    """Encode the 420 official Valid molecules against the full-Train dictionaries.
+
+    Called once, after the final queue is locked.  It adds no type, role,
+    descriptor entry or learned parameter: roles absent from the Fit dictionary
+    receive zero response.
+    """
+    t0 = time.perf_counter()
+    raw = S.load_raw("valid")
+    graphs = [S.graph_at(raw, i) for i in range(int(raw["row_ids"].size))]
+    n_atoms = np.asarray([g.n for g in graphs], np.int32)
+    enums = [S.enumerate_graph(g) for g in graphs]
+    out: dict[str, Any] = {"n_graphs": len(graphs), "n_atoms": int(n_atoms.sum()),
+                           "row_ids_sha256": C.sha256_array(raw["row_ids"]),
+                           "label_sha256": C.sha256_array(raw["labels"]),
+                           "isolated_cache_sha256": C.ISOLATED_SHA256,
+                           "test_accessed": False, "modes": {}}
+    for mode in modes:
+        d = S.load_dictionary(C.DATA / "TR" / f"{mode}_dict.npz")
+        match = S.match_corpus(enums, n_atoms, d)
+        payload = {
+            "graph_atom_ptr": match.atom_ptr,
+            "n_atoms": n_atoms,
+            "row_id": raw["row_ids"].astype(np.int64),
+            "y_raw": raw["labels"].astype(np.float32),
+            "x_ptr": match.x_ptr,
+            "x_idx": match.x_idx,
+            "x_val": match.x_val,
+            "node_label": np.concatenate([g.node_label for g in graphs]).astype(np.int32),
+            "n_instances_total": np.asarray(
+                [sum(int(e[k]["n"]) for k in C.DICT_SIZES) for e in enums], np.int32),
+        }
+        C.atomic_write_npz(C.DATA / "TR" / f"valid_{mode}_x.npz", payload)
+        matched_instances = int(match.x_val.sum()) if match.x_val.size else 0
+        out["modes"][mode] = {
+            "p_roles": int(d.n_roles),
+            "x_nnz": int(match.x_idx.size),
+            "atom_rows_with_any_role": int(np.sum(np.diff(match.x_ptr) > 0)),
+            "atoms": int(n_atoms.sum()),
+            "sha256": C.sha256_file(C.DATA / "TR" / f"valid_{mode}_x.npz"),
+            "instances_total": int(sum(int(x) for x in payload["n_instances_total"])),
+        }
+    out["seconds"] = time.perf_counter() - t0
+    C.write_json(C.ANALYSIS / "valid_encoding.json", out)
+    C.log(f"valid encoding: {out['n_graphs']} molecules, {out['seconds']:.1f}s")
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", required=True, choices=["D0", "D1", "TR"])
     parser.add_argument("--modes", default="CORE,ALL")
+    parser.add_argument("--valid", action="store_true")
     args = parser.parse_args()
     modes = tuple(m.strip().upper() for m in args.modes.split(",") if m.strip())
-    prepare(args.split, modes)
+    if args.valid:
+        prepare_valid(modes)
+    else:
+        prepare(args.split, modes)
 
 
 if __name__ == "__main__":
