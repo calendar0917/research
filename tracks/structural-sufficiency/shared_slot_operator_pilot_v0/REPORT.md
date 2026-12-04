@@ -13,7 +13,7 @@
 - Runs: `sso-prep-20261204-224335` (exit 0), `sso-timing-20261204-224831`
   (exit 0), `sso-train-20261204-225113` (exit 0, superseded by an artifact
   whitelist fix), `sso-train-20261204-230015` (exit 0, reported),
-  `sso-post-20261204-230815` (exit 0, failure-case artefact rebuilt from saved
+  `sso-post-20261204-230813` (exit 0, failure-case artefact rebuilt from saved
   predictions).
 - Data: isolated MolLipo Train/Valid cache
   `common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz`, sha256
