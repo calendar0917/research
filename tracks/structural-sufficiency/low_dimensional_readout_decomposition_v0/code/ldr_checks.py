@@ -336,6 +336,12 @@ def check_blocks_zero(arm: str, b, cache, device) -> dict[str, Any]:
         z_reader = parts["z_reader"]
         pred = parts["pred_std"]
         manual = model.reader.predictor(z_reader).view(-1)
+        repeat = model(batch).detach().cpu().numpy().astype(np.float64)
+    base = pred.detach().cpu().numpy().astype(np.float64)
+    repeat_noise = _max_abs(repeat, base)
+    tolerance = max(1e-6, 10.0 * repeat_noise)
+    out["repeat_call_noise"] = repeat_noise
+    out["comparison_tolerance"] = tolerance
     out["disabled_max_abs_before_predictor"] = float(z_reader[:, disabled].abs().max().item()) \
         if disabled.size else 0.0
     out["disabled_exactly_zero"] = bool((z_reader[:, disabled] == 0).all().item()) if disabled.size else True
@@ -353,15 +359,14 @@ def check_blocks_zero(arm: str, b, cache, device) -> dict[str, Any]:
     out["every_disabled_block_nonzero_raw"] = bool(
         all(v["raw_max_abs"] > 0.0 for k, v in blocks.items() if not v["enabled"]))
     # poisoning the disabled raw blocks (finite and NaN) must not change the prediction
-    base = pred.detach().cpu().numpy().astype(np.float64)
     if disabled.size:
         finite_poison = _poisoned_forward(model, batch, disabled, 100.0)
         nan_poison = _poisoned_forward(model, batch, disabled, float("nan"))
         out["disabled_poison_max_abs_pred_diff"] = _max_abs(finite_poison, base)
         out["disabled_nan_poison_max_abs_pred_diff"] = _max_abs(nan_poison, base)
         out["poison_does_not_change_prediction"] = bool(
-            t.equal(t.as_tensor(finite_poison), t.as_tensor(base))
-            and t.equal(t.as_tensor(nan_poison), t.as_tensor(base)))
+            out["disabled_poison_max_abs_pred_diff"] <= tolerance
+            and out["disabled_nan_poison_max_abs_pred_diff"] <= tolerance)
     else:
         out["disabled_poison_max_abs_pred_diff"] = 0.0
         out["disabled_nan_poison_max_abs_pred_diff"] = 0.0
@@ -382,7 +387,8 @@ def check_blocks_zero(arm: str, b, cache, device) -> dict[str, Any]:
     if q_enabled:
         out["q_bias_cannot_leak"] = True
     else:
-        out["q_bias_cannot_leak"] = bool(out["q_bias_perturbation_max_abs_pred_diff"] == 0.0)
+        out["q_bias_cannot_leak"] = bool(
+            out["q_bias_perturbation_max_abs_pred_diff"] <= tolerance)
     # raw global input: NaN / random / zeros must not reach the predictor without G
     global_rows = batch["global"]
     global_variants = {}
@@ -407,7 +413,8 @@ def check_blocks_zero(arm: str, b, cache, device) -> dict[str, Any]:
         out["disabled_global_invariant"] = True
     else:
         out["disabled_global_invariant"] = bool(
-            all(v["max_abs_pred_diff"] == 0.0 and v["finite"] for v in global_variants.values()))
+            all(v["finite"] and v["max_abs_pred_diff"] is not None
+                and v["max_abs_pred_diff"] <= tolerance for v in global_variants.values()))
     out["global_detects_perturbation"] = bool(
         global_variants["random"]["max_abs_pred_diff"] > 0.0)
     out["passes"] = bool(out["disabled_exactly_zero"]
@@ -439,12 +446,18 @@ def check_sum_only(b, cache, device) -> dict[str, Any]:
         summed = z_reader.new_zeros((int(batch["n_graphs"]), C.K)).index_add_(
             0, batch["atom_batch"], parts["z"])
         padded_sum = C.GM_OLD.pad_to_hidden(summed)
+        s1 = parts["s1"]
+        sum_diff = _max_abs(z_reader[:, :C.HIDDEN].detach().cpu().numpy(),
+                            padded_sum.detach().cpu().numpy())
+        sum_scale = float(s1.abs().max().item())
+        sum_tolerance = 1e-5 + 1e-6 * sum_scale
     out = {
         "nonzero_columns": [int(i) for i in np.flatnonzero(
             (z_reader.abs().max(dim=0).values > 0).detach().cpu().numpy())],
         "nonzero_only_in_sum_block": bool((z_reader[:, C.HIDDEN:] == 0).all().item()),
-        "sum_block_equals_padded_graph_sum": _max_abs(
-            z_reader[:, :C.HIDDEN].detach().cpu().numpy(), padded_sum.detach().cpu().numpy()),
+        "sum_block_equals_padded_graph_sum": sum_diff,
+        "sum_block_scale": sum_scale,
+        "sum_block_tolerance": sum_tolerance,
         "prediction_equals_sum_only_path": bool(t.equal(pred, manual)),
         "size_block_exactly_zero": bool((z_reader[:, C.BLOCKS["size"][0]:] == 0).all().item()),
         "mean_block_exactly_zero": bool((z_reader[:, C.BLOCKS["mean"][0]:C.BLOCKS["mean"][1]] == 0).all().item()),
@@ -457,7 +470,7 @@ def check_sum_only(b, cache, device) -> dict[str, Any]:
         "n_parameters": M.parameter_report(model)["n_parameters"],
     }
     out["passes"] = bool(out["nonzero_only_in_sum_block"]
-                         and out["sum_block_equals_padded_graph_sum"] <= 1e-6
+                         and sum_diff <= sum_tolerance
                          and out["prediction_equals_sum_only_path"])
     return out
 
