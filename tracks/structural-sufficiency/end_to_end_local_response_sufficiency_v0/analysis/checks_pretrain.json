@@ -1,0 +1,1060 @@
+{
+ "10_eval_independence": {
+  "batch_sizes": [
+   3,
+   8
+  ],
+  "note": "comparison is on the eval root state (the protocol's locality object); the small prediction difference is float32 summation-order reassociation of the readout over a different batch",
+  "passes": true,
+  "prediction_max_abs_diff": 0.0,
+  "root_state_max_abs_diff": 9.5367431640625e-07,
+  "root_state_tolerance": 1e-05
+ },
+ "11_gx_history": {
+  "abs_diff_vs_history": 6.90362766953001e-10,
+  "checkpoint": "tracks/structural-sufficiency/structural_encoder_bottleneck_v0/results/GX_EGO2_s0/checkpoint_final.pt",
+  "final_valid_rmse": 0.6057809888017063,
+  "historical_final_valid_rmse": 0.6057809881113435,
+  "max_abs_pred_raw_diff_vs_stored": 5.777072145107809e-07,
+  "passes": true,
+  "row_id_identical": true
+ },
+ "12_part_a_reference": {
+  "arms": {
+   "SN": {
+    "expected_metrics": {
+     "best": 0.6671755279974212,
+     "final": 0.669414934261476,
+     "last20": 0.6692065050902694
+    },
+    "load": {
+     "epoch": 120,
+     "keys": 10,
+     "unit": "SN"
+    },
+    "metric_deltas": {
+     "best": 0.0,
+     "final": 0.0,
+     "last20": 0.0
+    },
+    "passes": true,
+    "splits": {
+     "train": {
+      "max_abs_pred_raw_diff_vs_stored": 1.1554144290215618e-06,
+      "n_rows": 3360,
+      "rmse_raw": 0.33127777339135595,
+      "row_id_identical": true
+     },
+     "valid": {
+      "max_abs_pred_raw_diff_vs_stored": 9.387742234689966e-07,
+      "n_rows": 420,
+      "rmse_raw": 0.6694149291502277,
+      "row_id_identical": true
+     }
+    },
+    "stored_metrics": {
+     "best": {
+      "epoch": 61,
+      "train_rmse_raw": 0.3437718948762012,
+      "valid_mae_raw": 0.5132050870524747,
+      "valid_rmse_raw": 0.6671755279974212
+     },
+     "final": {
+      "epoch": 120,
+      "train_mae_raw": 0.24851934018351743,
+      "train_rmse_raw": 0.3312777746357252,
+      "valid_mae_raw": 0.5151049011897542,
+      "valid_rmse_raw": 0.669414934261476
+     },
+     "last20": {
+      "train_rmse_raw": 0.3316976350189619,
+      "valid_rmse_raw": 0.6692065050902694
+     }
+    }
+   },
+   "SN-D": {
+    "expected_metrics": {
+     "best": 0.627291903780157,
+     "final": 0.6338682522045057,
+     "last20": 0.6336694624482169
+    },
+    "load": {
+     "epoch": 120,
+     "keys": 10,
+     "unit": "SN-D"
+    },
+    "metric_deltas": {
+     "best": 0.0,
+     "final": 0.0,
+     "last20": 0.0
+    },
+    "passes": true,
+    "splits": {
+     "train": {
+      "max_abs_pred_raw_diff_vs_stored": 8.665608217661713e-07,
+      "n_rows": 3360,
+      "rmse_raw": 0.2836237481862033,
+      "row_id_identical": true
+     },
+     "valid": {
+      "max_abs_pred_raw_diff_vs_stored": 6.499206159915616e-07,
+      "n_rows": 420,
+      "rmse_raw": 0.6338682578144013,
+      "row_id_identical": true
+     }
+    },
+    "stored_metrics": {
+     "best": {
+      "epoch": 19,
+      "train_rmse_raw": 0.371203754588231,
+      "valid_mae_raw": 0.48449340577634126,
+      "valid_rmse_raw": 0.627291903780157
+     },
+     "final": {
+      "epoch": 120,
+      "train_mae_raw": 0.21325782162766865,
+      "train_rmse_raw": 0.28362374793238954,
+      "valid_mae_raw": 0.48388348165098993,
+      "valid_rmse_raw": 0.6338682522045057
+     },
+     "last20": {
+      "train_rmse_raw": 0.2842378015125516,
+      "valid_rmse_raw": 0.6336694624482169
+     }
+    }
+   }
+  },
+  "batch_order_120_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+  "batch_order_matches_history": true,
+  "check_epochs": {},
+  "init_matches_history": true,
+  "init_parameter_sha256": {
+   "SN": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "SN-D": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "SN-Q": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "SN-V": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a"
+  },
+  "passes": true,
+  "tolerance_note": "historical metrics are exact committed values (<=1e-12); replayed predictions use the inherited chunking, tolerance 1e-4 raw (float32 reassociation); RMSE tolerance 1e-5"
+ },
+ "1_data": {
+  "batch_order_360_expected": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+  "batch_order_360_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+  "expected_isolated_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+  "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+  "norm_fingerprint": "3c87249a325b1a59cba819d49dfca10df5004690efa7cc2ee22945aa548db4da",
+  "part_a_cache": {
+   "train": {
+    "n_atoms": 90514,
+    "n_graphs": 3360,
+    "root_sha256": "1cf332ac687ae2b094eadb3f8aa6b1d01bdc7eabf90f3a28e1d1d9bcb4cc3dd8"
+   },
+   "valid": {
+    "n_atoms": 11467,
+    "n_graphs": 420,
+    "root_sha256": "515545f767711bfbc84dbbb391913d3abd5c2aa93e682ad1abf35a2ff6b69245"
+   }
+  },
+  "part_a_cache_sha256": "b2c442975dad88092db659a845014693580bbcaed7ee43c731513c7e2217fc59",
+  "passes": true,
+  "reasons": [],
+  "scaler": {
+   "fit_split": "train",
+   "mean": 2.1621607144740187,
+   "std": 1.211539840098397
+  },
+  "spec_hash": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c",
+  "split_info": {
+   "train": {
+    "atom_feat_width": 51,
+    "atom_scalar_width": 9,
+    "bond_feat_width": 13,
+    "global_width": 42,
+    "n_graphs": 3360,
+    "n_root_atoms": 90514,
+    "row_id_sha256": "b49c8d9ca7c66652e6fcd22224a5c33955e4562ad5d74ac8b463c6a8c627598b"
+   },
+   "valid": {
+    "atom_feat_width": 51,
+    "atom_scalar_width": 9,
+    "bond_feat_width": 13,
+    "global_width": 42,
+    "n_graphs": 420,
+    "n_root_atoms": 11467,
+    "row_id_sha256": "ebcbd43531f9eb2565fd74b9ffb518d7cafc77ff6fb400a1a232b132a5ee12eb"
+   }
+  },
+  "split_names": [
+   "train",
+   "valid"
+  ],
+  "test_accessed": false,
+  "test_like_keys": []
+ },
+ "2_encoder": {
+  "checkpoint_encoder_keys": 58,
+  "edge_input_width": 13,
+  "edge_proj_shape": [
+   128,
+   13
+  ],
+  "ego_radius": 2,
+  "encoder_init_state_sha256": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+  "encoder_parameters": 340485,
+  "encoder_shapes_match_checkpoint": true,
+  "expected_encoder_init_state_sha256": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+  "expected_encoder_parameters": 340485,
+  "expected_reader_init_state_sha256": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+  "geometry": {
+   "train": [
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 24,
+     "n_bonds": 27,
+     "row": 0
+    },
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 33,
+     "n_bonds": 35,
+     "row": 1
+    },
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 21,
+     "n_bonds": 23,
+     "row": 2
+    }
+   ],
+   "valid": [
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 18,
+     "n_bonds": 20,
+     "row": 0
+    },
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 23,
+     "n_bonds": 25,
+     "row": 1
+    },
+    {
+     "balls_and_induced_edges_ok": true,
+     "n_atoms": 17,
+     "n_bonds": 20,
+     "row": 2
+    }
+   ]
+  },
+  "geometry_ok": true,
+  "node_input_width": 60,
+  "node_proj_shape": [
+   128,
+   60
+  ],
+  "passes": true,
+  "reader_init_state_sha256": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3"
+ },
+ "3_mapping": {
+  "directed_to_physical_matches_reference": true,
+  "edge_bond_in_range": true,
+  "edge_endpoints_match_physical_bonds": true,
+  "n_atoms": 206,
+  "n_egos": 206,
+  "passes": true,
+  "root_rows_one_per_atom": true
+ },
+ "4_bottleneck": {
+  "E128": {
+   "k_is_128": true,
+   "passes": true,
+   "reader_input_is_projection": true,
+   "w_orthonormal": true,
+   "z_shape": [
+    212,
+    128
+   ]
+  },
+  "E4": {
+   "k_is_4": true,
+   "leading_matches_projection": 0.0,
+   "null_space_pred_diff": 2.5331974029541016e-07,
+   "null_space_z_diff": 5.617737770080566e-06,
+   "passes": true,
+   "reader_input_width": 128,
+   "tail_is_exact_zero": true,
+   "w_orthonormal_rows": true,
+   "w_singular_values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "z_shape": [
+    212,
+    4
+   ]
+  },
+  "RAW4": {
+   "k_is_4": true,
+   "leading_matches_projection": 0.0,
+   "null_space_pred_diff": 3.203749656677246e-07,
+   "null_space_z_diff": 4.813075065612793e-06,
+   "passes": true,
+   "reader_input_width": 128,
+   "tail_is_exact_zero": true,
+   "w_orthonormal_rows": true,
+   "w_singular_values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "z_shape": [
+    212,
+    4
+   ]
+  },
+  "passes": true
+ },
+ "5_initial_states": {
+  "bottleneck_init_hashes": {
+   "E128": "ff0c614cc6bd80262ba16506e7551df86a11fdff9f4170b808c3f06000638889",
+   "E4": "beb8360abc42960ec759a6aa9c801e0ac788b8f9a207e0a96180e029bb1eda41",
+   "E4-CLEAN": "beb8360abc42960ec759a6aa9c801e0ac788b8f9a207e0a96180e029bb1eda41",
+   "RAW128": "ff0c614cc6bd80262ba16506e7551df86a11fdff9f4170b808c3f06000638889",
+   "RAW4": "beb8360abc42960ec759a6aa9c801e0ac788b8f9a207e0a96180e029bb1eda41"
+  },
+  "encoder_init_hashes": {
+   "E128": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+   "E4": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+   "E4-CLEAN": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+   "RAW128": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d",
+   "RAW4": "c95e551d18446fe989f5ed4a9debedcf46fe29119cd3158658f48b29de514e6d"
+  },
+  "encoder_shared": true,
+  "expected_parameter_counts": {
+   "E128": 480518,
+   "E4": 464646,
+   "E4-CLEAN": 464646,
+   "RAW128": 480518,
+   "RAW4": 464646
+  },
+  "inputs": {
+   "E128": {
+    "edge_enabled_columns": 13,
+    "edge_input_width": 13,
+    "edge_mask_sha256": "63f52cba7f6bc28c3ffd1b95aed380dda7e33ddfd764c55c304e4804e11b2183",
+    "enabled_input_dims_total": 73,
+    "input_mode": "INHERITED",
+    "node_enabled_columns": 60,
+    "node_input_width": 60,
+    "node_mask_sha256": "7689a06fe7e6295d0f4efcab95238706c56989883207adfcd2e090b5fbb0db75",
+    "reader_disabled_blocks": [],
+    "reader_enabled_blocks": [
+     "sum",
+     "mean",
+     "second_moment",
+     "learned_pooling",
+     "global",
+     "size"
+    ],
+    "reader_mask_sha256": "276c7648db6a2027d3befd6dac4e1ce981fe0a0a969be18d4081f1eaba01d20d"
+   },
+   "E4": {
+    "edge_enabled_columns": 13,
+    "edge_input_width": 13,
+    "edge_mask_sha256": "63f52cba7f6bc28c3ffd1b95aed380dda7e33ddfd764c55c304e4804e11b2183",
+    "enabled_input_dims_total": 73,
+    "input_mode": "INHERITED",
+    "node_enabled_columns": 60,
+    "node_input_width": 60,
+    "node_mask_sha256": "7689a06fe7e6295d0f4efcab95238706c56989883207adfcd2e090b5fbb0db75",
+    "reader_disabled_blocks": [],
+    "reader_enabled_blocks": [
+     "sum",
+     "mean",
+     "second_moment",
+     "learned_pooling",
+     "global",
+     "size"
+    ],
+    "reader_mask_sha256": "276c7648db6a2027d3befd6dac4e1ce981fe0a0a969be18d4081f1eaba01d20d"
+   },
+   "E4-CLEAN": {
+    "edge_enabled_columns": 13,
+    "edge_input_width": 13,
+    "edge_mask_sha256": "63f52cba7f6bc28c3ffd1b95aed380dda7e33ddfd764c55c304e4804e11b2183",
+    "enabled_input_dims_total": 73,
+    "input_mode": "INHERITED",
+    "node_enabled_columns": 60,
+    "node_input_width": 60,
+    "node_mask_sha256": "7689a06fe7e6295d0f4efcab95238706c56989883207adfcd2e090b5fbb0db75",
+    "reader_disabled_blocks": [
+     "global"
+    ],
+    "reader_enabled_blocks": [
+     "sum",
+     "mean",
+     "second_moment",
+     "learned_pooling",
+     "size"
+    ],
+    "reader_mask_sha256": "b33cbb6ec33c9f4ed3d0e99a607d21dba6c0dbb8e15ce90cbc33094a73b39ce2"
+   },
+   "RAW128": {
+    "edge_enabled_columns": 5,
+    "edge_input_width": 13,
+    "edge_mask_sha256": "9197ba66a4ccf76b22dfd808cb8ded24b3433950c8e1bf859adaf89788b964b4",
+    "enabled_input_dims_total": 33,
+    "input_mode": "RAW",
+    "node_enabled_columns": 28,
+    "node_input_width": 60,
+    "node_mask_sha256": "d404e6b4b1b9b85ca95cda9c5320c66f92c6a25cf7ae4bf8d204596b1d3df455",
+    "reader_disabled_blocks": [
+     "global"
+    ],
+    "reader_enabled_blocks": [
+     "sum",
+     "mean",
+     "second_moment",
+     "learned_pooling",
+     "size"
+    ],
+    "reader_mask_sha256": "b33cbb6ec33c9f4ed3d0e99a607d21dba6c0dbb8e15ce90cbc33094a73b39ce2"
+   },
+   "RAW4": {
+    "edge_enabled_columns": 5,
+    "edge_input_width": 13,
+    "edge_mask_sha256": "9197ba66a4ccf76b22dfd808cb8ded24b3433950c8e1bf859adaf89788b964b4",
+    "enabled_input_dims_total": 33,
+    "input_mode": "RAW",
+    "node_enabled_columns": 28,
+    "node_input_width": 60,
+    "node_mask_sha256": "d404e6b4b1b9b85ca95cda9c5320c66f92c6a25cf7ae4bf8d204596b1d3df455",
+    "reader_disabled_blocks": [
+     "global"
+    ],
+    "reader_enabled_blocks": [
+     "sum",
+     "mean",
+     "second_moment",
+     "learned_pooling",
+     "size"
+    ],
+    "reader_mask_sha256": "b33cbb6ec33c9f4ed3d0e99a607d21dba6c0dbb8e15ce90cbc33094a73b39ce2"
+   }
+  },
+  "nested_orthonormal_init": true,
+  "parameter_counts": {
+   "E128": 480518,
+   "E4": 464646,
+   "E4-CLEAN": 464646,
+   "RAW128": 480518,
+   "RAW4": 464646
+  },
+  "passes": true,
+  "raw_pair_input_and_init_equal": true,
+  "reader_init_hashes": {
+   "E128": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "E4": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "E4-CLEAN": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "RAW128": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3",
+   "RAW4": "2d15bc4255f2a792ba56a8f07f15db48459fabab32a1b4ad32139a8f626068f3"
+  },
+  "reader_shared": true
+ },
+ "7_global": {
+  "E128": {
+   "global_block_exactly_zero_before_predictor": false,
+   "global_input_perturbation": {
+    "nan": {
+     "finite": false,
+     "max_abs_diff": null
+    },
+    "random": {
+     "finite": true,
+     "max_abs_diff": 58.10074558854103
+    },
+    "zeros": {
+     "finite": true,
+     "max_abs_diff": 0.924094021320343
+    }
+   },
+   "invariance_expected": false,
+   "passes": true,
+   "reader": "FULL"
+  },
+  "E4": {
+   "global_block_exactly_zero_before_predictor": false,
+   "global_input_perturbation": {
+    "nan": {
+     "finite": false,
+     "max_abs_diff": null
+    },
+    "random": {
+     "finite": true,
+     "max_abs_diff": 58.411272544413805
+    },
+    "zeros": {
+     "finite": true,
+     "max_abs_diff": 0.8558933632448316
+    }
+   },
+   "invariance_expected": false,
+   "passes": true,
+   "reader": "FULL"
+  },
+  "E4-CLEAN": {
+   "global_block_exactly_zero_before_predictor": true,
+   "global_input_perturbation": {
+    "nan": {
+     "finite": true,
+     "max_abs_diff": 4.470348358154297e-08
+    },
+    "random": {
+     "finite": true,
+     "max_abs_diff": 5.774199962615967e-08
+    },
+    "zeros": {
+     "finite": true,
+     "max_abs_diff": 4.470348358154297e-08
+    }
+   },
+   "invariance_expected": true,
+   "passes": true,
+   "reader": "SN-D"
+  },
+  "RAW128": {
+   "global_block_exactly_zero_before_predictor": true,
+   "global_input_perturbation": {
+    "nan": {
+     "finite": true,
+     "max_abs_diff": 1.1920928955078125e-07
+    },
+    "random": {
+     "finite": true,
+     "max_abs_diff": 1.1920928955078125e-07
+    },
+    "zeros": {
+     "finite": true,
+     "max_abs_diff": 1.1920928955078125e-07
+    }
+   },
+   "invariance_expected": true,
+   "passes": true,
+   "reader": "SN-D"
+  },
+  "RAW4": {
+   "global_block_exactly_zero_before_predictor": true,
+   "global_input_perturbation": {
+    "nan": {
+     "finite": true,
+     "max_abs_diff": 5.960464477539063e-08
+    },
+    "random": {
+     "finite": true,
+     "max_abs_diff": 4.470348358154297e-08
+    },
+    "zeros": {
+     "finite": true,
+     "max_abs_diff": 8.940696716308594e-08
+    }
+   },
+   "invariance_expected": true,
+   "passes": true,
+   "reader": "SN-D"
+  },
+  "passes": true
+ },
+ "8_gradients": {
+  "E128": {
+   "all_gradients_finite": true,
+   "bottleneck_grad_norm": 268.6731262207031,
+   "bottleneck_updated": true,
+   "encoder_any_updated": true,
+   "encoder_grad_norms_nonzero": true,
+   "encoder_updated_tensor_fraction": 1.0,
+   "loss": 18.895137786865234,
+   "passes": true,
+   "q_grad_norm": 173.64728260040283,
+   "reader_enabled_grad_norms_nonzero": true,
+   "reader_enabled_updated": true
+  },
+  "E4": {
+   "all_gradients_finite": true,
+   "bottleneck_grad_norm": 4.0917792320251465,
+   "bottleneck_updated": true,
+   "encoder_any_updated": true,
+   "encoder_grad_norms_nonzero": true,
+   "encoder_updated_tensor_fraction": 0.8974358974358975,
+   "loss": 1.8227643966674805,
+   "passes": true,
+   "q_grad_norm": 2.228040486574173,
+   "reader_enabled_grad_norms_nonzero": true,
+   "reader_enabled_updated": true
+  },
+  "E4-CLEAN": {
+   "all_gradients_finite": true,
+   "bottleneck_grad_norm": 1.9395933151245117,
+   "bottleneck_updated": true,
+   "encoder_any_updated": true,
+   "encoder_grad_norms_nonzero": true,
+   "encoder_updated_tensor_fraction": 0.8974358974358975,
+   "loss": 1.8304250240325928,
+   "passes": true,
+   "q_grad_norm": 2.1188288927078247,
+   "reader_enabled_grad_norms_nonzero": true,
+   "reader_enabled_updated": true
+  },
+  "RAW128": {
+   "all_gradients_finite": true,
+   "bottleneck_grad_norm": 303.481201171875,
+   "bottleneck_updated": true,
+   "encoder_any_updated": true,
+   "encoder_grad_norms_nonzero": true,
+   "encoder_updated_tensor_fraction": 1.0,
+   "loss": 19.463665008544922,
+   "passes": true,
+   "q_grad_norm": 196.88841152191162,
+   "reader_enabled_grad_norms_nonzero": true,
+   "reader_enabled_updated": true
+  },
+  "RAW4": {
+   "all_gradients_finite": true,
+   "bottleneck_grad_norm": 1.631697177886963,
+   "bottleneck_updated": true,
+   "encoder_any_updated": true,
+   "encoder_grad_norms_nonzero": true,
+   "encoder_updated_tensor_fraction": 0.8974358974358975,
+   "loss": 1.5685690641403198,
+   "passes": true,
+   "q_grad_norm": 1.198619931936264,
+   "reader_enabled_grad_norms_nonzero": true,
+   "reader_enabled_updated": true
+  },
+  "passes": true
+ },
+ "9_bn_dropout": {
+  "call_path": [
+   {
+    "bn_rows_shape": [
+     95
+    ],
+    "layer": 0,
+    "mask_shape": [
+     601,
+     128
+    ],
+    "rows_count": 95,
+    "rows_unique": 95
+   },
+   {
+    "bn_rows_shape": [
+     95
+    ],
+    "layer": 1,
+    "mask_shape": [
+     601,
+     128
+    ],
+    "rows_count": 95,
+    "rows_unique": 95
+   },
+   {
+    "bn_rows_shape": [
+     95
+    ],
+    "layer": 2,
+    "mask_shape": [
+     601,
+     128
+    ],
+    "rows_count": 95,
+    "rows_unique": 95
+   },
+   {
+    "bn_rows_shape": [
+     95
+    ],
+    "layer": 3,
+    "mask_shape": [
+     601,
+     128
+    ],
+    "rows_count": 95,
+    "rows_unique": 95
+   },
+   {
+    "bn_rows_shape": [
+     95
+    ],
+    "layer": 4,
+    "mask_shape": [
+     601,
+     128
+    ],
+    "rows_count": 95,
+    "rows_unique": 95
+   }
+  ],
+  "call_path_uses_root_rows_and_expanded_masks": true,
+  "dropout_inverted_scale": 0.9,
+  "dropout_probability": 0.1,
+  "masks_shared_across_ego_copies": true,
+  "n_layers": 5,
+  "passes": true,
+  "root_batch_norm": {
+   "max_abs_diff_vs_root_row_formula": 0.0,
+   "running_mean_equals_root_mean": 0.0,
+   "uses_root_rows_only": true
+  }
+ },
+ "created_at": "2026-12-04T04:55:59Z",
+ "group_passes": {
+  "10_eval_independence": true,
+  "11_gx_history": true,
+  "12_part_a_reference": true,
+  "1_data": true,
+  "2_encoder": true,
+  "3_mapping": true,
+  "4_bottleneck": true,
+  "5_initial_states": true,
+  "7_global": true,
+  "8_gradients": true,
+  "9_bn_dropout": true,
+  "raw_R1_R2_inputs": true,
+  "raw_R4_locality": true,
+  "raw_R5_isomorphism": true,
+  "raw_R6_no_global_bypass": true
+ },
+ "passes": true,
+ "raw": {
+  "R1_R2_inputs": {
+   "actual_edge_proj_in_features": 13,
+   "actual_node_proj_in_features": 60,
+   "audit": {
+    "feature_spec": "lipo_v1",
+    "rows": [
+     {
+      "dim": 16,
+      "field": "atom_type",
+      "inherited": true,
+      "offset": 0,
+      "raw": true,
+      "reason": "whitelisted raw chemical label",
+      "source": "raw atom_class",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 6,
+      "field": "formal_charge",
+      "inherited": true,
+      "offset": 16,
+      "raw": true,
+      "reason": "whitelisted raw chemical label",
+      "source": "raw atom_charge index",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 6,
+      "field": "n_hydrogens",
+      "inherited": true,
+      "offset": 22,
+      "raw": true,
+      "reason": "whitelisted raw chemical label",
+      "source": "raw atom_h index",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 6,
+      "field": "degree",
+      "inherited": true,
+      "offset": 28,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "in_ring",
+      "inherited": true,
+      "offset": 34,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 7,
+      "field": "min_ring_size",
+      "inherited": true,
+      "offset": 35,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "ring_bond_count_over_4",
+      "inherited": true,
+      "offset": 42,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "ring_bond_fraction",
+      "inherited": true,
+      "offset": 43,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 5,
+      "field": "incident_bond_class_fraction",
+      "inherited": true,
+      "offset": 44,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "raw edge_class",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "is_terminal",
+      "inherited": true,
+      "offset": 49,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "is_fused_or_spiro",
+      "inherited": true,
+      "offset": 50,
+      "raw": false,
+      "reason": "derived / non-whitelisted -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "atom_feat"
+     },
+     {
+      "dim": 1,
+      "field": "log1p_n_d2",
+      "inherited": true,
+      "offset": 51,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "log1p_n_paths2",
+      "inherited": true,
+      "offset": 52,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "S2 enumeration",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "closure_ratio",
+      "inherited": true,
+      "offset": 53,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "S2 enumeration",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "log1p_degree",
+      "inherited": true,
+      "offset": 54,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "in_ring",
+      "inherited": true,
+      "offset": 55,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "min_ring_size_over_8",
+      "inherited": true,
+      "offset": 56,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "ring_bond_count_over_4",
+      "inherited": true,
+      "offset": 57,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "is_terminal",
+      "inherited": true,
+      "offset": 58,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 1,
+      "field": "is_fused_or_spiro",
+      "inherited": true,
+      "offset": 59,
+      "raw": false,
+      "reason": "derived scalar -> exact zero after inherited standardisation",
+      "source": "physical-bond graph",
+      "tensor": "atom_scalar(raw)"
+     },
+     {
+      "dim": 5,
+      "field": "bond_class",
+      "inherited": true,
+      "offset": 0,
+      "raw": true,
+      "reason": "raw physical bond type",
+      "source": "raw edge_class",
+      "tensor": "bond_feat"
+     },
+     {
+      "dim": 1,
+      "field": "is_ring",
+      "inherited": true,
+      "offset": 5,
+      "raw": false,
+      "reason": "non-whitelisted bond descriptor / stereo label -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "bond_feat"
+     },
+     {
+      "dim": 1,
+      "field": "exactly_one_endpoint_in_ring",
+      "inherited": true,
+      "offset": 6,
+      "raw": false,
+      "reason": "non-whitelisted bond descriptor / stereo label -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "bond_feat"
+     },
+     {
+      "dim": 1,
+      "field": "both_endpoints_in_ring",
+      "inherited": true,
+      "offset": 7,
+      "raw": false,
+      "reason": "non-whitelisted bond descriptor / stereo label -> exact zero",
+      "source": "physical-bond graph",
+      "tensor": "bond_feat"
+     },
+     {
+      "dim": 5,
+      "field": "stereo",
+      "inherited": true,
+      "offset": 8,
+      "raw": false,
+      "reason": "non-whitelisted bond descriptor / stereo label -> exact zero",
+      "source": "raw edge_stereo",
+      "tensor": "bond_feat"
+     }
+    ],
+    "spec_hash": "a65c67f9595d9190e7c913d2594ba984a07b51300d63916de865dccca434206c"
+   },
+   "clean_masked_columns_nonzero_so_test_detects": true,
+   "deleted_descriptor_randomisation": {
+    "clean_prediction_max_abs_diff": 5726.460483498871,
+    "clean_root_state_max_abs_diff": 1369.665741443634,
+    "raw_prediction_max_abs_diff": 4.470348358154297e-08,
+    "raw_root_state_max_abs_diff": 8.940696716308594e-08
+   },
+   "edge_whitelist_columns": 5,
+   "enabled_edge_columns_nonzero": true,
+   "enabled_node_columns_nonzero": true,
+   "node_whitelist_columns": 28,
+   "non_whitelist_edge_columns_exactly_zero": true,
+   "non_whitelist_node_columns_exactly_zero": true,
+   "passes": true
+  },
+  "R4_locality": {
+   "case": {
+    "added_outside_bond": [
+     3,
+     5
+    ],
+    "changed_outside_atom": 3,
+    "n_atoms": 18,
+    "root": 0,
+    "row": 0,
+    "same_ball": true,
+    "same_induced_bonds": true
+   },
+   "inside_ball_root_state_max_abs_diff": 0.12860487401485443,
+   "outside_change_root_state_max_abs_diff": 0.0,
+   "outside_change_whole_molecule_pred_diff": 0.0005961637943983078,
+   "passes": true
+  },
+  "R5_isomorphism": {
+   "n_atoms": 5918,
+   "n_candidate_groups": 2240,
+   "n_molecules_scanned": 220,
+   "pair": {
+    "a": [
+     0,
+     20
+    ],
+    "g": [
+     1,
+     29
+    ],
+    "n_candidate_isomorphisms": 1,
+    "root_bijection": 2,
+    "truncated": false
+   },
+   "passes": true,
+   "repeat_call_noise": 8.940696716308594e-08,
+   "root_state_max_abs_diff": 0.0,
+   "status": "ok",
+   "tolerance": 1e-06
+  },
+  "R6_no_global_bypass": {
+   "encoder_root_state_nan_global_max_abs_diff": 8.940696716308594e-08,
+   "note": "the encoder path reads only atom_feat/atom_scalar/bond_feat/topology; the only graph-level tensor reaches the reader Global block, which is masked",
+   "other_graph_level_inputs": [],
+   "passes": true,
+   "prediction_nan_global_max_abs_diff": 1.862645149230957e-08,
+   "reader_global_block_exactly_zero": true
+  }
+ },
+ "seconds": 2.4116530639585108,
+ "test_accessed": false
+}

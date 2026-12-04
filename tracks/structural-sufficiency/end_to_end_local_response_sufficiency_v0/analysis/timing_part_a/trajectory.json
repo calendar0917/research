@@ -1,0 +1,185 @@
+{
+ "arm": "SN-V",
+ "batch_order_sha256": "09dd4f07663ebb281d7afb8cbc7ce8d0edaeb4baf850a65c55e6fdc2f014409d",
+ "best": {
+  "epoch": 2,
+  "train_rmse_raw": 0.7320771541057507,
+  "valid_mae_raw": 0.6580657064632982,
+  "valid_rmse_raw": 0.8236389825607839
+ },
+ "curves": [
+  {
+   "cumulative_seconds": 0.8392701728735119,
+   "epoch": 1,
+   "epoch_seconds": 0.8392683661077172,
+   "finite": true,
+   "global_step": 27,
+   "grad_norm_max": 23.877647399902344,
+   "lr": 0.0001592968325342711,
+   "train_mae_raw": 0.60518111340074,
+   "train_rmse_raw": 0.7767333613564118,
+   "valid_mae_raw": 0.6792563381756814,
+   "valid_rmse_raw": 0.859014093481996
+  },
+  {
+   "cumulative_seconds": 1.398280330002308,
+   "epoch": 2,
+   "epoch_seconds": 0.558966743061319,
+   "finite": true,
+   "global_step": 54,
+   "grad_norm_max": 12.823812484741211,
+   "lr": 1e-05,
+   "train_mae_raw": 0.5701196610749333,
+   "train_rmse_raw": 0.7320771541057507,
+   "valid_mae_raw": 0.6580657064632982,
+   "valid_rmse_raw": 0.8236389825607839
+  }
+ ],
+ "dataset": "ogbg-mollipo",
+ "device": "cuda:0",
+ "disabled_blocks": [
+  "learned_pooling",
+  "global"
+ ],
+ "enabled_blocks": [
+  "sum",
+  "mean",
+  "second_moment",
+  "size"
+ ],
+ "environment": {
+  "cuda": "12.4",
+  "cuda_available": true,
+  "cwd": "/home/hxy/cy/research",
+  "device": {
+   "index": 0,
+   "name": "NVIDIA A100-SXM4-40GB",
+   "total_memory": 42285268992,
+   "uuid": "5b51f95e-48cd-f1bd-287e-8bcb14f1ca5f"
+  },
+  "hostname": "a100-2",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python": "3.12.14",
+  "torch": "2.5.1+cu124"
+ },
+ "epochs_requested": 2,
+ "epochs_run": 2,
+ "eval_seconds": 0.3170718231704086,
+ "final": {
+  "epoch": 2,
+  "train_mae_raw": 0.5701196610749333,
+  "train_rmse_raw": 0.7320771541057507,
+  "valid_mae_raw": 0.6580657064632982,
+  "valid_rmse_raw": 0.8236389825607839
+ },
+ "finished_at": "2026-12-04T04:55:47Z",
+ "git": {
+  "branch": "main",
+  "commit": "6094f30f0b857e262ddc4db928ac9cbc6213b321",
+  "dirty": true
+ },
+ "gpu_hours": 0.0003884208616283205,
+ "init": {
+  "bottleneck_sha256": "beb8360abc42960ec759a6aa9c801e0ac788b8f9a207e0a96180e029bb1eda41",
+  "buffer_sha256": "add6fb215cb4325da41a0101ec6f7ea6ebae98827858a5b288b93de49a2c4d9b",
+  "head_sha256": "fc697151fca5ec5c43d9b4864f7853997d919c8e0ffdb28347e2ea8499b14a53",
+  "n_parameter_tensors": 7,
+  "parameter_names": [
+   "bottleneck.weight",
+   "reader.predictor.0.bias",
+   "reader.predictor.0.weight",
+   "reader.predictor.3.bias",
+   "reader.predictor.3.weight",
+   "reader.q.bias",
+   "reader.q.weight"
+  ],
+  "parameter_state_sha256": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a"
+ },
+ "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+ "k": 4,
+ "last20": {
+  "train_rmse_raw": 0.7544052577310812,
+  "valid_rmse_raw": 0.8413265380213899
+ },
+ "mask": {
+  "disabled_blocks": [
+   "learned_pooling",
+   "global"
+  ],
+  "enabled_blocks": [
+   "sum",
+   "mean",
+   "second_moment",
+   "size"
+  ],
+  "mask_sha256": "f96ace3e00b1cd70481bfcebad5dc1c9e064352328821bec892448d027696890",
+  "n_disabled": 170,
+  "n_enabled": 386
+ },
+ "parameters": {
+  "bottleneck_parameters": 512,
+  "head_parameters": 123649,
+  "k": 4,
+  "n_parameter_tensors": 7,
+  "n_parameters": 124161,
+  "parameter_names": [
+   "bottleneck.weight",
+   "reader.q.weight",
+   "reader.q.bias",
+   "reader.predictor.0.weight",
+   "reader.predictor.0.bias",
+   "reader.predictor.3.weight",
+   "reader.predictor.3.bias"
+  ],
+  "parameter_shapes": {
+   "bottleneck.weight": [
+    4,
+    128
+   ],
+   "reader.predictor.0.bias": [
+    192
+   ],
+   "reader.predictor.0.weight": [
+    192,
+    556
+   ],
+   "reader.predictor.3.bias": [
+    1
+   ],
+   "reader.predictor.3.weight": [
+    1,
+    192
+   ],
+   "reader.q.bias": [
+    128
+   ],
+   "reader.q.weight": [
+    128,
+    128
+   ]
+  }
+ },
+ "plan": {
+  "batch_size": 128,
+  "epochs": 2,
+  "eval_batch_size": 256,
+  "grad_clip": 5.0,
+  "loss": "mse_on_train_standardised_target",
+  "lr_schedule": "per-step cosine, no warmup",
+  "min_lr": 1e-05,
+  "optimizer": "AdamW",
+  "peak_lr": 0.0003,
+  "selection": "strict minimum Valid raw RMSE (descriptive only)",
+  "steps_per_epoch": 27,
+  "test_accessed": false,
+  "total_steps": 54,
+  "weight_decay": 0.001
+ },
+ "root_state_cache_sha256": "b2c442975dad88092db659a845014693580bbcaed7ee43c731513c7e2217fc59",
+ "seconds_total": 1.3983151018619537,
+ "seed": 0,
+ "started_at": "2026-12-04T04:55:45Z",
+ "stopped_early": false,
+ "test_accessed": false,
+ "train_seconds": 1.0808585530612618
+}
