@@ -250,6 +250,99 @@ def input_leakage_check(shared_cache: Mapping[str, np.ndarray]) -> dict[str, Any
 # ---------------------------------------------------------------------------
 
 
+
+def plot_curves(mlp_curve, shared_curve, evaluations, teacher_task_valid) -> str:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+        for ax, (name, curve) in zip(axes[:2], (("MLP", mlp_curve),
+                                                ("SHARED-ALL", shared_curve))):
+            ep = [r["epoch"] for r in curve]
+            ax.plot(ep, [r["train_mse_std"] for r in curve], label="train")
+            ax.plot(ep, [r["valid_mse_std"] for r in curve], label="valid")
+            ax.set_title(f"{name} standardised response MSE")
+            ax.set_xlabel("epoch")
+            ax.legend()
+        arms = ["LINEAR", "MLP", "SHARED-ALL"]
+        r2 = [evaluations[a]["splits"]["valid"]["response_r2_std_total"] for a in arms]
+        fid = [evaluations[a]["splits"]["valid"]["fidelity_rmse"] for a in arms]
+        task = [evaluations[a]["splits"]["valid"]["task_rmse"] for a in arms]
+        x = np.arange(len(arms))
+        axes[2].bar(x - 0.25, r2, width=0.25, label="Valid response R2")
+        axes[2].bar(x, fid, width=0.25, label="whole-graph fidelity RMSE")
+        axes[2].bar(x + 0.25, task, width=0.25, label="Valid task RMSE")
+        axes[2].axhline(float(teacher_task_valid), color="k", linestyle="--",
+                        linewidth=1, label="teacher task RMSE")
+        axes[2].set_xticks(x, arms)
+        axes[2].legend(fontsize=7)
+        fig.tight_layout()
+        C.FIGURES.mkdir(parents=True, exist_ok=True)
+        fig.savefig(C.FIGURES / "training_curves.png", dpi=150)
+        plt.close(fig)
+        return "figures/training_curves.png"
+    except Exception as exc:  # pragma: no cover - figure is optional
+        return f"figure_error: {type(exc).__name__}: {exc}"
+
+
+def _read_curve(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            parsed: dict[str, Any] = {}
+            for key, value in row.items():
+                try:
+                    parsed[key] = float(value)
+                except (TypeError, ValueError):
+                    parsed[key] = value
+            rows.append(parsed)
+    return rows
+
+
+def cmd_post(args) -> dict[str, Any]:
+    """Rebuild the descriptive failure-case artefact from saved predictions."""
+    import sso_teacher as T
+    import sso_audit as A
+    import sso_shared as S
+    import sso_eval as EV
+
+    device = _device(args.device)
+    teacher, _ = T.load_cache()
+    stats = T.z_stats(teacher)
+    audit_cache, _ = A.load_audit()
+    shared_cache, _ = S.load_cache()
+    srr, _ = C.load_srr_cache()
+    data = C.raw_data()
+    predictor, columns = EV.frozen_reader(device)
+    preds: dict[str, dict[str, np.ndarray]] = {}
+    for arm in ("LINEAR", "MLP", "SHARED-ALL"):
+        with np.load(C.RESULTS / f"{arm}_s0" / "predictions.npz",
+                     allow_pickle=False) as handle:
+            preds[arm] = {split: np.asarray(handle[f"{split}_pred_std"])
+                          for split in C.SPLITS}
+    failure = EV.failure_cases(preds_std=preds, teacher=teacher, stats=stats,
+                               audit=audit_cache, shared_cache=shared_cache,
+                               srr=srr, predictor=predictor, data=data,
+                               device=device)
+    C.write_json(C.ANALYSIS / "failure_cases.json", failure)
+    results = C.read_json(C.ANALYSIS / "results.json")
+    evaluations = {arm: results["arms"][arm]["metrics"]
+                   for arm in ("LINEAR", "MLP", "SHARED-ALL")}
+    figure = plot_curves(_read_curve(C.RESULTS / "MLP_s0" / "curve.csv"),
+                         _read_curve(C.RESULTS / "SHARED-ALL_s0" / "curve.csv"),
+                         evaluations, results["teacher_reference"]["valid_task_rmse"])
+    _ledger_add("post", gpu_seconds=0.0, cpu_seconds=0.0,
+                failure_cases=True, figure=figure)
+    return {"status": "completed", "figure": figure,
+            "aggregate_swap": failure["aggregate_swap"],
+            "worst": [{"row_id": c["row_id"], "atom_local": c["atom_local"],
+                       "ego_n_atoms": c["ego_n_atoms"],
+                       "residual": c["shared_all_residual_std"]}
+                      for c in failure["worst"]]}
+
+
 def cmd_train(args) -> dict[str, Any]:
     import torch
     import sso_teacher as T
@@ -441,39 +534,8 @@ def cmd_train(args) -> dict[str, Any]:
     C.write_json(C.ANALYSIS / "checks_train.json", checks)
 
     # ---------------- curves figure ----------------
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-
-        fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
-        for ax, (name, curve) in zip(axes[:2], (("MLP", mlp["curve"]),
-                                                ("SHARED-ALL", shared["curve"]))):
-            ep = [r["epoch"] for r in curve]
-            ax.plot(ep, [r["train_mse_std"] for r in curve], label="train")
-            ax.plot(ep, [r["valid_mse_std"] for r in curve], label="valid")
-            ax.set_title(f"{name} standardised response MSE")
-            ax.set_xlabel("epoch")
-            ax.legend()
-        arms = ["LINEAR", "MLP", "SHARED-ALL"]
-        r2 = [evaluations[a]["splits"]["valid"]["response_r2_std_total"] for a in arms]
-        fid = [evaluations[a]["splits"]["valid"]["fidelity_rmse"] for a in arms]
-        task = [evaluations[a]["splits"]["valid"]["task_rmse"] for a in arms]
-        x = np.arange(len(arms))
-        axes[2].bar(x - 0.25, r2, width=0.25, label="Valid response R2")
-        axes[2].bar(x, fid, width=0.25, label="whole-graph fidelity RMSE")
-        axes[2].bar(x + 0.25, task, width=0.25, label="Valid task RMSE")
-        axes[2].axhline(teacher_task["valid"], color="k", linestyle="--",
-                        linewidth=1, label="teacher task RMSE")
-        axes[2].set_xticks(x, arms)
-        axes[2].legend(fontsize=7)
-        fig.tight_layout()
-        C.FIGURES.mkdir(parents=True, exist_ok=True)
-        fig.savefig(C.FIGURES / "training_curves.png", dpi=150)
-        plt.close(fig)
-        results["figure"] = "figures/training_curves.png"
-    except Exception as exc:  # pragma: no cover - figure is optional
-        results["figure_error"] = f"{type(exc).__name__}: {exc}"
+    results["figure"] = plot_curves(mlp["curve"], shared["curve"], evaluations,
+                                    teacher_task["valid"])
 
     # ---------------- failure cases ----------------
     failure = EV.failure_cases(
@@ -526,11 +588,12 @@ def cmd_train(args) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("prep", "timing", "train"):
+    for name in ("prep", "timing", "train", "post"):
         p = sub.add_parser(name)
         p.add_argument("--device", default="cpu")
     args = parser.parse_args(argv)
-    handler = {"prep": cmd_prep, "timing": cmd_timing, "train": cmd_train}[args.command]
+    handler = {"prep": cmd_prep, "timing": cmd_timing, "train": cmd_train,
+               "post": cmd_post}[args.command]
     result = handler(args)
     print(json.dumps(result, indent=1, default=str))
     return 0

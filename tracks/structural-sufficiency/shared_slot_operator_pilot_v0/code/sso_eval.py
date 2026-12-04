@@ -223,6 +223,7 @@ def failure_cases(*, preds_std: Mapping[str, Mapping[str, np.ndarray]],
                                  predictor, device)["pred_raw"]
 
     def build(atom: int) -> dict[str, Any]:
+        global_atom = int(n_train_atoms) + int(atom)
         row = int(np.searchsorted(atom_ptr, atom, side="right") - 1)
         local = int(atom - atom_ptr[row])
         graph = graphs[row]
@@ -251,13 +252,16 @@ def failure_cases(*, preds_std: Mapping[str, Mapping[str, np.ndarray]],
                 str(int(k)): int(root_counts[atom, j])
                 for j, k in enumerate(C.K_SIZES)},
             "shared_all_instances_total": int(root_counts[atom].sum()),
-            "x_group_id": int(group_id[atom]),
-            "x_group_size_valid": int(np.sum(group_id[n_train_atoms:] == group_id[atom])),
-            "x_group_size_train": int(np.sum(group_id[:n_train_atoms] == group_id[atom])),
-            "ego_class": int(ego_class[atom]),
+            "x_group_id": int(group_id[global_atom]),
+            "x_group_size_valid": int(np.sum(
+                group_id[n_train_atoms:] == group_id[global_atom])),
+            "x_group_size_train": int(np.sum(
+                group_id[:n_train_atoms] == group_id[global_atom])),
+            "ego_class": int(ego_class[global_atom]),
             "x_collides_across_egos": bool(
-                np.sum((group_id == group_id[atom])
-                       & (ego_class == ego_class[atom])) < np.sum(group_id == group_id[atom])),
+                np.sum((group_id == group_id[global_atom])
+                       & (ego_class == ego_class[global_atom]))
+                < np.sum(group_id == group_id[global_atom])),
             "teacher_response": z_true[atom].tolist(),
             "shared_all_residual_std": float(resid_std[atom]),
             "teacher_graph_pred_raw": float(teacher_pred[row]),
@@ -283,9 +287,10 @@ def failure_cases(*, preds_std: Mapping[str, Mapping[str, np.ndarray]],
     chosen: list[int] = []
     seen: set[int] = set()
     for atom in order.tolist():
-        if int(ego_class[atom]) in seen:
+        cid = int(ego_class[int(n_train_atoms) + int(atom)])
+        if cid in seen:
             continue
-        seen.add(int(ego_class[atom]))
+        seen.add(cid)
         chosen.append(int(atom))
         if len(chosen) >= int(n_worst):
             break
@@ -296,14 +301,19 @@ def failure_cases(*, preds_std: Mapping[str, Mapping[str, np.ndarray]],
     pool = [a for a in np.argsort(resid_std).tolist() if resid_std[a] <= threshold]
     controls: list[int] = []
     used = set(chosen)
+    used_class = {int(ego_class[int(n_train_atoms) + a]) for a in chosen}
     for atom in pool:
         if atom in used:
+            continue
+        cid = int(ego_class[int(n_train_atoms) + int(atom)])
+        if cid in used_class:
             continue
         row = int(np.searchsorted(atom_ptr, atom, side="right") - 1)
         size = _ego(graphs[row], int(atom - atom_ptr[row]))["n"]
         if int(np.min(np.abs(sizes - size))) <= 2:
             controls.append(int(atom))
             used.add(int(atom))
+            used_class.add(cid)
         if len(controls) >= int(n_control):
             break
     control_cases = [build(a) for a in controls]
@@ -313,8 +323,26 @@ def failure_cases(*, preds_std: Mapping[str, Mapping[str, np.ndarray]],
     swap[sel] = z_true[sel]
     new = C.predict_from_z(swap, graph_of_atom,
                            np.asarray(teacher[f"{split}_n_atoms"]), predictor, device)
+    summary = {
+        "n_worst": len(worst),
+        "n_worst_ego_size_at_least_6": int(sum(c["ego_n_atoms"] >= 6 for c in worst)),
+        "n_worst_x_group_singleton_in_valid": int(
+            sum(c["x_group_size_valid"] == 1 for c in worst)),
+        "n_worst_x_group_singleton_in_train": int(
+            sum(c["x_group_size_train"] == 1 for c in worst)),
+        "n_worst_x_collides_across_egos": int(
+            sum(bool(c["x_collides_across_egos"]) for c in worst)),
+        "n_worst_old_dictionary_roles_le_2": int(
+            sum(c["x_row_sum"] <= 2 for c in worst)),
+        "n_worst_shared_instances_ge_20": int(
+            sum(c["shared_all_instances_total"] >= 20 for c in worst)),
+        "n_distinct_worst_ego_classes": len({c["ego_class"] for c in worst}),
+        "n_controls": len(control_cases),
+        "n_distinct_control_ego_classes": len({c["ego_class"] for c in control_cases}),
+    }
     out = {
         "split": split,
+        "summary": summary,
         "selection": "largest standardised SHARED-ALL Valid response residual, "
                      "one per exact rooted-ego class; controls = best-fit 30% with "
                      "ego size within +-2 of a selected case",
