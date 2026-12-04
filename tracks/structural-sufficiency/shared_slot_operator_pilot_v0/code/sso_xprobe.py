@@ -149,6 +149,8 @@ def train_mlp(srr: Mapping[str, np.ndarray], z_std: Mapping[str, np.ndarray],
     if scale is None:
         scale = rms_scale(srr)
     model = MLP(scale, device, seed=seed)
+    init_sha = C.sha256_state({name: value.detach().clone()
+                               for name, value in model.model.state_dict().items()})
     params = model.n_parameters()
     optimizer = torch.optim.AdamW(model.model.parameters(), lr=C.LR,
                                   betas=tuple(C.ADAM_BETAS), eps=C.ADAM_EPS,

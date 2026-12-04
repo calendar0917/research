@@ -1,0 +1,98 @@
+{
+ "alignment": {
+  "train": {
+   "atom_ptr_identical": true,
+   "n_atoms": 90514,
+   "n_graphs": 3360,
+   "row_ids_identical": true
+  },
+  "valid": {
+   "atom_ptr_identical": true,
+   "n_atoms": 11467,
+   "n_graphs": 420,
+   "row_ids_identical": true
+  }
+ },
+ "input_leakage": {
+  "cache_arrays": [
+   "scale",
+   "schema",
+   "template_adj",
+   "template_aut_edge",
+   "template_aut_node",
+   "template_aut_pair",
+   "template_code",
+   "template_edge_pair",
+   "template_k",
+   "template_n_aut",
+   "template_n_edge",
+   "template_train_count",
+   "template_unique_keys",
+   "train_atom_label",
+   "train_atom_ptr",
+   "train_inst_bonds",
+   "train_inst_k",
+   "train_inst_nodes",
+   "train_inst_root",
+   "train_inst_tpl",
+   "train_root_counts",
+   "valid_atom_label",
+   "valid_atom_ptr",
+   "valid_inst_bonds",
+   "valid_inst_k",
+   "valid_inst_nodes",
+   "valid_inst_root",
+   "valid_inst_tpl",
+   "valid_root_counts"
+  ],
+  "forbidden_named_arrays": [],
+  "operator_inputs": [
+   "atom_label one-hot (16+6+6)",
+   "bond class one-hot (5)",
+   "root-fixed topology template",
+   "instance count scale"
+  ],
+  "passes": false,
+  "unexpected_arrays": [
+   "template_aut_pair"
+  ]
+ },
+ "mlp_finite": true,
+ "mlp_grad_norm_max": 1.5865405797958374,
+ "passes": false,
+ "renumbering": {
+  "max_abs_response_diff": 1.1920928955078125e-07,
+  "n_graphs": 12,
+  "passes": true,
+  "tolerance": 1e-05
+ },
+ "shared_all_finite": true,
+ "shared_all_grad_norm_max": 1.285332202911377,
+ "shared_all_instances": {
+  "passes": true,
+  "splits": {
+   "train": {
+    "bad_induced_topology": 0,
+    "bad_root_distance": 0,
+    "bad_root_slot": 0,
+    "duplicate_rooted_node_sets": 0,
+    "n_checked": 4000,
+    "n_instances": 1663570,
+    "passes": true
+   },
+   "valid": {
+    "bad_induced_topology": 0,
+    "bad_root_distance": 0,
+    "bad_root_slot": 0,
+    "duplicate_rooted_node_sets": 0,
+    "n_checked": 4000,
+    "n_instances": 214425,
+    "passes": true
+   }
+  }
+ },
+ "shared_all_parameters_changed": true,
+ "teacher_replay": true,
+ "teacher_valid_rmse": 0.6295152175930627,
+ "test_accessed": false
+}

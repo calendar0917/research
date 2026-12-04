@@ -229,7 +229,7 @@ def input_leakage_check(shared_cache: Mapping[str, np.ndarray]) -> dict[str, Any
                         "root_counts", "atom_ptr", "atom_label", "inst_k",
                         "template_k", "template_code", "template_n_edge",
                         "template_n_aut", "template_edge_pair", "template_adj",
-                        "template_aut_node", "template_aut_edge",
+                        "template_aut_node", "template_aut_edge", "template_aut_pair",
                         "template_train_count", "template_unique_keys", "scale",
                         "schema")
     bad = [name for name in arrays
@@ -357,6 +357,21 @@ def cmd_train(args) -> dict[str, Any]:
         "train_task_rmse": teacher_task["train"],
         "checkpoint": teacher_meta["path"],
         "checkpoint_sha256": teacher_meta["checkpoint_sha256"]}
+    for name, curve in (("MLP", mlp["curve"]), ("SHARED-ALL", shared["curve"])):
+        results.setdefault("optimisation", {})[name] = {
+            "epochs": len(curve),
+            "final_train_mse_std": curve[-1]["train_mse_std"],
+            "final_valid_mse_std": curve[-1]["valid_mse_std"],
+            "last5_train_improvement": float(curve[-6]["train_mse_std"]
+                                             - curve[-1]["train_mse_std"]),
+            "last5_valid_improvement": float(curve[-6]["valid_mse_std"]
+                                             - curve[-1]["valid_mse_std"]),
+            "still_decreasing": bool(curve[-1]["train_mse_std"]
+                                     < curve[-6]["train_mse_std"]),
+            "grad_norm_max": float(max(r["grad_norm_max"] for r in curve)),
+            "parameter_state_changed": bool(
+                (mlp if name == "MLP" else shared).get("parameters_changed", True)),
+        }
     results["probe_details"] = {
         "LINEAR": {k: v for k, v in linear.items() if k not in ("A", "b")},
         "MLP": {k: (v if k != "state" else "saved in results/MLP_s0/state.npz")
@@ -424,6 +439,41 @@ def cmd_train(args) -> dict[str, Any]:
                          checks["shared_all_grad_norm_max"]]).all())
     results["checks"] = checks
     C.write_json(C.ANALYSIS / "checks_train.json", checks)
+
+    # ---------------- curves figure ----------------
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+        for ax, (name, curve) in zip(axes[:2], (("MLP", mlp["curve"]),
+                                                ("SHARED-ALL", shared["curve"]))):
+            ep = [r["epoch"] for r in curve]
+            ax.plot(ep, [r["train_mse_std"] for r in curve], label="train")
+            ax.plot(ep, [r["valid_mse_std"] for r in curve], label="valid")
+            ax.set_title(f"{name} standardised response MSE")
+            ax.set_xlabel("epoch")
+            ax.legend()
+        arms = ["LINEAR", "MLP", "SHARED-ALL"]
+        r2 = [evaluations[a]["splits"]["valid"]["response_r2_std_total"] for a in arms]
+        fid = [evaluations[a]["splits"]["valid"]["fidelity_rmse"] for a in arms]
+        task = [evaluations[a]["splits"]["valid"]["task_rmse"] for a in arms]
+        x = np.arange(len(arms))
+        axes[2].bar(x - 0.25, r2, width=0.25, label="Valid response R2")
+        axes[2].bar(x, fid, width=0.25, label="whole-graph fidelity RMSE")
+        axes[2].bar(x + 0.25, task, width=0.25, label="Valid task RMSE")
+        axes[2].axhline(teacher_task["valid"], color="k", linestyle="--",
+                        linewidth=1, label="teacher task RMSE")
+        axes[2].set_xticks(x, arms)
+        axes[2].legend(fontsize=7)
+        fig.tight_layout()
+        C.FIGURES.mkdir(parents=True, exist_ok=True)
+        fig.savefig(C.FIGURES / "training_curves.png", dpi=150)
+        plt.close(fig)
+        results["figure"] = "figures/training_curves.png"
+    except Exception as exc:  # pragma: no cover - figure is optional
+        results["figure_error"] = f"{type(exc).__name__}: {exc}"
 
     # ---------------- failure cases ----------------
     failure = EV.failure_cases(
