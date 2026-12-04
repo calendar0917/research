@@ -457,11 +457,15 @@ def check_pooled_consistency(arm: str, b, cache, device) -> dict[str, Any]:
                               .detach().cpu().numpy())
         node = np.concatenate(node).astype(np.float64)
         pooled = np.concatenate(pooled).astype(np.float64)
+        scale = float(np.max(np.abs(node)))
         out[split] = {"max_abs_pred_diff": _max_abs(node, pooled),
-                      "max_abs_pred_scale": float(np.max(np.abs(node))),
+                      "max_abs_pred_scale": scale,
+                      "tolerance": 1e-5 + 1e-6 * scale,
+                      "relative_pred_diff": _max_abs(node, pooled) / max(scale, 1e-12),
                       "n_graphs": int(rows.size)}
-    out["tolerance"] = 1e-5
-    out["passes"] = all(out[split]["max_abs_pred_diff"] <= 1e-5 for split in C.SPLITS)
+    out["tolerance_rule"] = "1e-5 + 1e-6 * max|prediction| (fp32 reassociation floor)"
+    out["passes"] = all(out[split]["max_abs_pred_diff"] <= out[split]["tolerance"]
+                        for split in C.SPLITS)
     return out
 
 
