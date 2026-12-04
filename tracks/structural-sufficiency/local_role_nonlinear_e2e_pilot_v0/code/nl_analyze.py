@@ -18,6 +18,16 @@ def _load_predictions(path) -> dict[str, np.ndarray]:
         return {key: np.asarray(handle[key]) for key in handle.files}
 
 
+def _valid_view(payload: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Select the Valid block from a stored predictions npz."""
+    return {
+        "row_id": np.asarray(payload["valid_row_id"], dtype=np.int64),
+        "y_raw": np.asarray(payload["valid_y_raw"], dtype=np.float64),
+        "pred_raw": np.asarray(payload["valid_pred_raw"], dtype=np.float64),
+        "pred_std": np.asarray(payload["valid_pred_std"], dtype=np.float64),
+    }
+
+
 def _load_runs(results=None) -> dict[str, dict[str, Any]]:
     root = results or C.RESULTS
     out = {}
@@ -79,7 +89,7 @@ def bootstrap_all(preds: Mapping[str, Mapping[str, np.ndarray]]) -> dict[str, An
         for arm in C.ARM_ORDER:
             if arm == ref:
                 continue
-            key = f"{ref}_minus_arm" if ref == "NL-R32-LOG-PERM" else f"{arm}_minus_{ref}"
+            key = f"{ref}_minus_{arm}" if ref == "NL-R32-LOG-PERM" else f"{arm}_minus_{ref}"
             if ref == "NL-R32-LOG-PERM":
                 # positive delta means the control is worse (arm is better)
                 a, b = preds[ref], preds[arm]
@@ -210,15 +220,15 @@ def main() -> int:
     missing = [arm for arm in C.ARM_ORDER if arm not in runs]
     if missing:
         raise SystemExit(f"completed runs missing: {missing}")
-    preds = {arm: _load_predictions(C.RESULTS / f"{arm}_s0" / "final_predictions.npz")
-             for arm in C.ARM_ORDER}
+    preds = {arm: _valid_view(_load_predictions(
+        C.RESULTS / f"{arm}_s0" / "final_predictions.npz")) for arm in C.ARM_ORDER}
     for arm in C.ARM_ORDER:
         stored_rmse = C.rmse(preds[arm]["pred_raw"], preds[arm]["y_raw"])
         logged = runs[arm]["final"]["valid_rmse_raw"]
         if abs(stored_rmse - logged) > 1e-9:
             raise RuntimeError(f"{arm}: stored predictions do not match the logged Final RMSE")
     refs = _reference_rows()
-    ref_preds = {name: _load_predictions(C.REFERENCE[name]["predictions"])
+    ref_preds = {name: _valid_view(_load_predictions(C.REFERENCE[name]["predictions"]))
                  for name in ("RAW-GNN-V_s0", "DICT-COUNT_s0")}
     all_preds = dict(preds)
     all_preds.update(ref_preds)
