@@ -1,0 +1,151 @@
+round_id: end_to_end_local_response_sufficiency_v0
+protocol_id: els-v0
+dataset: ogbg-mollipo
+splits: [train, valid]                 # Official Test is never accessed
+split_sizes: {train: 3360, valid: 420}
+root_atoms: {train: 90514, valid: 11467}
+seed: 0
+
+inherited:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  gx_ego2_checkpoint: structural_encoder_bottleneck_v0/results/GX_EGO2_s0/checkpoint_final.pt
+  gx_ego2_checkpoint_sha256: 3d6a4d2b4420fc9031b9944f8c28b982a595bee04a3f07166188ccd40b5259bf
+  shared_root_state_cache: gx_ego2_output_rank_diagnostic_v0/analysis/cache/gx_ego2_root_states_v1.npz
+  read_only_rounds:
+    - structural_encoder_bottleneck_v0
+    - gx_ego2_output_rank_diagnostic_v0
+    - low_dimensional_readout_decomposition_v0
+    - common_readout_confirmation_v1
+
+part_a:
+  question: "D gain decomposition into second moment V and learned pooling Q"
+  frozen_encoder: eval, requires_grad=false, never retrained
+  local_state: "z_v = W h_v; W in R^{4x128}; zero-pad to 128"
+  projection_init: "rows[:4] of the deterministic orthonormal 128x128 matrix, seed 20261202"
+  reader: "crc_models.CommonReader, 556-dim input, pre-predictor block mask"
+  arms:
+    SN:   [sum, mean, size]
+    SN-V: [sum, mean, second_moment, size]
+    SN-Q: [sum, mean, learned_pooling, size]
+    SN-D: [sum, mean, second_moment, learned_pooling, size]
+  trainable_arms: [SN-V, SN-Q]
+  historical_arms: [SN, SN-D]
+  init_parameter_sha256: 10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a
+  training:
+    seed: 0
+    epochs: 120
+    batch_size: 128
+    eval_batch_size: 256
+    optimizer: AdamW
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    peak_lr: 3.0e-4
+    min_lr: 1.0e-5
+    weight_decay: 1.0e-3
+    grad_clip: 5.0
+    lr_schedule: "per-step cosine, no warmup"
+    loss: mse_on_train_standardised_target
+    early_stopping: false
+  batch_order_120_sha256: c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f
+  comparisons:
+    - SN vs SN-V
+    - SN vs SN-Q
+    - SN-V vs SN-D
+    - SN-Q vs SN-D
+    - SN-V vs SN-Q
+  interaction: "(R_SN-Q - R_SN-D) - (R_SN - R_SN-V)"
+  margin: 0.020
+
+part_b:
+  encoder: original GX-EGO2, radius 2, 5-layer GINE, width 128, root-only BN, shared dropout
+  root_states: one per real atom, no cross-ego messages
+  projection: "unbiased W_K in R^{Kx128}; rows[:K] of the same orthonormal matrix; K in {4,128}; K=4 zero-padded to 128"
+  init: "historical seed-0 untrained encoder + historical seed-0 CommonReader; no supervised weights"
+  arms:
+    E128:      {input: INHERITED, k: 128, reader: FULL}
+    E4:        {input: INHERITED, k: 4,   reader: FULL}
+    E4-CLEAN:  {input: INHERITED, k: 4,   reader: SN-D}
+    RAW4:      {input: RAW,       k: 4,   reader: SN-D}
+    RAW128:    {input: RAW,       k: 128, reader: SN-D}
+  readers:
+    FULL: [sum, mean, second_moment, learned_pooling, global, size]
+    SN-D: [sum, mean, second_moment, learned_pooling, size]
+  raw_whitelist:
+    node_input_width: 60
+    kept_node_columns:
+      - {field: atom_type, offset: 0, dim: 16}
+      - {field: formal_charge, offset: 16, dim: 6}
+      - {field: n_hydrogens, offset: 22, dim: 6}
+    zeroed_node_columns: "28:51 atom_feat + 51:60 atom_scalar"
+    edge_input_width: 13
+    kept_edge_columns:
+      - {field: bond_class, offset: 0, dim: 5}
+    zeroed_edge_columns: "5:13"
+  training:
+    recipe: Rf
+    seed: 0
+    epochs: 360
+    batch_size: 128
+    eval_batch_size: 256
+    steps_per_epoch: 27
+    total_steps: 9720
+    optimizer: AdamW
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    peak_lr: 1.0e-3
+    min_lr: 1.0e-5
+    weight_decay: 1.0e-5
+    warmup_epochs: 5
+    lr_schedule: "per-step linear warmup then cosine"
+    grad_clip: 5.0
+    loss: mse_on_train_standardised_target
+    dropout: 0.10
+    root_only_batch_norm: true
+    physical_atom_shared_dropout: true
+    early_stopping: false
+  batch_order_360_sha256: 85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6
+  comparisons:
+    - {candidate: E4,       reference: E128,    label: "K=4 cost under full inherited input"}
+    - {candidate: E4-CLEAN, reference: E4,      label: "delete reader Global"}
+    - {candidate: RAW4,     reference: E4-CLEAN, label: "delete inherited derived local input"}
+    - {candidate: RAW4,     reference: RAW128,  label: "K=4 cost under raw whitelist input"}
+    - {candidate: RAW4,     reference: E128,    label: "absolute contrast"}
+    - {candidate: RAW128,   reference: E128,    label: "raw input absolute contrast"}
+
+reference_coordinates:
+  gx_ego2: {best: 0.5880013407576922, final: 0.6057809881113435, last20: 0.6033203543110923}
+  strong_final_max: 0.6257809881113435
+  strong_last20_max: 0.6233203543110923
+  best_descriptive: 0.600
+
+analysis:
+  margin: 0.020
+  bootstrap:
+    metric: "final Valid raw-target RMSE difference"
+    n_resamples: 2000
+    seed: 1703
+    pairing: "per Valid row, aligned predictions"
+  flags:
+    WITHIN_PRACTICAL_MARGIN: "candidate final and last20 are both <= reference + 0.020"
+    OBSERVED_PERFORMANCE_LOSS: otherwise
+    STRONG_REFERENCE_NOT_RECOVERED: "E128 final > 0.625781 or last20 > 0.623320"
+  optional_scaffold_cluster_bootstrap: true
+
+budget:
+  part_a_target_gpu_hours: 0.06
+  part_a_hard_gpu_hours: 0.10
+  part_b_target_gpu_hours: 1.08
+  total_target_gpu_hours: 1.25
+  total_hard_gpu_hours: 1.65
+  wall_clock_hard_minutes: 100
+  parallel_wall_clock_target_minutes: 60
+
+stop:
+  no_extra_seeds: true
+  no_extra_dimensions: true
+  no_extra_datasets: true
+  no_official_test: true
+  no_hyperparameter_search: true
+  no_recipe_changes: true
+  no_extra_experiments_after_intermediate_results: true
