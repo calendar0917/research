@@ -71,10 +71,15 @@ def _transform_values(vals: np.ndarray, transform: str,
     raise KeyError(transform)
 
 
-def load_split(split: str, mode: str, transform: str = "raw") -> SplitTensors:
+def load_split(split: str, mode: str, transform: str = "raw",
+               variant: str = "real") -> SplitTensors:
     base = C.DATA / split
     with np.load(base / f"{mode}_x.npz", allow_pickle=False) as handle:
         payload = {key: np.asarray(handle[key]) for key in handle.files}
+    if variant == "perm":
+        with np.load(base / "perm_x.npz", allow_pickle=False) as handle:
+            for key in ("x_ptr", "x_idx", "x_val"):
+                payload[key] = np.asarray(handle[key])
     with np.load(base / f"{mode}_desc.npz", allow_pickle=False) as handle:
         desc = {key: np.asarray(handle[key]) for key in handle.files}
     is_fit = payload["is_fit"].astype(bool)

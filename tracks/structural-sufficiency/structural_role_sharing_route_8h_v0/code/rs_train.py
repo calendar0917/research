@@ -116,7 +116,8 @@ def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
     meta = C.read_json(C.DATA / split / "meta.json")
     spec = M.spec_for(arm)
     transform = str(spec.get("transform", "raw"))
-    data = RD.load_split(split, mode, transform)
+    variant = str(spec.get("variant", "real"))
+    data = RD.load_split(split, mode, transform, variant=variant)
     # Fit subset (label-efficiency arms keep the full structural dictionary)
     if fit_fraction < 1.0:
         if split == "TR":
@@ -303,6 +304,7 @@ def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
             "p_roles": int(data.p),
             "x_nnz": int(data.x_idx.size),
             "transform": transform,
+            "input_variant": variant,
             "label_mean": mean,
             "label_std": std,
             "fit_fraction": float(fit_fraction),

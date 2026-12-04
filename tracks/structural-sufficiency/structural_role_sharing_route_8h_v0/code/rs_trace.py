@@ -38,7 +38,8 @@ def _load_run(split: str, mode: str, arm: str, frac: float = 1.0) -> tuple[Any, 
     state = torch.load(run_dir / "checkpoint_best.pt", map_location="cpu")["model_state"]
     model.load_state_dict(state)
     model.eval()
-    data = RD.load_split(split, mode, str(M.spec_for(arm).get("transform", "raw")))
+    data = RD.load_split(split, mode, str(M.spec_for(arm).get("transform", "raw")),
+                         variant=str(M.spec_for(arm).get("variant", "real")))
     mean = float(run["data"]["label_mean"])
     std = float(run["data"]["label_std"])
     data.y_std = ((data.y_raw.astype(np.float64) - mean) / std).astype(np.float32)
