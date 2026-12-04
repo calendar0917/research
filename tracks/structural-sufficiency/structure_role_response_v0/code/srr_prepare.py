@@ -410,6 +410,10 @@ def prepare(*, limit_train: int | None = None, limit_valid: int | None = None,
     role_occ = np.asarray(split_payload["train"]["b"], dtype=np.int64).sum(axis=0)
     dictionary.role_occ_freq = role_occ.astype(np.int64)
     D.save(dictionary, C.DATA / "dictionary_v1.npz")
+    # Re-read the final metadata: the first save happened before matching and
+    # before role_occ_freq was filled.
+    dict_meta = C.read_json(C.DATA / "dictionary_v1.json")
+    dict_json_bytes, dict_json_sha = _dictionary_json_bytes(dictionary)
 
     dict_cost = {
         "npz_path": str(C.DATA / "dictionary_v1.npz"),
@@ -532,6 +536,15 @@ def prepare(*, limit_train: int | None = None, limit_valid: int | None = None,
         C.write_json(C.ANALYSIS / "null_gate.json", gate)
         stage["null_gate"] = {k: v for k, v in gate.items() if k != "relative_change_quantiles"}
         stage["null_gate"]["relative_change_quantiles"] = gate["relative_change_quantiles"]
+        manifest["null_gate_pending"] = False
+        manifest["null_gate"] = {
+            "passed": gate["passed"],
+            "flag": gate.get("flag"),
+            "fraction_graphs_at_least_floor_any_probe":
+                gate["fraction_graphs_at_least_floor_any_probe"],
+        }
+        C.write_json(C.DATA / "cache_manifest.json", manifest)
+        stage["cache_manifest"] = manifest
         C.log(f"null gate: {gate['flag'] or 'PASS'}; "
               f"frac graphs {gate['fraction_graphs_at_least_floor_any_probe']:.4f}")
     else:

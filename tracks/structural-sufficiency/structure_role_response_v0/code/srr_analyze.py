@@ -149,10 +149,16 @@ def _write_main_csv(rows: Sequence[Mapping[str, Any]]) -> None:
 
 
 def _comparisons(runs: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    # delta is always R_left - R_right.  The pre-registered definitions are
+    #   explicit_vs_gnn   = R_DICT-V        - R_RAW-GNN-V
+    #   moment_gain      = R_DICT-S        - R_DICT-V
+    #   organisation_gain= R_DICT-V-NULL   - R_DICT-V
+    #   lowdim_vs_count  = R_DICT-V        - R_DICT-COUNT
+    #   dict_s_vs_count  = R_DICT-S        - R_DICT-COUNT
     pairs = [
         ("DICT-V", "RAW-GNN-V", "explicit_vs_gnn"),
-        ("DICT-V", "DICT-S", "moment_gain"),
-        ("DICT-V", "DICT-V-NULL", "organisation_gain"),
+        ("DICT-S", "DICT-V", "moment_gain"),
+        ("DICT-V-NULL", "DICT-V", "organisation_gain"),
         ("DICT-V", "DICT-COUNT", "lowdim_vs_count"),
         ("DICT-S", "DICT-COUNT", "dict_s_vs_count"),
     ]
@@ -530,6 +536,58 @@ def _v_null_g(cat_b: np.ndarray, cat_d: np.ndarray, cat_n: np.ndarray,
     return out / max(n, 1)
 
 
+def _resource_ledger(runs: Mapping[str, Mapping[str, Any]],
+                     stage: Mapping[str, Any]) -> dict[str, Any]:
+    formal = float(sum(r.get("gpu_hours", 0.0) for r in runs.values()))
+    timing = {}
+    timing_actual = 0.0
+    for arm in C.ARMS:
+        d = C.read_json(C.ANALYSIS / f"timing_{arm.replace('-', '_')}_s0.json")
+        timing[arm] = {
+            "actual_gpu_hours": d["actual_gpu_hours"],
+            "extrapolated_training_gpu_hours": d["extrapolated_training_gpu_hours"],
+            "per_epoch_seconds": d["per_epoch_seconds"],
+            "verdict": d["verdict"],
+        }
+        timing_actual += float(d["actual_gpu_hours"])
+    total = formal + timing_actual
+    by_arm = {}
+    for arm in C.ARMS:
+        rs = [r for r in runs.values() if r["arm"] == arm]
+        by_arm[arm] = {
+            "n_seeds": len(rs),
+            "parameters": sorted({int(r["parameters"]["n_parameters"]) for r in rs}),
+            "formal_gpu_hours": float(sum(r["gpu_hours"] for r in rs)),
+        }
+    target = C.BUDGET["gpu_target_a100_hours"]
+    hard = C.BUDGET["gpu_hard_a100_hours"]
+    out = {
+        "schema": "srr-resource-ledger-v1",
+        "cpu_prepare_seconds": float(stage["total_seconds"]),
+        "cpu_prepare_target_seconds": C.BUDGET["cpu_prepare_target_minutes"] * 60.0,
+        "cpu_prepare_hard_seconds": C.BUDGET["cpu_prepare_hard_minutes"] * 60.0,
+        "cpu_prepare_within_target": bool(stage["budget"]["within_target"]),
+        "cpu_prepare_within_hard": bool(stage["budget"]["within_hard"]),
+        "gpu_timing_actual_hours": timing_actual,
+        "gpu_timing_units": timing,
+        "gpu_formal_training_hours": formal,
+        "gpu_total_training_hours": total,
+        "gpu_target_hours": target,
+        "gpu_hard_hours": hard,
+        "gpu_within_target": bool(total <= target),
+        "gpu_within_hard": bool(total <= hard),
+        "units": len(runs),
+        "by_arm": by_arm,
+        "counted_work": "five timing prechecks + fifteen formal 360-epoch runs",
+        "excluded_work": ("post-hoc checkpoint replay checks (41 s wall on one A100; "
+                          "not part of the training ledger)"),
+        "peak_gpu_memory": ("not instrumented; all arms fit on one A100-40GB "
+                            "with batch 128"),
+    }
+    C.write_json(C.ANALYSIS / "resource_ledger.json", out)
+    return out
+
+
 def _efficiency(runs: Mapping[str, Mapping[str, Any]], stage: Mapping[str, Any],
                 coverage: Mapping[str, Any]) -> dict[str, Any]:
     cache_path = C.DATA / "cache_v1.npz"
@@ -581,6 +639,7 @@ def analyze() -> dict[str, Any]:
         C.ANALYSIS / "null_gate.json").is_file() else {"passed": False}
     flags = _flags(runs, comps, gate)
     stage = C.read_json(C.ANALYSIS / "stage0.json")
+    ledger = _resource_ledger(runs, stage)
     coverage = C.read_json(C.ANALYSIS / "coverage.json")
     response = response_analysis(runs)
     trace = _trace(runs)
@@ -597,6 +656,7 @@ def analyze() -> dict[str, Any]:
         "trace": trace,
         "intervention": intervention,
         "efficiency": efficiency,
+        "resource_ledger": ledger,
         "null_gate": gate,
         "completed_runs": sorted(runs),
         "created_at": C.utcnow(),
