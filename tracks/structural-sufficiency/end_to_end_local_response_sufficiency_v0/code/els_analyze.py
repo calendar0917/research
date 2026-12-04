@@ -169,10 +169,16 @@ def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
     C.atomic_write_text(path, "\n".join(lines) + "\n")
 
 
+def _part_a_dir(arm: str) -> Path:
+    if arm in C.PART_A_HISTORICAL_ARMS:
+        return C.LDR_RESULTS / arm
+    return C.RESULTS / arm
+
+
 def part_a_table() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     runs = {}
     for arm in C.PART_A_ALL_ARMS:
-        runs[arm] = C.read_json(C.RESULTS / arm / "run.json")
+        runs[arm] = C.read_json(_part_a_dir(arm) / "run.json")
     ref = runs["SN-D"]
     rows = []
     for arm in C.PART_A_ALL_ARMS:
@@ -255,7 +261,7 @@ PART_B_COMPARISONS = (
 
 def part_a_analysis() -> dict[str, Any]:
     rows, runs = part_a_table()
-    errs = {arm: _aligned_errors(C.RESULTS / arm / "final_predictions.npz")
+    errs = {arm: _aligned_errors(_part_a_dir(arm) / "final_predictions.npz")
             for arm in C.PART_A_ALL_ARMS}
     comparisons = {}
     for first, second, label in PART_A_COMPARISONS:
@@ -406,7 +412,8 @@ def _plot_curves() -> None:
         (axes[1], C.PART_B_ARMS, "Part B: end-to-end GX-EGO2"),
     ):
         for arm in arms:
-            curve = _curve(C.RESULTS / arm / "curve.csv")
+            base = _part_a_dir(arm) if arms is C.PART_A_ALL_ARMS else C.RESULTS / arm
+            curve = _curve(base / "curve.csv")
             if not curve:
                 continue
             epochs = [r["epoch"] for r in curve]
@@ -451,7 +458,6 @@ def analyze(b=None) -> dict[str, Any]:
     part_a = part_a_analysis()
     part_b = part_b_analysis(b)
     C.write_json(C.ANALYSIS / "part_a_metrics.json", part_a)
-    C.write_json(C.ANALYSIS / "part_b_metrics.json", part_b)
     _write_csv(C.ANALYSIS / "part_a_main_metrics.csv", part_a["main_table"])
     _write_csv(C.ANALYSIS / "part_b_main_metrics.csv", part_b["main_table"])
     _write_csv(C.ANALYSIS / "part_a_comparisons.csv",
@@ -485,6 +491,7 @@ def analyze(b=None) -> dict[str, Any]:
     except Exception as exc:  # pragma: no cover
         C.log(f"scaffold bootstrap skipped: {exc}")
         part_b["scaffold_cluster_bootstrap"] = f"skipped: {exc}"
+    C.write_json(C.ANALYSIS / "part_b_metrics.json", part_b)
     # curves
     _plot_curves()
     decision = {

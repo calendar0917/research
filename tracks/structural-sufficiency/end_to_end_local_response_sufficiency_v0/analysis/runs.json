@@ -1,0 +1,335 @@
+{
+ "check_fix_commit": "6094f30f0b857e262ddc4db928ac9cbc6213b321",
+ "cost": {
+  "budget": {
+   "hard_total_gpu_hours": 1.65,
+   "part_a_hard": 0.1,
+   "part_a_target": 0.06,
+   "part_b_target": 1.08,
+   "target_total_gpu_hours": 1.25
+  },
+  "failed_attempts_gpu_hours_approx": 0.01138888888888889,
+  "formal_units_gpu_hours": 1.6563716351847526,
+  "over_hard_cap": true,
+  "over_hard_cap_note": "Recorded wall-derived total is ~1.669 A100-h, ~0.019 above the 1.65 hard cap; GPU0 was shared with unrelated external processes for the whole Part B run. No extra seed, unit, dimension or epoch was run, and no training unit was shortened.",
+  "part_a_units_gpu_hours": 0.04262111523415014,
+  "part_b_units_gpu_hours": 1.6137505199506026,
+  "timing_prechecks_gpu_hours": 0.0013494058588467952,
+  "total_gpu_hours_recorded": 1.6691099299324883,
+  "wall_clock": {
+   "b0_minutes": 72.15,
+   "b1_minutes": 25.42,
+   "checks_minutes": 0.48,
+   "part_a_minutes": 2.93,
+   "post_local_minutes": 0.63
+  }
+ },
+ "failed_attempts": [
+  {
+   "commit": "2a64051a8f78",
+   "experiment": "els-part-a",
+   "reason": "historical npz prediction files were absent from the fresh remote checkout (they are git-ignored); restored read-only artifacts and reran",
+   "run_id": "els-part-a-20261204-125135-1f8b9e54",
+   "state": "failed"
+  },
+  {
+   "commit": "2a64051a8f78",
+   "experiment": "els-checks",
+   "reason": "check models were on CPU while the check batch was on CUDA; moved models to device and reran",
+   "run_id": "els-checks-20261204-125148-189eb132",
+   "state": "failed"
+  }
+ ],
+ "formal_training_commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+ "jobs": [
+  {
+   "commit": "6094f30f0b85",
+   "completed_at": "2026-12-04T12:58:22+08:00",
+   "exit_code": 0,
+   "experiment": "els-part-a",
+   "pool": "res-gpu0",
+   "run_id": "els-part-a-20261204-125523-9cc2663b",
+   "started_at": "2026-12-04T12:55:26+08:00",
+   "state": "completed"
+  },
+  {
+   "commit": "6094f30f0b85",
+   "completed_at": "2026-12-04T12:56:04+08:00",
+   "exit_code": 0,
+   "experiment": "els-checks",
+   "pool": "res-gpu1",
+   "run_id": "els-checks-20261204-125533-b3e01930",
+   "started_at": "2026-12-04T12:55:35+08:00",
+   "state": "completed"
+  },
+  {
+   "commit": "693c16ab4594",
+   "completed_at": "2026-12-04T14:14:53+08:00",
+   "exit_code": 0,
+   "experiment": "els-b0",
+   "pool": "res-gpu0",
+   "run_id": "els-b0-20261204-130242-90898a39",
+   "started_at": "2026-12-04T13:02:44+08:00",
+   "state": "completed"
+  },
+  {
+   "commit": "693c16ab4594",
+   "completed_at": "2026-12-04T13:28:20+08:00",
+   "exit_code": 0,
+   "experiment": "els-b1",
+   "pool": "res-gpu1",
+   "run_id": "els-b1-20261204-130252-79ddc7ff",
+   "started_at": "2026-12-04T13:02:55+08:00",
+   "state": "completed"
+  },
+  {
+   "commit": "693c16ab4594",
+   "completed_at": null,
+   "exit_code": 0,
+   "experiment": "els-post",
+   "note": "post-training replay/RAW re-validation run locally on CPU from the pulled checkpoints (no training)",
+   "pool": "local-cpu",
+   "run_id": "els-post-local-20261204",
+   "started_at": null,
+   "state": "completed"
+  }
+ ],
+ "protocol_commit": "2a64051a8f78ab1140537443cde632ac90463476",
+ "regime": {
+  "backend": "process",
+  "cuda": "12.4",
+  "driver": "550.163.01",
+  "gpu": "NVIDIA A100-SXM4-40GB x2",
+  "host": "res",
+  "node": "a100-2",
+  "note": "GPU0 was shared with unrelated external processes during the Part B runs; GPU1 was effectively exclusive. Wall-derived A100 hours are therefore an upper bound on exclusive-compute time.",
+  "pools": [
+   "res-gpu0",
+   "res-gpu1"
+  ],
+  "torch": "2.5.1+cu124"
+ },
+ "round_id": "end_to_end_local_response_sufficiency_v0",
+ "schema": "els-run-ledger-v1",
+ "timing": {
+  "part_a_precheck": {
+   "epochs": 2,
+   "extrapolated_gpu_hours": 0.046610503395398455,
+   "gpu_hours": 0.0003884208616283205,
+   "per_epoch_seconds": 0.6991575509309769,
+   "verdict": "PASS"
+  },
+  "part_b_precheck": {
+   "epochs": 2,
+   "extrapolated_gpu_hours": 0.8648864974966273,
+   "gpu_hours": 0.0009609849972184747,
+   "per_epoch_seconds": 1.7297729949932545,
+   "verdict": "PASS"
+  }
+ },
+ "units": {
+  "E128": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "best": {
+    "epoch": 285,
+    "train_rmse_raw": 0.12967849363017506,
+    "valid_mae_raw": 0.46000835581093924,
+    "valid_rmse_raw": 0.6219583905087396
+   },
+   "commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 360,
+   "final": {
+    "epoch": 360,
+    "train_mae_raw": 0.08172515759814841,
+    "train_rmse_raw": 0.11259413158582689,
+    "valid_mae_raw": 0.4659108416470796,
+    "valid_rmse_raw": 0.6305201471283677
+   },
+   "finished_at": "2026-12-04T05:26:49Z",
+   "git_dirty": true,
+   "gpu_hours": 0.3956920958492103,
+   "last20": {
+    "train_rmse_raw": 0.10966963239504975,
+    "valid_rmse_raw": 0.6296209646346853
+   },
+   "part": "B",
+   "seconds_total": 1424.491545057157,
+   "started_at": "2026-12-04T05:03:04Z"
+  },
+  "E4": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "best": {
+    "epoch": 93,
+    "train_rmse_raw": 0.3036625605149343,
+    "valid_mae_raw": 0.45076277530876047,
+    "valid_rmse_raw": 0.6142913828736607
+   },
+   "commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 360,
+   "final": {
+    "epoch": 360,
+    "train_mae_raw": 0.07513372567713945,
+    "train_rmse_raw": 0.10426443876502853,
+    "valid_mae_raw": 0.4710700743745268,
+    "valid_rmse_raw": 0.6466633935483507
+   },
+   "finished_at": "2026-12-04T05:15:53Z",
+   "git_dirty": true,
+   "gpu_hours": 0.21078054572332702,
+   "last20": {
+    "train_rmse_raw": 0.10378435226185942,
+    "valid_rmse_raw": 0.644222278095755
+   },
+   "part": "B",
+   "seconds_total": 758.8099646039773,
+   "started_at": "2026-12-04T05:03:14Z"
+  },
+  "E4-CLEAN": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "best": {
+    "epoch": 281,
+    "train_rmse_raw": 0.12900818329980762,
+    "valid_mae_raw": 0.4136621089783903,
+    "valid_rmse_raw": 0.5514568738815705
+   },
+   "commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 360,
+   "final": {
+    "epoch": 360,
+    "train_mae_raw": 0.08311990974141249,
+    "train_rmse_raw": 0.11431736646342215,
+    "valid_mae_raw": 0.4240531021400306,
+    "valid_rmse_raw": 0.5657386817843498
+   },
+   "finished_at": "2026-12-04T05:51:06Z",
+   "git_dirty": true,
+   "gpu_hours": 0.40461064803026,
+   "last20": {
+    "train_rmse_raw": 0.11242867633144589,
+    "valid_rmse_raw": 0.5640066381472055
+   },
+   "part": "B",
+   "seconds_total": 1456.5983329089358,
+   "started_at": "2026-12-04T05:26:49Z"
+  },
+  "RAW128": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "best": {
+    "epoch": 171,
+    "train_rmse_raw": 0.2317694307475155,
+    "valid_mae_raw": 0.45206723251546715,
+    "valid_rmse_raw": 0.6092376282417054
+   },
+   "commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 360,
+   "final": {
+    "epoch": 360,
+    "train_mae_raw": 0.11190403322199492,
+    "train_rmse_raw": 0.1477076400596177,
+    "valid_mae_raw": 0.45914637020869475,
+    "valid_rmse_raw": 0.6345784839190651
+   },
+   "finished_at": "2026-12-04T06:14:52Z",
+   "git_dirty": true,
+   "gpu_hours": 0.39596847320027234,
+   "last20": {
+    "train_rmse_raw": 0.14155803688525007,
+    "valid_rmse_raw": 0.6322741583913057
+   },
+   "part": "B",
+   "seconds_total": 1425.4865035209805,
+   "started_at": "2026-12-04T05:51:07Z"
+  },
+  "RAW4": {
+   "batch_order_sha256": "85582e73fe41b9e3c8fa24a3ce13afb4de63f570ae5e7ec4e4055d889ebc39c6",
+   "best": {
+    "epoch": 134,
+    "train_rmse_raw": 0.26464177787236187,
+    "valid_mae_raw": 0.4560875819605098,
+    "valid_rmse_raw": 0.6092885190545226
+   },
+   "commit": "693c16ab459477eac46974c75558bf9e7327c7cd",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 360,
+   "final": {
+    "epoch": 360,
+    "train_mae_raw": 0.09546879481016085,
+    "train_rmse_raw": 0.13115877050665029,
+    "valid_mae_raw": 0.46116383411860706,
+    "valid_rmse_raw": 0.6418199694929405
+   },
+   "finished_at": "2026-12-04T05:28:18Z",
+   "git_dirty": true,
+   "gpu_hours": 0.20669875714753289,
+   "last20": {
+    "train_rmse_raw": 0.13128737688960673,
+    "valid_rmse_raw": 0.6397543243537441
+   },
+   "part": "B",
+   "seconds_total": 744.1155257311184,
+   "started_at": "2026-12-04T05:15:53Z"
+  },
+  "SN-Q": {
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best": {
+    "epoch": 48,
+    "train_rmse_raw": 0.32278158448600847,
+    "valid_mae_raw": 0.48116308972204413,
+    "valid_rmse_raw": 0.6225381396804742
+   },
+   "commit": "6094f30f0b857e262ddc4db928ac9cbc6213b321",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 120,
+   "final": {
+    "epoch": 120,
+    "train_mae_raw": 0.21919846327688824,
+    "train_rmse_raw": 0.29341652352756104,
+    "valid_mae_raw": 0.4850890754535554,
+    "valid_rmse_raw": 0.6313889142197173
+   },
+   "finished_at": "2026-12-04T04:58:21Z",
+   "git_dirty": true,
+   "gpu_hours": 0.021605253628286948,
+   "last20": {
+    "train_rmse_raw": 0.2939868851878106,
+    "valid_rmse_raw": 0.6311505181152655
+   },
+   "part": "A",
+   "seconds_total": 77.77891306183301,
+   "started_at": "2026-12-04T04:57:03Z"
+  },
+  "SN-V": {
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best": {
+    "epoch": 103,
+    "train_rmse_raw": 0.29695810342696877,
+    "valid_mae_raw": 0.4842336041483436,
+    "valid_rmse_raw": 0.6355403342452287
+   },
+   "commit": "6094f30f0b857e262ddc4db928ac9cbc6213b321",
+   "device": "NVIDIA A100-SXM4-40GB",
+   "epochs": 120,
+   "final": {
+    "epoch": 120,
+    "train_mae_raw": 0.22033976299549765,
+    "train_rmse_raw": 0.2956334598113598,
+    "valid_mae_raw": 0.4852492431606362,
+    "valid_rmse_raw": 0.6373315099003832
+   },
+   "finished_at": "2026-12-04T04:57:03Z",
+   "git_dirty": true,
+   "gpu_hours": 0.02101586160586319,
+   "last20": {
+    "train_rmse_raw": 0.29619030131910196,
+    "valid_rmse_raw": 0.6370740679069999
+   },
+   "part": "A",
+   "seconds_total": 75.65710178110749,
+   "started_at": "2026-12-04T04:55:47Z"
+  }
+ }
+}

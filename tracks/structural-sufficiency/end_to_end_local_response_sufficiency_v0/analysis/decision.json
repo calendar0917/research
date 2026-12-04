@@ -1,0 +1,59 @@
+{
+ "part_a": {
+  "flags": {
+   "SN-Q": {
+    "delta_final_vs_reference": -0.002479337984788388,
+    "delta_last20_vs_reference": -0.0025189443329514116,
+    "final_within": true,
+    "flag": "WITHIN_PRACTICAL_MARGIN",
+    "last20_within": true,
+    "reference": "SN-D"
+   },
+   "SN-V": {
+    "delta_final_vs_reference": 0.0034632576958775196,
+    "delta_last20_vs_reference": 0.003404605458783072,
+    "final_within": true,
+    "flag": "WITHIN_PRACTICAL_MARGIN",
+    "last20_within": true,
+    "reference": "SN-D"
+   }
+  },
+  "gains": {
+   "D_joint_gain_final": 0.03554668205697031,
+   "D_joint_gain_last20": 0.035537042642052485,
+   "Q_gain_final": 0.0380260200417587,
+   "Q_gain_last20": 0.0380559869750039,
+   "V_gain_final": 0.032083424361092794,
+   "V_gain_last20": 0.03213243718326941,
+   "definition": "positive = the listed arm(s) lower Final/Last20 Valid RMSE vs SN"
+  },
+  "interaction": {
+   "ci_high": -0.01944192167957432,
+   "ci_low": -0.05003464766773931,
+   "definition": "(R_SN-Q - R_SN-D) - (R_SN - R_SN-V)",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "note": "empirical gain contrast; not a causal interaction mechanism",
+   "p_interaction_gt_0": 0.0,
+   "point": -0.03456276234588118,
+   "seed": 1703
+  }
+ },
+ "part_b": {
+  "flags": {
+   "E4 vs E128": "WITHIN_PRACTICAL_MARGIN",
+   "E4-CLEAN vs E4": "WITHIN_PRACTICAL_MARGIN",
+   "RAW128 vs E128": "WITHIN_PRACTICAL_MARGIN",
+   "RAW4 vs E128": "WITHIN_PRACTICAL_MARGIN",
+   "RAW4 vs E4-CLEAN": "OBSERVED_PERFORMANCE_LOSS",
+   "RAW4 vs RAW128": "WITHIN_PRACTICAL_MARGIN"
+  },
+  "low_dim_arms_at_strong_coordinates": [
+   "E4-CLEAN"
+  ],
+  "strong_reference_flag": "STRONG_REFERENCE_NOT_RECOVERED"
+ },
+ "test_accessed": false,
+ "tolerance": 0.02,
+ "tolerance_note": "exploratory practical point-estimate band, not a statistical equivalence test; CIs are reported alongside and are not superseded by the band"
+}

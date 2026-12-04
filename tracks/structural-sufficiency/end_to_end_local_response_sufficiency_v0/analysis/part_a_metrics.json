@@ -1,0 +1,195 @@
+{
+ "comparisons": {
+  "SN vs SN-Q": {
+   "ci_high": 0.05562087360483327,
+   "ci_low": 0.020032575689047413,
+   "direction": "positive = the second arm has lower Final Valid RMSE",
+   "first": "SN",
+   "label": "SN vs SN-Q: learned pooling Q",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 1.0,
+   "point": 0.0380260200417587,
+   "second": "SN-Q",
+   "seed": 1703
+  },
+  "SN vs SN-V": {
+   "ci_high": 0.04733254816493075,
+   "ci_low": 0.017257908832448952,
+   "direction": "positive = the second arm has lower Final Valid RMSE",
+   "first": "SN",
+   "label": "SN vs SN-V: second moment V",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 1.0,
+   "point": 0.032083424361092794,
+   "second": "SN-V",
+   "seed": 1703
+  },
+  "SN-Q vs SN-D": {
+   "ci_high": 0.0045889287372617065,
+   "ci_low": -0.009173226788011302,
+   "direction": "positive = the second arm has lower Final Valid RMSE",
+   "first": "SN-Q",
+   "label": "SN-Q vs SN-D: adding V to Q",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.236,
+   "point": -0.002479337984788388,
+   "second": "SN-D",
+   "seed": 1703
+  },
+  "SN-V vs SN-D": {
+   "ci_high": 0.015640052278622984,
+   "ci_low": -0.007965969854632035,
+   "direction": "positive = the second arm has lower Final Valid RMSE",
+   "first": "SN-V",
+   "label": "SN-V vs SN-D: adding Q to V",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.716,
+   "point": 0.0034632576958775196,
+   "second": "SN-D",
+   "seed": 1703
+  },
+  "SN-V vs SN-Q": {
+   "ci_high": 0.017714627140132767,
+   "ci_low": -0.006264499151036359,
+   "direction": "positive = the second arm has lower Final Valid RMSE",
+   "first": "SN-V",
+   "label": "SN-V vs SN-Q: V against Q",
+   "n_resamples": 2000,
+   "n_rows": 420,
+   "p_delta_gt_0": 0.826,
+   "point": 0.0059425956806659075,
+   "second": "SN-Q",
+   "seed": 1703
+  }
+ },
+ "direct_metrics": {
+  "SN": {
+   "best": 0.6671755279974212,
+   "final": 0.669414934261476,
+   "last20": 0.6692065050902694
+  },
+  "SN-D": {
+   "best": 0.627291903780157,
+   "final": 0.6338682522045057,
+   "last20": 0.6336694624482169
+  },
+  "SN-Q": {
+   "best": 0.6225381396804742,
+   "final": 0.6313889142197173,
+   "last20": 0.6311505181152655
+  },
+  "SN-V": {
+   "best": 0.6355403342452287,
+   "final": 0.6373315099003832,
+   "last20": 0.6370740679069999
+  }
+ },
+ "flags": {
+  "SN-Q": {
+   "delta_final_vs_reference": -0.002479337984788388,
+   "delta_last20_vs_reference": -0.0025189443329514116,
+   "final_within": true,
+   "flag": "WITHIN_PRACTICAL_MARGIN",
+   "last20_within": true,
+   "reference": "SN-D"
+  },
+  "SN-V": {
+   "delta_final_vs_reference": 0.0034632576958775196,
+   "delta_last20_vs_reference": 0.003404605458783072,
+   "final_within": true,
+   "flag": "WITHIN_PRACTICAL_MARGIN",
+   "last20_within": true,
+   "reference": "SN-D"
+  }
+ },
+ "gains": {
+  "D_joint_gain_final": 0.03554668205697031,
+  "D_joint_gain_last20": 0.035537042642052485,
+  "Q_gain_final": 0.0380260200417587,
+  "Q_gain_last20": 0.0380559869750039,
+  "V_gain_final": 0.032083424361092794,
+  "V_gain_last20": 0.03213243718326941,
+  "definition": "positive = the listed arm(s) lower Final/Last20 Valid RMSE vs SN"
+ },
+ "interaction": {
+  "ci_high": -0.01944192167957432,
+  "ci_low": -0.05003464766773931,
+  "definition": "(R_SN-Q - R_SN-D) - (R_SN - R_SN-V)",
+  "n_resamples": 2000,
+  "n_rows": 420,
+  "note": "empirical gain contrast; not a causal interaction mechanism",
+  "p_interaction_gt_0": 0.0,
+  "point": -0.03456276234588118,
+  "seed": 1703
+ },
+ "main_table": [
+  {
+   "arm": "SN",
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best_epoch": 61,
+   "best_valid": 0.6671755279974212,
+   "delta_final_vs_sn_d": 0.03554668205697031,
+   "enabled_blocks": "sum+mean+size",
+   "epochs_run": 120,
+   "final_valid": 0.669414934261476,
+   "gpu_hours": 0.02102268470916897,
+   "init_parameter_sha256": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "last20_valid": 0.6692065050902694,
+   "mask_sha256": "7974f4079f991a8827ef51635f3f5c50997e841d3343d0719e4fae2f5f25e289",
+   "train_at_final": 0.3312777746357252
+  },
+  {
+   "arm": "SN-V",
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best_epoch": 103,
+   "best_valid": 0.6355403342452287,
+   "delta_final_vs_sn_d": 0.0034632576958775196,
+   "enabled_blocks": "sum+mean+second_moment+size",
+   "epochs_run": 120,
+   "final_valid": 0.6373315099003832,
+   "gpu_hours": 0.02101586160586319,
+   "init_parameter_sha256": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "last20_valid": 0.6370740679069999,
+   "mask_sha256": "f96ace3e00b1cd70481bfcebad5dc1c9e064352328821bec892448d027696890",
+   "train_at_final": 0.2956334598113598
+  },
+  {
+   "arm": "SN-Q",
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best_epoch": 48,
+   "best_valid": 0.6225381396804742,
+   "delta_final_vs_sn_d": -0.002479337984788388,
+   "enabled_blocks": "sum+mean+learned_pooling+size",
+   "epochs_run": 120,
+   "final_valid": 0.6313889142197173,
+   "gpu_hours": 0.021605253628286948,
+   "init_parameter_sha256": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "last20_valid": 0.6311505181152655,
+   "mask_sha256": "4cb0ecf725db3f498549f325e5438a42412aaf2fe2b144ed4701326d5578f883",
+   "train_at_final": 0.29341652352756104
+  },
+  {
+   "arm": "SN-D",
+   "batch_order_sha256": "c7c3c97313f8099aa5760cc1709b4e370561af211b6311d605d7c2dd5a9bb02f",
+   "best_epoch": 19,
+   "best_valid": 0.627291903780157,
+   "delta_final_vs_sn_d": 0.0,
+   "enabled_blocks": "sum+mean+second_moment+learned_pooling+size",
+   "epochs_run": 120,
+   "final_valid": 0.6338682522045057,
+   "gpu_hours": 0.02102226229940748,
+   "init_parameter_sha256": "10b07f27bc2f379cf1a269ef9d65eb78f18ed77ba1732455cc5133e356fdae7a",
+   "last20_valid": 0.6336694624482169,
+   "mask_sha256": "b33cbb6ec33c9f4ed3d0e99a607d21dba6c0dbb8e15ce90cbc33094a73b39ce2",
+   "train_at_final": 0.28362374793238954
+  }
+ ],
+ "reference": "SN-D",
+ "test_accessed": false,
+ "tolerance": 0.02,
+ "tolerance_note": "exploratory practical point-estimate band; not a statistical equivalence test and not a training-seed stability claim"
+}
