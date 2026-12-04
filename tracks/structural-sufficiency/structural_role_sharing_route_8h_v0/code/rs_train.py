@@ -131,6 +131,17 @@ def train(*, split: str, mode: str, arm: str, seed: int, out_dir: Path,
                                 if int(data.row_id[i]) in used_ids], np.int64)
     else:
         fit_index = data.fit_index
+    if fit_fraction < 1.0:
+        # label isolation: unselected Fit labels are erased before any use
+        keep = np.zeros(data.n_graphs, bool)
+        keep[fit_index] = True
+        keep[data.dev_index] = True
+        data.y_raw = np.where(keep, data.y_raw, np.nan).astype(np.float32)
+        if not np.isfinite(data.y_raw[fit_index]).all():
+            raise RuntimeError("selected Fit label missing")
+        hidden = int(np.sum(~keep & np.isfinite(data.y_raw)))
+        if hidden:
+            raise RuntimeError("unselected Fit labels still visible")
     y_fit = data.y_raw[fit_index].astype(np.float64)
     mean = float(y_fit.mean())
     std = float(y_fit.std(ddof=0))
