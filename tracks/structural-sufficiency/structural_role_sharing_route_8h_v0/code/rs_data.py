@@ -40,6 +40,7 @@ class SplitTensors:
     b: np.ndarray | None = None
     b_mean: np.ndarray | None = None
     b_std: np.ndarray | None = None
+    node_label: np.ndarray | None = None
 
     @property
     def n_graphs(self) -> int:
@@ -55,7 +56,7 @@ class SplitTensors:
             y_std=self.y_std, y_raw=self.y_raw, row_id=self.row_id,
             is_fit=self.is_fit, fit_index=idx, dev_index=self.dev_index,
             col_scale=self.col_scale, b=self.b, b_mean=self.b_mean,
-            b_std=self.b_std)
+            b_std=self.b_std, node_label=self.node_label)
 
 
 def _transform_values(vals: np.ndarray, transform: str,
@@ -106,7 +107,8 @@ def load_split(split: str, mode: str, transform: str = "raw") -> SplitTensors:
         col_scale=col_scale,
         b=(payload["b"].astype(np.float32) if "b" in payload else None),
         b_mean=(payload["b_mean"].astype(np.float32) if "b_mean" in payload else None),
-        b_std=(payload["b_std"].astype(np.float32) if "b_std" in payload else None))
+        b_std=(payload["b_std"].astype(np.float32) if "b_std" in payload else None),
+        node_label=payload["node_label"].astype(np.int64))
 
 
 def graph_slices(data: SplitTensors, indices: Sequence[int]) -> dict[str, np.ndarray]:
