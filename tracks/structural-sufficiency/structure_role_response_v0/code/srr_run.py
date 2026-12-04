@@ -136,6 +136,8 @@ def cmd_timing(args) -> dict[str, Any]:
     reports = {}
     b = ego = None
     if "RAW-GNN-V" in arms:
+        import srr_models as MD
+        MD._ensure_paths()
         import lscd_common as LC
         import lscd_ego as LE
         b = LC.bundle()
@@ -177,6 +179,8 @@ def cmd_train(args) -> dict[str, Any]:
         train = T.SplitData(cache, "train")
         valid = T.SplitData(cache, "valid")
     if need_gnn:
+        import srr_models as MD
+        MD._ensure_paths()
         import lscd_common as LC
         import lscd_ego as LE
         b = LC.bundle()
@@ -247,6 +251,8 @@ def cmd_post(args) -> dict[str, Any]:
     data = {"train": T.SplitData(cache, "train"), "valid": T.SplitData(cache, "valid")}
     out: dict[str, Any] = {"schema": "srr-post-checks-v1", "arms": {}}
     ok = True
+    import srr_models as _MD
+    _MD._ensure_paths()
     for arm in C.ARMS:
         for seed in C.SEEDS:
             run_path = C.RESULTS / f"{arm}_s{seed}" / "run.json"
