@@ -27,6 +27,8 @@ import sso_common as C
 
 def _fc():
     import srr_models as MD
+
+    MD._ensure_paths()
     import lscd_common as LC
     import lscd_ego as LE
 
@@ -86,7 +88,9 @@ def collect_responses(model, b, split: str, device, *, batch_size: int = 256) ->
     Whole-graph predictions are returned in cache-local row order.
     """
     import torch
-    import lscd_common as LC
+
+    MD, LC, LE = _fc()
+    del MD, LE
 
     data = C.raw_data()
     atom_ptr = np.asarray(data["raw"][split]["atom_ptr"], dtype=np.int64)
