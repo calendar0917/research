@@ -24,7 +24,9 @@ def run_batch(*, split: str, mode: str, arms: list[str], seed: int, tag: str,
     ledger.parent.mkdir(parents=True, exist_ok=True)
     summary = {"tag": tag, "split": split, "mode": mode, "runs": [],
                "started_at": C.utcnow()}
-    for arm in arms:
+    for spec in arms:
+        arm, _, per_arm_stop = spec.partition("@")
+        arm_stop = int(per_arm_stop) if per_arm_stop else stop_at
         suffix = "" if fit_fraction >= 1.0 else f"_frac{int(round(fit_fraction * 100))}"
         out_dir = root / f"{arm}_s{seed}{suffix}"
         if (out_dir / "run.json").is_file():
@@ -36,8 +38,9 @@ def run_batch(*, split: str, mode: str, arms: list[str], seed: int, tag: str,
             res = T.train(split=split, mode=mode, arm=arm, seed=seed,
                           out_dir=out_dir, fit_fraction=fit_fraction,
                           epochs=epochs, early_stop=early_stop,
-                          mode_label=mode_label, stop_at=stop_at)
+                          mode_label=mode_label, stop_at=arm_stop)
             rec = {"arm": arm, "status": "ok", "out": str(out_dir),
+                   "stop_at": arm_stop,
                    "best_epoch": res["best"]["epoch"],
                    "best_dev": res["best"]["dev_rmse_raw"],
                    "final_dev": res["final"]["dev_rmse_raw"],
