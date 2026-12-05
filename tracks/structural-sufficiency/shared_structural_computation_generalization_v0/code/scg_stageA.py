@@ -151,11 +151,15 @@ def inner_split(split: str, row_id: np.ndarray, is_fit: np.ndarray) -> tuple[np.
     return np.asarray(sorted(train_rows), np.int64), np.asarray(sorted(val_rows), np.int64)
 
 
-def graph_mask(row_id: np.ndarray, row_per_atom: np.ndarray,
+def graph_mask(row_id_graph: np.ndarray, row_per_atom: np.ndarray,
                rows: Sequence[int]) -> np.ndarray:
-    """Atom mask for the graphs whose canonical row id is in ``rows``."""
-    wanted = np.zeros(int(row_per_atom.max()) + 1, bool)
-    pos = {int(r): i for i, r in enumerate(row_id.tolist())}
+    """Atom mask for the graphs whose canonical row id is in ``rows``.
+
+    ``row_id_graph`` is per graph; ``row_per_atom`` is the graph index of every
+    atom in the mask's target order.
+    """
+    wanted = np.zeros(int(row_id_graph.size), bool)
+    pos = {int(r): i for i, r in enumerate(row_id_graph.tolist())}
     wanted[[pos[int(r)] for r in rows]] = True
     return wanted[row_per_atom]
 
@@ -167,13 +171,17 @@ def select_alpha(x: sp.csr_matrix, y: np.ndarray, design: Mapping[str, Any]) -> 
     x_va, y_va = x[m_va], y[m_va]
     records = []
     for alpha in ALPHAS:
-        fit = ridge_solve(x_tr, y_tr, alpha, maxiter=3000, atol=1e-8)
+        t = time.perf_counter()
+        fit = ridge_solve(x_tr, y_tr, alpha, maxiter=1500, atol=1e-6)
         pred = np.asarray(x_va @ fit["coef"][:-1] + fit["coef"][-1])
         sse = float(np.sum((y_va - pred) ** 2))
         records.append({"alpha": float(alpha), "inner_val_sse": sse,
                         "inner_val_r2_mean": float(np.mean(r2_per_channel(y_va, pred))),
                         "all_converged": fit["all_converged"],
-                        "max_iterations": fit["max_iterations"]})
+                        "max_iterations": fit["max_iterations"],
+                        "seconds": float(time.perf_counter() - t)})
+        C.log(f"  alpha {alpha}: inner val SSE {sse:.1f} "
+              f"({time.perf_counter() - t:.1f}s, it={fit['max_iterations']})")
     best = min(records, key=lambda r: r["inner_val_sse"])
     return {"records": records, "alpha": float(best["alpha"]),
             "criterion": "Fit-internal scaffold-group 85/15 SSE"}
@@ -222,9 +230,8 @@ def train_mlp(x: sp.csr_matrix, y: np.ndarray, design: Mapping[str, Any],
     yt = torch.as_tensor(y[fit_mask], dtype=torch.float32)
     yd = torch.as_tensor(y[dev_mask], dtype=torch.float32)
     fit_rpa = design["row_per_atom"][fit_mask]
-    fit_rid = design["row_id"][fit_rpa]
-    m_tr = torch.as_tensor(graph_mask(fit_rid, fit_rpa, inner_train))
-    m_va = torch.as_tensor(graph_mask(fit_rid, fit_rpa, inner_val))
+    m_tr = torch.as_tensor(graph_mask(design["row_id"], fit_rpa, inner_train))
+    m_va = torch.as_tensor(graph_mask(design["row_id"], fit_rpa, inner_val))
     model = torch.nn.Sequential(torch.nn.Linear(xt.shape[1], hidden), torch.nn.SiLU(),
                                 torch.nn.Linear(hidden, y.shape[1]))
     opt = torch.optim.Adam(model.parameters(), lr=lr)

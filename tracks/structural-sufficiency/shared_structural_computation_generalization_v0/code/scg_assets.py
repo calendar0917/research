@@ -621,6 +621,15 @@ def q_matrix(split: str, transform: str, variant: str, *,
 def combined_q(split: str, transform: str, variant: str, *,
                valid: bool = False) -> dict[str, Any]:
     """q_core (+ q_tail) combinations used by the Stage B/C arms."""
+    if variant.startswith("vocab_"):
+        path = C.DATA / split / f"{variant}.npz"
+        if not path.is_file():
+            raise FileNotFoundError(f"vocabulary q cache missing: {path}")
+        with np.load(path, allow_pickle=False) as handle:
+            q = np.asarray(handle["q"], np.float32)
+        return {"q": q, "q_sha256": C.sha256_array(q),
+                "q_rms": float(np.sqrt(np.mean(q.astype(np.float64) ** 2))),
+                "transform": transform, "variant": variant}
     if variant == "core":
         return q_matrix(split, transform, "core", valid=valid)
     if variant == "tail_null":

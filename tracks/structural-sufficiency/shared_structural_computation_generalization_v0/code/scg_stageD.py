@@ -19,6 +19,8 @@ import argparse
 import time
 from typing import Any, Mapping, Sequence
 
+import json
+
 import numpy as np
 
 import scg_common as C
@@ -129,8 +131,9 @@ def oof_folds(split: str) -> list[np.ndarray]:
     return folds
 
 
-def core_oof(split: str) -> dict[str, Any]:
+def core_oof(split: str, cache: bool = True) -> dict[str, Any]:
     """Train CORE-REAL on two folds, predict the held-out fold (3 folds)."""
+    cache_path = C.ANALYSIS / f"stageD_oof_{split}.npz"
     folds = oof_folds(split)
     x = np.load(C.DATA / split / "x.npz", allow_pickle=False)
     row_id = np.asarray(x["row_id"], np.int64)
@@ -140,6 +143,21 @@ def core_oof(split: str) -> dict[str, Any]:
     pred = np.full(row_id.size, np.nan, np.float64)
     y_raw = np.asarray(x["y_raw"], np.float64)
     records = []
+    if cache and cache_path.is_file():
+        with np.load(cache_path, allow_pickle=False) as handle:
+            resid = np.asarray(handle["resid_raw"], np.float64)
+            pred = np.asarray(handle["pred_raw"], np.float64)
+            records = [json.loads(str(v)) for v in np.asarray(handle["records"]).tolist()]
+        std = float(y_raw[is_fit].std(ddof=0))
+        if np.all(np.isfinite(resid[is_fit])):
+            C.log(f"{split}: OOF residuals loaded from cache")
+            return {"split": split, "resid_raw": resid, "pred_raw": pred,
+                    "resid_std": resid / std, "records": records,
+                    "fold_index": fold_index(row_id, is_fit, folds),
+                    "rmse_oof": float(np.sqrt(np.mean(resid[is_fit] ** 2))),
+                    "epochs_per_fold": OOF_EPOCHS, "cached": True}
+    import torch
+    torch.set_num_threads(4)
     for f in range(3):
         held = folds[f]
         train_rows = np.concatenate([folds[g] for g in range(3) if g != f])
@@ -149,7 +167,6 @@ def core_oof(split: str) -> dict[str, Any]:
                           epochs=C.EPOCHS, early_stop=False, stop_at=OOF_EPOCHS,
                           fit_rows=train_rows, log_every=60,
                           arm_label=f"OOF-{split}-fold{f}")
-        import torch
         import scg_model as M
         ckpt = torch.load(out_dir / "checkpoint_final.pt", map_location="cpu",
                           weights_only=False)
@@ -174,11 +191,15 @@ def core_oof(split: str) -> dict[str, Any]:
     if not fit_ok:
         raise RuntimeError("OOF residual missing for some Fit molecule")
     std = float(y_raw[is_fit].std(ddof=0))
+    if cache:
+        C.atomic_write_npz(cache_path, {
+            "resid_raw": resid, "pred_raw": pred,
+            "records": np.asarray([json.dumps(r) for r in records])})
     return {"split": split, "resid_raw": resid, "pred_raw": pred,
             "resid_std": resid / std, "records": records,
             "fold_index": fold_index(row_id, is_fit, folds),
             "rmse_oof": float(np.sqrt(np.mean(resid[is_fit] ** 2))),
-            "epochs_per_fold": OOF_EPOCHS}
+            "epochs_per_fold": OOF_EPOCHS, "cached": False}
 
 
 def fold_index(row_id: np.ndarray, is_fit: np.ndarray, folds: Sequence[np.ndarray]) -> np.ndarray:
@@ -258,7 +279,7 @@ def score_candidates(split: str) -> dict[str, Any]:
             tr = is_fit & (fold != f)
             te = fold == f
             coef = _ridge_small(xp[tr], y[tr], 1.0)
-            r[te] = y[te] - xp[te] @ coef
+            r[te] = y[te] - (xp[te] @ coef[:-1] + coef[-1])
         # correlation on each held-out fold
         corrs = []
         for f in range(3):
@@ -358,7 +379,7 @@ def build_vocabularies(split: str, discovery: Mapping[str, Any],
     n_roles = {t: int(role_of_type[t].size) for t in all_cand}
 
     df_edges = np.quantile([int(d.doc_freq[u]) for u in all_cand],
-                           [0.25, 0.5, 0.75], method="inverted_cdf")
+                           np.linspace(0.1, 0.9, 9), method="inverted_cdf")
 
     def stratum(t: int) -> tuple[int, int]:
         return (int(d.k[t]), int(np.searchsorted(df_edges, int(d.doc_freq[t]), side="left")))
@@ -468,16 +489,57 @@ def new_role_perm(split: str, roles: np.ndarray, seed: int = C.PERM_SEED) -> np.
     return out
 
 
+def build_q_assets(split: str) -> dict[str, Any]:
+    """q caches for CORE+TASK / +FREQ / +RANDOM / +TASK-NULL (LOG)."""
+    discovery = C.read_json(C.ANALYSIS / f"stageD_candidates_{split}.json")
+    vocab = C.read_json(C.ANALYSIS / f"stageD_vocab_{split}.json")
+    x = np.load(C.DATA / split / "x.npz", allow_pickle=False)
+    core = np.asarray(x["core_role_ids"], np.int64)
+    role_type = np.asarray(x["role_type"], np.int64)
+    role_k = np.asarray(role_k_of(x), np.int64)
+    out = {"schema": "sscg-stageD-q-v1", "split": split, "arms": {}}
+    arms = {"vocab_task": vocab["task"], "vocab_freq": vocab["freq"],
+            "vocab_random": vocab["random"], "vocab_task_null": vocab["task"]}
+    for name, desc in arms.items():
+        new_roles = np.asarray(desc["roles"], np.int64)
+        roles = np.unique(np.concatenate([core, new_roles]))
+        perm = None
+        if name == "vocab_task_null":
+            perm = new_role_perm(split, new_roles)
+            # verify CORE rows are untouched
+            if not np.array_equal(perm[core], core):
+                raise RuntimeError("task-null changed CORE rows")
+        q = custom_q(split, "LOG", roles, perm=perm)
+        payload = {"q": q["q"], "roles": roles, "new_roles": new_roles,
+                   "role_k": role_k[roles].astype(np.int8),
+                   "perm": (perm if perm is not None
+                            else np.arange(int(role_k.size), dtype=np.int64))}
+        C.atomic_write_npz(C.DATA / split / f"{name}.npz", payload)
+        out["arms"][name] = {"n_roles": int(roles.size), "n_new_roles": int(new_roles.size),
+                             "q_sha256": q["q_sha256"], "q_rms": q["q_rms"],
+                             "n_types": int(desc["n_types"]),
+                             "sha256": C.sha256_file(C.DATA / split / f"{name}.npz")}
+        C.log(f"{name}: {roles.size} roles ({new_roles.size} new) q_rms {q['q_rms']:.3f}")
+    C.write_json(C.ANALYSIS / f"stageD_q_{split}.json", out)
+    return out
+
+
+def role_k_of(x: Mapping[str, Any]) -> np.ndarray:
+    return np.asarray(x["role_k"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", default="D0")
     parser.add_argument("--stage", default="discover",
-                        choices=["discover", "vocab", "oof"])
+                        choices=["discover", "vocab", "oof", "q"])
     args = parser.parse_args()
     if args.stage == "discover":
         score_candidates(args.split)
     elif args.stage == "oof":
         core_oof(args.split)
+    elif args.stage == "q":
+        build_q_assets(args.split)
     else:
         discovery = C.read_json(C.ANALYSIS / f"stageD_candidates_{args.split}.json")
         x = np.load(C.DATA / args.split / "x.npz", allow_pickle=False)
