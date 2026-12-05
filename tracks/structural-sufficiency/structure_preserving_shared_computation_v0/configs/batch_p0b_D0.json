@@ -1,0 +1,25 @@
+{
+ "tag": "p0b_D0",
+ "gpu_pool": "res-gpu0",
+ "runs": [
+  {"name": "p0_D0_LEGACY-EXACT", "split": "D0", "arm": "LEGACY-EXACT", "log_every": 20},
+  {"name": "p0_D0_CACHE-LEGACY", "split": "D0", "arm": "SHARED-NL", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.2, "ridge": 0.0},
+  {"name": "p0_D0_CACHE-PREACT", "split": "D0", "arm": "SHARED-NL", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "calibration": "preact", "local_dropout": 0.2, "ridge": 0.0},
+  {"name": "b_D0_SHARED-LIN", "split": "D0", "arm": "SHARED-LIN", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D0_DIRECT-LIN", "split": "D0", "arm": "DIRECT-LIN", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.0, "ridge": 0.0},
+  {"name": "b_D0_DIRECT-RIDGE", "split": "D0", "arm": "DIRECT-RIDGE", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D0_SHARED+DIRECT", "split": "D0", "arm": "SHARED+DIRECT", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.2, "ridge": 0.01},
+  {"name": "b_D0_RAW-SHARED-LIN", "split": "D0", "arm": "SHARED-LIN", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D0_RAW-DIRECT-RIDGE", "split": "D0", "arm": "DIRECT-RIDGE", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D0_RAW-SHARED-NL", "split": "D0", "arm": "SHARED-NL", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.0}
+ ]
+}

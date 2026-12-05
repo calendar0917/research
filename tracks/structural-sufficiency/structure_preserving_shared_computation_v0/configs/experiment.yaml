@@ -1,0 +1,112 @@
+round: structure_preserving_shared_computation_v0
+protocol_id: spsc-v0
+research_context_baseline: bf75fa21ebf0a715e906322891aba17cd3ed94f3
+dataset: ogbg-mollipo
+official_test_access: forbidden
+official_valid_labels: read_once_after_queue_lock_and_gate
+teacher_access:
+  task_models: forbidden
+  task_a_response_diagnostic: isolated_read_only_train_keys
+
+data:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  isolated_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  inherited_assets: shared_structural_computation_generalization_v0/data (read only)
+  splits:
+    D0: {identity_sha256: 60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e,
+         fit: 2856, dev: 504}
+    D1: {identity_sha256: c94e2d4bd92e51ab91119923d61e955f5a2f686fc1751883e858fce88dab6bee,
+         fit: 2856, dev: 504}
+  all_roles: {D0: 29828, D1: 29420}
+  fit_atoms: {D0: 76713, D1: 77028}
+  fit_labels: complete
+
+representations:
+  GLOBAL-128: historical ALL SVD basis (inherited, verified by sha)
+  FULL-DESC: six L2-row-normalised descriptor blocks, concatenated (D0 1071 dim)
+  SIZE-128: per-size SVD allocation [16,24,24,32,32], block sparse, leftover to larger sizes
+  OCC-128: top 128 right singular directions of log1p(X_fit) F, orth(F V), row rule
+  RANDOM-128: seed 1703 column-orthonormal random role projection, row rule
+  row_rule: mean squared row norm = 1
+
+p0:
+  historical_reference: {round: structural_role_sharing_route_8h_v0,
+                         arm: ALL/SHARE-LIN-REAL, D0_dev: 0.5936, D1_dev: 0.6305}
+  arms: [LEGACY-EXACT, CACHE-LEGACY, CACHE-PREACT]
+  reproduction_tolerance: 0.02
+  legacy_calibration: "RMS(W) = 1 / sqrt(3 P_ALL)"
+  preact_calibration: "RMS(q_fit_sample B + b) = 1"
+
+task_b:
+  arms:
+    SHARED-NL:   {local: nl,     init: legacy,  local_dropout: 0.2}
+    SHARED-LIN:  {local: lin,    init: legacy_first4, local_dropout: 0.0, ridge: 0.01}
+    DIRECT-LIN:  {local: direct, init: legacy_first4, local_dropout: 0.0, ridge: 0.0}
+    DIRECT-RIDGE:{local: direct, init: legacy_first4, local_dropout: 0.0, ridge: 0.01}
+    SHARED+DIRECT:{local: hybrid, init: legacy_full_plus_zero, local_dropout: 0.2, ridge: 0.01}
+  init_contract: "A_init = D M_init, M_init = B_legacy[:, :4]"
+  ridge_form: "0.01 * ||theta||_F^2 / 4"
+  raw_diagnostic: [RAW-SHARED-LIN, RAW-DIRECT-RIDGE, RAW-SHARED-NL]
+  gates: {direct_response_signal: 0.025, direct_complements_shared: 0.015,
+          additive_gap_to_nl: 0.02}
+
+task_c:
+  arms: [SIZE-128, OCC-128, FULL-DESC]
+  init: "RMS(W) = 1 / sqrt(3 P) on the respective basis"
+  null_gate: 0.015
+  tail_null: "CORE rows preserved, TAIL rows permuted by the inherited strong null"
+
+architecture:
+  shared_input: q = U D (128) or U F (1071)
+  direct_input: U (padded per-atom ALL role counts)
+  local_hidden: 64
+  k_response: 4
+  reader: [S, M, V, N, log1p(N)] -> 192 -> SiLU -> Dropout(0.1) -> 1
+  use_v: true
+
+recipe:
+  epochs_max: 360
+  batch_size: 128
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  grad_clip: 5.0
+  loss: MSE on Fit-standardised target + arm penalty
+  seed: 0
+  min_epochs: 80
+  patience: 50
+  selection: Dev RMSE
+  final_full_train: fixed epoch, cosine horizon 360
+
+task_a:
+  ridge_alphas: [0.01, 1, 100, 1000]
+  alpha_selection: Fit-internal scaffold-group 85/15 (seed 1703)
+  lsmr: {inner_maxiter: 1500, inner_atol: 1.0e-6, full_maxiter: 4000, full_atol: 1.0e-9}
+  pseudoinverse_rcond: 1.0e-6
+  transforms: [RAW, RAW-SCALED, LOG]
+  shared_transforms: [RAW]
+
+evaluation:
+  metric: raw_rmse
+  secondary: [raw_mae, fit_rmse, gap, best_epoch, last20, parameters, a100_hours]
+  bootstrap: {resamples: 2000, seed: 1703, schemes: [molecule_paired, scaffold_cluster]}
+
+gates:
+  p0_reproduction: 0.02
+  direct_response_signal: 0.025
+  direct_complements_shared: 0.015
+  additive_local_response: 0.02
+  task_c_improvement: 0.015
+  official_valid_promotion_mean_gain: 0.015
+
+budget:
+  gpu_pools: [res-gpu0, res-gpu1]
+  target_a100_hours: 1
+  hard_cap_a100_hours: 2
+  wall_clock_target_hours: 1.5
+  wall_clock_hard_hours: 2
+  stop_new_branches_after_minutes: 80
