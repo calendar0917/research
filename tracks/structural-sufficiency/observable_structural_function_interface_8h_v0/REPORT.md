@@ -30,12 +30,15 @@ trained model, not just assumed.
 positive with the same sign and roughly the same relative size
 (gain / MEAN error = 0.254 and 0.510), on two different tasks, two different
 property contracts (charges/H counts vs raw ZINC types), two dataset sizes and
-two optimiser recipes.
+two optimiser recipes. An independent first pass of the same ZINC recipe (the
+dropout fix cannot affect ZINC, whose dropout is 0) gives a gain of 0.2216
+rather than 0.2236, a 0.9 % run-to-run difference.
 
 **3. Does CUT-DENSE keep complete-graph performance?** No. The single-cut carrier
 is clearly worse than the whole-graph model: MolLipo 0.7167 vs FULL 0.5835
 (1.228×) and ZINC 0.2145 vs FULL 0.1871 (1.146×). Both fail the frozen carrier
-gate (≤0.600 / ≤0.090 and ≤1.12× FULL).
+gate (≤0.600 / ≤0.090 and ≤1.12× FULL). The independent ZINC pass gives
+1.191×, so the carrier verdict does not depend on the run.
 
 **4. Is the shortfall lost input, insufficient computation, or unidentifiable?**
 The evidence points to the **representation/function class, not lost
@@ -203,6 +206,13 @@ carry curves, parameter layouts, mixing statistics and data-cache hashes;
 `analysis/checkpoint_replay.json` reloads every best checkpoint and reproduces its
 frozen predictions to ≤3.9e-6 (tolerance 1e-5).
 
+The first-pass and re-run ZINC arms are *not* bitwise identical: their first
+six epochs match to ~1e-8 and they diverge from ~epoch 7–10 onward, so the two
+runs are different GPU kernel/PyTorch runtime states of the same recipe rather
+than identical arithmetic. The reported coordinates are the re-run; the
+difference in the BIND-minus-MEAN gain is 0.9 % (0.2216 vs 0.2236), which is the
+relevant stability number for this round's conclusion.
+
 ## 3. Branch B: observable function (Q2, Q3)
 
 ### 3.1 Panel and support
@@ -279,6 +289,28 @@ two-epoch probes; `analysis/final_queue.json` the frozen six-unit plan and the
 explicit skip list; `analysis/resource_ledger.json` the ledger. No unit was
 started that could not finish, and no new training was started after the six
 units completed.
+
+## 5b. Run-to-run spread (single seed, and a measured second pass)
+
+Two passes of the same six-arm queue exist. The MolLipo pass was invalidated by
+the dropout bug. The ZINC pass is usable as a spread estimate because ZINC uses
+dropout 0 and the fix cannot change its arithmetic:
+
+| ZINC arm | pass 1 best MAE | pass 2 best MAE | rel. difference |
+|---|---|---|---|
+| FULL | 0.17699 | 0.18711 | 5.41 % |
+| CUT-DENSE-BIND | 0.21083 | 0.21449 | 1.70 % |
+| CUT-DENSE-MEAN | 0.43246 | 0.43807 | 1.28 % |
+
+The traces agree to ~1e-8 for six epochs and diverge from ~epoch 7–10, i.e. this
+is GPU/runtime non-determinism of the same recipe, not a code difference. The
+BIND-minus-MEAN gain is 0.2216 vs 0.2236 (0.9 %) and the carrier ratio is 1.191×
+vs 1.146×. Both passes support the same two branch-A verdicts, and both are far
+from the frozen thresholds — but the 5.4 % spread on the FULL arm is larger than
+the 1.12 tolerance of the carrier gate, so the "carrier not competitive" verdict
+rests on a margin much bigger than the spread, not on a marginal comparison.
+Recorded in `analysis/verdict.json` (`run_to_run_spread`) and
+`analysis/deviations.json`.
 
 ## 6. What this round does not claim
 

@@ -64,6 +64,13 @@ the evaluation helper also calls `dropout.eval()`; evaluation is now bitwise
 deterministic (repeat-evaluation max |Δ| = 0.0, verified). All six branch A arms
 were re-executed with the fixed code in one revision. The first-pass MolLipo
 artefacts are kept under `results/branchA_pass1_dropout_bug/` with a README.
-The ZINC first-pass and re-run results agree to 1e-6, which serves as an extra
-replay check. No threshold, metric definition, split, seed or model was changed;
-the oracle screen and the panel freeze are untouched by this bug.
+The ZINC arms are *not* bitwise reproducible across the two passes: their first
+six epochs agree to ~1e-8 and they diverge from about epoch 7–10, i.e. the two
+passes are different kernel/runtime states of the same recipe, not the same
+arithmetic trace. The reported ZINC coordinates are the re-run; the first-pass
+BIND-minus-MEAN gain was 0.2216 against 0.2236 in the re-run (0.9 % relative),
+and the per-arm best-MAE difference is 1.3 %–5.4 %. That run-to-run spread is
+reported in the ledger and is larger than several thresholds in this round, so
+it is a limitation of the single-seed ZINC evidence, not only of the MolLipo
+fix. No threshold, metric definition, split, seed or model was changed; the
+oracle screen and the panel freeze are untouched by this bug.
