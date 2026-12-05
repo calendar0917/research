@@ -1,0 +1,33 @@
+[2026-12-05T03:36:05Z] D1 FULL-DESC|RAW: building design
+[2026-12-05T03:38:48Z]     alpha 0.01: inner SSE 16662.6 (istop 2-7, 158.0s)
+[2026-12-05T03:41:24Z]     alpha 1: inner SSE 16647.4 (istop 2-7, 155.9s)
+[2026-12-05T03:42:32Z]     alpha 100: inner SSE 17542.3 (istop 2-2, 67.9s)
+[2026-12-05T03:43:10Z]     alpha 1000: inner SSE 18899.2 (istop 2-2, 37.4s)
+[2026-12-05T03:52:09Z] D1 FULL-DESC|RAW: dim 1071 alpha 1 fit R2 0.5996 dev R2 0.5632 (964s)
+[2026-12-05T03:52:09Z] D1 EXACT|RAW: building design
+[2026-12-05T03:53:31Z]     alpha 0.01: inner SSE 2532.9 (istop 7-7, 81.8s)
+[2026-12-05T03:54:33Z]     alpha 1: inner SSE 2021.6 (istop 2-2, 61.8s)
+[2026-12-05T03:54:45Z]     alpha 100: inner SSE 4718.6 (istop 2-2, 11.8s)
+[2026-12-05T03:54:50Z]     alpha 1000: inner SSE 11601.2 (istop 2-2, 5.1s)
+[2026-12-05T03:57:20Z] D1 EXACT|RAW: dim 29420 alpha 1 fit R2 0.9935 dev R2 0.9577 (311s)
+[2026-12-05T03:57:20Z] D1 GLOBAL-128|RAW: building design
+[2026-12-05T03:57:56Z]     alpha 0.01: inner SSE 20547.3 (istop 2-2, 35.7s)
+[2026-12-05T03:58:24Z]     alpha 1: inner SSE 20546.3 (istop 2-2, 27.8s)
+[2026-12-05T03:58:45Z]     alpha 100: inner SSE 20640.7 (istop 2-2, 21.1s)
+[2026-12-05T03:58:54Z]     alpha 1000: inner SSE 21015.6 (istop 2-2, 8.5s)
+[2026-12-05T03:59:33Z] D1 GLOBAL-128|RAW: dim 128 alpha 1 fit R2 0.4924 dev R2 0.4598 (133s)
+[2026-12-05T03:59:33Z] D1 SIZE-128|RAW: building design
+Traceback (most recent call last):
+  File "/home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/code/sp_stageA.py", line 279, in <module>
+    main()
+  File "/home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/code/sp_stageA.py", line 275, in main
+    run(args.split, cases)
+  File "/home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/code/sp_stageA.py", line 233, in run
+    x = design(split, repr_name, transform)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/code/sp_stageA.py", line 55, in design
+    d = C.basis(split, repr_name)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/code/sp_common.py", line 148, in basis
+    raise FileNotFoundError(
+FileNotFoundError: alternative basis cache missing: /home/calendar/code/research/tracks/structural-sufficiency/structure_preserving_shared_computation_v0/data/D1/bases.npz (run sp_basis.py --split D1)

@@ -225,9 +225,19 @@ def run(split: str, cases: Mapping[str, Sequence[str]] = CASES) -> dict[str, Any
         "alphabetic_note": "Fit molecules fit, Dev molecules evaluate; no Dev Teacher tuning",
         "test_accessed": False, "results": {}, "seconds": {},
     }
+    prev_path = C.ANALYSIS / f"taskA_{split}.json"
+    if prev_path.is_file():
+        prev = C.read_json(prev_path)
+        if isinstance(prev.get("results"), dict):
+            out["results"].update(prev["results"])
+            out["seconds"].update(prev.get("seconds", {}))
+    done_keys = set(out["results"])
     for repr_name, transforms in cases.items():
         for transform in transforms:
             key = f"{repr_name}|{transform}"
+            if key in done_keys:
+                C.log(f"{split} {key}: already computed, skipping")
+                continue
             t = time.perf_counter()
             C.log(f"{split} {key}: building design")
             x = design(split, repr_name, transform)
@@ -249,6 +259,8 @@ def run(split: str, cases: Mapping[str, Sequence[str]] = CASES) -> dict[str, Any
             rec["seconds"] = time.perf_counter() - t
             out["results"][key] = rec
             out["seconds"][key] = rec["seconds"]
+            out["seconds_total"] = time.perf_counter() - t0
+            C.write_json(C.ANALYSIS / f"taskA_{split}.json", out)   # incremental
             C.log(f"{split} {key}: dim {dim} alpha {sel['alpha']:g} "
                   f"fit R2 {rec['ridge']['fit_r2_mean']:.4f} "
                   f"dev R2 {rec['ridge']['dev_r2_mean']:.4f} ({rec['seconds']:.0f}s)")
