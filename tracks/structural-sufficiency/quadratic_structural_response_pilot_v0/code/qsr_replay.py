@@ -1,23 +1,25 @@
-"""Replay the frozen checkpoints and re-emit the accounting artefacts.
+"""Replay the frozen checkpoints and rewrite the QUAD accounting table.
 
 Motivation (recorded in ``analysis/deviations.json``): the first formal run wrote
 the accounting table with the column names ``y_*_forward`` / ``residual_std_*``
 for the *model prediction* residual.  The quantities were correct but the names
-were ambiguous, so this script reloads ``state_best.pt`` for both arms, recomputes
-the Dev/Fit predictions, the exact float64 accounting and the real-edit response,
-asserts they reproduce the stored artefacts, and rewrites the accounting files
-with unambiguous names.  No parameter, checkpoint or prediction is modified; the
-script writes only into the two run directories and ``analysis/replay.json``.
+were ambiguous.  This script reloads ``state_best.pt`` for both arms, recomputes
+Dev predictions and the real-edit response, asserts that they reproduce the
+committed artefacts (``predictions_best_dev.csv``, ``response.json``), and then
+rewrites the QUAD accounting files with unambiguous names.
 
-It performs no training and records ``gpu_hours = 0`` in the ledger.
+No parameter, checkpoint, prediction or response record is modified, and no
+training happens.  ``*.npz`` artefacts are git-ignored by repository policy, so
+every comparison here uses committed CSV/JSON only.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import json
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 import numpy as np
 import torch
@@ -41,9 +43,19 @@ def _flat_accounting(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             row[f"Cij_{k}_std"] = v
         for k, v in entry["block_norms"].items():
             row[f"norm_{k}"] = v
-        row["top_Cij"] = __import__("json").dumps(entry["top_Cij"])
+        row["top_Cij"] = json.dumps(entry["top_Cij"])
         flat.append(row)
     return flat
+
+
+def _stored_predictions(run_dir: Path) -> dict[int, dict[str, float]]:
+    out: dict[int, dict[str, float]] = {}
+    with (run_dir / "predictions_best_dev.csv").open(newline="", encoding="utf-8") as h:
+        for rec in csv.DictReader(h):
+            out[int(rec["row_id"])] = {
+                "pred": float(rec["pred_raw"]), "label": float(rec["label_raw"]),
+                "smiles": rec["smiles"]}
+    return out
 
 
 def main() -> int:
@@ -68,8 +80,9 @@ def main() -> int:
     structs = C.GS.build_all(raw, np.union1d(fit_rows, dev_rows))
     pairs = ID.build_pair_index(bundle, raw)
     model_cfg = {**gcfg, "mean_fit_atom_count": data["mean_fit_atom_count"]}
+    eval_batch = int(cfg["recipe"]["eval_batch_molecules"])
+    arm_reports: dict[str, Any] = {}
 
-    report: dict[str, Any] = {"checks": {}, "arms": {}}
     for arm in C.ARMS:
         run_dir = results / arm.lower()
         manifest = C.read_json(run_dir / "manifest.json")
@@ -82,24 +95,20 @@ def main() -> int:
         model = model.to(device)
         model.eval()
         ledger = model.ledger()
-        if ledger["total"] != int(manifest["params"]["total"]):
-            raise RuntimeError(f"{arm}: reloaded parameter ledger mismatch")
-        eval_batch = int(cfg["recipe"]["eval_batch_molecules"])
+        assert ledger["total"] == int(manifest["params"]["total"])
         p_fit, _, _ = T._predict(model, fit_rows, structs, raw, device, eval_batch, scaler)
-        p_dev, p_dev_std, u_dev = T._predict(model, dev_rows, structs, raw, device,
-                                             eval_batch, scaler)
-        stored = np.load(run_dir / "predictions_best_dev.npz", allow_pickle=False)
-        stored_ids = np.asarray(stored["row_id"], np.int64)
-        order = np.argsort(stored_ids)
-        dev_pred_stored = np.asarray(stored["pred"], np.float64)[order]
-        dev_mse = float(np.max(np.abs(dev_pred_stored - p_dev)))
+        p_dev, p_dev_std, _ = T._predict(model, dev_rows, structs, raw, device,
+                                         eval_batch, scaler)
+        stored = _stored_predictions(run_dir)
+        pred_diff = max(abs(stored[int(r)]["pred"] - float(p_dev[i]))
+                        for i, r in enumerate(dev_rows.tolist()))
         dev_rmse = C.rmse(p_dev, bundle.labels[dev_rows])
-        arm_report = {
+        arm_report: dict[str, Any] = {
             "best_epoch": int(manifest["best_epoch"]),
             "dev_rmse_replay": dev_rmse,
             "dev_rmse_manifest": float(manifest["best_dev_rmse"]),
             "dev_rmse_abs_diff": abs(dev_rmse - float(manifest["best_dev_rmse"])),
-            "max_abs_prediction_diff_vs_stored": dev_mse,
+            "max_abs_prediction_diff_vs_committed_csv": float(pred_diff),
             "train_rmse_replay": C.rmse(p_fit, bundle.labels[fit_rows]),
             "train_rmse_manifest": float(manifest["train_rmse_at_best"]),
             "params": ledger,
@@ -107,28 +116,15 @@ def main() -> int:
 
         response = T.response_evaluation(model, pairs, structs, raw, device, scaler,
                                          np.asarray(bundle.labels, np.float64))
-        resp_stored = np.load(run_dir / "response_pairs.npz", allow_pickle=False)
-        resp_diff = float(np.max(np.abs(
-            np.asarray([response["per_pair"]["delta_pred"]])
-            - np.asarray(resp_stored["delta_pred"]))))
-        arrays = response.pop("arrays", None)
-        stored_decomp_path = run_dir / "response_decomposition.npz"
-        if arrays is not None and stored_decomp_path.is_file():
-            stored_decomp = np.load(stored_decomp_path, allow_pickle=False)
-            decomp_diffs = {}
-            for key in ("first", "quad_delta", "cross", "total_std", "block_first"):
-                if key in stored_decomp.files:
-                    decomp_diffs[key] = float(np.max(np.abs(
-                        np.asarray(stored_decomp[key]) - np.asarray(arrays[key]))))
-            arm_report["decomposition_replay_vs_stored"] = decomp_diffs
-            np.savez(stored_decomp_path, **arrays)
-        response["elapsed_seconds"] = 0.0
-        C.write_json(run_dir / "response.json", response)
-        arm_report["max_abs_delta_pred_diff_vs_stored"] = resp_diff
-        arm_report["response_component_equal_delta_mae"] = response[
+        stored_response = C.read_json(run_dir / "response.json")
+        arm_report["max_abs_delta_pred_diff_vs_committed_json"] = float(max(
+            abs(a - b) for a, b in zip(response["per_pair"]["delta_pred"],
+                                       stored_response["per_pair"]["delta_pred"])))
+        arm_report["component_equal_delta_mae_replay"] = response[
             "component_equal_delta_mae"]
-        arm_report["response_manifest_component_equal_delta_mae"] = float(
+        arm_report["component_equal_delta_mae_manifest"] = float(
             manifest["response"]["component_equal_delta_mae"])
+        response_arrays = response.pop("arrays", None)
 
         if arm == "QUAD":
             rows: list[dict[str, Any]] = []
@@ -146,13 +142,13 @@ def main() -> int:
                     top_k=5)
                 rows.extend(entries)
                 details.update({str(k): v for k, v in det.items()})
-            old_path = run_dir / "accounting_dev.csv"
-            old = {}
-            if old_path.is_file():
-                with old_path.open(newline="", encoding="utf-8") as handle:
-                    for rec in csv.DictReader(handle):
-                        old[int(rec["row"])] = rec
             new_flat = _flat_accounting(rows)
+            old_path = run_dir / "accounting_dev.csv"
+            old: dict[int, dict[str, str]] = {}
+            if old_path.is_file():
+                with old_path.open(newline="", encoding="utf-8") as h:
+                    for rec in csv.DictReader(h):
+                        old[int(rec["row"])] = rec
             shared = [("sum_Ci_std", "sum_Ci_std"), ("sum_Cij_std", "sum_Cij_std"),
                       ("max_abs_Cij_std", "max_abs_Cij_std"),
                       ("U_sum_rel_error_float64", "U_sum_rel_error_float64"),
@@ -162,49 +158,62 @@ def main() -> int:
             for new_key, old_key in shared:
                 vals = [abs(float(r[new_key]) - float(old[int(r["row"])][old_key]))
                         for r in new_flat if int(r["row"]) in old]
-                diffs[f"{new_key}_vs_{old_key}"] = float(max(vals)) if vals else None
+                diffs[f"{new_key}__vs__{old_key}"] = float(max(vals)) if vals else None
             arm_report["accounting_replay_vs_first_write"] = diffs
             C.write_csv(old_path, new_flat)
             C.write_json(run_dir / "accounting_details.json", details)
             arm_report["accounting"] = {
                 "n_molecules": len(rows),
-                "max_abs_residual_float64": float(max(
+                "max_abs_residual_pred_std_float64": float(max(
                     abs(r["residual_pred_std_float64"]) for r in rows)),
-                "max_abs_residual_fp32": float(max(
+                "max_abs_residual_pred_std_fp32": float(max(
                     abs(r["residual_pred_std_fp32"]) for r in rows)),
                 "max_U_rel_error": float(max(r["U_sum_rel_error_float64"] for r in rows)),
                 "max_U_abs_error": float(max(r["U_sum_abs_error_float64"] for r in rows)),
                 "max_U_fp32_vs_float64": float(max(
                     r["U_fp32_vs_float64_rel_error"] for r in rows)),
-                "identity_sums": {
-                    "mean_sum_Ci_std": float(np.mean([r["sum_Ci_std"] for r in rows])),
-                    "mean_sum_Cij_std": float(np.mean([r["sum_Cij_std"] for r in rows])),
-                },
             }
             ablation = T.readout_ablation(model, dev_rows, structs, raw, device, scaler,
                                           np.asarray(bundle.labels, np.float64))
             ablation.pop("y_std", None)
             C.write_json(run_dir / "readout_ablation.json", ablation)
             arm_report["readout_ablation"] = ablation
-        report["arms"][arm] = arm_report
-        print(f"{arm}: dev_rmse={dev_rmse:.6f} (manifest {manifest['best_dev_rmse']:.6f}) "
-              f"pred_diff={dev_mse:.2e} delta_diff={resp_diff:.2e}", flush=True)
+            # the decomposition numerics must also replay exactly
+            decomp = response["decomposition"]
+            stored_decomp = stored_response.get("decomposition", {})
+            arm_report["decomposition_replay_vs_committed"] = {
+                "first_order_std_mean_abs": abs(
+                    decomp["first_order_std_mean_abs"]
+                    - stored_decomp["first_order_std_mean_abs"]),
+                "quadratic_delta_std_mean_abs": abs(
+                    decomp["quadratic_delta_std_mean_abs"]
+                    - stored_decomp["quadratic_delta_std_mean_abs"]),
+                "cross_term_std_mean_abs": abs(
+                    decomp["cross_term_std_mean_abs"]
+                    - stored_decomp["cross_term_std_mean_abs"]),
+                "max_abs_diff_vs_forward_std": decomp["max_abs_diff_vs_forward_std"],
+            }
+            if response_arrays is not None:
+                np.savez(run_dir / "response_decomposition.npz", **response_arrays)
+
+        arm_reports[arm] = arm_report
+        print(f"{arm}: dev_rmse={dev_rmse:.9f} (manifest {manifest['best_dev_rmse']:.9f}) "
+              f"pred_diff={pred_diff:.3e}", flush=True)
         del model
-    C.write_json(Path(args.out), {
+
+    payload = {
         "round_id": cfg["round_id"], "generated_at": C.now_utc(),
         "commit": C.git_commit(), "device": str(device),
-        "arms": report["arms"],
+        "arms": arm_reports,
         "all_ok": all(a["dev_rmse_abs_diff"] < 1e-9
-                      and a["max_abs_prediction_diff_vs_stored"] < 1e-6
-                      and a["max_abs_delta_pred_diff_vs_stored"] < 1e-6
-                      for a in report["arms"].values()),
-    })
+                      and a["max_abs_prediction_diff_vs_committed_csv"] < 1e-9
+                      and a["max_abs_delta_pred_diff_vs_committed_json"] < 1e-9
+                      for a in arm_reports.values()),
+    }
+    C.write_json(Path(args.out), payload)
     C.ledger_append({"kind": "replay", "utc": C.now_utc(), "gpu_hours": 0.0,
                      "device": str(device)})
-    import json
-
-    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "params"}
-                      for k, v in report["arms"].items()}, indent=1, default=str))
+    print(json.dumps(payload["all_ok"]))
     return 0
 
 
