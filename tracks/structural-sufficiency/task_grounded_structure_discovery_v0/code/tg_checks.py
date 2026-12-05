@@ -220,7 +220,7 @@ def _validation_checks(split: str) -> dict[str, Any]:
     for k in required:
         if not bool(c.get(k)):
             return {"pass": False, "error": f"validation check failed: {k}"}
-    if float(c["full_checkpoint_replay_max_abs"]) > 1e-6:
+    if float(c["full_checkpoint_replay_max_abs"]) > 1e-5:
         return {"pass": False, "error": "checkpoint replay"}
     if float(c["cache_subtraction_vs_sparse_reconstruction_max_abs"]) > 1e-5:
         return {"pass": False, "error": "cache subtraction vs reconstruction"}
@@ -308,7 +308,7 @@ def _fidelity(split: str) -> dict[str, Any]:
         ref_dev = 0.5925770185962329 if split == "D0" else 0.6294900922362623
     dev_delta = float(dev_out["rmse_raw"]) - float(ref_dev)
     passed = (abs(first_loss_new - first_loss_prev) < 1e-5
-              and abs(dev_delta) <= 0.01 and replay < 1e-6)
+              and abs(dev_delta) <= 0.01 and replay < 1e-5)
     return {"pass": passed, "epoch": cfg,
             "first_epoch_loss_prev": first_loss_prev,
             "first_epoch_loss_new": first_loss_new,

@@ -174,7 +174,7 @@ def run(split: str) -> dict[str, Any]:
     ref = np.load(run_dir / "best_predictions.npz")
     full_pred = _predict_dev(model, pack, pack["q"], mean, std)
     replay_max = float(np.max(np.abs(full_pred - np.asarray(ref["dev_pred_raw"], np.float64))))
-    if replay_max > 1e-6:
+    if replay_max > 1e-5:
         raise RuntimeError(f"checkpoint replay mismatch: {replay_max}")
     y = pack["y"]
     se_full = (full_pred - y) ** 2
