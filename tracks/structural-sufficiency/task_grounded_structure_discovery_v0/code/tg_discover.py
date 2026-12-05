@@ -207,6 +207,15 @@ def _type_records(split: str, type_ids: Sequence[int], models: Sequence[Any],
     return rec
 
 
+def _scaffold_stats(scaf: np.ndarray, contrib: np.ndarray) -> tuple[float, float, int]:
+    """Equal-weight mean over non-empty scaffolds and its 10 % trimmed mean."""
+    _, inv = np.unique(np.asarray(scaf, np.int64), return_inverse=True)
+    sums = np.bincount(inv, weights=np.asarray(contrib, np.float64))
+    counts = np.bincount(inv)
+    means = sums / counts
+    return float(np.mean(means)), float(st.trim_mean(means, 0.1)), int(means.size)
+
+
 def _summarise(split: str, type_ids: Sequence[int], rec: dict[str, np.ndarray]) -> list[dict[str, Any]]:
     arr = C.candidate_arrays(split)
     pos = {int(t): i for i, t in enumerate(np.asarray(arr["type_id"], np.int64).tolist())}
@@ -228,16 +237,13 @@ def _summarise(split: str, type_ids: Sequence[int], rec: dict[str, np.ndarray]) 
                 "scaffold_mean_contribution": 0.0,
                 "trimmed_scaffold_mean_contribution": 0.0,
                 "fold_means": [0.0, 0.0, 0.0], "fold_counts": [0, 0, 0],
-                "n_folds_positive": 0, "score": -1.0e9, "eligible": False})
+                "n_contrib_scaffolds": 0, "n_folds_positive": 0, "score": -1.0e9, "eligible": False})
             continue
         contrib = rec["contribution"][mask]
         folds = rec["fold"][mask]
         scaf = rec["scaffold_id"][mask]
         mol_mean = float(np.mean(contrib))
-        scaf_sum = np.bincount(scaf, weights=contrib)
-        scaf_cnt = np.bincount(scaf)
-        scaf_mean = float(np.mean(scaf_sum / np.maximum(scaf_cnt, 1)))
-        trimmed = float(st.trim_mean(scaf_sum / np.maximum(scaf_cnt, 1), 0.1))
+        scaf_mean, trimmed, n_scaf = _scaffold_stats(scaf, contrib)
         fold_means = [0.0, 0.0, 0.0]
         fold_counts = [0, 0, 0]
         for j in range(C.N_FOLDS):
@@ -262,6 +268,7 @@ def _summarise(split: str, type_ids: Sequence[int], rec: dict[str, np.ndarray]) 
             "scaffold_mean_contribution": scaf_mean,
             "trimmed_scaffold_mean_contribution": trimmed,
             "fold_means": fold_means, "fold_counts": fold_counts,
+            "n_contrib_scaffolds": n_scaf,
             "n_folds_positive": n_pos,
             "score": float(score), "eligible": eligible,
         })

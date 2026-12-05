@@ -19,7 +19,7 @@ if str(CODE) not in sys.path:
 
 import tg_common as C  # noqa: E402
 import tg_match  # noqa: E402
-from tg_discover import _roles_dense  # noqa: E402
+from tg_discover import _roles_dense, _scaffold_stats  # noqa: E402
 from tg_validate import _dev_pack, _mask_q  # noqa: E402
 
 DATA_OK = (C.SP.PREV / "D0" / "x.npz").is_file() and \
@@ -30,6 +30,15 @@ def test_score_formula():
     m = 40.0
     trimmed = 0.25
     assert m / (m + 10.0) * trimmed == pytest.approx(0.2)
+
+
+def test_scaffold_stats_ignore_empty_ids():
+    scaf = np.asarray([3, 3, 10, 10, 10, 40])
+    contrib = np.asarray([0.1, 0.3, 0.2, 0.2, 0.2, -0.1])
+    mean, trimmed, n = _scaffold_stats(scaf, contrib)
+    assert n == 3
+    assert mean == pytest.approx((0.2 + 0.2 - 0.1) / 3.0)
+    assert trimmed == pytest.approx(mean)  # 10 % of 3 -> no observation trimmed
 
 
 def test_relative_difference():
