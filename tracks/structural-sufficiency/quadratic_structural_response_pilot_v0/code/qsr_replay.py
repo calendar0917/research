@@ -156,8 +156,15 @@ def main() -> int:
                       ("residual_pred_std_float64", "residual_std_float64_state")]
             diffs = {}
             for new_key, old_key in shared:
-                vals = [abs(float(r[new_key]) - float(old[int(r["row"])][old_key]))
-                        for r in new_flat if int(r["row"]) in old]
+                vals = []
+                for r in new_flat:
+                    rec = old.get(int(r["row"]))
+                    if rec is None:
+                        continue
+                    # the first write used the old column names; re-runs see the
+                    # renamed table, so fall back to the new name when needed
+                    key = old_key if old_key in rec else new_key
+                    vals.append(abs(float(r[new_key]) - float(rec[key])))
                 diffs[f"{new_key}__vs__{old_key}"] = float(max(vals)) if vals else None
             arm_report["accounting_replay_vs_first_write"] = diffs
             C.write_csv(old_path, new_flat)
