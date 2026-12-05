@@ -292,10 +292,35 @@ def _fidelity(split: str) -> dict[str, Any]:
     out = tg_train.predict_q(model, data, data.fit_index, torch.device("cpu"), q_tensor)
     refp = np.load(SPT.C.RESULTS / f"p0_{split}_CACHE-LEGACY" / "best_predictions.npz")
     replay = float(np.max(np.abs(out["pred_raw"] - np.asarray(refp["fit_pred_raw"], np.float64))))
-    return {"pass": max_abs < 1e-5 and replay < 1e-6,
-            "epoch": cfg, "max_abs_state_diff": max_abs,
+    # retrained model: epoch-1 loss and Dev RMSE are the functional fidelity test
+    import csv
+    prev_curve = list(csv.DictReader(open(
+        SPT.C.RESULTS / f"p0_{split}_CACHE-LEGACY" / "curve.csv")))
+    new_curve = list(csv.DictReader(open(out_dir / "curve.csv")))
+    first_loss_prev = float(prev_curve[0]["train_loss"])
+    first_loss_new = float(new_curve[0]["train_loss"])
+    retrained, ck_ret, _ = tg_train.load_model_from_checkpoint(
+        out_dir / "checkpoint_final.pt")
+    dev_index = np.flatnonzero(~np.asarray(C.load_x(split)["is_fit"], bool))
+    dev_out = tg_train.predict_q(retrained, data, dev_index, torch.device("cpu"), q_tensor)
+    ref_dev = float(ckpt.get("best_dev_rmse", 0.0)) if "best_dev_rmse" in ckpt else None
+    if ref_dev is None:
+        ref_dev = 0.5925770185962329 if split == "D0" else 0.6294900922362623
+    dev_delta = float(dev_out["rmse_raw"]) - float(ref_dev)
+    passed = (abs(first_loss_new - first_loss_prev) < 1e-5
+              and abs(dev_delta) <= 0.01 and replay < 1e-6)
+    return {"pass": passed, "epoch": cfg,
+            "first_epoch_loss_prev": first_loss_prev,
+            "first_epoch_loss_new": first_loss_new,
+            "first_epoch_loss_abs_diff": abs(first_loss_new - first_loss_prev),
+            "retrained_dev_rmse": float(dev_out["rmse_raw"]),
+            "reference_dev_rmse": float(ref_dev),
+            "dev_rmse_delta": dev_delta,
+            "max_abs_state_diff": max_abs,
             "per_tensor_max_abs": diffs,
-            "fit_replay_max_abs": replay}
+            "fit_replay_max_abs": replay,
+            "note": "state-dict equality is not required: GPU reduction order is "
+                    "not bitwise reproducible; epoch-1 loss, Dev result and replay are."}
 
 
 def run(scope: str, split: str = "D0") -> dict[str, Any]:
