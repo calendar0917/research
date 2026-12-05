@@ -230,6 +230,10 @@ set differs.
 | D1 (out-of-protocol) | CORE+DISC | 1 104 | 0.6169 | 300 | +0.0193 |
 | D1 (out-of-protocol) | CORE+MATCH | 1 103 | 0.6390 | 127 | (DISC +0.0221 vs MATCH) |
 
+Scaffold-bootstrap 95 % CIs (2 000 resamples, seed 1703): D0 `CORE+DISC − CORE`
+**[−0.0347, 0.0212]**, `DISC − MATCH` **[−0.0230, 0.0355]**.  D1
+`CORE+DISC − CORE` **[−0.0173, 0.0526]**, `DISC − MATCH` **[−0.0271, 0.0640]**.
+
 D0 Stage-2 **FAIL**; the protocol stops there.  The D1 rows are the
 concurrently launched arms described in `ERRATA` §1.1 and are not part of the
 locked decision.  Their bootstrap CIs for both gains include zero.  The Stage-2
