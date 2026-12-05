@@ -26,7 +26,8 @@ def _dev_pack(split: str, q_full: np.ndarray) -> dict[str, Any]:
     dev = C.dev_index(split)
     dev_start = int(C.graph_atom_ptr(split)[fit.size])
     dev_end = int(C.graph_atom_ptr(split)[-1])
-    ptr = C.graph_atom_ptr(split)[dev] - dev_start
+    ptr = np.concatenate([C.graph_atom_ptr(split)[dev] - dev_start,
+                          [dev_end - dev_start]])
     n = C.n_atoms(split)[dev]
     return {
         "q": np.ascontiguousarray(q_full[dev_start:dev_end], np.float32),
