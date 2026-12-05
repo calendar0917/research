@@ -155,8 +155,6 @@ Fit support: DF **46** molecules, **34** scaffolds, **47** occurrences, 3 rooted
 | outcome | row_id | molecule SMILES | y | pred full | pred masked | delta pred | contribution | exact occurrence atoms |
 |---|---:|---|---:|---:|---:|---:|---:|---|
 | success | 3222 | `O=S(=O)(N1CCCC1)c2ccccc2c3ccc(CNC4CCOCC4)cc3` | 1.400 | 2.4531 | 2.7077 | -0.2546 | 0.6009 | [3, 4, 5, 6, 7] |
-| success | 3222 | `O=S(=O)(N1CCCC1)c2ccccc2c3ccc(CNC4CCOCC4)cc3` | 1.400 | 2.4531 | 2.7077 | -0.2546 | 0.6009 | [3, 4, 5, 6, 7] |
-| failure | 2962 | `COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCN4CCCC4` | 3.280 | 2.8036 | 3.1166 | -0.3130 | -0.2002 | [24, 25, 26, 27, 28] |
 | failure | 2962 | `COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCN4CCCC4` | 3.280 | 2.8036 | 3.1166 | -0.3130 | -0.2002 | [24, 25, 26, 27, 28] |
 
 ### type 438 — `3:88446396:8`
@@ -178,8 +176,6 @@ Fit support: DF **32** molecules, **27** scaffolds, **66** occurrences, 3 rooted
 |---|---:|---|---:|---:|---:|---:|---:|---|
 | success | 3111 | `Nc1nc(Nc2ccc(cc2)S(=O)(=O)N)nn1C(=O)c3c(F)cccc3F` | 1.870 | 1.1673 | 0.7643 | 0.4030 | 0.7288 | [11, 12, 14] |
 | success | 1519 | `Cc1ccc(F)c(Nc2ccnc(Nc3ccc(cc3)S(=O)(=O)N)n2)c1` | 3.100 | 2.8560 | 2.5898 | 0.2662 | 0.2008 | [20, 21, 23] |
-| success | 1519 | `Cc1ccc(F)c(Nc2ccnc(Nc3ccc(cc3)S(=O)(=O)N)n2)c1` | 3.100 | 2.8560 | 2.5898 | 0.2662 | 0.2008 | [20, 21, 23] |
-| failure | 206 | `CC(C)C(NC(=O)CN1C(=O)C(=CC=C1c2ccccc2)NS(=O)(=O)N)C(=O)C(F)(F)F` | 1.170 | 1.5050 | 1.3410 | 0.1640 | -0.0830 | [22, 23, 25] |
 | failure | 582 | `CC(=O)Nc1nnc(s1)S(=O)(=O)N` | -0.780 | -0.4502 | -0.6755 | 0.2253 | -0.0978 | [9, 10, 12] |
 | failure | 206 | `CC(C)C(NC(=O)CN1C(=O)C(=CC=C1c2ccccc2)NS(=O)(=O)N)C(=O)C(F)(F)F` | 1.170 | 1.5050 | 1.3410 | 0.1640 | -0.0830 | [22, 23, 25] |
 

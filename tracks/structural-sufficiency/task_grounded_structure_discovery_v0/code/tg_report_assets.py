@@ -140,8 +140,17 @@ def main() -> None:
             lines.append(f"| {b['i']}–{b['j']} | {b['name']} ({b['class']}) |")
         lines.append("")
         cs = cases_d0.get(str(t), {"examples": []})
-        successes = [x for x in cs["examples"] if x["success"]][:3]
-        failures = [x for x in cs["examples"] if not x["success"]][:3]
+        seen: set[int] = set()
+        unique = []
+        for x in cs["examples"]:
+            if int(x["row_id"]) in seen:
+                continue
+            seen.add(int(x["row_id"]))
+            unique.append(x)
+        successes = sorted((x for x in unique if x["success"]),
+                           key=lambda x: -float(x["contribution"]))[:3]
+        failures = sorted((x for x in unique if not x["success"]),
+                          key=lambda x: float(x["contribution"]))[:3]
         lines.append("| outcome | row_id | molecule SMILES | y | pred full | pred masked | delta pred | contribution | exact occurrence atoms |")
         lines.append("|---|---:|---|---:|---:|---:|---:|---:|---|")
         for outcome, group in (("success", successes), ("failure", failures)):
