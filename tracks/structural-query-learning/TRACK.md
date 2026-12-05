@@ -1,5 +1,7 @@
 # Track: structural-query-learning
 
+> **2026-12-05 跨轨审计说明**：SQ pilot 已纳入 [`docs/evidence/`](../../docs/evidence/README.md)，综合入口为 [`docs/RESEARCH_SYNTHESIS.md`](../../docs/RESEARCH_SYNTHESIS.md)。审计指出 query-learning 控制不完整；不改变本 track 状态，也不授权新实验。
+
 ## Charter
 
 Ask how far an **explicit, executable structural query language** plus a plain

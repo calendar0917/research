@@ -7,6 +7,10 @@
 也不把 LCRC、SSRC、KSVD 或其他任何模型固定为全仓主线。`tracks/` 是可选的
 研究组织单位，不代表当前主线。
 
+跨 track 的当前综合入口是 [`docs/RESEARCH_SYNTHESIS.md`](docs/RESEARCH_SYNTHESIS.md)，
+证据索引在 [`docs/evidence/`](docs/evidence/README.md)。它们是对历史实验的收束，
+不是新的主线声明，也不授权新实验。
+
 ## 目录与代码组织
 
 | 路径 | 用途 |
@@ -15,6 +19,8 @@
 | `tracks/<name>/TRACK.md` | 该轨的可选 charter（问题、范围、入口）；不是进度表 |
 | `tracks/ksvd/` | KSVD 轨及其控制平面（见下） |
 | `docs/` | 人读导航、文献笔记、录音、交付物 |
+| `docs/RESEARCH_SYNTHESIS.md` | 跨 track 科研综合入口（`DRAFT_FOR_RESEARCHER_REVIEW`） |
+| `docs/evidence/` | 实验索引、假设/发现/基线；只读证据底座 |
 | `lib/` | 跨轨复用且无叙事的代码（按需填充） |
 | `scripts/` | 仓库脚本（如 `init_track.sh`） |
 | `templates/` | 脚手架模板 |
@@ -85,6 +91,8 @@ CI 使用显式的 fresh-clone-safe allowlist（`.github/workflows/research-inte
 | 文件 | 用途 |
 |------|------|
 | `AGENT.md` | Agent 执行规则（启动安全、上下文定位、记录规范、安全边界） |
+| `docs/RESEARCH_SYNTHESIS.md` | 跨 track 科研综合入口；先读它，再查证据库 |
+| `docs/evidence/README.md` | 证据组织、审查深度、覆盖率与缺口 |
 | `docs/research_guide.md` | 稳定科研方法与文档定位原则 |
 | `docs/index.md` | 导航链接 |
 | `tracks/<name>/TRACK.md` | 该轨问题、范围、入口 |

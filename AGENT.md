@@ -35,6 +35,19 @@
   确定性。
 - 遵守研究者的明确授权：不自主启动新训练、新实验，或扩大对 test 数据的访问。
 
+### 2.1 科研综合入口与防重复研究
+
+处理“这个方向做过什么/为什么失败/现在该做什么”类任务时，先按以下顺序定位：
+
+1. 先读 [`docs/RESEARCH_SYNTHESIS.md`](docs/RESEARCH_SYNTHESIS.md) 的当前状态与适用范围；它只是证据收束，不是新主线或实验授权。
+2. 再查 [`docs/evidence/HYPOTHESES.md`](docs/evidence/HYPOTHESES.md) 与 [`FINDINGS.md`](docs/evidence/FINDINGS.md)，确认对应 `H-*` / `F-*` 的状态与反证。
+3. 用 [`docs/evidence/experiments.jsonl`](docs/evidence/experiments.jsonl) 找最相近的历史实现、轮次 ID、审查深度与 Test 暴露；用 [`BASELINES.md`](docs/evidence/BASELINES.md) 判断坐标是否可比。
+4. 只有综合文档不足时，才回原始 `REPORT.md` → `PROTOCOL.md` → 关键源码；按 `REPORT_REVIEWED` / `PROTOCOL_VERIFIED` / `IMPLEMENTATION_VERIFIED` 逐级核对，不把 `INDEXED_ONLY` 当结论。
+5. 提出新工作前，明确它对应哪个未决问题/假设 ID；若与历史失败假设同名或换名，必须写出新证据与实质区别（新 split、新对照、新干预、新容量匹配）。
+6. 禁止“换名重复”：同一机制改叫新模块/新表示，不构成新研究；没有实质区别时，应引用历史反例并停止。
+7. 综合文档中的 `UNTESTED`/`UNDERDETERMINED` 不是自动开工信号；需要研究者明确授权、协议与停止规则。
+8. 未经授权，不启动训练/GPU/新实验，不读取 Official Test，不因“补全综合文档”而扩大数据访问。
+
 ## 3. 代码与实验记录规范
 
 - Track 是可选的组织单位；新实验或模型不必自动新建 track。

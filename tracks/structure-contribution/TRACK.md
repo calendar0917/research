@@ -1,5 +1,7 @@
 # Track: 跨分子结构贡献与上下文交互 (CSCL)
 
+> **2026-12-05 跨轨审计说明**：本 track 的历史实验（含 CSCl/BJOC）已纳入 [`docs/evidence/`](../../docs/evidence/README.md)，综合入口为 [`docs/RESEARCH_SYNTHESIS.md`](../../docs/RESEARCH_SYNTHESIS.md)。本 track 仍为 paused/非主线；审计不重开已关闭模块，也不授权新实验。
+
 > 2026-10-18：全局主线切换至 **SSRC**（`tracks/structural-sufficiency`）。
 > 本轨标记为 **paused / 非主线**；全部历史、冻结结果与关闭决定保留，
 > 不重开已关闭的 BJOC 模块/配方族，不改写旧结论。新工作进入 SSRC。

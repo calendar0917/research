@@ -1,5 +1,7 @@
 # Track: KSVD 结构字典学习
 
+> **2026-12-05 跨轨审计说明**：本 track 的历史轮次与 track-level 总结已纳入 [`docs/evidence/`](../../docs/evidence/README.md)，综合入口为 [`docs/RESEARCH_SYNTHESIS.md`](../../docs/RESEARCH_SYNTHESIS.md)。`research` CLI 仍只服务本 track 控制平面；审计不改变记录方式，也不授权新实验。
+
 > **2026-09-07 起**：本 TRACK 不再承担实验流水数据库职责。新实验统一走
 > `uv run research run` → `runs/`（本地执行真相，Git-ignored）；有意义 →
 > `uv run research promote` → `records/runs/`（durable facts，Git-tracked，

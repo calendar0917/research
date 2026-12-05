@@ -1,5 +1,7 @@
 # Track: Tree Models and Explicit Graph Statistics
 
+> **2026-12-05 跨轨审计说明**：本 track 的公开 Test 一次性结果已纳入 [`docs/evidence/`](../../docs/evidence/README.md) 与 [`BASELINES.md`](../../docs/evidence/BASELINES.md)。综合入口不改变本 track 状态；已消耗的 Test 不得再用于选点。
+
 | 项 | 内容 |
 |----|------|
 | slug | `tree-statistics-boundary` |

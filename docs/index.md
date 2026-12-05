@@ -3,6 +3,8 @@
 | 入口 | 用途 |
 |------|------|
 | [README](../README.md) | 项目目标、目录、环境与复现原则 |
+| [科研综合入口](RESEARCH_SYNTHESIS.md) | 跨 track 证据收束（`DRAFT_FOR_RESEARCHER_REVIEW`） |
+| [证据库](evidence/README.md) | 实验索引、假设/发现/基线、审查状态与缺口 |
 | [AGENT.md](../AGENT.md) | Agent 执行规则（上下文定位、记录规范、安全边界） |
 | [科研工作手册](research_guide.md) | 稳定科研方法与文档定位原则 |
 | [概念与谱系](literature/deep/concepts.md) | 文献背景与对照（谱系不是主线指令） |

@@ -1,5 +1,7 @@
 # Track: SSRC — Structural Sufficiency & Relational Computation
 
+> **2026-12-05 跨轨审计说明**：本 track 的历史实验已纳入 [`docs/evidence/`](../../docs/evidence/README.md)，综合入口为 [`docs/RESEARCH_SYNTHESIS.md`](../../docs/RESEARCH_SYNTHESIS.md)。该入口不改变本 track 的状态/主线声明，也不授权新实验；原始报告与冻结结果保持只读。
+
 | 项 | 内容 |
 |----|------|
 | slug | `structural-sufficiency` |
