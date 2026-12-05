@@ -45,8 +45,9 @@ which failed at the last molecule.  Fixed by appending the terminal offset.
 
 The round retrains the complete-Fit CACHE-LEGACY arm to epoch 174 and compares
 it with the frozen checkpoint.  Epoch-1 training loss is **identical**
-(0.9328093373), and the retrained Dev RMSE is 0.59524 vs the frozen 0.59258
-(+0.00267), but the state dict differs (max |Δ| 0.229) because GPU reduction
+(0.9328093373), and two GPU reruns gave retrained Dev RMSE 0.59524 and 0.59486
+vs the frozen 0.59258 (+0.00267 / +0.00228), but the state dict differs
+(max |Δ| 0.23–0.38) because GPU reduction
 order is not bitwise reproducible over 174 epochs.  The check now requires the
 epoch-1 loss, the functional Dev result (≤ 0.01) and checkpoint replay
 (≤ 1e-5), and reports the state difference as a diagnostic.  This is a check

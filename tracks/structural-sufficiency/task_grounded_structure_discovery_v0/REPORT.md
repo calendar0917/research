@@ -19,9 +19,12 @@ LN/SiLU/dropout, SN-V reader and calibration.  **Official Test was never
 constructed, read or evaluated.  Official Valid was not read.  The Teacher cache
 was not read.**
 
-Cost: 13 training runs, 2 710 epochs, **0.1000 A100·h** (formal discovery and
-Stage 2 = 0.0936; fidelity check = 0.0064), well under the ≤ 0.3 target.  Formal
-wall clock 13:27 → 14:05 local, **≈ 38 min** of the 30–60 min target.  CPU
+Cost: 13 final training runs, 2 710 epochs, **0.1000 A100·h** (formal discovery
+and Stage 2 = 0.0936; final fidelity check = 0.0064), well under the ≤ 0.3
+target.  Including repeated fidelity/replay diagnostics, smoke jobs and the
+failed first OOF attempt the total is still ≈ **0.13 A100·h** (hard cap 0.5).
+Formal wall clock 13:27 → 14:05 local, **≈ 38 min**; the whole session including
+diagnostics ran 13:16 → 14:18, **≈ 62 min** of the 90 min hard cap.  CPU
 preflight/aggregation is seconds per split.
 
 ---
@@ -249,7 +252,7 @@ split.  Included:
   to 9.5e-7; absent-type intervention changes the prediction by ≤ 2.4e-7;
 * frozen model: state hash unchanged, FULL checkpoint replay max
   |Δ| = 1.34e-6 (Dev) / 1.49e-6 (Fit); recipe fidelity epoch-1 loss identical,
-  retrained Dev 0.59524 vs 0.59258 (+0.00267);
+  retrained Dev 0.59486 vs 0.59258 (+0.00228);
 * matching: all aggregate relative differences ≤ 12.4 %;
 * Dev isolation: selection files have `dev_accessed: false`; contributions
   contain only Fit graph indices; Dev was not used in discovery;
