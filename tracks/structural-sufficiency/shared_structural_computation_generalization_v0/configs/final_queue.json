@@ -1,0 +1,71 @@
+{
+ "models": [
+  {
+   "name": "f_TR_ALL-REAL",
+   "transform": "LOG",
+   "variant": "tail_real",
+   "mode": "nl",
+   "local_dropout": 0.2,
+   "use_v": true,
+   "stop_epoch": 204,
+   "seed": 0,
+   "role": "best pure dictionary model (full ALL vocabulary, real TAIL)"
+  },
+  {
+   "name": "f_TR_TAIL-NULL",
+   "transform": "LOG",
+   "variant": "tail_null",
+   "mode": "nl",
+   "local_dropout": 0.2,
+   "use_v": true,
+   "stop_epoch": 224,
+   "seed": 0,
+   "role": "matched real-semantics NULL of ALL-REAL (CORE untouched)"
+  },
+  {
+   "name": "f_TR_CORE-REAL",
+   "transform": "LOG",
+   "variant": "core",
+   "mode": "nl",
+   "local_dropout": 0.2,
+   "use_v": true,
+   "stop_epoch": 278,
+   "seed": 0,
+   "role": "CORE baseline of ALL-REAL"
+  },
+  {
+   "name": "f_TR_CORE+TASK",
+   "transform": "LOG",
+   "variant": "vocab_task",
+   "mode": "nl",
+   "local_dropout": 0.2,
+   "use_v": true,
+   "stop_epoch": 255,
+   "seed": 0,
+   "role": "compact task-selected vocabulary (independent TR discovery)"
+  },
+  {
+   "name": "f_TR_CORE+TASK-NULL",
+   "transform": "LOG",
+   "variant": "vocab_task_null",
+   "mode": "nl",
+   "local_dropout": 0.2,
+   "use_v": true,
+   "stop_epoch": 274,
+   "seed": 0,
+   "role": "matched semantic NULL of CORE+TASK (new-role descriptors permuted)"
+  }
+ ],
+ "notes": {
+  "stop_epoch_rule": "D0 best checkpoint epoch of the same arm (seed 0)",
+  "structure_rules": {
+   "ALL-REAL": "all Fit-seen role types, no DF floor, no per-size cap; D_ALL basis",
+   "TAIL-NULL": "within-TAIL descriptor permutation, strata (size x root class x DF quartile), seed 1703",
+   "CORE+TASK": "TR Fit-only residual-correlation screen (DF>=10, >=3 scaffolds, |median corr|>=0.05, robust>=0.02, 2/3 folds same sign), top 64 types",
+   "CORE+TASK-NULL": "same new roles, descriptors permuted only among the new roles (size x DF quartile), seed 1703"
+  },
+  "fixed_recipe": "AdamW 1e-3/1e-5, wd 1e-5, warmup 5, cosine horizon 360, batch 128, clip 5, no early stop",
+  "valid_labels": "read once after all five models finish",
+  "source_round": "sscg-v0"
+ }
+}

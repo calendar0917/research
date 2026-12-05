@@ -501,8 +501,10 @@ def new_role_perm(split: str, roles: np.ndarray, seed: int = C.PERM_SEED) -> np.
 
 def build_q_assets(split: str) -> dict[str, Any]:
     """q caches for CORE+TASK / +FREQ / +RANDOM / +TASK-NULL (LOG)."""
-    discovery = C.read_json(C.ANALYSIS / f"stageD_candidates_{split}.json")
-    vocab = C.read_json(C.ANALYSIS / f"stageD_vocab_{split}.json")
+    vocab_path = C.ANALYSIS / f"stageD_vocab_{split}.json"
+    if not vocab_path.is_file():
+        raise FileNotFoundError(f"vocabulary definition missing: {vocab_path}")
+    vocab = C.read_json(vocab_path)
     x = np.load(C.DATA / split / "x.npz", allow_pickle=False)
     core = np.asarray(x["core_role_ids"], np.int64)
     role_type = np.asarray(x["role_type"], np.int64)

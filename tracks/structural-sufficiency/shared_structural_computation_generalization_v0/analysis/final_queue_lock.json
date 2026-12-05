@@ -1,0 +1,154 @@
+{
+ "assets": {
+  "TR_desc_sha256": "9d1bd8206ffa3a4c54de238b876f798297a2f5f6dc0641f9971ebb5fab9cacd3",
+  "TR_meta": {
+   "content_sha256": "82fc1fa74ace99ff8dd9f48e7fa7c21eef7350e60734849a715366c2c4f3976a",
+   "mode": "CORE",
+   "n_roles": 1018,
+   "n_types": 501,
+   "per_size": [
+    {
+     "cap": null,
+     "floor": 1,
+     "k": 1,
+     "n_discovered": 28,
+     "n_doc_ge_floor": 28,
+     "n_kept": 28
+    },
+    {
+     "cap": 128,
+     "floor": 10,
+     "k": 2,
+     "n_discovered": 138,
+     "n_doc_ge_floor": 89,
+     "n_kept": 89
+    },
+    {
+     "cap": 128,
+     "floor": 10,
+     "k": 3,
+     "n_discovered": 706,
+     "n_doc_ge_floor": 401,
+     "n_kept": 128
+    },
+    {
+     "cap": 128,
+     "floor": 10,
+     "k": 4,
+     "n_discovered": 3477,
+     "n_doc_ge_floor": 1464,
+     "n_kept": 128
+    },
+    {
+     "cap": 128,
+     "floor": 10,
+     "k": 5,
+     "n_discovered": 13891,
+     "n_doc_ge_floor": 3839,
+     "n_kept": 128
+    }
+   ],
+   "role_sha256": ""
+  },
+  "TR_x_sha256": "86788d64ccc7841bc77dc9ef6fc832faf4f8ed0e93a545ea7d797b03e0eda8ad"
+ },
+ "created_at": "2026-12-05T01:55:03Z",
+ "data": {
+  "fit_rows": "all 3360 Official Train rows",
+  "isolated_cache_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4",
+  "official_test_accessed": false,
+  "official_valid_labels_read_before_lock": 0,
+  "split_identity_D0": "60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e",
+  "split_identity_D1": "c94e2d4bd92e51ab91119923d61e955f5a2f686fc1751883e858fce88dab6bee"
+ },
+ "estimated_a100_hours": 0.0,
+ "git": {
+  "branch": "main",
+  "commit": "08f88cef1ea4c91fa993d3729d268fe9ad05173d",
+  "dirty": true
+ },
+ "models": [
+  {
+   "local_dropout": 0.2,
+   "mode": "nl",
+   "name": "f_TR_ALL-REAL",
+   "role": "best pure dictionary model (full ALL vocabulary, real TAIL)",
+   "seed": 0,
+   "stop_epoch": 204,
+   "transform": "LOG",
+   "use_v": true,
+   "variant": "tail_real"
+  },
+  {
+   "local_dropout": 0.2,
+   "mode": "nl",
+   "name": "f_TR_TAIL-NULL",
+   "role": "matched real-semantics NULL of ALL-REAL (CORE untouched)",
+   "seed": 0,
+   "stop_epoch": 224,
+   "transform": "LOG",
+   "use_v": true,
+   "variant": "tail_null"
+  },
+  {
+   "local_dropout": 0.2,
+   "mode": "nl",
+   "name": "f_TR_CORE-REAL",
+   "role": "CORE baseline of ALL-REAL",
+   "seed": 0,
+   "stop_epoch": 278,
+   "transform": "LOG",
+   "use_v": true,
+   "variant": "core"
+  },
+  {
+   "local_dropout": 0.2,
+   "mode": "nl",
+   "name": "f_TR_CORE+TASK",
+   "role": "compact task-selected vocabulary (independent TR discovery)",
+   "seed": 0,
+   "stop_epoch": 255,
+   "transform": "LOG",
+   "use_v": true,
+   "variant": "vocab_task"
+  },
+  {
+   "local_dropout": 0.2,
+   "mode": "nl",
+   "name": "f_TR_CORE+TASK-NULL",
+   "role": "matched semantic NULL of CORE+TASK (new-role descriptors permuted)",
+   "seed": 0,
+   "stop_epoch": 274,
+   "transform": "LOG",
+   "use_v": true,
+   "variant": "vocab_task_null"
+  }
+ ],
+ "notes": {
+  "fixed_recipe": "AdamW 1e-3/1e-5, wd 1e-5, warmup 5, cosine horizon 360, batch 128, clip 5, no early stop",
+  "source_round": "sscg-v0",
+  "stop_epoch_rule": "D0 best checkpoint epoch of the same arm (seed 0)",
+  "structure_rules": {
+   "ALL-REAL": "all Fit-seen role types, no DF floor, no per-size cap; D_ALL basis",
+   "CORE+TASK": "TR Fit-only residual-correlation screen (DF>=10, >=3 scaffolds, |median corr|>=0.05, robust>=0.02, 2/3 folds same sign), top 64 types",
+   "CORE+TASK-NULL": "same new roles, descriptors permuted only among the new roles (size x DF quartile), seed 1703",
+   "TAIL-NULL": "within-TAIL descriptor permutation, strata (size x root class x DF quartile), seed 1703"
+  },
+  "valid_labels": "read once after all five models finish"
+ },
+ "round": "shared_structural_computation_generalization_v0",
+ "schema": "sscg-final-queue-lock-v1",
+ "stopping": {
+  "f_TR_ALL-REAL": 204,
+  "f_TR_CORE+TASK": 255,
+  "f_TR_CORE+TASK-NULL": 274,
+  "f_TR_CORE-REAL": 278,
+  "f_TR_TAIL-NULL": 224
+ },
+ "structure_selection_rules": {
+  "ALL-REAL": "all Fit-seen role types, no DF floor, no per-size cap; D_ALL basis",
+  "CORE+TASK": "TR Fit-only residual-correlation screen (DF>=10, >=3 scaffolds, |median corr|>=0.05, robust>=0.02, 2/3 folds same sign), top 64 types",
+  "CORE+TASK-NULL": "same new roles, descriptors permuted only among the new roles (size x DF quartile), seed 1703",
+  "TAIL-NULL": "within-TAIL descriptor permutation, strata (size x root class x DF quartile), seed 1703"
+ }
+}
