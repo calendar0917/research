@@ -454,12 +454,22 @@ def figure_oracle() -> list[str]:
     axes[0].set_xticks(np.arange(len(keys)))
     axes[0].set_xticklabels(["ZERO", "PAIR", "PAIR_Q", "LIN", "QUAD", "NULL"], fontsize=8)
     axes[0].set_ylabel("macro delta MAE (eV)")
-    axes[0].set_title("oracle screen (Monitor, non-reference)")
-    eig = np.asarray(oracle.get("q_covariance_eigenvalues", []), dtype=np.float64)
-    axes[1].bar(np.arange(len(eig)), np.sort(eig)[::-1], color="#805ad5")
-    axes[1].set_xlabel("q covariance eigenvalue index")
-    axes[1].set_ylabel("eigenvalue")
-    axes[1].set_title("real reference-response spectrum")
+    axes[0].set_title("oracle screen (Monitor, non-reference cells)", fontsize=10)
+    axes[0].axhline(mon.get("PAIR_Q", {}).get("macro_over_S", {}).get("macro", float("nan")),
+                    color="#c05621", lw=1, ls="--")
+    axes[0].text(len(keys) - 0.5, mon.get("PAIR_Q", {}).get("macro_over_S", {}).get("macro", float("nan")),
+                 " PAIR_Q", color="#c05621", fontsize=7, va="bottom")
+    eig = np.sort(np.asarray(oracle.get("q_covariance_eigenvalues", []), dtype=np.float64))[::-1]
+    xs = np.arange(len(eig))
+    axes[1].bar(xs, eig, color="#805ad5", width=0.55)
+    axes[1].set_xticks(xs)
+    axes[1].set_xticklabels([f"q{ i + 1}" for i in xs], fontsize=8)
+    axes[1].set_xlim(-0.6, len(eig) - 0.4)
+    axes[1].set_xlabel("reference-response direction (eigenvector index)")
+    axes[1].set_ylabel("eigenvalue of q covariance")
+    axes[1].set_title(f"real reference-response spectrum (K={oracle.get('k_ref')})", fontsize=10)
+    for x, v in zip(xs, eig):
+        axes[1].text(x, v, f"{v:.4f}", ha="center", va="bottom", fontsize=7)
     fig.tight_layout()
     out = C.FIGURES / "fig2_oracle_screen.png"
     fig.savefig(out, dpi=150)

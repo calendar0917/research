@@ -53,6 +53,7 @@
 - `direct_structural_computation_recurrence_v0`：FIXED1（只读 h0 + 真实邻居）相对 SELF 的 Valid +0.0065/+0.0055，说明真实邻居访问有信号。
 - KSVD `ZINC direct structural full`（单 seed）：`S+binding` Test MAE 0.4134，相对 `S+direct-marginal` 0.4457 改善 0.0323；`S+cross_cov` 也改善 0.0104。
 - `C4_SUMMARY`（合成）：真实随机游走感受野对闭包 motif 必要。
+- [`observable_structural_function_interface_8h_v0`](../../tracks/structural-sufficiency/observable_structural_function_interface_8h_v0/REPORT.md)：在同一唯一切口、同一参数张量、同一初始化与配方下，BIND 相对 MEAN（源状态替换为同片段同 (dummy, root-distance) 桶均值）在 MolLipo 上 +0.2437 Dev RMSE（0.7167 vs 0.9604）、ZINC 上 +0.2236 Valid MAE（0.2145 vs 0.4381），final/last20 同向，训练后非平凡源混合 78.6%/85.5%；真实编辑 component-equal delta MAE BIND 0.5387 vs MEAN 0.7202（配对差 +0.1815，CI [0.0865, 0.2864]）。这是把 (a) 类绑定在多量化到与统计混合同容量后的正证据。
 
 **最强反证**：
 - DSCR：REAL2−FIXED1 Valid −0.0067；REAL2−BAG2 ±3e-4；两跳真实对应没有超过去绑定多重集。
@@ -60,8 +61,9 @@
 - `structure_coherent_graph_learning_exploration_v0`：A/C 对齐差异仅 0.0007 且三 seed 符号翻转；count bag 0.7450 远好于 alignment 族 0.893–0.986。
 - `word_sentence_port_route_v1`：真实端口没有任务优势；`structural_word_functions_s0_v1` 的组合分支从未激活。
 - KSVD `zinc_cssd_graph_information_sufficiency_v1`：真实“支持×覆盖”见证相对 shuffled 无分离，OOF 甚至更差 −0.00248。
+- `observable_structural_function_interface_8h_v0`：绑定信号没有转化为可竞争载体——同一 BIND 编码在单一唯一切口上做完整预测时落后整图 FULL 1.228×（MolLipo）/1.146×（ZINC），说明“同结构对象内的源绑定有信息”与“该结构计算能承载竞争性预测”是两个问题。
 
-**适用范围/边界**：必须区分三种“绑定”：(a) 真实邻居访问（有支持）；(b) 统计联合分布 P(T,A)（ZINC 单 seed 有支持）；(c) 显式 pair/ownership/两跳对应（在 PCBA/Lipo 上没有稳健支持）。当前证据不支持把三者混为“binding 有用/无用”。
+**适用范围/边界**：必须区分三种“绑定”：(a) 真实邻居访问（有支持）；(b) 统计联合分布 P(T,A)（ZINC 单 seed 有支持）；(c) 显式 pair/ownership/两跳对应（在 PCBA/Lipo 上没有稳健支持）。当前证据不支持把三者混为“binding 有用/无用”。2026-12 的 OSFI 轮把 (a) 类绑定在同切口同容量下在一个 MolLipo 与一个 ZINC split 上确认为正，但仍限制在单 seed、单一固定切口与两个任务上。
 
 **状态**：`PARTIAL_OR_MIXED`
 
@@ -294,8 +296,9 @@
 - R2 落后 GINE 0.011–0.024；RICE 落后 GINE 0.073。
 - `structural_unit_content_bottleneck_v0`：共享低维内容 0.8827，远差于 exact counts 0.7322。
 - `structural_encoder_bottleneck_v0`：局部学习函数是主要差距，低维/低阶不是免费替代。
+- [`observable_structural_function_interface_8h_v0`](../../tracks/structural-sufficiency/observable_structural_function_interface_8h_v0/REPORT.md)：把“低阶响应”从隐藏状态移到**真实可观测结构替换响应**后再检验：真实参考响应 q（K=2）的线性组合相对直接条件查表 PAIR_Q 仅 +2.54%（macro 0.2503 vs 0.2568）/ +0.0065 eV，低于预注册 10%/0.020 eV 门槛；二阶响应更差（0.2914）。但该线性空间仍优于组内置换 NULL（0.2916）且方向准确率 0.807 vs 0.708，说明低阶真实响应不是零信息，而是不足以超越两标签查表。
 
-**适用范围/边界**：Lipo/ZINC/MolHIV；不同“低维”定义不可混比。
+**适用范围/边界**：Lipo/ZINC/MolHIV；不同“低维”定义不可混比。OSFI 轮把“低阶”具体化为 K=2 真实可观测响应，结论仍是不足以支撑竞争性功能接口（单 seed、单面板、Check 上符号反转）。
 
 **状态**：`NOT_SUPPORTED_IN_TESTED_SCOPE`
 
@@ -570,8 +573,9 @@
 - 绝对 MAE 仍约 0.18 eV；严格相同 ΔU/Δg 子集仅 38 个矩形，低于 50 门槛，只能描述。
 - `structural_state_response_learning_v0`：显式响应监督无增益，RECT 比 ABS 更差；`structural_response_coordinate_screen_v0`：COORD −3.21%，未过 15% 门槛。
 - 整图与查表访问范围不同；不能把预测优势归因于某个独立结构机制，也不构成化学因果。
+- [`observable_structural_function_interface_8h_v0`](../../tracks/structural-sufficiency/observable_structural_function_interface_8h_v0/REPORT.md)：用真实参考结构替换直接定义可观测环境功能向量 q 后，环境部分已经由真实标签给出（oracle），剩余仅为“其他结构的系数”的线性/二次函数拟合；它相对 PAIR_Q 仅 +2.54%（Monitor）/ 在 Check 反转为 −4.4%，说明“环境依赖可预测”不等于“环境功能可当作可复用接口”。
 
-**适用范围/边界**：PCQM 1M/官方 Valid、冻结 W3、单 checkpoint/seed；支持“环境依赖可部分预测”，不支持“已形成可理解、可复用的结构功能规律”。
+**适用范围/边界**：PCQM 1M/官方 Valid、冻结 W3、单 checkpoint/seed；OSFI 轮的小面板（1,191 contexts、K=2）同样不能支持“已形成可理解、可复用的结构功能规律”。
 
 **状态**：`PARTIAL_OR_MIXED`
 

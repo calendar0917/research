@@ -34,6 +34,8 @@ def mark(depth, *paths):
         if DEPTH_RANK[depth] >= DEPTH_RANK.get(REVIEW.get(p, "INDEXED_ONLY"), 0):
             REVIEW[p] = depth
 
+mark("IMPLEMENTATION_VERIFIED",
+     "tracks/structural-sufficiency/observable_structural_function_interface_8h_v0")
 mark("PROTOCOL_VERIFIED",
      "tracks/structural-sufficiency/direct_structural_computation_recurrence_v0",
      "tracks/structural-sufficiency/quadratic_structural_response_pilot_v0",
@@ -197,6 +199,7 @@ HYP = {
  "H-022": "结构替换的环境依赖可以被结构级模型部分预测",
 }
 MANUAL_HYP = {
+ "tracks/structural-sufficiency/observable_structural_function_interface_8h_v0": ["H-002","H-011","H-022"],
  "tracks/structural-sufficiency/direct_structural_computation_recurrence_v0": ["H-002","H-008","H-009","H-018"],
  "tracks/structural-sufficiency/quadratic_structural_response_pilot_v0": ["H-011","H-012","H-013"],
  "tracks/structural-sufficiency/r2_moment_cross_dataset_pilot_v0": ["H-011","H-016"],

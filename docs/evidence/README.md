@@ -10,7 +10,7 @@
 |---|---|
 | [`experiments.jsonl`](experiments.jsonl) | 全仓实验/分析轮的机器索引；一行一个记录 |
 | [`HYPOTHESES.md`](HYPOTHESES.md) | `H-001`…`H-022` 假设、支持/反证、状态与重新讨论条件 |
-| [`FINDINGS.md`](FINDINGS.md) | `F-001`…`F-014` 核心发现；区分事实/认识/待讨论解释 |
+| [`FINDINGS.md`](FINDINGS.md) | `F-001`…`F-016` 核心发现；区分事实/认识/待讨论解释 |
 | [`BASELINES.md`](BASELINES.md) | 可靠性能坐标；逐项标注 split、指标、参数量、seed、Test 暴露、可比性 |
 | [`../../scripts/build_evidence_index.py`](../../scripts/build_evidence_index.py) | 只读扫描器；生成 `experiments.jsonl` |
 | [`../../scripts/evidence_overrides.py`](../../scripts/evidence_overrides.py) | 已读报告/协议/代码后的手工核心字段；与自动抽取分离 |
@@ -19,10 +19,10 @@
 
 扫描范围：`tracks/*` 下的实验目录，以及 `tracks/*/results/*`。排除 `archive`、`code`、`configs`、`docs`、`notes`、`runs`、`data`、`cache` 等支持目录；但保留 `ksvd` 轨中无 marker 的结果目录，标为 `artifact_only`。
 
-- **545 条记录**：447 个 `experiment_round`，98 个 `artifact_only`。
-- **388 个 round 有 `REPORT.md`**（86.8%）；248 个有 `PROTOCOL.md`（55.5%）；56 个 round 没有 report/protocol marker（12.5%）。
-- 26 个 round 有 `ERRATA`/`ERRATUM` 标记。
-- 74 条记录有手工假设映射；53 条记录有人工核对的机制/性能/边界字段（`extraction = manual_source_checked`）。
+- **546 条记录**：448 个 `experiment_round`，98 个 `artifact_only`（在 `658f2ad1` 基础上新增 `observable_structural_function_interface_8h_v0`）。
+- **389 个 round 有 `REPORT.md`**（86.8%）；249 个有 `PROTOCOL.md`（55.6%）；57 个 round 没有 report/protocol marker（12.7%）。
+- 27 个 round 有 `ERRATA`/`ERRATUM` 标记。
+- 75 条记录有手工假设映射；54 条记录有人工核对的机制/性能/边界字段（`extraction = manual_source_checked`）。
 
 `REPORT.md` 计数少于仓库中所有 `REPORT.md` 的总数，因为索引按“实验轮”聚合：`runs/`、`cache/`、`archive/` 中的报告不作为独立轮次；嵌套在 `results/` 或 `analysis/` 下的报告会挂到父轮。
 

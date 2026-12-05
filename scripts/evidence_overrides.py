@@ -419,4 +419,23 @@ OVERRIDES = {
  "test_exposure": "NOT_READ",
  "review_note": "Report + protocol + frozen config read; main table, bootstrap, LOO and composition subsets checked."
 },
+"tracks/structural-sufficiency/observable_structural_function_interface_8h_v0": {
+ "hypothesis_ids": ["H-002", "H-011", "H-022"],
+ "research_question": "在同一真实结构对象内，保留源位置绑定是否改善预测？以真实参考结构替换响应定义的结构功能接口，其 oracle 可表达性与可学习性是否超过直接条件查表？",
+ "parent_experiment": "structural_response_route_clarification_8h_v0; structural_functional_equivalence_followup_v1; structural_state_action_v0",
+ "mechanism_summary": "SFEC 精确单键切口 + 唯一 hash 切口；宽度 96 的固定 GINE-style ENC，C/S 共享权重；BIND 用真实 h_j，MEAN 用同片段同 (dummy, root-distance) 分组的源状态均值。分支 A：FULL / CUT-DENSE-BIND / CUT-DENSE-MEAN，MolLipo D0 与 ZINC 10k。分支 B：PCQM Train-1M 交叉面板（标签前冻结）+ 参考结构响应 oracle（LINEAR/QUADRATIC，含 PAIR/PAIR_Q/NULL 控制）。",
+ "datasets": ["ogbg-mollipo", "ZINC", "PCQM4Mv2"], "splits": "MolLipo D0 Fit 2856 / Dev 504 (official Train 内)；ZINC official 10k/1k；PCQM Train 1M 面板 819/177/195 contexts；Official Test 未访问",
+ "metrics": ["RMSE", "MAE", "delta MAE", "component-equal delta MAE", "macro delta MAE (eV)"], "seed_count": 1,
+ "parameters": "FULL 226,657; CUT-DENSE 235,970",
+ "control_type": "同切口/同参数张量/同初始化与配方 BIND vs MEAN；FULL 作载体参照；oracle 对照 ZERO/PAIR/PAIR_Q/ORACLE_NULL（组内循环置换，98.7% 覆盖）",
+ "main_observation": "真实绑定显著改善预测：MolLipo 0.7167 vs 0.9604 RMSE（+0.2437），ZINC 0.2145 vs 0.4381 MAE（+0.2236），final/last20 同向，训练后非平凡源混合 78.6%/85.5%。单一唯一切口载体不竞争：1.228×/1.146× FULL。oracle LINEAR 相对 PAIR_Q 仅 +2.54%/+0.0065 eV，远低于 10%/0.020 eV 门槛，QUADRATIC 更差，Check 上符号反转；相对 NULL 有正边际。分支 B3 与分支 C 按冻结规则未执行。",
+ "performance_results": "MolLipo best: FULL 0.5835 / BIND 0.7167 / MEAN 0.9604 RMSE；Dev-Dev 编辑 component-equal delta MAE 0.3939/0.5387/0.7202（BIND−MEAN 配对 +0.1815, CI [0.0865,0.2864]）。ZINC best: FULL 0.1871 / BIND 0.2145 / MEAN 0.4381 MAE；radius-2 未见结构层 FULL 0.3025 / BIND 0.3456 / MEAN 0.5464。Oracle Monitor macro：ZERO 0.3279, PAIR 0.2620, PAIR_Q 0.2568, LINEAR 0.2503, QUAD 0.2914, NULL 0.2916；Check：PAIR_Q 0.2489, LINEAR 0.2599。",
+ "positive_evidence": "BIND 跨两个数据集、两种属性契约、两种配方稳定优于 MEAN；MEAN 干预经训练后实测覆盖 >78% 边；2,099 条 catalogue 编辑身份与方向逐条复算（34 条 core 不一致被排除），全部切口通过 Assemble 重组核验；oracle 优于 NULL 且方向准确率 0.807 vs 0.708。",
+ "negative_evidence": "载体两数据集均未过资格线；oracle 未过 10%/0.020 eV 门槛且 Check 符号反转；K=3 面板支持不足（Fit 166<512）降为 K=2；自然未见 S 子集为空；严格唯一切口编辑子集仅 4 对。",
+ "limitations": "单 seed；唯一固定切口是一个测量载体而非最优数据驱动划分；K=2 功能空间只有两个 q 维；树支 B3/C 未执行，因此没有可学习功能接口的证据；PCQM 面板规模 7,164 分子小于 3,072 context 上限。",
+ "stop_decision": "STRUCTURE_BINDING_SUPPORTED; CUT_CARRIER_NOT_COMPETITIVE; OBSERVABLE_RESPONSE_SPACE_UNSUPPORTED; DATA_SUPPORT_LIMITED",
+ "later_corrections": "ERRATA E1 远端脏工作树（备份后还原）；E2 计算主机无 rdkit，缓存本地构建并在远端按 SHA 核验；E4 K=3→K=2 回退；E6 池化 dropout 在评估时未关闭导致 MolLipo 选点噪声，修复后六臂整体重跑，首轮产物保留在 results/branchA_pass1_dropout_bug/。",
+ "test_exposure": "NOT_READ",
+ "review_note": "Report + protocol + code read; cut/reassembly, BIND/MEAN intervention, oracle ridge/promotion, checkpoint replay (<=3.9e-6) and synthetic mechanism checks verified."
+},
 }

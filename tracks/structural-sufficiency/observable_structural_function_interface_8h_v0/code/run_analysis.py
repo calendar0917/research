@@ -169,11 +169,27 @@ def main() -> None:
                      "is the structural-coefficient/function-space error, not the environment response"),
         } if oracle else {},
     })
+    lipo_audit = C.read_json(C.ANALYSIS / "support_audit.json")["stages"]
     C.write_json(C.ANALYSIS / "functional_reuse.json", {
         "status": "NOT_EXECUTED",
         "reason": ("structure-function reuse requires learned per-structure function coefficients; "
                    "the oracle screen did not promote, so there is no learned function to test"),
         "candidate_pairs": None,
+        "support_a_future_round_would_need": {
+            "panel_nonref_types_total": int(C.read_json(C.ANALYSIS / "panel_freeze.json")["n_nonref_types"]),
+            "panel_nonref_types_with_fit_support": int(sum(
+                1 for v in C.read_json(C.ANALYSIS / "panel_freeze.json")["support"]["fit"]
+                ["nonref_type_context_counts"].values() if v >= 20)),
+            "panel_fit_contexts": int(C.read_json(C.ANALYSIS / "panel_freeze.json")
+                                      ["accepted_contexts_by_split"]["fit"]),
+            "panel_check_contexts": int(C.read_json(C.ANALYSIS / "panel_freeze.json")
+                                        ["accepted_contexts_by_split"]["check"]),
+            "mollipo_cut_molecules": int(lipo_audit["lipo"]["n_cut_fit"] + lipo_audit["lipo"]["n_cut_dev"]),
+            "mollipo_cut_coverage": float(lipo_audit["lipo"]["coverage"]),
+            "zinc_cut_molecules": int(lipo_audit["zinc"]["n_cut_train"] + lipo_audit["zinc"]["n_cut_valid"]),
+            "zinc_cut_coverage": float(lipo_audit["zinc"]["coverage"]),
+            "required_common_fit_contexts": 20, "required_common_check_contexts": 10,
+        },
     })
     C.write_json(C.ANALYSIS / "cases.json", {
         "fig5_status": "NOT_APPLICABLE",
@@ -188,6 +204,13 @@ def main() -> None:
             "catalogue_reassembly_verified": edits["n_reassembly_verified"],
         },
         "edit_example_pairs": edits["rows"][:5],
+        "panel_structure_stats": {
+            "n_contexts": int(C.read_json(C.ANALYSIS / "panel_freeze.json")["contexts_accepted"]),
+            "n_cells": int(C.read_json(C.ANALYSIS / "panel_freeze.json")["n_selected_molecules"]),
+            "splits": C.read_json(C.ANALYSIS / "panel_freeze.json")["accepted_contexts_by_split"],
+            "reference_S_keys": C.read_json(C.ANALYSIS / "panel_freeze.json")["reference_S_keys"],
+            "subset_support": C.read_json(C.ANALYSIS / "panel_freeze.json")["subset_support"],
+        },
     })
 
     # ------------------------------------------------------------- deviations

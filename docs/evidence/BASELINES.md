@@ -51,6 +51,9 @@ D0/D1 是 official Train 内的 Fit/Dev 划分（2856/504），不是 official V
 | L19 | WORD_PREFIX | Lipo D0/D1 | RMSE | — | 1 | 0.6991 / 0.6891 | — | NOT_READ | SAME_SPLIT | `structural_word_functions_s0_v1` |
 | L20 | GINE_RAW_REF | Lipo D0/D1 | RMSE | — | 1 | 0.6101 / 0.6722 | — | NOT_READ | SAME_SPLIT | 同上 |
 | L21 | ALL/SHARE-LIN-REAL（legacy init） | Lipo D0/D1 | RMSE | 11,717 | s0（s1 见报告） | 0.5936 / 0.6305 | — | NOT_READ | SAME_SPLIT（共享生成器；free ALL 容量不匹配） | `structural_role_sharing_route_8h_v0`; `structure_preserving_shared_computation_v0` |
+| L22 | OSFI FULL（round ENC） | Lipo D0 | RMSE | 226,657 | s0 | 0.5835 | — | NOT_READ | SAME_SPLIT（同轮参照） | `observable_structural_function_interface_8h_v0` |
+| L23 | OSFI CUT-DENSE-BIND | Lipo D0 | RMSE | 235,970 | s0 | 0.7167 | — | NOT_READ | STRICT_MECHANISM（唯一固定切口；vs MEAN 同张量） | 同上 |
+| L24 | OSFI CUT-DENSE-MEAN | Lipo D0 | RMSE | 235,970 | s0 | 0.9604 | — | NOT_READ | STRICT_MECHANISM（源绑定被消除） | 同上 |
 
 ### 3.2 PCBA（ogbg-molpcba）
 
@@ -86,8 +89,12 @@ D0/D1 是 official Train 内的 Fit/Dev 划分（2856/504），不是 official V
 | Z8 | 精确 patch path | ZINC，单 seed | MAE | — | 1 | 0.1872 | 0.1381 | DEV_TEST | CROSS_PROTOCOL | KSVD 路线总结 |
 | Z9 | 层级关系上下文 | ZINC，单 seed | MAE | — | 1 | — | 0.1346 | DEV_TEST | CROSS_PROTOCOL | 同上 |
 | Z10 | R2-MOMENT（from scratch） | official 10k/1k/1k | MAE | 276,830 | 1 | 0.11995 | — | NOT_READ | CROSS_PROTOCOL（架构迁移；非冻结函数迁移） | `r2_moment_cross_dataset_pilot_v0` |
+| Z11 | OSFI FULL（round ENC） | official 10k/1k | MAE | 226,657 | s0 | 0.1871 | — | NOT_READ | SAME_SPLIT（同轮参照） | `observable_structural_function_interface_8h_v0` |
+| Z12 | OSFI CUT-DENSE-BIND | official 10k/1k | MAE | 235,970 | s0 | 0.2145 | — | NOT_READ | STRICT_MECHANISM（唯一固定切口；vs MEAN 同张量） | 同上 |
+| Z13 | OSFI CUT-DENSE-MEAN | official 10k/1k | MAE | 235,970 | s0 | 0.4381 | — | NOT_READ | STRICT_MECHANISM（源绑定被消除） | 同上 |
 
 > ZINC 的 0.060 是历史目标，不是已达成坐标；DCC-L 的最好单点 0.066267，4-seed 均值 0.067319。Z4–Z10 不是 DCC-L 的匹配对照，不能直接说“字典/统计优于 DCC-L”。
+> Z11–Z13 是本轮 600-epoch、AdamW 1e-3、L1、无 SSL 初始化的小宽度（96）参照，明显弱于 DCC-L 族；它们只用于同轮三臂相互比较，不可与 Z1–Z3 直接并列排名。
 
 ### 3.4 PCQM4Mv2
 
