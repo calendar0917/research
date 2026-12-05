@@ -99,7 +99,8 @@ def evaluate(model, samples, indices, kind, spec, device, mode, dropout,
             sel = indices[i:i + 256]
             sub = [samples[j] for j in sel]
             out = _predict(model, sub, kind, spec, device, mode, dropout,
-                           [ref_channel.get(int(j), -1) for j in sel])
+                           [ref_channel[j] if isinstance(ref_channel, (list, np.ndarray))
+                            else ref_channel.get(int(j), -1) for j in sel])
             preds.append(out["pred"].cpu().numpy() if isinstance(out, dict) else out.cpu().numpy())
     p = np.concatenate(preds) if preds else np.zeros(0)
     if label_std is not None:
