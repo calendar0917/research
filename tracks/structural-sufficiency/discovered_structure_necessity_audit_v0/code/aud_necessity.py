@@ -99,6 +99,22 @@ def _write_curves(split: str, arm_dirs: dict[str, Path]) -> Path:
     return out
 
 
+def _expected_order_hashes(split: str, seed: int, epochs: int) -> list[str]:
+    rng = np.random.default_rng(int(seed))
+    n = int(TGC.fit_index(split).size)
+    return [TGC.sha256_array(rng.permutation(n).astype(np.int64)) for _ in range(int(epochs))]
+
+
+def _load_summary(out_dir: Path, split: str, name: str) -> dict[str, Any]:
+    path = out_dir / "run.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"missing reusable run: {path}")
+    summary = TGC.read_json(path)
+    if summary.get("split") != split or summary.get("status") != "completed":
+        raise RuntimeError(f"bad reusable run: {path}")
+    return summary
+
+
 def _hit_error(pred_a: np.ndarray, pred_b: np.ndarray, y: np.ndarray,
                hit: np.ndarray) -> dict[str, Any]:
     se_a = (pred_a - y) ** 2
@@ -119,7 +135,8 @@ def _hit_error(pred_a: np.ndarray, pred_b: np.ndarray, y: np.ndarray,
     return out
 
 
-def run(split: str, *, device=None, epochs: int | None = None) -> dict[str, Any]:
+def run(split: str, *, device=None, epochs: int | None = None,
+        reuse: bool = False) -> dict[str, Any]:
     cfg = A.CONFIG
     recipe = cfg["recipe"]
     epochs = int(recipe["epochs"] if epochs is None else epochs)
@@ -142,10 +159,14 @@ def run(split: str, *, device=None, epochs: int | None = None) -> dict[str, Any]
     for name in ARMS:
         out_dir = A.RESULTS / f"necessity_{split}_{name.replace('-', '_')}"
         arm_dirs[name] = out_dir
-        summary = TGT.train(
-            split=split, name=f"necessity_{name}", out_dir=out_dir,
-            q_override=q[name], spec=specs, seed=A.SEED, epochs=epochs,
-            early_stop=True, select_on="dev", device=device, log_every=40)
+        if reuse:
+            summary = _load_summary(out_dir, split, name)
+            A.log(f"necessity {split}/{name}: reuse {out_dir}")
+        else:
+            summary = TGT.train(
+                split=split, name=f"necessity_{name}", out_dir=out_dir,
+                q_override=q[name], spec=specs, seed=A.SEED, epochs=epochs,
+                early_stop=True, select_on="dev", device=device, log_every=40)
         removed = removals[name]["DISC"] or removals[name]["MATCH"]
         payload = {
             "role_count": int(meta["P"] - len(removed)),
@@ -177,7 +198,20 @@ def run(split: str, *, device=None, epochs: int | None = None) -> dict[str, Any]
     if len({v["fit_rows_sha256"] for v in summaries.values()}) != 1:
         raise RuntimeError(f"{split}: Fit row identity differs")
     if len({v["batch_order_sha256"] for v in summaries.values()}) != 1:
-        raise RuntimeError(f"{split}: batch order differs")
+        # Early stopping truncates the deterministic epoch order; compare the
+        # common prefix and verify every arm's full hash against the frozen RNG.
+        expected = {name: _expected_order_hashes(
+            split, A.SEED, int(summaries[name]["epochs_run"])) for name in ARMS}
+        for name in ARMS:
+            if TGC.sha256_json(expected[name]) != summaries[name]["batch_order_sha256"]:
+                raise RuntimeError(f"{split}/{name}: batch order hash does not match RNG")
+        k = min(len(v) for v in expected.values())
+        prefixes = {TGC.sha256_json(v[:k]) for v in expected.values()}
+        if len(prefixes) != 1:
+            raise RuntimeError(f"{split}: batch order common prefix differs")
+        summaries["_batch_order_prefix_k"] = k
+        summaries["_batch_order_prefix_sha256"] = prefixes.pop()
+    summaries["_batch_order_prefix_equal"] = True
 
     se = {name: (preds[name] - y_dev) ** 2 for name in ARMS}
     hit_disc = np.zeros(dev.size, bool)
@@ -240,8 +274,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", required=True, choices=list(A.SPLITS))
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--reuse", action="store_true")
     args = parser.parse_args()
-    run(args.split, epochs=args.epochs)
+    run(args.split, epochs=args.epochs, reuse=args.reuse)
 
 
 if __name__ == "__main__":
