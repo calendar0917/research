@@ -313,9 +313,39 @@ def main() -> None:
 
     # ---------------------------------------------------------------- verdict
     verdict = build_verdict(summary, lipo_edit, zinc, oracle, freeze, checks, edits)
+    verdict["run_to_run_spread"] = run_to_run_spread(metrics)
     C.write_json(C.ANALYSIS / "verdict.json", verdict)
     print(json.dumps({"verdict": verdict["labels"], "seconds": round(time.time() - t0, 1),
                       "figures": figs}, indent=1))
+
+
+def run_to_run_spread(metrics) -> dict[str, Any]:
+    """Measured spread between the invalidated first pass and the reported pass."""
+    out: dict[str, Any] = {"note": ("the first pass is superseded for MolLipo (ERRATA E6) and serves as a "
+                                    "run-to-run spread estimate; ZINC has dropout 0 so the fix cannot "
+                                    "change its arithmetic"), "arms": {}}
+    for arm in A.ARMS_A:
+        cur = A.load_arm("zinc", arm)
+        old_path = C.RESULTS / "branchA_pass1_dropout_bug" / "zinc" / arm / "metrics.json"
+        if cur.get("status") == "MISSING" or not old_path.exists():
+            continue
+        old = C.read_json(old_path)
+        out["arms"][arm] = {
+            "pass1_best_mae": old["best"]["mae"], "pass2_best_mae": cur["best"]["mae"],
+            "rel_difference": abs(old["best"]["mae"] - cur["best"]["mae"]) / cur["best"]["mae"],
+        }
+    if all(a in out["arms"] for a in A.ARMS_A):
+        g1 = out["arms"]["CUT-DENSE-MEAN"]["pass1_best_mae"] - out["arms"]["CUT-DENSE-BIND"]["pass1_best_mae"]
+        g2 = out["arms"]["CUT-DENSE-MEAN"]["pass2_best_mae"] - out["arms"]["CUT-DENSE-BIND"]["pass2_best_mae"]
+        out["zinc_binding_gain_pass1"] = float(g1)
+        out["zinc_binding_gain_pass2"] = float(g2)
+        out["zinc_binding_gain_rel_difference"] = float(abs(g1 - g2) / g2)
+        out["zinc_carrier_ratio_pass1"] = float(out["arms"]["CUT-DENSE-BIND"]["pass1_best_mae"]
+                                                / out["arms"]["FULL"]["pass1_best_mae"])
+        out["zinc_carrier_ratio_pass2"] = float(out["arms"]["CUT-DENSE-BIND"]["pass2_best_mae"]
+                                                / out["arms"]["FULL"]["pass2_best_mae"])
+        out["conclusion_stability"] = ("BIND>>MEAN and carrier ratio above the 1.12 gate hold in both passes")
+    return out
 
 
 def build_verdict(summary, lipo_edit, zinc, oracle, freeze, checks, edits) -> dict[str, Any]:

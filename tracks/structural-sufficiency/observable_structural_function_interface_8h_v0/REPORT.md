@@ -331,16 +331,21 @@ PROTOCOL.md   design as executed
 REPORT.md     this file
 ERRATA.md     E1..E6 (dirty remote checkout, workstation caches, reasm_graph,
               K=2 fallback, cell multiplicity, dropout-at-eval fix + re-run)
-configs/      frozen config
-code/         osfi_* modules + run_prep/run_bootstrap/run_checks/run_oracle/run_arm/run_analysis
+configs/      frozen config (osfi.json)
+code/         osfi_{common,cut,graph,data,panel,model,train,oracle,checks,analysis}.py
+              run_prep, run_bootstrap, run_checks, run_oracle, run_arm,
+              run_analysis, run_identity
 tests/        11 CPU tests (bridges, canonical keys, invariance, MEAN, layouts,
               anchor algebra FP64, synthetic oracle, ridge)
-analysis/     protocol_freeze, panel_freeze, support_audit, checks, timing_preflight,
-              final_queue, oracle_metrics, main_metrics.csv, response_metrics,
+analysis/     protocol_freeze, historical_nonduplication, data_identity,
+              panel_freeze, support_audit, checks, timing_preflight, final_queue,
+              oracle_metrics, main_metrics.csv, response_metrics,
               functional_reuse, error_localization, cases, resource_ledger,
               checkpoint_replay, deviations, verdict
 figures/      fig1 branch A controls, fig2 oracle screen, fig3 MolLipo edits,
-              fig4 ZINC support strata
-results/      branchA/{mollipo,zinc}/{FULL,CUT-DENSE-BIND,CUT-DENSE-MEAN}/ +
-              preserved first-pass runs under branchA_pass1_dropout_bug/
+              fig4 ZINC support strata (+ figures.json listing the two figures
+              that were not produced and why)
+results/      branchA/{mollipo,zinc}/{FULL,CUT-DENSE-BIND,CUT-DENSE-MEAN}/ (best.pt,
+              final.pt, metrics.json, predictions.npz, train.log) + the preserved
+              first pass under branchA_pass1_dropout_bug/
 ```
