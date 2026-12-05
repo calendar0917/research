@@ -48,15 +48,15 @@ independent `Assemble(C,S,attachment)` reassembly check, and the two fragments
 carry the same real atoms, bonds and attributes as the whole graph. The gap
 therefore lives in *how* the cut is computed on — one fixed cut instead of the
 whole graph, two independent encodings and a concatenated readout, which is a
-strictly smaller function class at the same width. The training gap points the same way: DENSE-BIND reaches a Fit
-loss of 0.2130 scaled MSE (MolLipo) / 0.0286 L1 (ZINC) against FULL's 0.1514 /
-0.0568, i.e. DENSE-BIND is *less* well fitted on MolLipo yet *far* worse on the
-evaluation split, while on ZINC it is better fitted and still worse evaluated.
-In neither case is there an optimisation failure to explain the gap: on MolLipo
-the cut arm has *less* Fit capacity, and on ZINC the extra Fit fit does not
-transfer. The shortfall is in the two-fragment readout's function class (one
-fixed cut instead of the whole graph), not in lost information. This round cannot say whether a richer cut computation
-(or several cuts) would recover it.
+strictly smaller function class at the same width. The training gap points the
+same way. DENSE-BIND's Fit loss is
+0.2130 (scaled MSE, MolLipo) and 0.0286 (L1, ZINC) against FULL's 0.1514 and
+0.0568: on MolLipo the cut arm is *less* well fitted and much worse evaluated, on
+ZINC it is *better* fitted and still worse evaluated. Neither pattern is an
+optimisation failure (in one case the cut arm has less Fit capacity, in the other
+the extra Fit fit does not transfer), so the shortfall is in the two-fragment
+readout's function class at a fixed cut, not in lost information. This round
+cannot say whether a richer cut computation or several cuts would recover it.
 
 ### Group 2 — does the function exist
 
