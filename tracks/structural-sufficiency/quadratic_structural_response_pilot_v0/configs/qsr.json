@@ -1,0 +1,154 @@
+{
+  "round_id": "quadratic-structural-response-pilot-v0",
+  "protocol_id": "qsr-pilot-v0",
+  "frozen_utc": "2026-12-06T00:00:00Z",
+  "dataset": "ogbg-mollipo",
+  "split": "D0",
+  "seed": 0,
+  "pins": {
+    "gwic_round": "graph_word_incidence_composition_pilot_v0",
+    "gwic_code_sha256": "a58f942ebf4050114987c58c2cfeaec75f2cf42c6fc945c21bb45030813294a1",
+    "gwic_config_sha256": "9ed13ab795e7ae8c9e2c447d74a452fa9b6a8e0c3c6c6990b578e1f963a7e090",
+    "gwic_model_py_sha256": "66926facafc97935905ba32ae4771f2a15585a34e0749f26cdb2fb8dff187e73",
+    "gwic_structure_py_sha256": "97e2e35b272e36043e03a476f58fb6a2edeb3beefc60b15e967c1096c65ecb56",
+    "gwic_tensor_py_sha256": "f969c1fd47255b3b4b897f540f501671def42ec45ec9515751ca7288204bedd0",
+    "raw_cache_sha256": "fe002287fa9c581278bc5430f5b4a5b26b35d9d4d5207d138f15956d93123c7c",
+    "train_labels_sha256": "a44d29deba1fd36e885feee27e788d1fda0247c01f69565c2d30e9c7251114c2",
+    "d0_split_file_sha256": "675289f6f997008d44fdabb4ab65350459fe5bccc5e1e5703e31e31fd794e845",
+    "d0_split_identity_sha256": "60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e",
+    "d0_fit_rows_sha256": "7edd3c68d946e9f3f7c5613993530dd44c2371956ee031582e123ef79c8bc6c0",
+    "d0_eval_rows_sha256": "eacce8acde66acb6f0045813f8d6103381012ebab8181b7d314a2b66aa387193",
+    "catalogue_pairs_sha256": "64186ac5397e7cfca635f7aa620a5fe3fd60df65e750a2bbae0ccfb14ec14bcc",
+    "components_csv_sha256": "aa280a961d9a1cd148251e58efb9f8d1b4a336f9035dcc8dc1c5e68fa0bc853e",
+    "core_table_csv_sha256": "7053408bee1bcd088a74641fa8f9a38db292325f3eb7cf5738b0fe73b47beaf9",
+    "catalogue_round": "response_dictionary_task_transfer_s0_v1",
+    "response_reference_round": "structural_response_route_clarification_8h_v0",
+    "response_reference_support_json_sha256": "858e657377c6d3899d74ac015dc4f8a095de8b45071b21f760aa5eb7260f7d5a",
+    "r2_reference_round": "r2_sentence_replication_v1",
+    "gwic_v0_sentence_base_d0_s0_dev_rmse": 0.5505589869874905,
+    "r2_d0_s1_dev_rmse": 0.5463899567341153,
+    "response_reference_dev_dev_pairs": 276,
+    "response_reference_dev_dev_components": 62
+  },
+  "data": {
+    "fit_rows": 2856,
+    "dev_rows": 504,
+    "n_official_train": 3360,
+    "mean_fit_atom_count": 26.860294117647058,
+    "fit_atom_scalar_mode": "fit",
+    "target_normalization": "fit-only z-score (ddof=0)",
+    "graph_scalar_normalization": "fit-only z-score, degenerate scale -> 1",
+    "category_support": "fit-only; unseen categories zeroed before training",
+    "label_scope": "official Train only; official Valid/Test labels never read"
+  },
+  "state": {
+    "dim": 440,
+    "blocks": [
+      {"name": "h_sum_scaled", "width": 96, "definition": "sum(h) / mean_fit_atom_count"},
+      {"name": "h_mean", "width": 96, "definition": "mean over real atoms of h"},
+      {"name": "h_moment2", "width": 96, "definition": "mean over real atoms of h*h"},
+      {"name": "a_mean", "width": 48, "definition": "mean over real atoms of a"},
+      {"name": "a_moment2", "width": 48, "definition": "mean over real atoms of a*a"},
+      {"name": "b_mean", "width": 24, "definition": "mean over real physical bonds of b (0 if no bond)"},
+      {"name": "b_moment2", "width": 24, "definition": "mean over real physical bonds of b*b (0 if no bond)"},
+      {"name": "graph_scalars", "width": 8, "definition": "fit-standardised SENTENCE_BASE graph descriptors"}
+    ],
+    "record_layout": {
+      "root_atom": {"h_sum_scaled": "h_v/mean_fit_atom_count", "h_mean": "h_v/n", "h_moment2": "h_v*h_v/n", "a_mean": "a_v/n", "a_moment2": "a_v*a_v/n", "b_mean": 0, "b_moment2": 0, "graph_scalars": 0},
+      "physical_bond": {"h_sum_scaled": 0, "h_mean": 0, "h_moment2": 0, "a_mean": 0, "a_moment2": 0, "b_mean": "b_e/m", "b_moment2": "b_e*b_e/m", "graph_scalars": 0},
+      "global": {"h_sum_scaled": 0, "h_mean": 0, "h_moment2": 0, "a_mean": 0, "a_moment2": 0, "b_mean": 0, "b_moment2": 0, "graph_scalars": "g"}
+    }
+  },
+  "encoder": {
+    "source": "GWIC-v0 gwic_model.GwicModel(use_words=False)",
+    "atom_dim": 48,
+    "bond_dim": 24,
+    "h_dim": 96,
+    "path_rank": 24,
+    "nbr_dim": 16,
+    "path_end": 16,
+    "path_close": 8,
+    "backbone_hidden": 192,
+    "params": 312879,
+    "trainable": "end-to-end",
+    "extra_local_modules": "none"
+  },
+  "arms": {
+    "MLP": {
+      "layers": [[440, 192], [192, 96], [96, 1]],
+      "activation": "SiLU",
+      "dropout": {"where": "readout input U", "p": 0.1, "hidden_dropout": 0.0},
+      "init": "uniform(-1/sqrt(fan_in), 1/sqrt(fan_in)); last weight and bias exactly zero",
+      "beta": "none (last-layer bias plays the intercept role)",
+      "readout_params": 103297
+    },
+    "QUAD": {
+      "form": "y = beta + dot(w_raw, U)/sqrt(d) + U^T B_sym U / d",
+      "d": 440,
+      "parametrisation": "upper triangle, off-diagonal double-counted in the quadratic form",
+      "init": "beta, w_raw, B all exactly zero",
+      "effective": {"w": "w_raw/sqrt(d)", "Q": "B_sym/d"},
+      "readout_params": 97461,
+      "forbidden": ["hidden MLP", "gating", "softmax", "low-rank search", "cubic terms", "residual path"]
+    }
+  },
+  "recipe": {
+    "optimizer": "AdamW",
+    "peak_lr": 0.0003,
+    "min_lr": 0.00001,
+    "weight_decay": 0.0001,
+    "gradient_clip": 5.0,
+    "batch_molecules": 64,
+    "eval_batch_molecules": 256,
+    "warmup_epochs": 5,
+    "epochs": 240,
+    "schedule": "linear warmup then cosine to min_lr",
+    "loss": "mean squared error on fit-standardised target",
+    "early_stop": false,
+    "checkpoint_rule": "minimum Dev RMSE over the 240 epochs; final and last20 also reported",
+    "last20_epochs": [221, 240],
+    "batch_order": "numpy default_rng(seed+101), one permutation per epoch"
+  },
+  "accounting": {
+    "categories": ["root-root", "root-bond", "bond-bond", "root-global", "bond-global"],
+    "identities": [
+      "U = sum(root records) + sum(bond records) + global record",
+      "sum_i C_i = w.U + U^T Q U",
+      "y = beta + sum(C_i) + sum_{i<j} C_ij"
+    ],
+    "reference_precision": "float64, relative tolerance 1e-9",
+    "production_precision": "float32 forward, tolerance recorded from measurement"
+  },
+  "response": {
+    "catalogue": "frozen real-edit catalogue (2597 pairs), both endpoints in official Train",
+    "subset": "Dev-Dev pairs: row_a and row_b both in D0 Dev",
+    "direction": "catalogue canonical source->target (s_key_a < s_key_b), delta = y(G_b) - y(G_a)",
+    "metrics": ["component-equal delta MAE", "delta MAE", "direction accuracy", "paired component bootstrap (2000)"],
+    "bootstrap_seed": 1703,
+    "min_pairs": 100,
+    "min_components": 30,
+    "insufficient_flag": "INSUFFICIENT_RESPONSE_SUPPORT"
+  },
+  "checks": {
+    "algebra_tolerance_rel_float64": 1e-9,
+    "production_fp32_note": "tolerance measured on the formal split, recorded per check",
+    "subset_molecules": 96
+  },
+  "budget": {
+    "gpus": 2,
+    "gpu0": "MLP",
+    "gpu1": "QUAD",
+    "gpu_wall_target_minutes": 20,
+    "gpu_wall_hard_limit_minutes": 30,
+    "gpu_hours_hard_limit": 0.9
+  },
+  "verdicts": {
+    "baseline_not_recovered": "MLP best Dev RMSE > 0.570",
+    "promising": {
+      "quad_best_max": 0.570,
+      "quad_minus_mlp_best_max": 0.015,
+      "quad_minus_mlp_final_last20_max": 0.025,
+      "response_component_mae_gap_max": 0.03
+    }
+  }
+}
