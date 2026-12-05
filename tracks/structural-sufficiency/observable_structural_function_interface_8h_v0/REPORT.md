@@ -78,9 +78,13 @@ structures, 462 Monitor cells). No third space was tried, as required.
 **7. Does the oracle beat the direct conditional lookup?** By 2.54 % relative on
 Monitor, not by the required 10 %. On the pre-registered Check evaluation the
 sign even reverses (LINEAR 0.2599 vs PAIR_Q 0.2489 macro). Per structure, LINEAR
-wins on 22/39 Monitor structures but only 15/39 Check structures; the median
-per-structure relative gain is +2.1 % on Monitor and −2.0 % on Check. This is a
-"no further than conditional lookup" result, not an established functional law.
+wins on 22/39 Monitor structures (and on 27/39 if the weaker PAIR control is
+used) but only 15/39 Check structures; the median per-structure relative gain is
++2.1 % on Monitor and −2.0 % on Check while the *mean* per-structure relative
+gain is −3.0 % / −8.6 %, i.e. the macro improvement comes from a majority of
+structures that improve modestly against a minority that get much worse. That
+dispersion, together with the Check sign reversal, makes this a "no better than
+conditional lookup" result rather than an established functional law.
 
 **8. How much structure and how many contexts does the regularity cover?** The
 panel has 1,191 contexts (Fit 819 / Monitor 177 / Check 195) and 7,164 real
