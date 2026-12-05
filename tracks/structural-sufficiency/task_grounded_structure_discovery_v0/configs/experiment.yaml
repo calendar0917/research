@@ -1,0 +1,128 @@
+round: task_grounded_structure_discovery_v0
+protocol: tgsd-v0
+frozen_utc: "2026-12-05T05:30:00Z"
+
+data:
+  dataset: ogbg-mollipo
+  isolated_cache_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  splits:
+    D0:
+      identity_sha256: 60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e
+      fit: 2856
+      dev: 504
+      candidate_registry_sha256: 06c1069aac5d30ee21d4494c160cc37824ad1898113daf1ba57738cb0203c622
+      n_candidates: 2793
+      candidate_by_size: {3: 185, 4: 784, 5: 1824}
+      fold_sha256: 115ba72e88f07e3c72f49f6a15c4dcbf596ac676621705e020dcdae42e8a7116
+      fold_sizes: [949, 965, 942]
+      fold_scaffolds: [453, 452, 449]
+      oof_epoch: 174
+      cache_legacy_best_dev_rmse: 0.5925770185962329
+    D1:
+      identity_sha256: c94e2d4bd92e51ab91119923d61e955f5a2f686fc1751883e858fce88dab6bee
+      fit: 2856
+      dev: 504
+      candidate_registry_sha256: 3c8902ed1244fa0e4fec91e08e746a6629ab1c7bd34c49120d6732fcfa695bbd
+      n_candidates: 2822
+      candidate_by_size: {3: 186, 4: 786, 5: 1850}
+      fold_sha256: e68889db5cc12f708075d5fcff6ba5e17a82131aaa6240a6c7ebf0ec1fb9b55c
+      fold_sizes: [951, 951, 954]
+      fold_scaffolds: [463, 478, 377]
+      oof_epoch: 107
+      cache_legacy_best_dev_rmse: 0.6294900922362623
+
+candidate_rule:
+  size_min: 3
+  size_max: 5
+  exclude_core: true
+  fit_molecule_df_min: 20
+  fit_scaffold_df_min: 10
+
+folds:
+  n: 3
+  seed: 20261124
+  grouped_by: bemis_murcko_scaffold
+  rule: sorted scaffold keys, rng permutation, greedy smallest molecule count, ties first fold
+
+oof_training:
+  arm: SHARED-NL
+  repr: GLOBAL-128
+  transform: LOG
+  init: copy_legacy
+  local_dropout: 0.2
+  ridge: 0.0
+  hidden: 64
+  k_response: 4
+  seed: 0
+  batch_size: 128
+  peak_lr: 0.001
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  warmup_epochs: 5
+  grad_clip: 5.0
+  cosine_horizon: 360
+  early_stop: false
+
+intervention:
+  formula: q_minus_s = q - U[:, R(s)] @ D[R(s), :]
+  mode: eval_full_forward
+  all_roles_of_type: true
+  all_occurrences: true
+  gradient_approximation: false
+  contribution: (y - pred_masked)^2 - (y - pred_original)^2
+  units: original_label_units
+
+selection:
+  n_select: 32
+  min_positive_folds: 2
+  trim_fraction: 0.10
+  score: m/(m+10) * trimmed_scaffold_mean_contribution
+  ties: size, node_code, edge_code ascending
+  insufficient_support: stop
+
+matching:
+  seeds: [1703, 1704, 1705]
+  n_per_set: 32
+  size_composition: exact
+  features: [log1p_df, log1p_scaffold_df, log1p_occurrences, log1p_role_entries, log1p_role_count, root_cov, mol_cov]
+  jitter: 0.02
+  max_attempts: 200
+  tolerance_relative: 0.15
+  required_aggregates: [total_roles, total_occurrences, root_union_coverage, molecule_union_coverage]
+  insufficient_match: stop
+
+dev_validation:
+  checkpoint: results/p0_{split}_CACHE-LEGACY/checkpoint_best.pt
+  arms: [FULL, REMOVE-DISC, REMOVE-MATCH-1, REMOVE-MATCH-2, REMOVE-MATCH-3]
+  bootstrap_resamples: 2000
+  bootstrap_seed: 1703
+  gate:
+    harm_disc_min: 0.015
+    discovery_gain_min: 0.015
+    matched_positive_min: 2
+
+stage2:
+  trigger: D0 and D1 stage-1 gates pass
+  arms: [CORE, CORE+DISC, CORE+MATCH]
+  match_set: 1
+  same_all_basis: true
+  same_parameter_count: true
+  same_init_state: true
+  full_fit_labels: true
+  recipe: cache_legacy
+  gate:
+    gain_over_core_min: 0.015
+    gain_over_match_min: 0.015
+  d1_repeat_if_pass: true
+
+isolation:
+  teacher: false
+  official_valid: false
+  official_test: false
+  dev_in_discovery: false
+
+budget:
+  wall_clock_target_min: 60
+  wall_clock_hard_min: 90
+  gpu_target_a100_h: 0.3
+  gpu_hard_a100_h: 0.5
