@@ -76,10 +76,20 @@ def type_counts(split: str, type_ids: Sequence[int],
     return acc / eligible[None, :]
 
 
+def scaffold_map(split: str) -> dict[int, str]:
+    """Molecule scaffold label per Official Train row (split-independent).
+
+    The two frozen split files carry identical scaffolds for all 3 360 rows
+    (verified: 3 360/3 360 agree), so the full-Train rebuild uses the same map.
+    """
+    src = "D0" if split == "TR" else split
+    info = C.read_json(C.SPLIT_FILES[src])
+    return {int(k): str(v) for k, v in info["scaffold_by_row"].items()}
+
+
 def scaffold_df(split: str, row_id: np.ndarray, is_fit: np.ndarray,
                 counts: np.ndarray) -> np.ndarray:
-    info = C.load_split(split)
-    scaffold = info["scaffold_by_row"]
+    scaffold = scaffold_map(split)
     scaf = np.asarray([str(scaffold[int(r)]) for r in row_id.tolist()])
     out = np.zeros(counts.shape[1], np.int64)
     fit_rows = np.flatnonzero(is_fit)
@@ -112,9 +122,9 @@ def substructure_keys(d: SD.Dictionary, t: int) -> list[int]:
 
 
 def oof_folds(split: str) -> list[np.ndarray]:
-    info = C.load_split(split)
-    scaffold = info["scaffold_by_row"]
-    fit_rows = info["fit_rows"]
+    scaffold = scaffold_map(split)
+    x = np.load(C.DATA / split / "x.npz", allow_pickle=False)
+    fit_rows = np.asarray(x["row_id"], np.int64)[np.asarray(x["is_fit"], bool)]
     groups: dict[str, list[int]] = {}
     for rid in fit_rows.tolist():
         groups.setdefault(str(scaffold[int(rid)]), []).append(int(rid))
