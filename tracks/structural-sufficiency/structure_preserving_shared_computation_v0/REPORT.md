@@ -35,8 +35,8 @@ performance regression is the initialisation scale?**
 **Yes, to 0.001.** The historical `ALL/SHARE-LIN-REAL` (0.5936 D0 / 0.6305 D1)
 reproduces as **0.5893** with the untouched historical sparse code and as
 **0.5926 / 0.6295** through the cached `q = U D` path. Switching only the
-calibration rule to the recent preactivation-RMS = 1 gives **0.6414** — bit-for-bit
-the number the previous round reported for the same arm. So the *entire* 0.048
+calibration rule to the recent preactivation-RMS = 1 gives **0.6414**, exactly the
+number the previous round reported for that arm. So the *entire* 0.048
 regression of that round is the **initialisation scale**, not the basis (both
 rounds use the same ALL basis; paired bootstrap for preact − legacy = **−0.0488**
 [−0.0759,−0.0218]). Sparse and cached paths agree on forward (3e-9), gradients
@@ -64,10 +64,13 @@ it beat the shared linear response?**
 **Yes, decisively, and it replicates.** `DIRECT-RIDGE` (P×4 = 119 312 role
 parameters) **0.6590** vs `SHARED-LIN` **0.9077** on D0 (**+0.2487**
 [+0.1818,+0.3135]); D1 **0.6870 vs 0.8779** (**+0.1910** [+0.1219,+0.2564]).
-The shared linear arm sits exactly at its own representation ceiling
-(Dev R² 0.449 → predicted RMSE ≈ 0.90), i.e. it is *representation-bound*, while
-the direct arm is *supervision-bound*: its Teacher-response ceiling would be
-RMSE ≈ 0.25, and graph-level training reaches 0.66.
+The shared linear arm is *representation-bound*: its Dev RMSE 0.9077 implies an
+explained variance of 0.441 against the raw graph label (std 1.214), essentially
+the same fraction that its own coordinates linearly contain of the Teacher
+response (0.449) — two different targets, but the same ceiling. The direct arm
+is *supervision-bound*: its local Teacher response is 0.96 linearly explained, so
+a graph model that inherited that fraction would sit near 0.25 RMSE, and
+graph-level training reaches 0.66.
 
 **4. Can an additive local response of the complete real structure approach the
 nonlinear task model?**
