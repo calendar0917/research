@@ -711,13 +711,15 @@ def prepare_valid() -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", required=True, choices=["D0", "D1", "TR"])
+    parser.add_argument("--split", default=None, choices=["D0", "D1", "TR"])
     parser.add_argument("--valid", action="store_true")
     args = parser.parse_args()
     if args.valid:
         prepare_valid()
-    else:
+    elif args.split:
         prepare(args.split)
+    else:
+        parser.error("either --split or --valid is required")
 
 
 if __name__ == "__main__":
