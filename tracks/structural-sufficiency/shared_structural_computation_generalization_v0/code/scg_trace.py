@@ -104,7 +104,9 @@ def first_layer(split: str, run_name: str) -> dict[str, Any]:
                      "core" if variant.startswith("core")
                      else ("tail_real" if variant.startswith("tail") else "all"))["q"]
     with torch.no_grad():
-        pre_q = torch.as_tensor(q[:200]) @ torch.as_tensor(arm["B"]) + torch.as_tensor(arm["b"])
+        pre_q = (torch.as_tensor(q[:200], dtype=torch.float32)
+                 @ torch.as_tensor(arm["B"], dtype=torch.float32)
+                 + torch.as_tensor(arm["b"], dtype=torch.float32))
     # direct sparse sum over the first 200 atoms
     checkpoint = object()
     del checkpoint
@@ -114,7 +116,7 @@ def first_layer(split: str, run_name: str) -> dict[str, Any]:
         cs, xs = idx[s0:s1], val[s0:s1]
         dl = occurrence_delta(xs.astype(np.float64), transform, scale[cs])
         pre_sparse[a] = dl @ W[cs] + arm["b"]
-    max_diff = float(np.max(np.abs(pre_sparse - pre_q.numpy())))
+    max_diff = float(np.max(np.abs(pre_sparse - pre_q.numpy().astype(np.float64))))
     sizes = {int(k): float(local_mass[role_k[cols] == k].sum())
              for k in C.DICT_SIZES}
     total = float(local_mass.sum())
@@ -208,7 +210,8 @@ def mask_intervention(split: str, run_name: str, instances: Sequence[Mapping[str
         a0, a1 = int(graph_ptr[gi]), int(graph_ptr[gi + 1])
         qg = q[a0:a1].astype(np.float64).copy()
         base = forward_graph(model, qg, a1 - a0)
-        for atom, role in zip(rec["atoms"].tolist(), rec["roles"].tolist()):
+        for atom_local, role in zip(rec["atoms"].tolist(), rec["roles"].tolist()):
+            atom = a0 + int(atom_local)
             if role < 0:
                 continue
             s0, s1 = int(ptr[atom]), int(ptr[atom + 1])
@@ -219,7 +222,7 @@ def mask_intervention(split: str, run_name: str, instances: Sequence[Mapping[str
             count = val[s0 + hit[0]]
             dl = float(occurrence_delta(np.asarray([count]), transform,
                                         np.asarray([scale[role]]))[0])
-            qg[atom - a0] -= dl * basis[role]
+            qg[int(atom_local)] -= dl * basis[role]
         masked = forward_graph(model, qg, a1 - a0)
         rows.append({**{k: rec[k] for k in ("graph", "type", "k", "row_id")},
                      "base_pred": base, "masked_pred": masked,
