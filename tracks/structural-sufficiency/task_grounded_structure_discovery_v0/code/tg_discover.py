@@ -187,13 +187,15 @@ def _type_records(split: str, type_ids: Sequence[int], models: Sequence[Any],
             # roles of this type are absent from this graph: explicit check
             sub = u[a0:a1][:, roles]
             if sub.nnz == 0:
-                pred = _forward_atoms(models[fold_by_graph[g]], qg,
-                                      np.asarray([a1 - a0]), np.zeros(a1 - a0, np.int64),
-                                      device)[0]
+                pred_std = _forward_atoms(
+                    models[fold_by_graph[g]], qg,
+                    np.asarray([a1 - a0]), np.zeros(a1 - a0, np.int64), device)[0]
+                j = int(fold_by_graph[g])
+                pred_raw = pred_std * scalers[j]["std"] + scalers[j]["mean"]
                 po = pred_oof[g]
                 if not np.isfinite(po):
                     raise RuntimeError("absent-type check has no OOF prediction")
-                absent_max = max(absent_max, float(abs(pred - po)))
+                absent_max = max(absent_max, float(abs(pred_raw - po)))
                 absent_checks += 1
         if (pos + 1) % 250 == 0:
             C.log(f"contrib {split}: {pos + 1}/{len(type_ids)} types "
