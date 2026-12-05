@@ -21,7 +21,7 @@
 | `graph_word_incidence_composition_pilot_v0/code` | `SENTENCE_BASE` 局部编码器、结构张量、数据/IO 约定；逐字节导入 | `gwic_code_sha256 = a58f942e…94a1` |
 | `r2_sentence_replication_v1` | R2-SENTENCE 训练与数据协议（D0，`atom_scalar_mode=fit`） | D0 pins 见 §2 |
 | `structure_route_resolution_8h_v1` | 冻结 D0 划分的历史参照（不作为本轮数据源） | `60ac13c0…559e` |
-| `structural_response_route_clarification_8h_v0` | 真实结构替换目录的端点身份校验口径与响应指标口径 | `support.json sha256 858e6573…7d5a` |
+| `structural_response_route_clarification_8h_v0` | 真实结构替换目录的端点身份校验口径与响应指标口径 | `support.json sha256 992526cc…af0f` |
 | `response_dictionary_task_transfer_s0_v1/analysis/structure` | 冻结真实编辑目录本体 | `catalogue_pairs.csv = 64186ac5…4bcc` |
 
 历史性能参照（只作为"强 R2 水平"的量纲，不作为本轮 arm）：
