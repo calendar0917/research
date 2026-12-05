@@ -287,10 +287,13 @@ def main() -> int:
         pairs = sorted(payload["pairs"], key=lambda p: -abs(p["C_ij_std"]))
         p_mlp = _prediction_for(run_dirs["MLP"], int(row))
         p_quad = _prediction_for(run_dirs["QUAD"], int(row))
+        meta = labels_dev.get(int(row), {})
         cases["dev_molecules"].append({
             "row_id": int(row),
-            "label_raw": summary["y_raw_forward"],
+            "label_raw": meta.get("label"),
+            "smiles": meta.get("smiles"),
             "pred_MLP": p_mlp, "pred_QUAD": p_quad,
+            "pred_std_forward": summary["pred_std_forward"],
             "n_atoms": summary["n_atoms"], "n_bonds": summary["n_bonds"],
             "pred_std_from_records": summary["pred_std_from_records"],
             "beta_raw": summary["beta_raw"],

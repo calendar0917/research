@@ -9,6 +9,17 @@
       "before_any_formal_run": true,
       "affects_design": false,
       "affects_thresholds": false
+    },
+    {
+      "utc": "2026-12-05T19:10:00Z",
+      "stage": "post-run-accounting-naming",
+      "what": "The first formal write of results/quad/accounting_dev.csv used the column names y_std_forward / y_raw_forward / residual_std_*_forward for the model prediction and its accounting residual. The quantities were correct; the names were ambiguous. qsr_replay.py reloads the frozen state_best.pt, reproduces the Dev predictions, the response and the accounting, verifies they equal the committed artefacts, and rewrites the accounting table with pred_std_forward / pred_raw_forward / residual_pred_std_*.",
+      "why": "reporting clarity; a mislabelled column is a provenance hazard",
+      "affects_model": false,
+      "affects_checkpoint": false,
+      "affects_predictions": false,
+      "verification": "analysis/replay.json: all_ok=true; prediction replay difference <= 1.3e-6 (cpu vs cuda float32), accounting residuals identical in float64; the two replay writes are bit-identical",
+      "replay_gpu_hours": 0.0
     }
   ]
 }
