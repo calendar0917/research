@@ -489,9 +489,16 @@ def _shared_q(split: str, cols: np.ndarray) -> np.ndarray:
 
 
 def _shared_coef(q: np.ndarray, y: np.ndarray, design: Mapping[str, Any]) -> np.ndarray:
+    """Least-squares shared response with a fixed relative singular-value cutoff.
+
+    ``rcond=1e-6`` is a numerical-stability choice for rank-deficient or
+    near-constant q columns (a truncated pseudo-inverse).  It is not a tuned
+    regulariser: the relative cutoff is fixed for every shared arm.
+    """
     xf = np.concatenate([q[design["fit_mask"]],
                          np.ones((int(design["fit_mask"].sum()), 1), np.float32)], axis=1)
-    coef, *_ = np.linalg.lstsq(xf.astype(np.float64), y[design["fit_mask"]], rcond=None)
+    coef, *_ = np.linalg.lstsq(xf.astype(np.float64), y[design["fit_mask"]],
+                               rcond=1e-6)
     return coef
 
 
