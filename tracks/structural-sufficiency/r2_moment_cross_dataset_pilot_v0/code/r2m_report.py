@@ -26,16 +26,58 @@ def _curves(run_dir: Path) -> list[dict[str, Any]]:
 
 
 def load_runs(runs_dir: Path | None = None) -> dict[str, Any]:
-    runs_dir = Path(runs_dir or C.RUNS_DIR)
+    """Find one run per dataset, preferring ``runs/`` then the committed ``results/``."""
+    base = Path(runs_dir) if runs_dir is not None else None
     out: dict[str, Any] = {}
     for name in ("zinc", "pcba"):
-        candidates = sorted((runs_dir / name).glob("*/manifest.json"))
+        candidates: list[Path] = []
+        if base is not None:
+            candidates = sorted((base / name).glob("*/manifest.json"))
+        else:
+            candidates = sorted((C.RUNS_DIR / name).glob("*/manifest.json"))
+            if not candidates:
+                candidates = [C.RESULTS_DIR_ALIAS / name / "manifest.json"] \
+                    if (C.RESULTS_DIR_ALIAS / name / "manifest.json").is_file() else []
         if not candidates:
             continue
         run_dir = candidates[-1].parent
         manifest = C.read_json(candidates[-1])
         out[name] = {"dir": str(run_dir), "manifest": manifest,
                      "curves": _curves(run_dir)}
+    return out
+
+
+def diagnostics(run_dir: Path, name: str, curves: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Prediction/label sanity and the train-valid gap (no test data involved)."""
+    path = Path(run_dir) / "pred_valid_best.npz"
+    out: dict[str, Any] = {"pred_file": path.name if path.is_file() else None}
+    if path.is_file():
+        with np.load(path) as z:
+            pred = np.asarray(z["pred"], np.float64)
+            label = np.asarray(z["label"], np.float64)
+        if pred.ndim == 1 or pred.shape[1] == 1:
+            pred = pred.reshape(-1, 1)
+            label = label.reshape(-1, 1)
+        mask = np.isfinite(label)
+        a, b = pred[mask], label[mask]
+        out.update({
+            "n_scored": int(a.size),
+            "corr": float(np.corrcoef(a, b)[0, 1]) if a.size > 2 else None,
+            "label_mean": float(b.mean()), "label_std": float(b.std()),
+            "pred_mean": float(a.mean()), "pred_std": float(a.std()),
+        })
+        if name == "zinc":
+            out["mae"] = float(np.mean(np.abs(a - b)))
+        else:
+            out["bce"] = float(np.mean(np.maximum(a, 0) - a * b + np.log1p(np.exp(-np.abs(a)))))
+    train_key = "train_loss"
+    valid_key = "valid_metric"
+    tail = curves[-int(20 if name == "zinc" else 5):]
+    out["train_tail_mean"] = float(np.mean([float(r[train_key]) for r in tail]))
+    out["valid_tail_mean"] = float(np.mean([float(r[valid_key]) for r in tail]))
+    out["train_tail_over_valid_tail"] = (out["train_tail_mean"] / out["valid_tail_mean"]
+                                         if out["valid_tail_mean"] else None)
+    out["train_loss_name"] = "L1 on raw y" if name == "zinc" else "masked BCE"
     return out
 
 
@@ -58,7 +100,8 @@ def main_table(runs: Mapping[str, Any]) -> dict[str, Any]:
             "best_valid_recomputed": float(m["best_valid_recomputed"]),
             "tail_mean": float(m["tail"]["valid_mean"]),
             "tail_epochs": m["tail"]["epochs"],
-            "window_median_best": float(min(medians)) if medians else None,
+            "window_median_best": float((min(medians) if name == "zinc"
+                                         else max(medians))) if medians else None,
             "window": window,
             "epochs": int(m["epochs"]), "steps": int(m["total_steps_run"]),
             "horizon": m["horizon"],
@@ -72,6 +115,7 @@ def main_table(runs: Mapping[str, Any]) -> dict[str, Any]:
             "dataset": name,
             "n_fit": int(m["n_fit"]), "n_eval": int(m["n_eval"]),
             "test_read": False, "test_inference": False,
+            "diagnostics": diagnostics(Path(run["dir"]), name, curves),
         }
     return table
 
@@ -184,6 +228,8 @@ def main() -> None:
                  for row in table.values()])
     C.write_json(C.ANALYSIS_DIR / "verdict.json", verdict_payload)
     C.write_json(C.ANALYSIS_DIR / "budget.json", budget_payload)
+    C.write_json(C.ANALYSIS_DIR / "diagnostics.json",
+                 {k: v["diagnostics"] for k, v in table.items()})
     print(json.dumps({"verdict": verdict_payload, "budget": budget_payload}, indent=1))
 
 

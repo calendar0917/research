@@ -1,0 +1,47 @@
+{
+ "round": "r2-moment-cross-dataset-pilot-v0",
+ "purpose": "freeze the formal horizons from measured short-run cost before the formal training units",
+ "measured_before_formal_start": true,
+ "regime": {
+  "host": "res-2",
+  "pool": "res2-cu124",
+  "node": "c05",
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "backend": "slurm",
+  "commit": "5e285459b557",
+  "note": "timing runs used the same code path as the formal runs (2 epochs each, separate output dirs, no selection)"
+ },
+ "timing_runs": {
+  "zinc": {
+   "experiment": "r2m-timing-zinc",
+   "run_id": "r2m-timing-zinc-20261205-202729-0a7d10cf",
+   "epochs": 2,
+   "epoch_1_seconds_including_startup_and_cache_verify": 26,
+   "epoch_2_seconds": 2,
+   "collate_seconds_per_epoch": 0.46,
+   "steps_per_epoch": 79,
+   "projected_full_horizon_minutes": 20.0
+  },
+  "pcba": {
+   "experiment": "r2m-timing-pcba",
+   "run_id": "r2m-timing-pcba-20261205-202743-d4d23ac7",
+   "epochs": 2,
+   "epoch_1_seconds_including_startup_cache_verify_and_cold_page_cache": 137,
+   "epoch_2_seconds": 67,
+   "collate_seconds_per_epoch": 11.0,
+   "steps_per_epoch": 2738,
+   "projected_full_horizon_minutes": 29.1
+  }
+ },
+ "frozen_horizons": {
+  "zinc": {"epochs": 600, "schedule": "full ZINC R0 600-epoch cosine", "horizon": "full"},
+  "pcba": {"epochs": 25, "schedule": "prefix of the frozen 40-epoch W2/FIXED1 cosine (109520 total steps)", "horizon": "full"}
+ },
+ "decision": "both target horizons are executable inside the 90-minute wall target and the 4 A100-h GPU budget; no horizon reduction, no HORIZON_LIMITED flag",
+ "safety_margin": "projected parallel wall clock ~30 minutes (PCBA bound) plus ~1 minute of process startup each; formal jobs carry a 2-hour Slurm limit",
+ "notes": [
+  "the ZINC timing process exited non-zero after epoch 2 because of a manifest serialisation bug (frozen-source ledger) that was fixed in commit c814d246 before the formal runs; the training loop itself and both epoch timings are unaffected",
+  "the PCBA timing process hit the same manifest bug (same commit) after epoch 2",
+  "timing runs wrote to runs/{zinc,pcba}/timing and were deleted on the remote before the formal launch"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "round": "r2-moment-cross-dataset-pilot-v0",
+ "policy": "implementation repairs and pre-training decisions are recorded here and never silently folded into PROTOCOL.md",
+ "entries": [
+  {
+   "id": "D1",
+   "when": "before the freeze commit",
+   "kind": "data_adapter_fact",
+   "what": "two of 437,929 official molpcba SMILES (source rows 5823 and 303198, aluminium-hydride complexes) are rejected by RDKit 2026.9.1 default sanitisation",
+   "handling": "for those rows only: parse with sanitize=False and re-sanitise with SANITIZE_ALL minus SANITIZE_PROPERTIES; atom/bond features are byte-identical to the official processed tensors (checked) and the per-row parse mode is stored in the cache (parse_modes {'0': 394134, '1': 2})",
+   "effect_on_results": "none; no row is dropped and no attribute is invented",
+   "documented_in_protocol": true
+  },
+  {
+   "id": "D2",
+   "when": "before the freeze commit",
+   "kind": "implementation_repair",
+   "what": "the PCBA atom category widths were first transcribed from OGB's documentation ([119,4,11,11,9,5,7,2,2]) instead of the installed release's get_atom_feature_dims() ([119,5,12,12,10,6,6,2,2])",
+   "handling": "the adapter now reads the widths from OGB itself and refuses to run if they change; the PCBA structure cache was rebuilt (arrays identical, metadata corrected). No training had run with the wrong widths.",
+   "effect_on_results": "none; the corrected encoder has the same 312,879 parameters as the Lipo encoder",
+   "documented_in_protocol": true
+  },
+  {
+   "id": "D3",
+   "when": "during timing runs",
+   "kind": "implementation_repair",
+   "what": "the run manifest serialised the frozen-source ledger with the wrong tuple index and aborted after the training loop; the per-epoch clock mixed time.time() and time.perf_counter()",
+   "handling": "fixed in commit c814d246 before the formal launch; the timing evidence is taken from the epoch timestamps in the two timing logs (the training loop itself was unaffected)",
+   "effect_on_results": "none on training; the formal manifests are produced by the fixed code",
+   "documented_in_protocol": false
+  },
+  {
+   "id": "D4",
+   "when": "before the freeze commit",
+   "kind": "engineering_deviation",
+   "what": "the frozen GWIC builder also enumerates candidate word supports (size 2..4) for every root; neither readout in this round reads any word field",
+   "handling": "the fast builder omits word enumeration only; every non-word field is verified equal to the frozen builder on 120 molecules per dataset",
+   "effect_on_results": "none; identical R2 sentence tensors, less CPU",
+   "documented_in_protocol": true
+  },
+  {
+   "id": "D5",
+   "when": "before the freeze commit",
+   "kind": "engineering_deviation",
+   "what": "structure caches are precomputed flat arrays (built locally with RDKit) and shipped to the compute host, because the air-gapped cluster has no RDKit and no OGB processed tensors",
+   "handling": "cache members are sha256-pinned in meta.json and re-verified at every training start; the build script and adapter are committed",
+   "effect_on_results": "none",
+   "documented_in_protocol": true
+  },
+  {
+   "id": "D6",
+   "when": "before the formal launch",
+   "kind": "horizon_decision",
+   "what": "measured cost: ZINC 2.06 s/epoch, PCBA 67 s/epoch steady state (137 s for epoch 1 including cache verification)",
+   "handling": "both target horizons are executable inside the 90-minute target, so the full horizons are frozen (ZINC 600 epochs, PCBA 25 epochs); no HORIZON_LIMITED flag",
+   "effect_on_results": "both units are full-horizon",
+   "documented_in_protocol": true,
+   "evidence": "analysis/timing_freeze.json"
+  },
+  {
+   "id": "D7",
+   "when": "after the formal runs",
+   "kind": "metadata_completion",
+   "what": "configs/pilot.json carried the placeholder frozen_utc at run time; frozen_utc=2026-12-05T12:21:43Z (the freeze commit 5e285459 author time) and frozen_commit=5e285459b557 were filled in afterwards",
+   "handling": "the two metadata keys are the only difference between the at-run config and the committed config; every scientific key is unchanged",
+   "effect_on_results": "none",
+   "config_sha256_at_run": "2b7e274fc9f7745e8d5c0e483199514b8c638f66e339adb21c199e29968232b6",
+   "config_sha256_committed": "415055b8ed8eb23d18857e12481d0ba0b935de3dc828ff145bb5fd59dcd90185",
+   "documented_in_protocol": false
+  }
+ ]
+}

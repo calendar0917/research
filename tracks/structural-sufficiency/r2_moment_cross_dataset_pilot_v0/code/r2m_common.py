@@ -41,6 +41,7 @@ for _p in (str(R2_CODE), str(QSR_CODE), str(GWIC_CODE), str(PREP_CODE), str(PCBA
 
 DATA_DIR = ROUND_DIR / "data"
 RUNS_DIR = ROUND_DIR / "runs"
+RESULTS_DIR_ALIAS = ROUND_DIR / "results"  # committed copy of the run artefacts
 ANALYSIS_DIR = ROUND_DIR / "analysis"
 CONFIG_PATH = ROUND_DIR / "configs" / "pilot.json"
 
