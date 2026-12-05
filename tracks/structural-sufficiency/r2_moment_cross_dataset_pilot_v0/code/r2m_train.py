@@ -73,7 +73,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     import pc_metrics as MET
 
     started = time.time()
-    C.assert_frozen_sources()
+    frozen = C.assert_frozen_sources()
     cfg = C.read_json(C.CONFIG_PATH)
     name = str(args.dataset)
     ds_cfg = cfg["datasets"][name]
@@ -169,7 +169,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     step = 0
     t_train = time.time()
     for epoch in range(1, epochs + 1):
-        t_epoch = time.time()
+        t_epoch = time.perf_counter()
         model.train()
         order = rng.permutation(n_fit)
         losses: list[float] = []
@@ -263,8 +263,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         "run_id": out_dir.name, "dataset": name, "seed": seed,
         "started_utc": C.now_utc(), "environment": C.environment(),
         "config_sha256": C.sha256_file(C.CONFIG_PATH),
-        "code_sha256": code_sha(), "frozen_sources": {
-            k: v["sha256"] for k, v in C.FROZEN.items()},
+        "code_sha256": code_sha(),
+        "frozen_sources": {k: v["sha256"] for k, v in frozen.items()},
         "cache": {k: payload["meta"][k] for k in
                   ("dataset", "rows", "fit_rows", "eval_rows", "atom_dims", "bond_dims",
                    "source", "atoms", "bonds", "paths", "r2_bond_entries", "labels_sha256")},
