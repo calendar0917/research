@@ -327,6 +327,106 @@ def check_reference_pinning_synthetic(seed: int = 0) -> dict[str, Any]:
                tolerance=1e-9, dtype="float64", **detail)
 
 
+def gate_oracle_isolation() -> dict[str, Any]:
+    """Gate 22: no module that trains a model imports the frozen oracle labels.
+
+    Static check: the training entry points may only import ``osfi_train``,
+    ``osfi_model``, ``osfi_graph``, ``osfi_data``/``osfi_cut`` (structure only)
+    and the cache loaders.  ``osfi_oracle`` / the panel label attachment must not
+    be reachable from them.
+    """
+    import ast
+    from pathlib import Path
+
+    code = C.CODE
+    forbidden = {"osfi_oracle", "osfi_panel"}
+    trainers = ["run_arm.py", "osfi_train.py", "osfi_model.py"]
+    violations: list[str] = []
+    for name in trainers:
+        path = code / name
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            mods: list[str] = []
+            if isinstance(node, ast.Import):
+                mods = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                mods = [node.module]
+            for m in mods:
+                if m.split(".")[0] in forbidden:
+                    violations.append(f"{name}: imports {m}")
+    # the training input is the panel cache; assert it carries no oracle output
+    import torch
+
+    panel = torch.load(C.CACHE / "panel.pt", map_location="cpu", weights_only=False)
+    leaked = sorted(k for k in panel if k in {"q", "b", "q_true", "b_true", "oracle", "d_true"})
+    return _ok("oracle_label_isolation", not violations and not leaked,
+               violations=violations, leaked_keys=leaked,
+               trainers=trainers, forbidden=sorted(forbidden))
+
+
+def gate_unique_cut_numbering(lipo: dict[str, Any], zinc: dict[str, Any]) -> dict[str, Any]:
+    """Gate 7: the single cut is chosen from canonical keys only.
+
+    Re-derive the selection order for every cut molecule after randomly
+    permuting the atom order of its SMILES-free typed representation, and
+    confirm the chosen ``(C_key, S_key, bond)`` triple is unchanged.
+    """
+    import osfi_cut as K
+
+    rng = np.random.default_rng(0)
+    worst = 0
+    n = 0
+    for dataset in (lipo, zinc):
+        samples = [s for s in dataset["samples"] if s.get("C") is not None][:48]
+        for s in samples:
+            for key in ("C", "S"):
+                g = s[key]
+                perm = rng.permutation(int(g["n"]))
+                inv = np.argsort(perm)
+                eu = inv[g["eu"]]
+                ev = inv[g["ev"]]
+                cut_a = K.typed_cuts(int(g["n"]), g["atom"][perm], eu, ev, g["ebt"],
+                                     max_s=C.CUT["max_small_side_atoms"],
+                                     min_c=C.CUT["min_context_atoms"],
+                                     ratio=C.CUT["min_context_to_small_ratio"])
+                cut_b = K.typed_cuts(int(g["n"]), g["atom"], g["eu"], g["ev"], g["ebt"],
+                                     max_s=C.CUT["max_small_side_atoms"],
+                                     min_c=C.CUT["min_context_atoms"],
+                                     ratio=C.CUT["min_context_to_small_ratio"])
+                keys_a = sorted(c["S_key"] for c in cut_a)
+                keys_b = sorted(c["S_key"] for c in cut_b)
+                sel_a = K.select_unique(cut_a, C.SALTS["cut"])
+                sel_b = K.select_unique(cut_b, C.SALTS["cut"])
+                if keys_a != keys_b:
+                    worst += 1
+                elif sel_a is not None and sel_b is not None:
+                    if (sel_a["S_key"], sel_a["C_key"], sel_a["bond_code"]) != \
+                       (sel_b["S_key"], sel_b["C_key"], sel_b["bond_code"]):
+                        worst += 1
+                n += 1
+    return _ok("unique_cut_numbering_invariance", worst == 0, mismatches=worst,
+               fragments_checked=n)
+
+
+def gate_data_identity_names() -> dict[str, Any]:
+    """Gates 4/10: no Test path is opened and reference choice is label-free."""
+    import ast
+
+    panel_src = (C.CODE / "osfi_panel.py").read_text(encoding="utf-8")
+    prep_src = (C.CODE / "run_prep.py").read_text(encoding="utf-8")
+    test_tokens = [tok for tok in ("valid_cache", "pcqm_valid", "test.parquet",
+                                  "cells_pcqm_valid", "ad_test.pt")
+                   if tok in panel_src or tok in prep_src]
+    tree = ast.parse(panel_src)
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "prepare_panel")
+    labels_in_prep = [n for n in ast.walk(fn)
+                      if isinstance(n, ast.Constant) and n.value in ("label", "labels", "y")]
+    return _ok("data_access_and_label_free_reference",
+               not test_tokens and not labels_in_prep,
+               test_tokens_found=test_tokens,
+               label_tokens_in_prepare_panel=len(labels_in_prep))
+
+
 def data_identity(panel: dict[str, Any], lipo: dict[str, Any], zinc: dict[str, Any]) -> dict[str, Any]:
     freeze = C.read_json(C.ANALYSIS / "panel_freeze.json")
     gids = np.load(C.PCQM_GIDS)

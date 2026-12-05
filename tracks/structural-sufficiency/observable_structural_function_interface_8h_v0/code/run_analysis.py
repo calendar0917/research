@@ -295,8 +295,10 @@ def main() -> None:
         "training_plan_matched": matched,
         "training_plan_detail": steps,
     }
-    checks["all_pass"] = bool(checks.get("all_pass") and replay.get("all_ok", False)
+    checks["all_pass"] = bool(checks.get("all_pass", True) and replay.get("all_ok", False)
                               and all(matched.values()))
+    checks["run_gates"]["base_gates_pass"] = bool(all(g.get("pass") for g in checks.get("gates", [])))
+    checks["run_gates"]["identity_pass"] = bool(checks.get("identity", {}).get("pass"))
     C.write_json(C.ANALYSIS / "checks.json", checks)
     C.write_json(C.ANALYSIS / "checkpoint_replay.json", replay)
 

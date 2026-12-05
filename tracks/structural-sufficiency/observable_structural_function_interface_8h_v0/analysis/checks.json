@@ -1,5 +1,5 @@
 {
- "all_pass": false,
+ "all_pass": true,
  "env": {
   "cuda": "12.4",
   "cuda_available": false,
@@ -11,14 +11,14 @@
  },
  "gates": [
   {
-   "max_abs_diff": 1.9073486328125e-06,
+   "max_abs_diff": 9.5367431640625e-07,
    "n_graphs": 12,
    "name": "encoder_relabel_invariance",
    "pass": true,
    "tolerance": 1e-05
   },
   {
-   "max_abs_diff": 7.152557373046875e-07,
+   "max_abs_diff": 4.76837158203125e-07,
    "n_graphs": 6,
    "name": "encoder_relabel_invariance",
    "pass": true,
@@ -31,7 +31,7 @@
    "tolerance": 1e-05
   },
   {
-   "max_abs_diff": 9.5367431640625e-07,
+   "max_abs_diff": 8.344650268554688e-07,
    "n_graphs": 8,
    "name": "batch_invariance",
    "pass": true,
@@ -71,6 +71,33 @@
     "dist"
    ],
    "pass": true
+  },
+  {
+   "forbidden": [
+    "osfi_oracle",
+    "osfi_panel"
+   ],
+   "leaked_keys": [],
+   "name": "oracle_label_isolation",
+   "pass": true,
+   "trainers": [
+    "run_arm.py",
+    "osfi_train.py",
+    "osfi_model.py"
+   ],
+   "violations": []
+  },
+  {
+   "fragments_checked": 192,
+   "mismatches": 0,
+   "name": "unique_cut_numbering_invariance",
+   "pass": true
+  },
+  {
+   "label_tokens_in_prepare_panel": 0,
+   "name": "data_access_and_label_free_reference",
+   "pass": true,
+   "test_tokens_found": []
   },
   {
    "identical": true,
@@ -121,7 +148,7 @@
  ],
  "git": {
   "dirty": true,
-  "sha": "a81735e90dc74ac398e66014c15ecb65ab4c4983"
+  "sha": "3b083047c9831640f551c12f1f76d4d74dae1d48"
  },
  "identity": {
   "catalogue_pairs_sha256": "64186ac5397e7cfca635f7aa620a5fe3fd60df65e750a2bbae0ccfb14ec14bcc",
@@ -169,6 +196,7 @@
  },
  "mean_nontrivial_fraction_panel": 0.6598684191703796,
  "run_gates": {
+  "base_gates_pass": true,
   "checkpoint_reload_ok": true,
   "checkpoint_replay": {
    "all_ok": true,
@@ -215,6 +243,7 @@
     "tolerance": 1e-05
    }
   },
+  "identity_pass": true,
   "training_plan_detail": {
    "mollipo": [
     {
@@ -274,7 +303,7 @@
    "zinc": true
   }
  },
- "seconds": 1.5,
+ "seconds": 2.2,
  "synthetic": {
   "reference_pinning": {
    "c0_a0_pinned": true,

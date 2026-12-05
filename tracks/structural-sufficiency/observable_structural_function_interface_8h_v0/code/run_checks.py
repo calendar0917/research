@@ -44,6 +44,9 @@ def main() -> None:
     gates.append(CK.gate_bind_mean_shapes(panel, pspec))
     gates.append(CK.gate_no_extra_inputs(pspec))
     gates.append(CK.gate_no_extra_inputs(lspec))
+    gates.append(CK.gate_oracle_isolation())
+    gates.append(CK.gate_unique_cut_numbering(lipo, zinc))
+    gates.append(CK.gate_data_identity_names())
     refs = [int(x) for x in C.read_json(C.ANALYSIS / "panel_freeze.json")["reference_S_ids"]]
     channel = {r: i for i, r in enumerate(refs)}
     k_ref = len(refs) - 1
