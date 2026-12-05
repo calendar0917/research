@@ -221,10 +221,10 @@ def train_mlp(x: sp.csr_matrix, y: np.ndarray, design: Mapping[str, Any],
                          dtype=torch.float32)
     yt = torch.as_tensor(y[fit_mask], dtype=torch.float32)
     yd = torch.as_tensor(y[dev_mask], dtype=torch.float32)
-    m_tr = torch.as_tensor(graph_mask(design["row_id"][fit_mask],
-                                      design["row_per_atom"][fit_mask], inner_train))
-    m_va = torch.as_tensor(graph_mask(design["row_id"][fit_mask],
-                                      design["row_per_atom"][fit_mask], inner_val))
+    fit_rpa = design["row_per_atom"][fit_mask]
+    fit_rid = design["row_id"][fit_rpa]
+    m_tr = torch.as_tensor(graph_mask(fit_rid, fit_rpa, inner_train))
+    m_va = torch.as_tensor(graph_mask(fit_rid, fit_rpa, inner_val))
     model = torch.nn.Sequential(torch.nn.Linear(xt.shape[1], hidden), torch.nn.SiLU(),
                                 torch.nn.Linear(hidden, y.shape[1]))
     opt = torch.optim.Adam(model.parameters(), lr=lr)
