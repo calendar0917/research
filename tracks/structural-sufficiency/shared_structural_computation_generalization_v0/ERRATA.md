@@ -95,7 +95,13 @@ Consequences that are **new facts of this round**, not retroactive invalidations
     collide with the remote's untracked copies.  Both files are re-added to git in
     the closing commit; no scientific content changed.
 12. **The 0.6850 (previous round) and 0.6295 (RAW-GNN-V) numbers are performance
-    coordinates from different recipes**, not paired comparisons.  Within this
+    coordinates from different recipes**, not paired comparisons.  In particular
+    the previous round calibrated the generated first-layer weights to
+    `1/sqrt(3P)` (CORE W row RMS 0.0181), while this round uses one common
+    preactivation-RMS = 1.0 rule (CORE 0.223, ALL 0.159).  The subsequent
+    LayerNorm makes the two close to function-class equivalent, but the
+    optimisation trajectories differ, so the CORE regression cannot be attributed
+    to the common basis alone.  Within this
     round all comparisons share one basis, one recipe, one reader and one input
     transform family.
 

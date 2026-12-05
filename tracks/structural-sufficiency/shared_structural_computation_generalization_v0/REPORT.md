@@ -210,11 +210,19 @@ Ladder (cumulative sizes, ALL ridge α = 1 and the shared linear response):
 | 4 | 10 192 | 0.913 / 0.911 | 0.548 / 0.555 | 6 243 | 0.881 |
 | 5 | 29 420 | 0.959 / 0.958 | 0.492 / 0.501 | 2 452 | 0.877 |
 
+"Dev coverage" is trivially 1.0 at every ladder step because every atom carries
+its size-1 role (all singletons are in the dictionary); the informative coverage
+quantities are the Fit-seen / unseen instance classes (§2) and the row-collision
+rate (88–99 % of atom rows repeat another atom's row).
+
 Support strata (A4, Dev atoms): `full_ego_seen` 12 130 atoms / 501 molecules,
 ALL-RIDGE R² **0.9826 / 0.9815**, MSE 0.0168 / 0.0169; `ego_unseen_roles_seen`
 1 671 / 208 atoms, R² **0.8066 / 0.8347**, MSE 0.2175 / 0.1897;
 `only_unseen_roles` empty.  The shared linear model shows the same ordering but
 far lower (0.526/0.538 seen, 0.254/0.298 unseen).
+
+All judgments in this section refer only to the frozen Teacher and the current
+structure sets (no downstream task model is involved).
 
 **Verdicts.** `HELDOUT_LINEAR_RESPONSE_SIGNAL` = **TRUE** (Δ Dev R² 0.167/0.162,
 both splits).  `INTERPOLATION_DOMINATED` = **FALSE**.  `SHARING_RESPONSE_LIMITED`
@@ -412,12 +420,17 @@ model is 0.0319 worse than the previous round's best and 0.0874 behind
 RAW-GNN-V; the ≤ 0.6700 target is missed.  Same-split Dev gap to R2_REF: D0
 0.6269 vs 0.5477 (**0.0792**), D1 0.6203 vs 0.5638 (**0.0565**).
 
-Why the regression relative to 0.6850 is plausible: the previous round used a
-**CORE-specific** SVD basis, this round is required to use `D_CORE = D_ALL[core]`.
-The CORE arm degrades exactly there (0.6261 → 0.6851 on D0; 0.6164 → 0.6468 on
-D1), while the ALL arm and its NULL-controlled comparison improve.  This is a
-representation trade-off of the common-basis design, not a recipe change (the
-recipe, reader and parameter count are identical).
+A likely contributor to the regression relative to 0.6850 is the basis: the
+previous round used a **CORE-specific** SVD basis, this round is required to use
+`D_CORE = D_ALL[core]`.  The CORE arm degrades (0.6261 → 0.6851 on D0;
+0.6164 → 0.6468 on D1), while the ALL arm and its NULL-controlled comparison
+improve.  **This is not a controlled basis ablation**: the previous round also
+calibrated the generated weights to `1/sqrt(3P)` (W row RMS 0.0181), whereas this
+round uses a common preactivation-RMS rule (W row RMS 0.223 for CORE, 0.159 for
+ALL).  Because a LayerNorm follows the preactivation, the two initialisations are
+close to function-class equivalent, but the optimisation trajectories differ; the
+attribution of the CORE regression to the basis alone is therefore **not
+established** in this round.
 
 ## 8. Structural contribution analysis
 
