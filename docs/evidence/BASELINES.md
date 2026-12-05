@@ -50,6 +50,7 @@ D0/D1 是 official Train 内的 Fit/Dev 划分（2856/504），不是 official V
 | L18 | RICE-CUM | Lipo D0 | RMSE | — | 1 | 0.5994 | — | NOT_READ | SAME_SPLIT | `rooted_interaction_cumulant_encoder_pilot_v0` |
 | L19 | WORD_PREFIX | Lipo D0/D1 | RMSE | — | 1 | 0.6991 / 0.6891 | — | NOT_READ | SAME_SPLIT | `structural_word_functions_s0_v1` |
 | L20 | GINE_RAW_REF | Lipo D0/D1 | RMSE | — | 1 | 0.6101 / 0.6722 | — | NOT_READ | SAME_SPLIT | 同上 |
+| L21 | ALL/SHARE-LIN-REAL（legacy init） | Lipo D0/D1 | RMSE | 11,717 | s0（s1 见报告） | 0.5936 / 0.6305 | — | NOT_READ | SAME_SPLIT（共享生成器；free ALL 容量不匹配） | `structural_role_sharing_route_8h_v0`; `structure_preserving_shared_computation_v0` |
 
 ### 3.2 PCBA（ogbg-molpcba）
 
@@ -67,6 +68,7 @@ D0/D1 是 official Train 内的 Fit/Dev 划分（2856/504），不是 official V
 | P10 | G（无 MP 图上下文） | official scaffold | AP | ~245–288k | 2 | 0.248040 | — | NOT_READ | SAME_SPLIT | `lcrc_pcba_no_mp_sprint_v1` |
 | P11 | A（无 MP 注意力） | official scaffold | AP | ~245–288k | 2 | 0.245279 | — | NOT_READ | SAME_SPLIT | 同上 |
 | P12 | S（静态 FFN） | official scaffold | AP | ~245–288k | 2 | 0.238654 | — | NOT_READ | SAME_SPLIT | 同上 |
+| P13 | R2-MOMENT（from scratch） | official scaffold | AP | 428,495 | 1 | 0.24472 | — | NOT_READ | CROSS_PROTOCOL（架构迁移；非冻结函数迁移） | `r2_moment_cross_dataset_pilot_v0` |
 
 > PCBA 的 Test 数字大多来自开发期评分（逐 epoch 或 best-Valid），不是一次性盲测；P1/P2/P3/P4/P5/P6/P7 的 Test 差值只能作为“是否值得继续”的弱证据。`0.003` 是多个 sprint 的候选门槛，不是统计显著性。
 
@@ -83,8 +85,9 @@ D0/D1 是 official Train 内的 Fit/Dev 划分（2856/504），不是 official V
 | Z7 | S+cross_cov | 同上 | MAE | 411 维 | 1 | 0.441877 | 0.435351 | DEV_TEST | SAME_SPLIT（单 seed） | 同上 |
 | Z8 | 精确 patch path | ZINC，单 seed | MAE | — | 1 | 0.1872 | 0.1381 | DEV_TEST | CROSS_PROTOCOL | KSVD 路线总结 |
 | Z9 | 层级关系上下文 | ZINC，单 seed | MAE | — | 1 | — | 0.1346 | DEV_TEST | CROSS_PROTOCOL | 同上 |
+| Z10 | R2-MOMENT（from scratch） | official 10k/1k/1k | MAE | 276,830 | 1 | 0.11995 | — | NOT_READ | CROSS_PROTOCOL（架构迁移；非冻结函数迁移） | `r2_moment_cross_dataset_pilot_v0` |
 
-> ZINC 的 0.060 是历史目标，不是已达成坐标；DCC-L 的最好单点 0.066267，4-seed 均值 0.067319。Z4–Z9 不是 DCC-L 的匹配对照，不能直接说“字典/统计优于 DCC-L”。
+> ZINC 的 0.060 是历史目标，不是已达成坐标；DCC-L 的最好单点 0.066267，4-seed 均值 0.067319。Z4–Z10 不是 DCC-L 的匹配对照，不能直接说“字典/统计优于 DCC-L”。
 
 ### 3.4 PCQM4Mv2
 

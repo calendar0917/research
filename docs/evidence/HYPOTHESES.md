@@ -73,26 +73,28 @@
 
 **表述**：跨分子共享结构函数（字典、角色、响应表、程序）能用更少标签获得更好泛化。
 
-**历史实现/出处**：KSVD 共享字典；role sharing；SFEC 响应复用；C4 共享 KSVD；R2 跨数据集。
+**历史实现/出处**：KSVD 共享字典；role sharing；shared structural computation；SFEC 响应复用；C4 共享 KSVD。`r2_moment_cross_dataset_pilot_v0` 是从零重训的**架构迁移**，不是冻结已学函数的迁移，不能作为本条的直接证据。
 
 **最强支持**：
-- `structural_role_sharing_route_8h_v0`：25%/50% 标签效率 +0.0605/+0.069；SLOT-REAL 0.6409 vs NULL 0.7347。
+- `structural_role_sharing_route_8h_v0`：25%/50% 标签效率 +0.0605/+0.0690；SLOT-REAL 0.6409 vs NULL 0.7347；SHARE-LIN-REAL 0.6261 vs SHARE-LIN-NULL 0.6505、vs XPCA 0.6876。
+- `shared_structural_computation_generalization_v0`：ALL-REAL 相对 CORE-REAL 的 coverage gain 0.0437/0.0265，相对 TAIL-NULL 的 semantic gain 0.0188/0.0370；seed 1 的 coverage 0.0309/0.0574、semantic 0.0199/0.0554，方向 4/4 为正；ALL D0 0.5936 vs FREE 0.7074，D1 0.6305 vs 0.6951。
 - `structural_functional_equivalence_v0`：PCQM PAIR 0.23657 vs ZERO 0.26554（10.9%），sign 64.7%；v1 的 PAIR_Q 再降 4.21%。
 - KSVD `C4_SUMMARY`：共享 KSVD + 随机游走在合成 C4 上约 1.0；U0-D 重建误差 −34.55%，5/5。
 - KSVD `zinc_local_tuple_dictionary_vs_mlp_seed0_v1`：真实局部 tuple 接口本身承重；字典与匹配 MLP 至少同量级。
 
 **最强反证**：
-- `r2_moment_cross_dataset_pilot_v0`：Lipo 的 R2 表示迁到 ZINC 0.11995、PCBA 0.24472，均远低于强参照。
-- `structural_role_sharing_route_8h_v0`：SHARE-LIN-REAL 0.6261 不优于 free 0.6137；Official Valid 0.6850 仍落后 R2 0.0459。
+- `structural_role_sharing_route_8h_v0`：CORE 100% 标签下 SHARE-LIN-REAL 0.6261 不优于 free 0.6137；Official Valid 0.6850 仍落后 R2 0.0459；ALL/FREE 不是同容量对照。
+- `shared_structural_computation_generalization_v0`：D0 semantic scaffold CI 跨 0；CORE 的 D1 REAL 0.6164 不优于 NULL 0.6158（差 0.0006）；64 类型任务选择 D1 +0.0101 低于 0.015 门槛，TASK 相对语义 NULL 的增量很小（D0 +0.0027，CI 跨 0；D1 +0.0087）；该轮最佳 full-Train Valid 0.7169（ALL-REAL）不竞争。
 - KSVD `zinc_cssd_basis_reuse_v1`：性能可维持（R=0.9946），但字典支路塌缩，预测由旁路承担；不能据此支持“稀疏基底可复用”。
 - KSVD `zinc_cssd_graph_information_sufficiency_v1`：真实绑定见证无增量。
 - `lcrc_support_joint_transfer_v1` / `zinc_cssd_performance_triage_v1`：联合/字典通道的增益不迁移或集中在少数行。
+- **不要**把 `r2_moment_cross_dataset_pilot_v0` 的 ZINC 0.11995/PCBA 0.24472 当作“已学结构函数跨数据集迁移失败”：该轮的参数是从头训练的。
 
-**适用范围/边界**：复用作为“表示/压缩”成立；作为“稳定下游增益”只在少数任务、单 seed 或合成任务上成立。
+**适用范围/边界**：复用作为“表示/压缩”成立；作为“稳定下游增益”只在 Lipo 的低标签/CORE-ALL 对照、PCQM 的局部响应、合成 C4 等少数任务上成立。ALL 的正结果不能覆盖 CORE 的负结果，反之亦然。
 
 **状态**：`PARTIAL_OR_MIXED`
 
-**重新讨论条件**：在独立 fold/seed 上，冻结共享函数相对同容量 free 函数有稳定增益，且增益不依赖单一 readout 或 Test 选点。
+**重新讨论条件**：在独立 fold/seed 上，冻结共享函数相对同容量 free 函数有稳定增益，且增益不依赖单一 readout 或 Test 选点；若要检验跨数据集，必须冻结函数而不是重训架构。
 
 ---
 
@@ -150,12 +152,12 @@
 **历史实现/出处**：QUAD 二阶响应；LCRC additive readout；CSCL alpha+delta+gamma；KSVD 统计加性模型。
 
 **最强支持**：
-- `quadratic_structural_response_pilot_v0`：QUAD 账目闭合 5e-15；真实编辑 delta MAE 0.4230 vs MLP 0.4410；尾部（epoch 121–240）与 MLP 不可区分。
+- `quadratic_structural_response_pilot_v0`：QUAD 账目闭合 5e-15；真实编辑 delta MAE 为 QUAD 0.4410、MLP 0.4230（QUAD 差 0.0180）；尾部（epoch 121–240）与 MLP 不可区分。
 - `context_conditioned_structural_computation_v0`：逐消息/路径归因闭合 ≤2.2e-6。
 - `cscl_v0_gpu`：加性/关系分解公式可精确实现；合成 unary 恢复 0.75。
 
 **最强反证**：
-- QUAD best 0.5513 vs MLP 0.5279，差 0.0234 > 0.015 门槛；二阶形式几乎全靠交叉项，且 n/m、R2 球重叠污染结构归因。
+- QUAD best 0.5513 vs MLP 0.5279，差 0.0234 > 0.015 冻结门槛；二阶形式几乎全靠交叉项，且 n/m、R2 球重叠污染结构归因。但这是单 seed、best-checkpoint 的门槛结果，尾部两臂不可区分，不能据此断言二阶约束必然造成性能损失。
 - `lcrc_explanation_fidelity_alignment_v1`：LOCAL 通过 enrichment/faithfulness 门，但相对 GINE 无优势（−0.0004）；仅 46.2% 分子外部对齐与预测依赖同时为正。
 - `understandable_structural_knowledge_v0`：加性模型局部编辑方向准确率 0.62 vs XGB 0.92。
 - `cscl_v0_gpu`：additive 0.4255 仍差于 opaque 0.4043（约 5%）；关系项没有帮助。
@@ -178,16 +180,19 @@
 **最强支持**：
 - KSVD ZINC 单 seed：S+binding Test 0.4134 vs S+direct-marginal 0.4457。
 - `structural_functional_equivalence_followup_v1`：PAIR_Q 0.25112 vs PAIR 0.26215（−4.21%），vs NULL −5.24%。
+- `structural_state_action_v0`：冻结 LCRC 对 59,214 个矩形的环境差异 D 的 MAE 为 0.1798 eV（ZERO/PAIR_Q/LOCAL 为 0.4827/0.4687/0.4406），corr 0.926、方向 89.2%。这支持“环境交互存在且可被整图计算部分预测”，但不是显式条件化的增益。
 - `context_conditioned_structural_computation_v0`：真实关系分组确实改变预测，trace 可闭合。
 
 **最强反证**：
 - CSCL D 相对 A 更差（Lipo Valid +0.0123, Test +0.0134）；B 第二次读取更差。
 - `rice_chemistry_conditioned_coupling_pilot_v0`：Delta −0.000423，NO_GAIN。
 - `context_conditioned_structural_computation_v0`：D−C 符号翻转；Q_i 置零反而更好；解释树 skill≈0。
+- `structural_state_response_learning_v0`：显式 PAIR/RECT 响应监督三臂 best 均为 epoch 0，固定终点反而更差；RECT 比 ABS 更差（D macro +0.000719，CI 不含 0）。
+- `structural_response_coordinate_screen_v0`：two-label affine COORD 未过 15% 门槛（−3.21%），判定 `NO_SUPPORTED_COORDINATE_TRANSFER`。
 - BJOC `J_MOMENTS_NO_CLEAR_GAIN` / `COUNT_CONDITIONING_NO_CLEAR_GAIN`：点估计有 −0.015，但 CI 跨 0，尾部更差。
 - PCBA DSCR BAG2/REAL2 无绑定价值。
 
-**适用范围/边界**：交互作为“可检测统计现象”成立；作为“稳定预测增益”只在单 seed/单任务上成立。
+**适用范围/边界**：环境交互作为“可检测、可部分预测的统计现象”成立；显式条件化作为“稳定预测增益”仍只在单 seed/单任务上成立。LCRC 的整图访问与查表/局部片段不同，不能把 D 的预测优势直接归因于某个独立条件机制。
 
 **状态**：`PARTIAL_OR_MIXED`
 
@@ -236,8 +241,8 @@
 **最强反证**：
 - DSCR Test 方向冲突；FIXED1 s1 Test 0.2603 vs DYNAMIC 0.2538，s0 反向。
 - ZINC 目标 0.060 未达；PCQM 与 SOTA 差距大。
-- Lipo 上 R2/LCRC-A 明显落后 GINE（0.55/0.71 vs 0.5266）。
-- `r2_moment_cross_dataset_pilot_v0`：两数据集均低于历史强参照。
+- Lipo 上 R2-SENTENCE 为 0.5506/0.5464/0.5644 vs GINE 0.5266/0.5534，落后约 0.011–0.024；LCRC-A 为 0.7086–0.7267，才属于明显落后。两者不是同一实现，不能合并成“显式模型都落后”。
+- `r2_moment_cross_dataset_pilot_v0`：两数据集从零重训均低于历史强参照；这是架构迁移结果，不是冻结函数迁移。
 
 **适用范围/边界**：PCBA/PCQM/ZINC 的部分坐标；不是普遍等价，也没有完成“同容量、同输入、同读出”的全因子对照。
 
@@ -286,7 +291,7 @@
 
 **最强反证**：
 - QUAD best 0.5513 vs MLP 0.5279，预注册限制损失成立。
-- R2 落后 GINE 0.024–0.038；RICE 落后 GINE 0.073。
+- R2 落后 GINE 0.011–0.024；RICE 落后 GINE 0.073。
 - `structural_unit_content_bottleneck_v0`：共享低维内容 0.8827，远差于 exact counts 0.7322。
 - `structural_encoder_bottleneck_v0`：局部学习函数是主要差距，低维/低阶不是免费替代。
 
@@ -389,7 +394,7 @@
 - KSVD：重建误差下降不转化为下游；字典 vs MLP 无确认优势。
 - `structural_encoder_bottleneck_v0`：容量补齐不缩小差距。
 
-**适用范围/边界**：Lipo/ZINC/合成；截断是工程限制，不是主瓶颈。
+**适用范围/边界**：Lipo/ZINC/合成；在这些已测实现中，截断有代价，但不是已证明的主瓶颈。该结论不普遍排除词表覆盖/容量作为其他实现或交互条件下的瓶颈。
 
 **状态**：`NOT_SUPPORTED_IN_TESTED_SCOPE`
 
@@ -411,7 +416,7 @@
 - KSVD ZINC：S+binding Test 0.4134（相对 S+direct-marginal 0.4457）。
 
 **最强反证**：
-- Lipo：R2-SENTENCE 0.5506/0.5644 vs GINE 0.5266/0.5534；LCRC-A 0.7086–0.7267。
+- Lipo：R2-SENTENCE 0.5506/0.5464（D0）、0.5644（D1） vs GINE 0.5266/0.5534；LCRC-A 0.7086–0.7267。
 - ZINC 0.060 目标未达；PCQM 与 SOTA 差距大；PCBA 0.26 vs SOTA ~0.30。
 - “显式”模型往往仍有学习到的局部非线性/全局读出，不能归功于“结构统计”。
 
@@ -423,27 +428,27 @@
 
 ---
 
-## H-017 标签数量/结构支撑是 DCC-L 在 ZINC 10k 的主要瓶颈
+## H-017 标签数量/结构支撑与 DCC-L 在 ZINC 10k 的误差相关，但因果关系未确定
 
-**表述**：DCC-L 的 ZINC 误差主要来自训练标签/结构支撑不足，而非缺少新结构算子。
+**表述**：DCC-L 的 ZINC 误差与训练标签/结构支撑不足相关；增加标签可能改善误差，但现有证据不能确定标签数量是主要因果瓶颈，也不能排除架构上限或其他混杂。
 
-**历史实现/出处**：`zinc_dccl_bottleneck_v1`；`zinc_performance_search_v1`。
+**历史实现/出处**：`zinc_dccl_bottleneck_v1`；`zinc_performance_search_v1`；`zinc_dccl_frozen_transfer_audit_v1`。
 
 **最强支持**：
 - Full support 0.0365 vs partial 0.0724 vs unseen 0.1414。
 - 61.7% 分子承担 81.6% 误差；82 个未见占比 >10% 的分子 MAE 0.236。
-- Fit4k→8k −0.0377；标签量斜率外推 11.2–12.1k 才能 <0.060。
+- Fit4k→8k −0.0377；标签量斜率外推 11.2–12.1k 才能 <0.060，但未实测。
 
 **最强反证**：
-- 10k→12k 未实际运行；外推不是因果。
+- 10k→12k 未实际运行；外推不是因果；标签量、结构支撑、分子难度与近邻覆盖互相混杂。
 - 架构搜索也没有找到 <0.060，不能排除架构上限。
-- 只 DCC-L 一个模型。
+- 只 DCC-L 一个模型；没有独立模型复现同一支撑曲线。
 
-**适用范围/边界**：ZINC 10k、DCC-L、官方协议；观察性强，干预未完成。
+**适用范围/边界**：ZINC 10k、DCC-L、官方协议；观察性强，干预未完成。该结果只作为误差诊断和边界条件，不构成“买标签/外推 12k 是当前重点”的依据。
 
-**状态**：`SUPPORTED_WITHIN_SCOPE`
+**状态**：`UNDERDETERMINED`
 
-**重新讨论条件**：实际 12k/更多标签实验，或独立模型复现同样支撑曲线。
+**重新讨论条件**：实际 12k/更多标签实验，且能分离标签量、支撑覆盖与分子难度；或独立模型复现同样支撑曲线并排除架构上限。
 
 ---
 
@@ -466,7 +471,7 @@
 - `context_conditioned_structural_computation_v0`：D 在两个 split 都更差；D−C 翻转。
 - `zinc_dccl_bottleneck_v1`：Valid/Test 支撑分层差异大。
 
-**适用范围/边界**：PCBA/Lipo/ZINC；Test 暴露/选点会放大问题。
+**适用范围/边界**：PCBA/Lipo/ZINC；Test 暴露/选点会放大问题。现有证据足以说明“多个具体增益没有稳定迁移”，但没有对全部结构轮次做系统频率统计，因此不能把成功迁移称为统计上的“例外”。
 
 **状态**：`NOT_SUPPORTED_IN_TESTED_SCOPE`（作为一般规则；存在例外）
 
@@ -508,7 +513,7 @@
 **最强支持**：
 - SPBA 通过机制审计定位“局部计算/晚读出”，并关闭了 depth/higher-order 路线，具有诊断价值。
 - DSNA 纠正了“冻结消融=结构必要”的误读。
-- BJOC audit 证明全局混合限制局部归因，改变了对架构的判断。
+- BJOC audit 显示全局混合限制局部归因，改变了对架构的判断。
 - task-grounded discovery 找到模型依赖的羧基族。
 
 **最强反证**：
@@ -518,11 +523,59 @@
 - `understandable_structural_knowledge_v0`：加性解释局部编辑方向准确率 0.62。
 - 没有发现新化学机制；只发现模型依赖。
 
-**适用范围/边界**：解释的“诊断/证伪”价值成立；“性能提升/新机制发现”不成立。
+**适用范围/边界**：在已测范围内，解释的“诊断/证伪”价值成立；“性能提升/新机制发现”不成立。
 
 **状态**：`NOT_SUPPORTED_IN_TESTED_SCOPE`
 
 **重新讨论条件**：解释提出的干预在独立 split 上带来可复现性能增益，或被化学实验/外部知识独立验证。
+
+---
+
+## H-021 真实结构语义在参数共享/计算复用中具有可测价值
+
+**表述**：用真实结构描述子/完整角色空间生成或共享局部函数，应比随机共享、数据驱动基或自由权重更能复用，并在低标签条件下改善样本效率。
+
+**历史实现/出处**：`structural_role_sharing_route_8h_v0`；`shared_structural_computation_generalization_v0`；`structure_preserving_shared_computation_v0`。
+
+**最强支持**：
+- SLOT-REAL 0.6409 vs SLOT-NULL 0.7347；SHARE-LIN-REAL 0.6261 vs NULL 0.6505、vs XPCA 0.6876；25%/50% 标签效率 +0.0605/+0.0690。
+- ALL-REAL 的 coverage gain 0.0437/0.0265、semantic gain 0.0188/0.0370；seed 1 方向 4/4 为正；ALL D0 0.5936 vs FREE 0.7074，D1 0.6305 vs 0.6951。
+- `structure_preserving_shared_computation_v0`：D0 历史 0.5936 复现为 0.5893（sparse）或 0.5926（cached）；D1 历史 0.6305 复现为 0.6295；约 0.048 的退化来自初始化尺度而非共享基。
+
+**最强反证**：
+- CORE 100% 标签下 SHARE-LIN-REAL 0.6261 不优于 free 0.6137；CORE 的 D1 REAL 0.6164 不优于 NULL 0.6158（差 0.0006）；D0 semantic scaffold CI 跨 0。
+- 64 类型相对 CORE 在 D0 +0.0582，D1 +0.0101 低于 0.015 门槛，TASK 相对语义 NULL 的增量很小（D0 +0.0027，CI 跨 0；D1 +0.0087）；该轮最佳 full-Train Valid 0.7169（ALL-REAL）不竞争。
+- ALL/FREE 不是同容量对照；单/双 seed；共享 descriptor 未优化。
+
+**适用范围/边界**：Lipo D0/D1/full Train，固定角色空间与 descriptor；支持“参数共享/计算复用有可测价值”，不支持“已得到紧凑、可理解、稳定的结构函数”。CORE 的负结果不能概括全部共享实验，ALL 的正结果也不能覆盖 CORE。
+
+**状态**：`PARTIAL_OR_MIXED`
+
+**重新讨论条件**：在独立 fold/seed 上，真实语义共享相对同容量 free/NULL 有稳定增益，且紧凑方案在 ≥2 个 split 上复现并保持竞争力。
+
+---
+
+## H-022 结构替换的环境依赖可以被结构级模型部分预测
+
+**表述**：同一 canonical 替换在不同 exact context 中的任务效应差异 D，能被结构级整图模型部分预测，而不仅是平均替换效应。
+
+**历史实现/出处**：`structural_effect_diagnosis_v0`；`structural_state_action_v0`；`structural_state_response_learning_v0`；`structural_response_coordinate_screen_v0`。
+
+**最强支持**：
+- 59,214 个矩形上 ZERO/PAIR_Q/LOCAL/LCRC 的 MAE 为 0.4827/0.4687/0.4406/0.1798 eV；LCRC corr 0.926、方向 89.2%。
+- LCRC 可等价写成 U(G)=Σφ(h) + 非线性 H；预测重建 9.878e-7 eV；ΔU 复算 29,313/29,313 通过。
+- 支持组上的条件符号反转复现：209/215、316/336。
+
+**最强反证**：
+- 绝对 MAE 仍约 0.18 eV；严格相同 ΔU/Δg 子集仅 38 个矩形，低于 50 门槛，只能描述。
+- `structural_state_response_learning_v0`：显式响应监督无增益，RECT 比 ABS 更差；`structural_response_coordinate_screen_v0`：COORD −3.21%，未过 15% 门槛。
+- 整图与查表访问范围不同；不能把预测优势归因于某个独立结构机制，也不构成化学因果。
+
+**适用范围/边界**：PCQM 1M/官方 Valid、冻结 W3、单 checkpoint/seed；支持“环境依赖可部分预测”，不支持“已形成可理解、可复用的结构功能规律”。
+
+**状态**：`PARTIAL_OR_MIXED`
+
+**重新讨论条件**：在独立 checkpoint/seed 或更大严格子集上，D 的预测优势稳定；响应监督或可读坐标相对匹配对照带来可复现增益。
 
 ---
 
@@ -533,4 +586,6 @@
 3. **“加性分解 → 性能+解释”**（H-006/H-011/H-012）：账目可以精确，但性能与唯一性不能同时免费获得。
 4. **“发现 → 加特征 → 更强”**（H-004/H-005）：发现能识别模型依赖，但不能自动转化为重训收益。
 5. **“Valid 有效 → Test 有效”**（H-018）：最常见的重复错误；S3/BOC/joint 是典型反例。
-6. **“容量/词表/深度是瓶颈”**（H-008/H-015）：容量补齐、深度增加、词表扩大都未缩小关键差距；局部函数类与读出更可疑。
+6. **“容量/词表/深度是瓶颈”**（H-008/H-015）：在已测实现中，容量补齐、深度增加、词表扩大都未缩小关键差距；局部函数类与读出是更可疑的解释，但未被全因子分离。
+7. **“共享语义 → 紧凑可理解函数”**（H-003/H-021）：真实语义共享有可测价值，但紧凑 64 类型方案未在 D1 复现，绝对性能不足。
+8. **“能预测环境响应 → 已理解结构功能”**（H-007/H-020/H-022）：整图模型能部分预测 D，但响应监督/坐标学习未增益，也未形成可读、可复用规则。

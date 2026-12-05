@@ -2,10 +2,11 @@
 
 图学习科研工作台：结论必须能回到代码版本、配置、数据身份与运行记录。
 
-长期研究关注**显式、可追溯的图计算**、**结构解释的忠实性**，以及**有竞争力的
-预测表现**。研究方向、模型和数据集随任务变化，本仓库**不设全局 `current_model`**，
-也不把 LCRC、SSRC、KSVD 或其他任何模型固定为全仓主线。`tracks/` 是可选的
-研究组织单位，不代表当前主线。
+长期研究关注**图结构学习中的结构可解释性、结构贡献规律与竞争性预测**，以及
+解释对模型理解和改进的价值。研究方向、模型和数据集随任务变化，本仓库**不设全局
+`current_model`**，也不预先指定递归/非递归、局部函数、加性读出、字典、注意力等
+具体技术路线；不把 LCRC、SSRC、KSVD 或其他任何模型固定为全仓主线。`tracks/` 是
+可选的研究组织单位，不代表当前主线。
 
 跨 track 的当前综合入口是 [`docs/RESEARCH_SYNTHESIS.md`](docs/RESEARCH_SYNTHESIS.md)，
 证据索引在 [`docs/evidence/`](docs/evidence/README.md)。它们是对历史实验的收束，
@@ -19,7 +20,7 @@
 | `tracks/<name>/TRACK.md` | 该轨的可选 charter（问题、范围、入口）；不是进度表 |
 | `tracks/ksvd/` | KSVD 轨及其控制平面（见下） |
 | `docs/` | 人读导航、文献笔记、录音、交付物 |
-| `docs/RESEARCH_SYNTHESIS.md` | 跨 track 科研综合入口（`DRAFT_FOR_RESEARCHER_REVIEW`） |
+| `docs/RESEARCH_SYNTHESIS.md` | 跨 track 科研综合入口（`REVISED_FOR_RESEARCH_DISCUSSION`） |
 | `docs/evidence/` | 实验索引、假设/发现/基线；只读证据底座 |
 | `lib/` | 跨轨复用且无叙事的代码（按需填充） |
 | `scripts/` | 仓库脚本（如 `init_track.sh`） |

@@ -2,15 +2,15 @@
 
 本目录是 [`RESEARCH_SYNTHESIS.md`](../RESEARCH_SYNTHESIS.md) 的证据底座，不是新的研究计划，也不替代各实验目录的 `REPORT.md` / `PROTOCOL.md`。原则是**一事一处**：实验事实留在原目录；这里只做机器索引、跨实验发现与假设/基线索引，并用稳定 ID 互相引用。
 
-审计基准：`768137e8e522de0aaac20fbb97c2052e79afd04c`（`origin/main`，2026-12-05）。索引生成时间 2026-12-05；此后新增实验需重新运行索引脚本。
+全仓索引生成基准：`768137e8e522de0aaac20fbb97c2052e79afd04c`（`origin/main`，2026-12-05）；本轮定向修订的核对基准：`658f2ad1`（核对时 `origin/main` HEAD，2026-12-05）。索引已重新生成；此后新增实验需重新运行索引脚本。
 
 ## 1. 文件
 
 | 文件 | 用途 |
 |---|---|
 | [`experiments.jsonl`](experiments.jsonl) | 全仓实验/分析轮的机器索引；一行一个记录 |
-| [`HYPOTHESES.md`](HYPOTHESES.md) | `H-001`…`H-020` 假设、支持/反证、状态与重新讨论条件 |
-| [`FINDINGS.md`](FINDINGS.md) | `F-001`…`F-012` 核心发现；区分事实/认识/待讨论解释 |
+| [`HYPOTHESES.md`](HYPOTHESES.md) | `H-001`…`H-022` 假设、支持/反证、状态与重新讨论条件 |
+| [`FINDINGS.md`](FINDINGS.md) | `F-001`…`F-014` 核心发现；区分事实/认识/待讨论解释 |
 | [`BASELINES.md`](BASELINES.md) | 可靠性能坐标；逐项标注 split、指标、参数量、seed、Test 暴露、可比性 |
 | [`../../scripts/build_evidence_index.py`](../../scripts/build_evidence_index.py) | 只读扫描器；生成 `experiments.jsonl` |
 | [`../../scripts/evidence_overrides.py`](../../scripts/evidence_overrides.py) | 已读报告/协议/代码后的手工核心字段；与自动抽取分离 |
@@ -22,7 +22,7 @@
 - **545 条记录**：447 个 `experiment_round`，98 个 `artifact_only`。
 - **388 个 round 有 `REPORT.md`**（86.8%）；248 个有 `PROTOCOL.md`（55.5%）；56 个 round 没有 report/protocol marker（12.5%）。
 - 26 个 round 有 `ERRATA`/`ERRATUM` 标记。
-- 69 条记录有手工假设映射；48 条记录有人工核对的机制/性能/边界字段（`extraction = manual_source_checked`）。
+- 74 条记录有手工假设映射；53 条记录有人工核对的机制/性能/边界字段（`extraction = manual_source_checked`）。
 
 `REPORT.md` 计数少于仓库中所有 `REPORT.md` 的总数，因为索引按“实验轮”聚合：`runs/`、`cache/`、`archive/` 中的报告不作为独立轮次；嵌套在 `results/` 或 `analysis/` 下的报告会挂到父轮。
 
@@ -60,11 +60,11 @@
 
 | 深度 | 数量 | 占比 |
 |---|---:|---:|
-| `INDEXED_ONLY` | 370 | 82.8% |
-| `REPORT_REVIEWED` | 33 | 7.4% |
-| `PROTOCOL_VERIFIED` | 39 | 8.7% |
+| `INDEXED_ONLY` | 365 | 81.7% |
+| `REPORT_REVIEWED` | 36 | 8.1% |
+| `PROTOCOL_VERIFIED` | 41 | 9.2% |
 | `IMPLEMENTATION_VERIFIED` | 5 | 1.1% |
-| **已审查（≥ REPORT_REVIEWED）** | **77** | **17.2%** |
+| **已审查（≥ REPORT_REVIEWED）** | **82** | **18.3%** |
 
 5 个 `IMPLEMENTATION_VERIFIED`：`direct_structural_computation_recurrence_v0`、`quadratic_structural_response_pilot_v0`、`r2_sentence_replication_v1`、`lcrc_performance_longrun_v1`、`zinc_performance_search_v1`。源码核查覆盖：LCRC 计算图、DCC-L 双通道、GWIC/R2 编码器、DSCR 五臂、QSR 读出。
 
@@ -72,7 +72,7 @@
 
 | track | rounds | 有 REPORT | 有 PROTOCOL | ≥ REPORT_REVIEWED | IMPLEMENTATION |
 |---|---:|---:|---:|---:|---:|
-| structural-sufficiency | 269 | 268 | 214 | 64 | 5 |
+| structural-sufficiency | 269 | 268 | 214 | 69 | 5 |
 | ksvd | 129 | 75 | 15 | 5 | 0 |
 | structure-contribution | 44 | 40 | 17 | 6 | 0 |
 | structural-query-learning | 2 | 2 | 1 | 1 | 0 |
@@ -89,11 +89,11 @@
 
 | 状态 | 数量 | 含义 |
 |---|---:|---|
-| `NOT_READ` | 107 | 报告明确 official Test 从未读取/加载/评分 |
-| `DEVELOPMENT_TEST` | 73 | 开发期评分（逐 epoch、best-Valid 选点、train+valid refit 终端评估等） |
+| `NOT_READ` | 111 | 报告明确 official Test 从未读取/加载/评分 |
+| `DEVELOPMENT_TEST` | 72 | 开发期评分（逐 epoch、best-Valid 选点、train+valid refit 终端评估等） |
 | `EXPOSED_PUBLIC_TEST` | 1 | 一次性公开 Test（tree-statistics-boundary） |
 | `TEST_MENTIONED_UNCLEAR` | 72 | 提到 Test 但无明确访问声明 |
-| `NOT_MENTIONED` | 194 | 报告未提 Test；不能推断未读 |
+| `NOT_MENTIONED` | 191 | 报告未提 Test；不能推断未读 |
 
 “Test 未读”是原报告声明；索引没有独立验证访问日志。`DEVELOPMENT_TEST` 不能写成“泛化到 Test”；`EXPOSED_PUBLIC_TEST` 不能再用于选点。
 
@@ -103,6 +103,7 @@
 - 全部 12 个 track 的目录级扫描；7 个 track 有 experiment round。
 - 393 份 canonical `REPORT.md` 的路径/标题/元数据；389 份挂到记录，388 个 round 有报告（另 1 份为 track-level 报告）。剩余 4 份嵌套 posthoc/audit 报告作为父轮分析，不单独计轮：`tracks/ksvd/audit/tccd_v2_*`（3 份）与 `tracks/structural-sufficiency/results/zinc_bond_conditioned_context_attention_v1/posthoc_frozen_mode_error_v1`。
 - 核心机制链：LCRC/DSCR、R2/QUAD/R2-MOMENT、SPBA、结构发现/必要性、ZINC DCC-L、PCQM、KSVD 字典/统计/重用、CSCl/BJOC、TSB、SQ。
+- 真实结构共享/环境响应链（本轮定向复核）：`structural_role_sharing_route_8h_v0`、`shared_structural_computation_generalization_v0`、`structure_preserving_shared_computation_v0`、`structural_functional_equivalence_followup_v1`、`structural_effect_diagnosis_v0`、`structural_state_action_v0`、`structural_state_response_learning_v0`、`structural_response_coordinate_screen_v0`。
 - 关键源码：`lcrc_model.py`、`dcc_models.py`、`gwic_model.py`、`r2_common.py`、`qsr_common.py`、`ds_model.py`。
 
 **未覆盖/低覆盖**：
