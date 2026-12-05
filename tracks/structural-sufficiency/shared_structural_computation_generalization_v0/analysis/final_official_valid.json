@@ -1,11 +1,40 @@
 {
  "created_at": "2026-12-05T02:08:38Z",
+ "evaluation_history": [
+  {
+   "encoder": "vocabulary q loaded the Train cache",
+   "pass": 1,
+   "reason": "TASK arms encoded with the Train q matrix; the three unaffected arms are identical to the fixed pass",
+   "valid": false,
+   "valid_rmse_raw": {
+    "f_TR_ALL-REAL": 0.716892,
+    "f_TR_CORE+TASK": 1.631704,
+    "f_TR_CORE+TASK-NULL": 1.661439,
+    "f_TR_CORE-REAL": 0.752747,
+    "f_TR_TAIL-NULL": 0.735734
+   }
+  },
+  {
+   "encoder": "vocabulary q rebuilt from Valid counts",
+   "pass": 2,
+   "valid": true,
+   "valid_rmse_raw": {
+    "f_TR_ALL-REAL": 0.7168918586968099,
+    "f_TR_CORE+TASK": 0.7425087342427269,
+    "f_TR_CORE+TASK-NULL": 0.7263165129947211,
+    "f_TR_CORE-REAL": 0.7527465655899217,
+    "f_TR_TAIL-NULL": 0.7357337612861242
+   }
+  }
+ ],
  "git": {
   "branch": "main",
   "commit": "012a98fda77abfae59a90be341cac8f09d3904cc",
   "dirty": true
  },
  "label_reads": 1,
+ "label_reads_across_processes": 2,
+ "label_reads_note": "label_reads is per process; the first pass and the fixed pass each read the labels once, both after the queue lock",
  "label_sha256": "fb78f566e721c5b3d906b5de26114e870acb404818c53d685f41d12abffba06c",
  "lock_created_at": "2026-12-05T01:55:03Z",
  "models": {
