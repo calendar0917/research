@@ -1,0 +1,105 @@
+{
+ "round_id": "r2-moment-cross-dataset-pilot-v0",
+ "protocol_id": "r2m-pilot-v0",
+ "frozen_utc": "PLACEHOLDER",
+ "question": "does the same explicit R2 local encoding + nonlinear graph-level readout transfer from Lipo to ZINC and ogbg-molpcba?",
+ "state": {
+  "dim": 440,
+  "blocks": ["h_sum_scaled(96)", "h_mean(96)", "h_moment2(96)", "a_mean(48)", "a_moment2(48)", "b_mean(24)", "b_moment2(24)", "graph_scalars(8)"],
+  "definition": "frozen qsr_model.readout_state on the frozen GWIC-v0 SENTENCE_BASE encoder"
+ },
+ "encoder": {
+  "source": "graph_word_incidence_composition_pilot_v0 gwic_model.GwicModel(use_words=False)",
+  "dims": {"atom": 48, "bond": 24, "sentence": 96, "path_rank": 24, "path_end": 16, "path_close": 8, "nbr": 16, "backbone_hidden": 192},
+  "extra_local_modules": "none",
+  "recursive_hidden_state": false
+ },
+ "readout": {"layers": [[440, 192], [192, 96], [96, "out_dim"]], "activation": "SiLU",
+             "init": "uniform(-1/sqrt(fan_in), 1/sqrt(fan_in)); last layer exactly zero",
+             "dropout_on": "state U"},
+ "seed": 0,
+ "datasets": {
+  "zinc": {
+   "cache": "zinc",
+   "source": "PyG ZINC subset=True, official train 10000 / valid 1000",
+   "metric": "raw-y MAE",
+   "loss": "L1 on raw y",
+   "out_dim": 1,
+   "expected_params": 276830,
+   "atom_dims": [21],
+   "bond_dims": [5],
+   "adaptation": {
+    "available_atom_attributes": ["atom-type index 0..20"],
+    "available_bond_attributes": ["bond-type index 1..4 (single/double/triple/aromatic)"],
+    "missing_ogb_attributes": ["chirality", "formal charge", "total H", "radical electrons", "hybridization", "aromatic atom flag", "in-ring atom flag", "bond stereo", "bond conjugation"],
+    "policy": "missing OGB columns are dropped, never synthesised; degree / min-ring / ring membership are recomputed from the real bond table",
+    "graph_scalars_slot8": "fraction of atoms incident to an aromatic-typed bond (derived, not an OGB atom attribute)"
+   },
+   "recipe": {
+    "name": "ZINC R0 (zinc_performance_search_v1 PLAN.md)",
+    "optimizer": "AdamW", "betas": [0.9, 0.999], "eps": 1e-08,
+    "peak_lr": 0.001, "min_lr": 1e-05, "weight_decay": 1e-05,
+    "warmup_steps": 500, "gradient_clip": 5.0,
+    "batch_molecules": 128, "eval_batch_molecules": 512,
+    "dropout": 0.0, "epochs": 600, "tail_epochs": 20,
+    "schedule": "linear warm-up over 500 steps then per-step cosine to min_lr over the horizon",
+    "selection": "strict best Valid MAE (earlier epoch wins a tie); final and tail-20 also reported",
+    "early_stop": false
+   }
+  },
+  "pcba": {
+   "cache": "pcba",
+   "source": "official ogbg-molpcba scaffold split, Train 350343 / Valid 43793",
+   "metric": "official OGB macro AP (Evaluator ogbg-molpcba)",
+   "loss": "masked BCEWithLogits over observed entries",
+   "out_dim": 128,
+   "expected_params": 428495,
+   "atom_dims": [119, 4, 11, 11, 9, 5, 7, 2, 2],
+   "bond_dims": [5, 6, 2],
+   "adaptation": {
+    "available_atom_attributes": "all nine official OGB columns",
+    "available_bond_attributes": "all three official OGB columns",
+    "missing_ogb_attributes": [],
+    "policy": "official SMILES featurised with OGB's own atom/bond vector functions; two of 437929 SMILES need an explicit sanitisation fallback (recorded per row); degree / min-ring / ring membership recomputed from the real bond table"
+   },
+   "recipe": {
+    "name": "W2/FIXED1 from-scratch recipe (lcrc_pcba_structural_gain_sprint_v1)",
+    "optimizer": "AdamW", "betas": [0.9, 0.999], "eps": 1e-08,
+    "peak_lr": 0.0003, "min_lr": 1e-05, "warmup_start_lr": 1e-05, "weight_decay": 0.001,
+    "gradient_clip": 5.0,
+    "batch_molecules": 128, "eval_batch_molecules": 256,
+    "dropout": 0.1, "epochs": 25, "tail_epochs": 5,
+    "schedule": "one-epoch linear warm-up 3e-5 -> 3e-4 then per-step cosine to 1e-5 over the frozen 40-epoch schedule; the 25-epoch horizon is a prefix, never recompressed",
+    "schedule_total_steps": 109520,
+    "selection": "strict best Valid AP (earlier epoch wins a tie); final and tail-5 also reported",
+    "early_stop": false
+   }
+  }
+ },
+ "historical_reference": {
+  "zinc": {
+   "LCRC-A_s0_valid_mae": 0.076582,
+   "DCC-L_4seed_mean_valid_mae": 0.075990,
+   "DCC-L_s0_valid_mae": 0.078537,
+   "L-COMMON_s0_valid_mae": 0.080527,
+   "note": "DCC-L is initialised from train-only SSL encoders; this round trains from scratch. Numbers are descriptive only."
+  },
+  "pcba": {
+   "W2_valid_ap": 0.265273,
+   "FIXED1_s0_valid_ap": 0.275847,
+   "FIXED1_s1_valid_ap": 0.273104,
+   "DYNAMIC_s0_valid_ap": 0.275067,
+   "L-COMMON_valid_ap": 0.259657,
+   "note": "FIXED1/DYNAMIC/W2 are different architectures and different recipes; not a matched control."
+  }
+ },
+ "thresholds": {
+  "zinc": {"strong_max_mae": 0.078537, "near_max_mae": 0.083537, "below_min_mae": 0.083537},
+  "pcba": {"strong_min_ap": 0.275847, "near_min_ap": 0.270847, "general_min_ap": 0.265273}
+ },
+ "budget": {
+  "wall_target_minutes": 90, "wall_hard_minutes": 120, "gpu_hours_hard": 4.0,
+  "gpus": 2, "note": "timing run first; horizons frozen before the formal runs; HORIZON_LIMITED if the target cannot be met"
+ },
+ "checks": {"builder_parity_molecules": 120, "batch_isolation_pairs": 8, "permutation_molecules": 6}
+}
