@@ -626,7 +626,19 @@ def combined_q(split: str, transform: str, variant: str, *,
         if not path.is_file():
             raise FileNotFoundError(f"vocabulary q cache missing: {path}")
         with np.load(path, allow_pickle=False) as handle:
-            q = np.asarray(handle["q"], np.float32)
+            roles = np.asarray(handle["roles"], np.int64)
+            perm = np.asarray(handle["perm"], np.int64)
+            q_train = np.asarray(handle["q"], np.float32)
+        if valid:
+            # rebuild from the Valid counts against the full-Train vocabulary
+            basis = _d("TR")["basis"]
+            u = sparse_counts(split, transform, valid=True)
+            q = np.asarray(u[:, roles] @ basis[perm[roles]].astype(np.float32),
+                           np.float32)
+            if q.shape[0] == q_train.shape[0]:
+                raise RuntimeError("valid vocabulary q has Train row count")
+        else:
+            q = q_train
         return {"q": q, "q_sha256": C.sha256_array(q),
                 "q_rms": float(np.sqrt(np.mean(q.astype(np.float64) ** 2))),
                 "transform": transform, "variant": variant}
