@@ -20,7 +20,7 @@ constructed, read or evaluated.  Official Valid was not read.  The Teacher cache
 was not read.**
 
 Cost: 13 final training runs, 2 710 epochs, **0.1000 A100·h** (formal discovery
-and Stage 2 = 0.0936; final fidelity check = 0.0064), well under the ≤ 0.3
+and Stage 2 = 0.0937; final fidelity check = 0.0064), well under the ≤ 0.3
 target.  Including repeated fidelity/replay diagnostics, smoke jobs and the
 failed first OOF attempt the total is still ≈ **0.13 A100·h** (hard cap 0.5).
 Formal wall clock 13:27 → 14:05 local, **≈ 38 min**; the whole session including
@@ -41,6 +41,8 @@ keys**, including the carboxyl type `4:16081044817:10584` (D0 rank 2, D1 rank 1)
 and the saturated C–C–N type `3:28582538:37` (D0 rank 4, D1 rank 2).  This is
 stronger than an arbitrary frequency list but is not a claim of unrestricted
 automatic discovery; the candidate set, support floors and K were frozen.
+This answer establishes **model sensitivity** and a reproducible selection rule;
+it is not yet a claim of task predictive value.
 
 **2. Are these structures clearly more important on Dev than support-matched
 random structures?**
@@ -50,7 +52,8 @@ removing the three matched sets gives 0.5932 / 0.5936 / 0.5939
 (`harm_match = 0.0010`); `discovery_gain = 0.1407` with scaffold-bootstrap 95 % CI
 **[0.0703, 0.2261]**.  On D1 the same contrast is `harm_disc = 0.0538`
 [0.0196, 0.0892], `harm_match = 0.0032`, `discovery_gain = 0.0506`
-[0.0161, 0.0864].  All three matched directions are positive on both splits.
+[0.0161, 0.0864].  All three matched directions are positive on both splits.  This is the **task predictive
+value** result: the effect is on held-out Dev molecules, with the frozen model.
 The matched sets have comparable total roles (100 vs 100/100/99 on D0; 88 vs
 87/88/87 on D1), occurrence mass and root/molecule union coverage (all aggregate
 relative differences ≤ 12.4 %).
@@ -60,8 +63,9 @@ relative differences ≤ 12.4 %).
 complete discovery inside D1 Fit (its own candidates, folds, three OOF models,
 epoch 107, selection and matching; the D0 list is not transferred).  D1 passes
 `harm_disc = 0.0538 ≥ 0.015` and `discovery_gain = 0.0506 ≥ 0.015` with 3/3
-matched directions positive.  D0/D1 are reused development splits, so this is a
-replication of the *rule*, not a blind confirmation.
+matched directions positive.  This is the **generalization/replication** result:
+the rule, not the D0 list, transfers to D1; D0/D1 are reused development splits,
+so it is not a blind confirmation.
 
 **4. After retraining the same architecture, do these structures retain extra
 predictive value?**
@@ -76,7 +80,7 @@ exploratory only and do not rescue the locked verdict.  The most defensible
 reading is: the discovered types are **strongly used by the frozen task model**
 and are **not exchangeable with support-matched controls**, but they do not
 provide an **additive retraining gain** over CORE from the same ALL-LEGACY
-initial state in D0.
+initial state in D0.  This is the **retraining-gain** test, and it is negative.
 
 **5. Which real structures deserve the next mechanism study?**
 The recurring **carboxyl / carboxylic-acid family** around the `C(=O)O` core:
