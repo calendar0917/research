@@ -42,60 +42,118 @@ def _union_find(nodes: Sequence[int], edges: Sequence[tuple[int, int]]) -> dict[
     return {n: find(n) for n in list(parent)}
 
 
-def catalogue_edits(lipo: dict[str, Any]) -> dict[str, Any]:
-    """Recompute the frozen real-edit catalogue identity and direction.
+def _read_candidate_cuts() -> dict[int, dict[str, Any]]:
+    import csv
+    import gzip
 
-    For every catalogue row the two molecules are re-cut from their own SMILES and
-    the stored ``(c_key, s_key, cut_bond_type)`` must be recoverable on both
-    ends; the stored canonical direction must equal ``s_key_a > s_key_b``.
+    path = C.CANDIDATE_CUTS
+    out: dict[int, dict[str, Any]] = {}
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            out[int(row["cut_id"])] = {
+                "cut_id": int(row["cut_id"]), "row_id": int(row["row_id"]),
+                "s_size": int(row["s_size"]), "c_size": int(row["c_size"]),
+                "s_port": int(row["s_port_global"]), "c_port": int(row["c_port_global"]),
+                "cut_bond_type": int(row["cut_bond_type"]),
+                "reassembly_verified": int(row["reassembly_verified"]),
+            }
+    return out
+
+
+def catalogue_edits(lipo: dict[str, Any]) -> dict[str, Any]:
+    """Recompute the real-edit catalogue identity and direction from structure only.
+
+    For every catalogue row the cut is located on the molecule by its frozen
+    port atoms ``s_port_global``/``c_port_global``, the side sizes and the
+    single-bond bridge are re-derived from the SMILES, and the two ends must
+    produce the *same* canonical core and *different* canonical attachments.
+    No label is touched.
     """
     C.verify_sha(C.CATALOGUE, "catalogue_pairs")
     raw = C.read_csv_rows(C.CATALOGUE)
-    pos_of = {int(r): i for i, r in enumerate(lipo["row_ids"].tolist())}
+    if C.sha256_file(C.CANDIDATE_CUTS) != C.EXPECTED_SHA["candidate_cuts"]:
+        raise RuntimeError("candidate-cuts sha256 does not match the frozen value")
+    cand = _read_candidate_cuts()
+    z = np.load(C.LIPO_NPZ, allow_pickle=True)
+    row_ids = np.asarray(z["row_ids_train"], dtype=np.int64)
+    pos_of = {int(r): i for i, r in enumerate(row_ids.tolist())}
+    mols = [K.Chem.MolFromSmiles(str(smi)) for smi in lipo["smiles"]]
+    if any(m is None for m in mols):
+        raise RuntimeError("MolLipo SMILES failed to parse during edit verification")
     fit_set = set(int(v) for v in lipo["fit_rows"].tolist())
     dev_set = set(int(v) for v in lipo["dev_rows"].tolist())
     cache: dict[int, list[dict[str, Any]]] = {}
 
     def cuts_for(pos: int) -> list[dict[str, Any]]:
         if pos not in cache:
-            cache[pos] = K.rdkit_cuts(lipo["mols"][pos],
+            cache[pos] = K.rdkit_cuts(mols[pos],
                                       max_s=C.CUT["max_small_side_atoms"],
                                       min_c=C.CUT["min_context_atoms"],
                                       ratio=C.CUT["min_context_to_small_ratio"])
         return cache[pos]
 
+    def find(pos: int, spec: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+        mol = mols[pos]
+        bond = mol.GetBondBetweenAtoms(int(spec["s_port"]), int(spec["c_port"]))
+        if bond is None:
+            return None, "ports_not_bonded"
+        if bond.GetBondType() != K.Chem.BondType.SINGLE:
+            return None, "not_single_bond"
+        hits = [c for c in cuts_for(pos)
+                if int(c["S_port"]) == spec["s_port"] and int(c["C_port"]) == spec["c_port"]]
+        if not hits:
+            return None, "cut_not_recovered"
+        cut = hits[0]
+        if int(cut["n_S"]) != spec["s_size"] or int(cut["n_C"]) != spec["c_size"]:
+            return None, "size_mismatch"
+        return cut, "ok"
+
     rows: list[dict[str, Any]] = []
     excluded_not_train = 0
-    identity_fail = 0
-    direction_fail = 0
+    fail = {"row_mismatch": 0, "ports_not_bonded": 0, "not_single_bond": 0,
+            "cut_not_recovered": 0, "size_mismatch": 0, "core_mismatch": 0,
+            "degenerate_transform": 0, "direction_mismatch": 0}
     for r in raw:
         a_raw, b_raw = int(r["row_a"]), int(r["row_b"])
         if a_raw not in pos_of or b_raw not in pos_of:
             excluded_not_train += 1
             continue
-        pa, pb = pos_of[a_raw], pos_of[b_raw]
-        c_key, saa, sbb = r["c_key"], r["s_key_a"], r["s_key_b"]
-        bt = int(r["cut_bond_type"])
-        hit_a = [c for c in cuts_for(pa) if c["C_key"] == c_key and c["S_key"] == saa
-                 and int(c["bond_code"]) == bt]
-        hit_b = [c for c in cuts_for(pb) if c["C_key"] == c_key and c["S_key"] == sbb
-                 and int(c["bond_code"]) == bt]
-        head = r["transform_id"].split("|")[0].split(">")
-        ok_dir = len(head) == 2 and head[0] == saa and head[1] == sbb and saa != sbb
-        if not hit_a or not hit_b:
-            identity_fail += 1
+        ca, cb = cand.get(int(r["cut_id_a"])), cand.get(int(r["cut_id_b"]))
+        if ca is None or cb is None or ca["row_id"] != a_raw or cb["row_id"] != b_raw:
+            fail["row_mismatch"] += 1
             continue
-        if not ok_dir:
-            direction_fail += 1
-        cell = ("FF" if (pa in fit_set and pb in fit_set)
-                else "DD" if (pa in dev_set and pb in dev_set) else "DF")
-        rows.append({"pair_id": r["pair_id"], "a": pa, "b": pb, "a_raw": a_raw, "b_raw": b_raw,
-                     "c_key": c_key, "s_key_a": saa, "s_key_b": sbb, "bond_code": bt,
-                     "transform_id": r["transform_id"], "cell": cell,
-                     "n_candidates_a": len(hit_a), "n_candidates_b": len(hit_b),
-                     "unique_cut_context_strict": bool(
-                         len(hit_a) == 1 and len(hit_b) == 1
-                         and hit_a[0]["cut_sha256"] == hit_a[0]["cut_sha256"])})
+        if ca["cut_bond_type"] != int(r["cut_bond_type"]) or cb["cut_bond_type"] != int(r["cut_bond_type"]):
+            fail["row_mismatch"] += 1
+            continue
+        pa, pb = pos_of[a_raw], pos_of[b_raw]
+        hit_a, why_a = find(pa, ca)
+        hit_b, why_b = find(pb, cb)
+        for why in (why_a, why_b):
+            if why != "ok":
+                fail[why] += 1
+                break
+        else:
+            if hit_a["C_key"] != hit_b["C_key"]:
+                fail["core_mismatch"] += 1
+                continue
+            if hit_a["S_key"] == hit_b["S_key"]:
+                fail["degenerate_transform"] += 1
+                continue
+            head = r["transform_id"].split("|")[0].split(">")
+            if len(head) != 2 or head[0] != r["s_key_a"] or head[1] != r["s_key_b"]:
+                fail["direction_mismatch"] += 1
+                continue
+            cell = ("FF" if (pa in fit_set and pb in fit_set)
+                    else "DD" if (pa in dev_set and pb in dev_set) else "DF")
+            rows.append({
+                "pair_id": r["pair_id"], "a": pa, "b": pb, "a_raw": a_raw, "b_raw": b_raw,
+                "c_key": hit_a["C_key"], "s_key_a": hit_a["S_key"], "s_key_b": hit_b["S_key"],
+                "bond_code": int(hit_a["bond_code"]), "transform_id": r["transform_id"],
+                "cell": cell, "cut_id_a": ca["cut_id"], "cut_id_b": cb["cut_id"],
+                "reassembly_verified_both": bool(ca["reassembly_verified"] and cb["reassembly_verified"]),
+                "n_candidates_a": len(cuts_for(pa)), "n_candidates_b": len(cuts_for(pb)),
+                "unique_cut_context_strict": False,
+            })
 
     mol_edges = [(r["a"], r["b"]) for r in rows]
     comp = _union_find([], mol_edges)
@@ -103,28 +161,40 @@ def catalogue_edits(lipo: dict[str, Any]) -> dict[str, Any]:
     uniq = {k: i for i, k in enumerate(sorted(set(comp_key)))}
     for r, k in zip(rows, comp_key):
         r["component"] = uniq[k]
-    # exact-transform support in Fit-Fit pairs inside another component
     support: dict[str, set[int]] = {}
     for r in rows:
         if r["cell"] == "FF":
             support.setdefault(r["transform_id"], set()).add(r["component"])
     for r in rows:
-        r["support_other_component"] = bool(
-            support.get(r["transform_id"], set()) - {r["component"]})
+        r["support_other_component"] = bool(support.get(r["transform_id"], set()) - {r["component"]})
+    # strict subset: the molecule's own single frozen cut is exactly this cut
+    import hashlib
+
+    by_row = {int(c["row"]): c for c in lipo["cut_rows"]}
+    for r in rows:
+        ca, cb = by_row.get(int(r["a"])), by_row.get(int(r["b"]))
+        r["unique_cut_context_strict"] = bool(
+            ca and cb and ca.get("has_cut") and cb.get("has_cut")
+            and ca.get("C_key") == r["c_key"] and cb.get("C_key") == r["c_key"]
+            and ca.get("S_key") == r["s_key_a"] and cb.get("S_key") == r["s_key_b"])
+
     return {
         "rows": rows,
         "n_catalogue": int(len(raw)),
         "n_excluded_not_official_train": int(excluded_not_train),
-        "n_identity_failures": int(identity_fail),
-        "n_direction_failures": int(direction_fail),
+        "failures": {k: int(v) for k, v in fail.items() if v},
         "n_pairs": int(len(rows)),
         "n_components": int(len(uniq)),
         "n_dd_pairs": int(sum(1 for r in rows if r["cell"] == "DD")),
         "n_dd_components": int(len({r["component"] for r in rows if r["cell"] == "DD"})),
         "n_dd_supported_other_component": int(sum(1 for r in rows if r["cell"] == "DD"
                                                   and r["support_other_component"])),
+        "n_dd_strict_unique_cut": int(sum(1 for r in rows if r["cell"] == "DD"
+                                          and r["unique_cut_context_strict"])),
+        "n_reassembly_verified": int(sum(1 for r in rows if r["reassembly_verified_both"])),
         "cut_cache_molecules": int(len(cache)),
         "sha256": C.EXPECTED_SHA["catalogue_pairs"],
+        "candidate_cuts_sha256": C.EXPECTED_SHA["candidate_cuts"],
     }
 
 
@@ -275,7 +345,6 @@ def lipo_edit_metrics(lipo: dict[str, Any], edits: dict[str, Any],
            for a in ("CUT-DENSE-BIND", "CUT-DENSE-MEAN", "FULL")):
         per: dict[str, np.ndarray] = {}
         for arm in ARMS_A:
-            per_arm = out["arms"][arm]["all"]
             preds = load_predictions("mollipo", arm)
             pred_of = {int(p): float(v) for p, v in zip(preds["eval_index"], preds["best"])}
             rows = []

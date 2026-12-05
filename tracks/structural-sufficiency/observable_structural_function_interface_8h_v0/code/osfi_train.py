@@ -90,14 +90,16 @@ def _predict(model, samples, kind: str, spec, device, mode: str, dropout: torch.
 
 def evaluate(model, samples, indices, kind, spec, device, mode, dropout,
              label_mean, label_std, ref_channel) -> dict[str, Any]:
+    ref_channel = ref_channel or {}
     model.eval()
+    dropout.eval()
     preds = []
     with torch.no_grad():
         for i in range(0, len(indices), 256):
             sel = indices[i:i + 256]
             sub = [samples[j] for j in sel]
             out = _predict(model, sub, kind, spec, device, mode, dropout,
-                           [ref_channel[j] for j in sel])
+                           [ref_channel.get(int(j), -1) for j in sel])
             preds.append(out["pred"].cpu().numpy() if isinstance(out, dict) else out.cpu().numpy())
     p = np.concatenate(preds) if preds else np.zeros(0)
     if label_std is not None:
@@ -138,7 +140,10 @@ def run_arm(dataset: str, arm: str, samples: Sequence[dict], fit_idx: np.ndarray
         model = M.FunctionModel(spec, k_ref, space, arm.startswith(("P-ANCHOR", "CUT-ANCHOR")),
                                 list(ref_ids), ref_channel, d)
     model = model.to(device)
+    # registered as a submodule so that ``model.eval()`` also switches it off;
+    # a detached Dropout module would keep sampling during evaluation.
     dropout = torch.nn.Dropout(recipe["dropout"]).to(device)
+    model.drop = dropout
     n_params = G.count_params(model)
     layout = G.parameter_layout(model)
     groups = model.parameter_groups()

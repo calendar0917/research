@@ -41,6 +41,8 @@ D0_SPLIT = PARTNER / "acra_relation_generalization_pilot_v1/data/split_train_sub
 D0_SPLIT_SHA = "675289f6f997008d44fdabb4ab65350459fe5bccc5e1e5703e31e31fd794e845"
 CATALOGUE = PARTNER / "response_dictionary_task_transfer_s0_v1/analysis/structure/catalogue_pairs.csv"
 CATALOGUE_SHA = "64186ac5397e7cfca635f7aa620a5fe3fd60df65e750a2bbae0ccfb14ec14bcc"
+CANDIDATE_CUTS = PARTNER / "response_dictionary_task_transfer_s0_v1/analysis/structure/candidate_cuts.csv.gz"
+CANDIDATE_CUTS_SHA = "13a7028c073738cb0f625465d1e1268014688e936af5bd212e6388faf10e3470"
 ZINC_DATA = SSUF / "zinc_arch_discovery_v1/cache"
 ZINC_TRAIN = ZINC_DATA / "ad_train.pt"
 ZINC_VALID = ZINC_DATA / "ad_valid.pt"
@@ -54,6 +56,7 @@ EXPECTED_SHA = {
     "lipo_npz": LIPO_NPZ_SHA,
     "d0_split": D0_SPLIT_SHA,
     "catalogue_pairs": CATALOGUE_SHA,
+    "candidate_cuts": CANDIDATE_CUTS_SHA,
 }
 
 #: The frozen cut rule (identical to SFEC v0 ``configs/sfec_v0.json``).

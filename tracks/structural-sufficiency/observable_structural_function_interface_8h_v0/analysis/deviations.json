@@ -1,0 +1,40 @@
+{
+ "items": [
+  {
+   "evidence": "run_bootstrap.py --skip-prep cache_identity block",
+   "impact": "none on the science: the remote bootstrap verifies each cache's SHA-256 against analysis/support_audit.json before training; cache sha256s are recorded in every arm's metrics.json",
+   "item": "graph caches built on the workstation, shipped to the A100 host",
+   "why": "rdkit is not installed in the compute environment (it is an optional 'lipo' extra kept out of the default group)"
+  },
+  {
+   "evidence": "analysis/panel_freeze.json k3_attempt",
+   "impact": "the observable function space has two non-trivial q dimensions instead of three; the fallback happened before any label read and K was then fixed",
+   "item": "PCQM panel fell back from K=3 to K=2",
+   "why": "the K=3 support gate failed (Fit contexts 166 < 512, Monitor 39 < 128, Check 43 < 128)"
+  },
+  {
+   "evidence": "analysis/panel_freeze.json subset_support",
+   "impact": "the strict 'unseen S' generalisation subset cannot be evaluated; only the natural unseen (S,q_id) combination subset (134 cells / 78 contexts) is available",
+   "item": "natural Fit-unseen structure subset is empty in the panel",
+   "why": "every non-reference S present in Monitor/Check is also present in Fit"
+  },
+  {
+   "evidence": "analysis/panel_freeze.json gates",
+   "impact": "the panel is smaller than the 3072-context cap; support gates still pass",
+   "item": "cell multiplicity interpretation",
+   "why": "the protocol requires each retained cell to correspond to exactly one distinct full-molecule identity; this was implemented literally (multiplicity == 1), which yields a 7164-cell panel after the K=2 fallback"
+  },
+  {
+   "evidence": "osfi_panel.attach_panel_labels + analysis/support_audit.json",
+   "impact": "all 7164 panel fragments pass an independent reassembly verification",
+   "item": "reasm_graph flag not used as a filter",
+   "why": "SFEC marks it -1 ('not evaluated') for 98.8% of cells, so filtering on ==1 would discard almost the whole universe; reassembly is instead verified directly per selected cut"
+  },
+  {
+   "evidence": ".rr-dirty-backup-20261206/ on res; see ERRATA.md",
+   "impact": "none: they were copied to an untracked backup directory on the host and then restored to the committed revision before deploy",
+   "item": "remote worktree had two modified tracked files from a previous round at start",
+   "why": "quadratic_structural_response_pilot_v0 replay.json / resource_ledger.json were regenerated on the compute host by an earlier run"
+  }
+ ]
+}
