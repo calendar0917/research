@@ -21,17 +21,27 @@ import hashlib
 from typing import Any, Sequence
 
 import numpy as np
-from rdkit import Chem, RDLogger
+try:                                   # rdkit is only needed for molecule-level prep
+    from rdkit import Chem, RDLogger
 
-RDLogger.DisableLog("rdApp.*")
+    RDLogger.DisableLog("rdApp.*")
+    HAS_RDKIT = True
+except ImportError:                    # pragma: no cover - compute hosts without rdkit
+    Chem = None
+    HAS_RDKIT = False
 
-BOND_CODES = {
-    Chem.BondType.SINGLE: 1,
-    Chem.BondType.DOUBLE: 2,
-    Chem.BondType.TRIPLE: 3,
-    Chem.BondType.AROMATIC: 4,
-}
-CODE_TO_BOND = {v: k for k, v in BOND_CODES.items()}
+#: RFDKit-independent bond code map (single, double, triple, aromatic).
+BOND_CODES = {1: 1, 2: 2, 3: 3, 4: 4}
+CODE_TO_BOND = {1: 1, 2: 2, 3: 3, 4: 4}
+
+
+def _require_rdkit() -> None:
+    if not HAS_RDKIT:  # pragma: no cover
+        raise RuntimeError("rdkit is required for molecule-level cutting")
+    globals()["BOND_CODES"] = {
+        Chem.BondType.SINGLE: 1, Chem.BondType.DOUBLE: 2,
+        Chem.BondType.TRIPLE: 3, Chem.BondType.AROMATIC: 4,
+    }
 
 
 # --------------------------------------------------------------------- topology
@@ -135,6 +145,7 @@ def candidate_cuts(n: int, eu: np.ndarray, ev: np.ndarray, ebt: np.ndarray,
 # --------------------------------------------------------------- RDKit fragments
 def fragment_mol(mol: Chem.Mol, side: Sequence[int], cut_nbr: int):
     """SFEC ``_fragment_mol``: keep ``side`` + the cut neighbour as a dummy."""
+    _require_rdkit()
     keep = set(int(a) for a in side)
     keep.add(int(cut_nbr))
     ordered = sorted(keep)
@@ -169,6 +180,8 @@ def key_of_mol(mol: Chem.Mol) -> str:
 def rdkit_cuts(mol: Chem.Mol, max_s: int = 8, min_c: int = 6,
                ratio: float = 2.0) -> list[dict[str, Any]]:
     """All eligible cuts of a real molecule with SFEC-exact fragment keys."""
+    _require_rdkit()
+    _require_rdkit()
     n = mol.GetNumAtoms()
     eu = np.asarray([b.GetBeginAtomIdx() for b in mol.GetBonds()], dtype=np.int32)
     ev = np.asarray([b.GetEndAtomIdx() for b in mol.GetBonds()], dtype=np.int32)
@@ -367,6 +380,7 @@ def verify_reassembly_mol(mol: Chem.Mol, cut: dict) -> dict[str, object]:
     dummies carry the original cut bond type, and every port/attribute is
     preserved.
     """
+    _require_rdkit()
     n = mol.GetNumAtoms()
     s_real = [int(a) for a in cut["S_atoms"]]
     c_real = [int(a) for a in cut["C_atoms"]]
