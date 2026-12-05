@@ -10,8 +10,9 @@ Execution regime: `res` (hostname `a100-2`), 2 × NVIDIA A100-SXM4-40GB, driver
 pools `res-gpu0` / `res-gpu1`.  Training revisions: B/C and D0-D arms at
 `c3e80b92` / `d076c067`; D1/B4 at `08f88cef`; the five full-Train models at
 `e5cb358d`; the fixed Valid evaluation at `162192a5`.  Analysis and report: the
-closing commits.  All remote runs are `exit_code 0` (two evaluation attempts are
-documented in `ERRATA.md` §2.10).
+closing commits.  Every training run and the final evaluation exited 0; the two
+failed/incorrect evaluation attempts before the fix are documented in
+`ERRATA.md` §2.10.
 
 Data: isolated MolLipo Train/Valid cache
 `common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz`, sha256
@@ -24,7 +25,9 @@ everywhere; `check_no_test_keys`).  Official Valid labels were read only after
 fixed encoder (see `ERRATA.md` §2.10).
 
 Cost: 56 recorded runs (47 arm trainings, 9 OOF fold trainings), **0.5811 A100·h**
-(programme target ≤ 3, hard 5).  Wall clock ≈ 1 h 35 min of formal compute.
+(programme target ≤ 3, hard 5).  Formal compute window: 09:11 → 10:26 local
+(first GPU job → last seed-1 job, ≈ 1 h 15 min); the whole round, including
+implementation, checks and reporting, took ≈ 1 h 50 min of the 3 h target.
 
 ---
 
