@@ -60,9 +60,17 @@ Consequences that are **new facts of this round**, not retroactive invalidations
    With the measured gain (+0.2049 for LOCAL-S) the D1 replication condition
    (≥ 0.03) is met, but it was not executed for budget reasons; this is a
    missing confirmation, not a negative result.
-8. **Seed 1 replication** was not run (budget).  The pre-registered trigger (both
-   splits positive at threshold) fired for `REAL_TAIL_INCREMENT_SIGNAL`; the
-   absence of a second seed is a limitation on initialisation uncertainty.
+8. **Seed 1 replication was run post-hoc.**  The pre-registered trigger (both
+   splits positive at threshold) fired for `REAL_TAIL_INCREMENT_SIGNAL`, so the
+   core triad `CORE-REAL / ALL-REAL / TAIL-NULL` was repeated with seed 1 on both
+   splits (6 runs, 0.0786 A100·h).  It was executed **after** the final queue was
+   locked and the one-shot Valid evaluation had completed, so it does not feed
+   the final stop-epoch rule of the protocol (§11: the two-seed median would only
+   apply to a pre-lock replication).  The result is reported as a robustness
+   check only; no model, epoch or queue entry was changed afterwards.  The
+   `REAL_TAIL_INCREMENT_SIGNAL` judgment is **not** threshold-gated on the seed-1
+   run (the gate was already met at seed 0); it is reported because 4/4
+   (seed × split) directions are positive.
 9. **Stage E (R2 fusion)** was not executed.  The gate *allowed* it (best
    dictionary model 0.076/0.056 behind R2_REF on D0/D1, and Stage B/C gave a
    positive structural signal), but the remaining wall clock after the locked

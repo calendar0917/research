@@ -23,8 +23,8 @@ everywhere; `check_no_test_keys`).  Official Valid labels were read only after
 `analysis/final_queue_lock.json` existed; the reported numbers come from the
 fixed encoder (see `ERRATA.md` §2.10).
 
-Cost: 50 recorded runs (41 arm trainings, 9 OOF fold trainings), **0.5024 A100·h**
-(programme target ≤ 3, hard 5).  Wall clock ≈ 1 h 25 min of formal compute.
+Cost: 56 recorded runs (47 arm trainings, 9 OOF fold trainings), **0.5811 A100·h**
+(programme target ≤ 3, hard 5).  Wall clock ≈ 1 h 35 min of formal compute.
 
 ---
 
@@ -55,8 +55,11 @@ coverage helps the linear local map — it just does not replace the nonlinearit
 RMSE(ALL-REAL) = +0.0437 / +0.0265` (mean 0.0351) and `gain_semantic =
 RMSE(TAIL-NULL) − RMSE(ALL-REAL) = +0.0188 / +0.0370` (mean 0.0279).  Both exceed
 the pre-registered means (0.015 / 0.02) and are positive in both splits, with
-CORE untouched by the NULL.  Caveat: the scaffold-cluster CI of the D0 semantic
-gain includes zero (`[−0.0385, +0.0757]`), so the *magnitude* is not settled.
+CORE untouched by the NULL.  The seed-1 replication keeps both gains positive on both splits
+(coverage +0.0309 / +0.0574, semantic +0.0199 / +0.0554; §4.3), so the effect is
+4/4 positive over (seed × split).  Caveat: the scaffold-cluster CI of the D0
+semantic gain includes zero (`[−0.0385, +0.0757]` at s0, `[−0.0267, +0.0635]`
+at s1), so the *magnitude* on D0 is not settled.
 Under `SCALED-LOG` coverage is also positive in both splits (+0.0259 / +0.0462)
 but the semantic gain fails on D0 (−0.0056).  `REAL_TAIL_INCREMENT_SIGNAL` is
 **TRUE for LOG**, and the signal is not purely a numerical-scale artefact.
@@ -109,11 +112,11 @@ R2 reference on Dev (0.5477/0.5638).  **`PERFORMANCE_ADVANCE` is FALSE**: the
 **9. What is answered, what remains UNKNOWN?**
 Answered: the 0.995 fit generalises (A); local nonlinearity is not replaceable by
 higher-order structure (C); a real TAIL increment exists under strict matching
-(B); the real descriptor correspondence beats its matched NULL at full coverage
+and survives a second seed in direction (B/B3, 4/4 positive); the real descriptor correspondence beats its matched NULL at full coverage
 (B/B4); task-conditioned selection beats frequency/random on D0 but not robustly
 on D1 (D); absolute performance regressed relative to the previous round's
 CORE-specific basis (F).  **UNKNOWN:** whether the real-vs-null difference
-survives a second seed; whether the common-basis CORE regression is a
+survives a *larger* seed sample (two seeds is not an initialisation distribution); whether the common-basis CORE regression is a
 representation limit or an optimisation/calibration effect; whether the R2 fusion
 (E) would recover the performance gap — it was **not executed**.
 
@@ -140,7 +143,7 @@ encoding), `scg_model.py` (shared local map, linear / NL / early variants),
 `scg_stageD.py`, `scg_trace.py`, `scg_analysis.py`, `scg_final.py`,
 `scg_checks.py`, `scg_batch.py`.  Tests: `tests/test_sscg_units.py` (6 pass).
 
-`analysis/checks_p0.json`: **31/31 checks pass**, including cache/split identity
+`analysis/checks_p0.json`: **33/33 checks pass**, including cache/split identity
 by hash, no Test key or file, CORE ⊂ ALL with an injective (type key, orbit) map
 and identical shared role counts on a 60-graph subset (max |Δ| = 0), one basis
 for CORE/TAIL/ALL with row RMS 1.0, Fit-only per-size scale (exact recomputation),
@@ -286,6 +289,27 @@ The spectrum-weighted basis is **not** better than the equal-direction basis
 real-vs-null gap much larger (0.0778).  Halving the TAIL weight hurts by 0.0264,
 i.e. the TAIL contribution is not over-weighted.  No D0 gain → no D1 replication
 (per protocol).
+
+### 4.3 Seed-1 robustness check (post-hoc, not used for the locked queue)
+
+The pre-registered trigger (both splits positive at threshold) fired, so the
+fixed core triad was repeated with seed 1 on both splits.  This was run **after**
+the locked final evaluation and did not change any model or epoch (see
+`ERRATA.md` §2.13).
+
+| arm | D0 s0 | D0 s1 | D1 s0 | D1 s1 |
+|---|---:|---:|---:|---:|
+| CORE-REAL | 0.6851 (278) | 0.6567 (315) | 0.6468 (294) | 0.6765 (314) |
+| ALL-REAL | 0.6414 (204) | 0.6258 (244) | 0.6203 (297) | 0.6191 (186) |
+| TAIL-NULL | 0.6601 (224) | 0.6457 (204) | 0.6574 (305) | 0.6745 (255) |
+| coverage gain | +0.0437 | +0.0309 | +0.0265 | +0.0574 |
+| semantic gain | +0.0188 | +0.0199 | +0.0370 | +0.0554 |
+
+Seed-1 bootstraps: coverage D0 [+/−0.0062, +0.0644], D1 [+0.0086, +0.0985];
+semantic D0 [−0.0161, +0.0550], D1 [+0.0196, +0.0932] (molecule; scaffold
+intervals in `analysis/comparisons_seed1.json`).  The directions are stable, the
+magnitudes are not: CORE-REAL itself moves by 0.028 (D0) / 0.030 (D1) between
+seeds, which is the same order as the effect on D0.
 
 ![CORE / real TAIL / TAIL-NULL](figures/fig3_core_tail_null.png)
 
@@ -434,7 +458,7 @@ occurrences.
 |---|---|---|
 | `HELDOUT_LINEAR_RESPONSE_SIGNAL` | **TRUE** | ALL-RIDGE − CORE-RIDGE Dev R² +0.167/+0.162; ALL-RIDGE 0.9586/0.9577 with Fit 0.9934 |
 | `HIGH_ORDER_STRUCTURE_SUBSTITUTES_LOCAL_NONLINEARITY` | **FALSE** | NL gain +0.19/+0.22; ALL-LIN 0.160/0.194 behind ALL-NL; substitution only +0.028/+0.029 |
-| `REAL_TAIL_INCREMENT_SIGNAL` | **TRUE (LOG)** | coverage +0.0437/+0.0265, semantic +0.0188/+0.0370, both splits; CORE untouched in the NULL |
+| `REAL_TAIL_INCREMENT_SIGNAL` | **TRUE (LOG), seed-robust in direction** | coverage +0.0437/+0.0265 (s0), +0.0309/+0.0574 (s1); semantic +0.0188/+0.0370 (s0), +0.0199/+0.0554 (s1); CORE untouched in the NULL |
 | `STRUCTURAL_SHARING_WITHOUT_ABSOLUTE_GAIN` | **TRUE** | real > null in both splits and on Valid (+0.0188), but best Valid 0.7169 > 0.6850 and 0.0874 behind RAW-GNN-V |
 | `CONTRIBUTION_DRIVEN_STRUCTURAL_DISCOVERY_SIGNAL` | **FALSE (partial)** | D0 TASK > CORE/FREQ/RANDOM (+0.058/+0.044/+0.065); D1 +0.010/+0.014/+0.010 below the 0.015 gate; TASK ≈ TASK-NULL |
 | `PERFORMANCE_ADVANCE` | **FALSE** | Valid 0.7169 vs 0.6850 previous, target ≤ 0.6700 |
@@ -457,8 +481,9 @@ the brief).
 | C3 (LOCAL/EARLY) | 2 | 0.0120 |
 | Full-Train finals | 5 | 0.0595 |
 | Stage D OOF fold trainings (3 splits × 3 folds) | 9 | 0.0231 |
+| Seed-1 core triad (2 splits × 3 arms) | 6 | 0.0786 |
 | Teacher study / Valid encoding + evaluation | – | 0.0000 (CPU) |
-| **total** | **50** | **0.5024** |
+| **total** | **56** | **0.5811** |
 
 CPU: asset rebuild 3 splits ≈ 9 min (parallel), Stage A ≈ 25 min (two splits,
 parallel), Stage D discovery/vocab/q ≈ 12 min.  Wall clock ≈ 1 h 25 min of formal

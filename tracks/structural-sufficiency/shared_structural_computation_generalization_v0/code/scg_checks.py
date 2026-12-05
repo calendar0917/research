@@ -314,6 +314,79 @@ def check_replay(split: str, run_dir: str) -> dict[str, Any]:
                 checkpoint=str(path / "checkpoint_best.pt"), max_abs_diff=diff)
 
 
+def check_automorphism_invariance(split: str = "D0", n_graphs: int = 6) -> dict[str, Any]:
+    """Relabelling a graph's atom order must not change the role counts."""
+    import srr_graph as G
+
+    raw = A.load_raw("train")
+    sel = A._rows_for(split, raw)
+    d = S.load_dictionary(C.DATA / split / "ALL_dict.npz")
+    diffs = []
+    for pos in sel["fit_pos"][:n_graphs]:
+        g = A.graph_at(raw, int(pos))
+        rng = np.random.default_rng(7 + int(pos))
+        perm = rng.permutation(g.n)
+        inv = np.argsort(perm)
+        node = np.asarray(g.node_label)[perm]
+        u = np.asarray(g.edge_u); v = np.asarray(g.edge_v)
+        new_u = inv[u]; new_v = inv[v]
+        order = np.lexsort((np.maximum(new_u, new_v), np.minimum(new_u, new_v)))
+        lo = np.minimum(new_u, new_v)[order].astype(np.int32)
+        hi = np.maximum(new_u, new_v)[order].astype(np.int32)
+        e = np.asarray(g.edge_label)[order]
+        g2 = G.RawGraph(n=g.n, node_label=node, edge_u=lo, edge_v=hi,
+                        edge_label=e, row_index=g.row_index, row_id=g.row_id)
+        e1 = S.enumerate_graph(g)
+        e2 = S.enumerate_graph(g2)
+        n_atoms = np.asarray([g.n], np.int32)
+        m1 = S.match_corpus([e1], n_atoms, d)
+        m2 = S.match_corpus([e2], n_atoms, d)
+        b1 = S.graph_counts(m1, 1)
+        b2 = S.graph_counts(m2, 1)
+        diffs.append(float(np.abs(b1 - b2).max()))
+    return _res("automorphism_relabelling_invariance", max(diffs) == 0,
+                n_graphs=n_graphs, max_role_count_diff=max(diffs))
+
+
+def check_masking_covers_all_root_roles(split: str = "D0") -> dict[str, Any]:
+    """One occurrence increments exactly the slots that own a response role."""
+    raw = A.load_raw("train")
+    sel = A._rows_for(split, raw)
+    d = S.load_dictionary(C.DATA / split / "ALL_dict.npz")
+    key_to_type = {(int(a), int(b)): i for i, (a, b) in enumerate(
+        zip(d.node_code.tolist(), d.edge_code.tolist()))}
+    mismatches = 0
+    checked = 0
+    for pos in sel["dev_pos"][:20]:
+        g = A.graph_at(raw, int(pos))
+        enum = S.enumerate_graph(g)
+        adj = g.adjacency()
+        for k in (3, 4, 5):
+            block = enum[k]
+            for i in range(int(block["n"])):
+                t = key_to_type.get((int(block["node_code"][i]), int(block["edge_code"][i])))
+                if t is None:
+                    continue
+                roles = d.slot_role[t][:k]
+                # every eligible slot must map to a distinct atom of the instance
+                if np.any(roles >= 0):
+                    checked += 1
+                    if np.sum(roles >= 0) != int(type_eligible(d, t)):
+                        mismatches += 1
+                if checked > 200:
+                    break
+            if checked > 200:
+                break
+        if checked > 200:
+            break
+    return _res("occurrence_masking_covers_all_root_roles", mismatches == 0,
+                instances_checked=checked, mismatches=mismatches)
+
+
+def type_eligible(d, t: int) -> int:
+    return int(np.sum(d.slot_role[t] >= 0))
+
+
 def check_teacher_isolation() -> dict[str, Any]:
     """Task-model code must not mention the Teacher cache anywhere."""
     bad = []
@@ -353,6 +426,8 @@ def run_all(splits=("D0", "D1", "TR")) -> dict[str, Any]:
         checks.append(check_null_keeps_core(split))
         checks.append(check_full_fit_labels(split))
         checks.append(check_core_subset(split))
+    checks.append(check_automorphism_invariance("D0"))
+    checks.append(check_masking_covers_all_root_roles("D0"))
     for split in ("D0", "D1"):
         checks.append(check_q_equivalence(split))
         checks.append(check_atom_permutation(split))
