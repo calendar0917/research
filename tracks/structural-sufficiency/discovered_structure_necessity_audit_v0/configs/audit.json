@@ -1,0 +1,53 @@
+{
+  "round": "discovered_structure_necessity_audit_v0",
+  "baseline_commit": "649d2eb5",
+  "seed": 0,
+  "splits": ["D0", "D1"],
+  "frozen_type_keys": [
+    "4:16081376593:10584",
+    "4:16081044817:10584",
+    "4:16092656977:10584"
+  ],
+  "common_core_key": "3:28063057:78",
+  "role_sets": {
+    "ALL": "all ALL rooted roles",
+    "ALL-DISC": "all ALL rooted roles except every role of the 32 frozen DISC types",
+    "ALL-MATCH": "all ALL rooted roles except every role of the first frozen matched set"
+  },
+  "recipe": {
+    "arm": "SHARED-NL",
+    "repr": "GLOBAL-128",
+    "transform": "LOG",
+    "init": "copy_legacy",
+    "local_dropout": 0.2,
+    "ridge": 0.0,
+    "epochs": 360,
+    "batch_size": 128,
+    "peak_lr": 0.001,
+    "min_lr": 0.00001,
+    "warmup_epochs": 5,
+    "weight_decay": 0.00001,
+    "grad_clip": 5.0,
+    "min_epochs": 80,
+    "patience": 50,
+    "select_on": "dev",
+    "early_stop": true
+  },
+  "gate": {
+    "threshold": 0.015,
+    "rule": "both splits harm_retrain > 0 and specificity > 0; each cross-split mean >= 0.015",
+    "adaptation_descriptor": "mean harm_retrain < 0.005 and mean frozen harm > 0.05"
+  },
+  "bootstrap": {"resamples": 2000, "seed": 1703},
+  "stage_b": {
+    "interventions": ["FULL", "REMOVE-CORE", "REMOVE-EXT", "REMOVE-BOTH"],
+    "per_type_interventions": "the three frozen per-type removals (recomputed with the same checkpoints for consistent delta/C)",
+    "common_set": "molecules containing at least one of the three extension types and its core occurrence",
+    "response": "delta = pred_masked - pred_full",
+    "contribution": "C = (y-pred_masked)^2 - (y-pred_full)^2 = 2(y-pred_full)delta + delta^2",
+    "family_median": "pooled EXT delta over unique common-set molecules in OOF; compare per-type medians on Dev, no fitting"
+  },
+  "official_valid_accessed": false,
+  "official_test_accessed": false,
+  "teacher_accessed": false
+}
