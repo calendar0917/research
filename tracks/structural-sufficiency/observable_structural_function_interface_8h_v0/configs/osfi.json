@@ -1,0 +1,146 @@
+{
+ "amp": false,
+ "base_commit": "658f2ad1",
+ "binding_control": {
+  "mean_group": "(dummy flag, root-distance bucket) within one fragment",
+  "weak_intervention_threshold": 0.3
+ },
+ "branch_a_gates": {
+  "mollipo": {
+   "bind_improvement_rmse": 0.02,
+   "carrier_best_rmse": 0.6,
+   "carrier_ratio_vs_full": 1.12
+  },
+  "zinc": {
+   "bind_improvement_mae": 0.003,
+   "carrier_best_mae": 0.09,
+   "carrier_ratio_vs_full": 1.12
+  }
+ },
+ "branch_c_gates": {
+  "mollipo": {
+   "anchor_vs_free_rmse": 0.02,
+   "best_rmse": 0.58,
+   "ratio_vs_best_baseline": 1.05
+  },
+  "zinc": {
+   "anchor_vs_free_mae": 0.003,
+   "best_mae": 0.087,
+   "ratio_vs_best_baseline": 1.05
+  }
+ },
+ "cut": {
+  "max_small_side_atoms": 8,
+  "min_context_atoms": 6,
+  "min_context_to_small_ratio": 2.0,
+  "single_bond_code": 1,
+  "stereo": true
+ },
+ "data": {
+  "catalogue_pairs_sha256": "64186ac5397e7cfca635f7aa620a5fe3fd60df65e750a2bbae0ccfb14ec14bcc",
+  "d0_split_sha256": "675289f6f997008d44fdabb4ab65350459fe5bccc5e1e5703e31e31fd794e845",
+  "mollipo_npz_sha256": "f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4"
+ },
+ "encoder": {
+  "activation": "SiLU",
+  "blocks": 3,
+  "dist_buckets": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4+",
+   "ROOTLESS"
+  ],
+  "ffn": "192->192->96",
+  "norm": "LayerNorm",
+  "pool": "288->96",
+  "width": 96
+ },
+ "grad_clip": 5.0,
+ "head_init": {
+  "bias": 0.0,
+  "last_layer_weight_normal_std": 0.001
+ },
+ "optimizer": "AdamW",
+ "oracle": {
+  "min_fit_cells": 20,
+  "promotion": {
+   "absolute_gain_eV": 0.02,
+   "null_coverage_floor": 0.3,
+   "relative_gain": 0.1
+  },
+  "q_std_floor": 0.05,
+  "ridge_lambda": 0.01
+ },
+ "panel": {
+  "k_ref_target": 3,
+  "max_contexts": 3072,
+  "max_nonref_cells": 4,
+  "support_gates": {
+   "check_contexts": 128,
+   "check_support_per_type": 10,
+   "fit_contexts": 512,
+   "fit_support_per_type": 20,
+   "monitor_contexts": 128,
+   "nonref_types": 8
+  }
+ },
+ "recipes": {
+  "mollipo": {
+   "batch": 64,
+   "clip": 5.0,
+   "dropout": 0.1,
+   "epochs": 240,
+   "eval_batch": 256,
+   "eval_split": "dev",
+   "loss": "mse",
+   "min_lr": 1e-05,
+   "peak_lr": 0.0003,
+   "select": "rmse",
+   "standardize": true,
+   "warmup": 5,
+   "weight_decay": 0.0001
+  },
+  "pcqm": {
+   "batch": 128,
+   "clip": 5.0,
+   "dropout": 0.1,
+   "epochs": 120,
+   "eval_batch": 256,
+   "eval_split": "monitor",
+   "loss": "mse",
+   "min_lr": 1e-05,
+   "peak_lr": 0.0003,
+   "select": "mae",
+   "standardize": true,
+   "warmup": 5,
+   "weight_decay": 0.0001
+  },
+  "zinc": {
+   "batch": 128,
+   "clip": 5.0,
+   "dropout": 0.0,
+   "epochs": 600,
+   "eval_batch": 256,
+   "eval_split": "valid",
+   "loss": "l1",
+   "min_lr": 1e-05,
+   "peak_lr": 0.001,
+   "select": "mae",
+   "standardize": false,
+   "warmup_steps": 500,
+   "weight_decay": 1e-05
+  }
+ },
+ "round": "observable_structural_function_interface_8h_v0",
+ "salts": {
+  "case_pick": "osfi-v0/case-pick|",
+  "cell_pick": "osfi-v0/cell-pick|",
+  "context_split": "osfi-v0/context-split|",
+  "cut": "osfi-v0/cut|",
+  "pair_order": "osfi-v0/pair-order|",
+  "panel_order": "osfi-v0/panel-order|"
+ },
+ "seed": 0
+}

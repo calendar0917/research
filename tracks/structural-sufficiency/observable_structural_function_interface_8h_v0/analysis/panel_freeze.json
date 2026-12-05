@@ -1,0 +1,648 @@
+{
+ "accepted_contexts_by_split": {
+  "check": 195,
+  "fit": 819,
+  "monitor": 177
+ },
+ "contexts_accepted": 1191,
+ "contexts_rejected": 70,
+ "fallback": "K=2 (three references) because the K=3 support gate failed",
+ "gates": {
+  "check_contexts": {
+   "pass": true,
+   "threshold": 128,
+   "value": 195
+  },
+  "check_supported_nonref_types": {
+   "pass": true,
+   "threshold": 8,
+   "value": 29
+  },
+  "fit_contexts": {
+   "pass": true,
+   "threshold": 512,
+   "value": 819
+  },
+  "fit_supported_nonref_types": {
+   "pass": true,
+   "threshold": 8,
+   "value": 45
+  },
+  "identity_disjoint": {
+   "expected": 7164,
+   "pass": true,
+   "value": 7164
+  },
+  "monitor_contexts": {
+   "pass": true,
+   "threshold": 128,
+   "value": 177
+  },
+  "nonref_types": {
+   "pass": true,
+   "threshold": 8,
+   "value": 61
+  }
+ },
+ "k3_attempt": {
+  "gates": {
+   "check_contexts": {
+    "pass": false,
+    "threshold": 128,
+    "value": 43
+   },
+   "check_supported_nonref_types": {
+    "pass": false,
+    "threshold": 8,
+    "value": 5
+   },
+   "fit_contexts": {
+    "pass": false,
+    "threshold": 512,
+    "value": 166
+   },
+   "fit_supported_nonref_types": {
+    "pass": true,
+    "threshold": 8,
+    "value": 10
+   },
+   "identity_disjoint": {
+    "expected": 1756,
+    "pass": true,
+    "value": 1756
+   },
+   "monitor_contexts": {
+    "pass": false,
+    "threshold": 128,
+    "value": 39
+   },
+   "nonref_types": {
+    "pass": true,
+    "threshold": 8,
+    "value": 60
+   }
+  },
+  "nonref_types": 60,
+  "reason": "fewer than the required number of crossed contexts with four references plus two other types",
+  "reference_log": [
+   {
+    "S_id": 0,
+    "S_key": "*C",
+    "fit_eligible_contexts": 33330,
+    "fit_molecule_document_frequency": 647117,
+    "step": 0
+   },
+   {
+    "S_id": 12,
+    "S_key": "*CC",
+    "fit_eligible_contexts": 5062,
+    "fit_molecule_document_frequency": 241040,
+    "step": 1
+   },
+   {
+    "S_id": 25,
+    "S_key": "*C(C)C",
+    "fit_eligible_contexts": 869,
+    "fit_molecule_document_frequency": 81934,
+    "step": 2
+   },
+   {
+    "S_id": 19,
+    "S_key": "*CCC",
+    "fit_eligible_contexts": 172,
+    "fit_molecule_document_frequency": 86284,
+    "step": 3
+   }
+  ]
+ },
+ "k_ref": 2,
+ "k_ref_final": 2,
+ "labels_read": false,
+ "manifest_columns": [
+  "context_id",
+  "context_key",
+  "split",
+  "S_id",
+  "S_key",
+  "bond_code",
+  "row_id",
+  "is_reference",
+  "reference_index",
+  "q_id",
+  "n_C"
+ ],
+ "manifest_sha256": "f60bdb92fd2a60e6981b8cee2ca6f781cbd7ad3632a4059f96a87efc9ee8931a",
+ "n_nonref_types": 61,
+ "n_selected_molecules": 7164,
+ "nonref_type_S_ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  14,
+  15,
+  17,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  36,
+  40,
+  41,
+  43,
+  45,
+  47,
+  48,
+  50,
+  53,
+  54,
+  55,
+  62,
+  64,
+  65,
+  66,
+  68,
+  69,
+  82,
+  85,
+  89,
+  96,
+  111,
+  135,
+  144,
+  150,
+  152,
+  192,
+  197,
+  202,
+  234,
+  257,
+  262
+ ],
+ "policy": {
+  "cell_pick": "sha256('osfi-v0/cell-pick|'+C_key+'|'+S_key+'|'+bond) ascending",
+  "context_split": "sha256('osfi-v0/context-split|'+C_key)%100 -> fit<70, monitor<85, check",
+  "max_contexts": 3072,
+  "max_non_reference_cells": 4,
+  "panel_order": "sha256('osfi-v0/panel-order|'+C_key) ascending, greedy identity-disjoint",
+  "references": "greedy structural coverage over Fit contexts; ties by Fit molecule DF, then canonical key",
+  "single_bond_code": 1,
+  "source": "/home/calendar/code/research/tracks/structural-sufficiency/structural_functional_equivalence_v0/data/cells_pcqm_train_1m",
+  "unique_exact_cell": "exactly one distinct full-molecule identity per (C,S,bond)"
+ },
+ "reference_S_ids": [
+  0,
+  12,
+  25
+ ],
+ "reference_S_keys": [
+  "*C",
+  "*CC",
+  "*C(C)C"
+ ],
+ "reference_selection_log": [
+  {
+   "S_id": 0,
+   "S_key": "*C",
+   "fit_eligible_contexts": 33330,
+   "fit_molecule_document_frequency": 647117,
+   "step": 0
+  },
+  {
+   "S_id": 12,
+   "S_key": "*CC",
+   "fit_eligible_contexts": 5062,
+   "fit_molecule_document_frequency": 241040,
+   "step": 1
+  },
+  {
+   "S_id": 25,
+   "S_key": "*C(C)C",
+   "fit_eligible_contexts": 869,
+   "fit_molecule_document_frequency": 81934,
+   "step": 2
+  }
+ ],
+ "rejection_examples": [
+  {
+   "context": 1414954,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 28949,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 181774,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 175373,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 25476,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 534642,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 630721,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 72968,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 238046,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 249527,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 116011,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 322316,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 170369,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 57221,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 215788,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 251027,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 61330,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 583058,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 65591,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 47529,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 51379,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 88824,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 49167,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 220223,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 40148,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 1335142,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 238047,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 937753,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 218938,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 1470888,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 889192,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 26375,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 380042,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 505573,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 459396,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 61781,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 74870,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 108320,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 26378,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 8704,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 90860,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 184640,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 512655,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 706654,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 145520,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 192949,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 45594,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 585688,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 1890790,
+   "reason": "identity_overlap_across_contexts"
+  },
+  {
+   "context": 66598,
+   "reason": "identity_overlap_across_contexts"
+  }
+ ],
+ "rejection_reason_counts": {
+  "identity_overlap_across_contexts": 70
+ },
+ "status": "FROZEN_BEFORE_LABELS",
+ "subset_support": {
+  "fit_seen_S_cells": 3591,
+  "fit_unseen_S_cells": 0,
+  "fit_unseen_S_contexts": 0,
+  "natural_unseen_combo_cells": 134,
+  "natural_unseen_combo_contexts": 78,
+  "non_reference_cells": 3591
+ },
+ "support": {
+  "check": {
+   "n_contexts": 195,
+   "nonref_type_context_counts": {
+    "1": 28,
+    "10": 19,
+    "11": 11,
+    "111": 8,
+    "13": 8,
+    "135": 5,
+    "14": 10,
+    "15": 9,
+    "150": 2,
+    "152": 8,
+    "17": 14,
+    "19": 71,
+    "192": 9,
+    "197": 6,
+    "2": 2,
+    "20": 35,
+    "202": 13,
+    "21": 11,
+    "22": 5,
+    "23": 3,
+    "234": 12,
+    "24": 27,
+    "257": 4,
+    "262": 7,
+    "27": 8,
+    "28": 5,
+    "29": 43,
+    "3": 16,
+    "30": 15,
+    "31": 20,
+    "32": 18,
+    "33": 7,
+    "36": 6,
+    "4": 2,
+    "40": 23,
+    "41": 13,
+    "43": 5,
+    "45": 6,
+    "47": 3,
+    "48": 10,
+    "5": 13,
+    "50": 20,
+    "53": 21,
+    "54": 50,
+    "55": 3,
+    "6": 8,
+    "62": 8,
+    "64": 3,
+    "65": 6,
+    "66": 6,
+    "68": 19,
+    "69": 11,
+    "8": 16,
+    "82": 11,
+    "85": 13,
+    "89": 7,
+    "9": 26,
+    "96": 4
+   }
+  },
+  "fit": {
+   "n_contexts": 819,
+   "nonref_type_context_counts": {
+    "1": 93,
+    "10": 102,
+    "11": 52,
+    "111": 24,
+    "13": 54,
+    "135": 10,
+    "14": 38,
+    "15": 18,
+    "150": 24,
+    "152": 34,
+    "17": 50,
+    "19": 250,
+    "192": 46,
+    "197": 38,
+    "2": 18,
+    "20": 129,
+    "202": 51,
+    "21": 55,
+    "22": 21,
+    "23": 10,
+    "234": 17,
+    "24": 144,
+    "257": 17,
+    "262": 19,
+    "27": 26,
+    "28": 37,
+    "29": 132,
+    "3": 44,
+    "30": 81,
+    "31": 78,
+    "32": 76,
+    "33": 38,
+    "36": 51,
+    "4": 15,
+    "40": 71,
+    "41": 74,
+    "43": 25,
+    "45": 41,
+    "47": 13,
+    "48": 23,
+    "5": 54,
+    "50": 85,
+    "53": 61,
+    "54": 165,
+    "55": 6,
+    "6": 17,
+    "62": 19,
+    "64": 20,
+    "65": 32,
+    "66": 45,
+    "68": 69,
+    "69": 50,
+    "8": 70,
+    "82": 37,
+    "85": 68,
+    "89": 42,
+    "9": 119,
+    "96": 13
+   }
+  },
+  "monitor": {
+   "n_contexts": 177,
+   "nonref_type_context_counts": {
+    "1": 25,
+    "10": 14,
+    "11": 13,
+    "111": 4,
+    "13": 12,
+    "135": 4,
+    "14": 11,
+    "15": 3,
+    "150": 7,
+    "152": 4,
+    "17": 10,
+    "19": 63,
+    "192": 13,
+    "197": 7,
+    "2": 2,
+    "20": 29,
+    "202": 12,
+    "21": 4,
+    "22": 2,
+    "23": 2,
+    "234": 6,
+    "24": 28,
+    "257": 3,
+    "262": 2,
+    "27": 2,
+    "28": 6,
+    "29": 28,
+    "3": 16,
+    "30": 16,
+    "31": 18,
+    "32": 15,
+    "33": 11,
+    "36": 6,
+    "4": 1,
+    "40": 13,
+    "41": 7,
+    "43": 7,
+    "45": 3,
+    "47": 2,
+    "5": 9,
+    "50": 17,
+    "53": 10,
+    "54": 36,
+    "55": 1,
+    "6": 4,
+    "62": 6,
+    "64": 6,
+    "65": 2,
+    "66": 7,
+    "68": 12,
+    "69": 7,
+    "8": 19,
+    "82": 6,
+    "85": 13,
+    "89": 5,
+    "9": 22,
+    "96": 2
+   }
+  }
+ }
+}
