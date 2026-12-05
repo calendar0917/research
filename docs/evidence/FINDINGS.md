@@ -12,7 +12,7 @@
 
 **最强支持**：
 - `structural_predictive_bottleneck_audit_v0`：COUNT 0.7232 → GINE2 0.6423（+0.081）；GINE 2→5 层仅 +0.0079，CI 跨 0。
-- `structural_encoder_bottleneck_v0`：L-COMMON 0.6296 → L-WIDE 0.6704（容量补齐更差）；GX-EGO2 0.5880 vs GX-FIXED 0.5712（半径限制仅 +0.0168）；GX-EGO2 比 L-WIDE 好 0.0824。
+- `structural_encoder_bottleneck_v0`：L-COMMON 0.6296 → L-WIDE 0.6704（点估计更差，CI 跨 0）；GX-EGO2 0.5880 vs GX-FIXED 0.5712（半径限制仅 +0.0168）；GX-EGO2 比 L-WIDE 好 0.0824。
 - `direct_structural_computation_recurrence_v0`：FIXED1 只读 h0，Valid 追平 DYNAMIC。
 
 **最强反证/边界**：
@@ -282,7 +282,7 @@
 **表述**：把编码器加宽、词表扩大、截断减少、深度增加，通常不能缩小与强 GNN 的差距；能缩小差距的是可学习的局部非线性函数、真实邻居访问和更好的读出。
 
 **最强支持**：
-- `structural_encoder_bottleneck_v0`：L-WIDE 0.6704 比 L-COMMON 0.6296 更差；半径限制仅 +0.0168；差距指向局部学习函数。
+- `structural_encoder_bottleneck_v0`：L-WIDE 0.6704 比 L-COMMON 0.6296 更差（点估计，CI 跨 0）；半径限制仅 +0.0168；差距指向局部学习函数。
 - `structural_unit_content_bottleneck_v0`：free per-type table 恢复 0.109，但仍落后 exact counts/GINE；截断是限制但非主因。
 - `structural_predictive_bottleneck_audit_v0`：depth 2→5 +0.0079；COUNT→GINE2 +0.081。
 - KSVD `zinc_local_tuple_dictionary_vs_mlp_seed0_v1`：字典 vs 匹配 MLP 无确认优势。

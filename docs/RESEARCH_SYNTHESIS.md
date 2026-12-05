@@ -51,7 +51,7 @@
 
 ### C. 结构计算与功能学习
 
-**Q1**：可学习的局部非线性是最大单项效应：COUNT 0.7232 → GINE2 0.6423（+0.081）；L-WIDE 扩容反而 0.6704，比 L-COMMON 0.6296 更差。**Q2**：H-006（加性兼顾）`PARTIAL_OR_MIXED`；H-011（低维/低阶足够）`NOT_SUPPORTED`；H-012（精确分解=唯一解释）`NOT_SUPPORTED`；H-013（数值闭合）`SUPPORTED`。**Q3**：SPBA、encoder bottleneck、QUAD 尾部与 MLP 不可区分、LCRC 账目闭合 ≤2.2e-6。**Q4**：QUAD best 0.5513 vs MLP 0.5279（0.0234 > 0.015）；LCRC 解释相对 GINE 无优势；CSCl 加性 0.4255 差于 opaque 0.4043；RICE-CUM 0.5994 仍不竞争。**Q5**：要保留性能，局部函数必须可学；要可解释，又必须约束函数类；目前没有成功的“两全”实现。**Q6**：最小的可审计局部函数类是什么，未知。
+**Q1**：可学习的局部非线性是最大单项效应：COUNT 0.7232 → GINE2 0.6423（+0.081）；L-WIDE 扩容反而 0.6704，比 L-COMMON 0.6296 更差（点估计，CI 跨 0）。**Q2**：H-006（加性兼顾）`PARTIAL_OR_MIXED`；H-011（低维/低阶足够）`NOT_SUPPORTED`；H-012（精确分解=唯一解释）`NOT_SUPPORTED`；H-013（数值闭合）`SUPPORTED`。**Q3**：SPBA、encoder bottleneck、QUAD 尾部与 MLP 不可区分、LCRC 账目闭合 ≤2.2e-6。**Q4**：QUAD best 0.5513 vs MLP 0.5279（0.0234 > 0.015）；LCRC 解释相对 GINE 无优势；CSCl 加性 0.4255 差于 opaque 0.4043；RICE-CUM 0.5994 仍不竞争。**Q5**：要保留性能，局部函数必须可学；要可解释，又必须约束函数类；目前没有成功的“两全”实现。**Q6**：最小的可审计局部函数类是什么，未知。
 
 ### D. 全图聚合与预测
 
@@ -71,7 +71,7 @@
 
 以下 10 条是本文建议研究者优先记住的“认识”，不是全部发现；完整索引见 [`FINDINGS.md`](evidence/FINDINGS.md)。
 
-1. **[认识] 性能优势主要来自可学习的局部非线性聚合，而不是递归深度。** 证据：SPBA 的 COUNT→GINE2 +0.081、depth 2→5 仅 +0.0079；encoder bottleneck 的 L-WIDE 更差、radius-2 仅损失 0.0168；DSCR 的 FIXED1 追平 DYNAMIC。反证是 PCBA 上 DYNAMIC 仍有 +0.0086 Test 增益，因此“递归完全无用”不成立；更准确的说法是“递归不是必要条件，深度也不是主要瓶颈”。
+1. **[认识] 性能优势主要来自可学习的局部非线性聚合，而不是递归深度。** 证据：SPBA 的 COUNT→GINE2 +0.081、depth 2→5 仅 +0.0079；encoder bottleneck 的 L-WIDE 点估计更差（CI 跨 0）、radius-2 仅损失 0.0168；DSCR 的 FIXED1 追平 DYNAMIC。反证是 PCBA 上 DYNAMIC 仍有 +0.0086 Test 增益，因此“递归完全无用”不成立；更准确的说法是“递归不是必要条件，深度也不是主要瓶颈”。
 
 2. **[认识] 结构分辨率存在“局部身份”阈值。** WL2 相对 G0 的大幅增益说明局部模式身份重要；WL3、更高阶 RICE、更大词表、更多层在超过阈值后收益迅速变小。S3 的 Valid 信号在 Test 反转，是“更细结构≠更好泛化”的典型。
 
