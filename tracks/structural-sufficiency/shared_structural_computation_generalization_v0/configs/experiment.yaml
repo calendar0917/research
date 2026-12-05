@@ -1,0 +1,139 @@
+round: shared_structural_computation_generalization_v0
+protocol_id: sscg-v0
+research_context_baseline: 16c7cc987899dcd92bc1bbfb07677ac80f769f6c
+dataset: ogbg-mollipo
+official_test_access: forbidden
+official_valid_labels: read_once_after_queue_lock
+teacher_access:
+  main_models: forbidden
+  stage_a_response_diagnostic: isolated_read_only
+
+data:
+  isolated_cache: common_readout_confirmation_v1/data/mollipo_train_valid_v1.npz
+  isolated_sha256: f737da46f8ca4c9b0b9b29ac00a6016a2268655fc79777ba71d29587cddd38c4
+  splits:
+    D0:
+      identity_sha256: 60ac13c04fb0dab484fc8e7cc28f2a85450794ed3ebeeb0a87d1b41c3532559e
+      fit: 2856
+      dev: 504
+    D1:
+      identity_sha256: c94e2d4bd92e51ab91119923d61e955f5a2f686fc1751883e858fce88dab6bee
+      fit: 2856
+      dev: 504
+    TR:
+      fit: 3360
+      dev: 0
+  historical_core_anchor:
+    d0_types: 499
+    d0_roles: 1013
+    d1_types: 499
+    d1_roles: 1016
+    tr_types: 501
+    tr_roles: 1018
+    content_sha256_prefix: [c42b74f54d40, 78470441389e]
+
+dictionary:
+  sizes: [1, 2, 3, 4, 5]
+  exact_attribute_isomorphism: true
+  root_role: automorphism_orbit
+  strict_internal_radius: 2
+  core_rule: {min_doc_freq_nonsingle: 10, max_per_size: 128}
+  all_rule: {min_doc_freq: none, per_size_cap: none}
+  tail: ALL \ CORE
+
+representation:
+  descriptor_blocks:
+    - rooted_unlabelled_topology
+    - root_raw_category
+    - node_counts_by_root_distance_0_1_2
+    - bond_counts_by_distance_bucket_and_class
+    - joint_atom_class_atom_class_bond_class
+    - canonical_slot_features_automorphism_averaged
+  svd: {basis: ALL_Fit_only, rank_cap: 128, sign_rule: max_abs_entry_positive,
+         row_rms: 1.0}
+  core_basis: D_ALL[core_role_ids]
+  tail_basis: D_ALL[tail_role_ids]
+  score_basis: "U Sigma rescaled to the D row RMS (B4 only)"
+  transforms:
+    LOG: log1p(X)
+    SCALED-LOG: log1p(X) / s_size
+    RAW-SCALED: X / s_size
+  size_scale: "s_k = max(1, sqrt(mean_v n_vk^2)) over ALL Fit atoms"
+  null_permutation:
+    strata: [size, root_atom_class, fit_df_quartile]
+    fallbacks: [size x class, size x df_bin, size]
+    seed: 1703
+    derangement: true
+
+architecture:
+  shared_input: q = U D (128 per atom)
+  local_hidden: 64
+  k_response: 4
+  reader: [S, M, V, N, log1p(N)] -> 192 -> SiLU -> Dropout(0.1) -> 1
+  local_dropout_log: 0.2
+  stage_c_local_dropout: 0.0
+  calibration: "B rescaled so Fit-atom preactivation RMS = 1.0, same rule all arms"
+
+recipe:
+  epochs_max: 360
+  batch_size: 128
+  optimizer: AdamW
+  peak_lr: 1.0e-3
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-5
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_epochs: 5
+  grad_clip: 5.0
+  loss: MSE on Fit-standardised target
+  seed: 0
+  min_epochs: 80
+  patience: 50
+  final_full_train: fixed epoch, cosine horizon 360, no early stop
+
+stage_a:
+  ridge_alphas: [0.01, 1, 100, 1000]
+  alpha_selection: Fit-internal scaffold-group 85/15 (seed 1703)
+  lsmr: {atol: 1.0e-9, maxiter: 4000}
+  ladder: [1, 2, 3, 4, 5]
+  mlp: {hidden_core: 128, hidden_shared: 64, epochs_max: 200, patience: 20, batch: 256, lr: 1.0e-3}
+
+stage_d:
+  min_type_df: 10
+  min_scaffold_df: 3
+  max_types: 64
+  oof_folds: 3
+  oof_epochs: 124
+  ridge_alpha: 1.0
+  screen: {min_abs_corr: 0.05, robust_min_abs_corr: 0.02, min_same_sign_folds: 2,
+           drop_top_fraction: 0.01}
+  controls: [FREQ, RANDOM, TASK-NULL]
+  matching_strata: [size, fit_df_quartile]
+
+stage_e:
+  gamma: 0.1
+  gate: {vs_r2_base: 0.01, vs_null: 0.015}
+
+evaluation:
+  metric: raw_rmse
+  secondary: [raw_mae, fit_rmse, gap, best_epoch, last20, parameters, a100_hours]
+  bootstrap: {resamples: 2000, seed: 1703, schemes: [molecule_paired, scaffold_cluster]}
+
+gates:
+  heldout_linear_response: 0.05
+  real_tail_coverage_mean: 0.015
+  real_tail_semantic_mean: 0.02
+  weak_null_semantic: 0.005
+  linear_substitution_gap: 0.02
+  local_early_gain: 0.03
+  discovery_vs_controls: 0.015
+  performance_target: 0.6700
+  performance_coordinates: {previous_round_best: 0.6850, strong_signal: 0.6500,
+                             raw_gnn_v: 0.6295}
+
+budget:
+  gpu_pools: [res-gpu0, res-gpu1]
+  target_a100_hours: 3
+  hard_cap_a100_hours: 5
+  wall_clock_target_hours: 3
+  wall_clock_hard_hours: 4
