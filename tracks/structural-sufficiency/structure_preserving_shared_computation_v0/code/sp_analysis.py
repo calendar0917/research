@@ -87,6 +87,48 @@ CONTRASTS_D0 = [
     ("c_D0_SIZE-128", "c_D0_OCC-128", "OCC vs SIZE"),
 ]
 
+CONTRASTS_D1 = [
+    ("p0_D1_CACHE-LEGACY", "c_D1_OCC-128", "OCC-128 vs GLOBAL-128"),
+    ("b_D1_SHARED-LIN", "b_D1_DIRECT-RIDGE", "DIRECT_RESPONSE_SIGNAL"),
+    ("b_D1_RAW-SHARED-LIN", "b_D1_RAW-DIRECT-RIDGE", "additive raw direct vs shared lin"),
+    ("b_D1_RAW-SHARED-NL", "b_D1_RAW-DIRECT-RIDGE", "ADDITIVE_LOCAL_RESPONSE_SIGNAL"),
+]
+
+
+def gate_summary(d0: Sequence[Mapping[str, Any]], d1: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    def find(rows, label):
+        for row in rows:
+            if row["label"] == label:
+                return row
+        return None
+
+    out: dict[str, Any] = {}
+    pairs = [(d0, "D0"), (d1, "D1")]
+    direct = {s: find(rows, "DIRECT_RESPONSE_SIGNAL") for rows, s in pairs}
+    comp = {s: find(rows, "DIRECT_COMPLEMENTS_SHARED") for rows, s in pairs}
+    add = {s: find(rows, "ADDITIVE_LOCAL_RESPONSE_SIGNAL") for rows, s in pairs}
+    addvslin = {s: find(rows, "additive raw direct vs shared lin") for rows, s in pairs}
+    occ = {s: find(rows, "OCC-128 vs GLOBAL-128") for rows, s in pairs}
+    out["DIRECT_RESPONSE_SIGNAL"] = {
+        "definition": "gain(DIRECT-RIDGE over SHARED-LIN) >= 0.025",
+        **{s: (direct[s]["gain"] if direct[s] else None) for s in ("D0", "D1")},
+        "holds": bool(all(direct[s] and direct[s]["gain"] >= 0.025 for s in ("D0", "D1")))}
+    out["DIRECT_COMPLEMENTS_SHARED"] = {
+        "definition": "gain(SHARED+DIRECT over SHARED-NL) >= 0.015",
+        **{s: (comp[s]["gain"] if comp[s] else None) for s in ("D0", "D1")},
+        "holds": bool(comp["D0"] and comp["D0"]["gain"] >= 0.015)}
+    out["ADDITIVE_LOCAL_RESPONSE_SIGNAL"] = {
+        "definition": "|gap(RAW-DIRECT-RIDGE, RAW-SHARED-NL)| <= 0.02 and direct >> shared-lin",
+        **{s: (add[s]["gain"] if add[s] else None) for s in ("D0", "D1")},
+        "vs_shared_lin": {s: (addvslin[s]["gain"] if addvslin[s] else None) for s in ("D0", "D1")},
+        "holds": bool(add["D0"] and abs(add["D0"]["gain"]) <= 0.02
+                      and add["D1"] and abs(add["D1"]["gain"]) <= 0.02)}
+    out["TASK_C_128D_CANDIDATE"] = {
+        "definition": "D0 gain over GLOBAL-128 >= 0.015 promotes a TAIL-NULL",
+        **{s: (occ[s]["gain"] if occ[s] else None) for s in ("D0", "D1")},
+        "holds": bool(occ["D0"] and occ["D0"]["gain"] >= 0.015)}
+    return out
+
 
 def comparisons(pairs: Sequence[Sequence[str]]) -> list[dict[str, Any]]:
     out = []
@@ -172,6 +214,9 @@ def main() -> None:
     C.write_json(C.ANALYSIS / "main_table.json", rows)
     comps = comparisons(CONTRASTS_D0)
     C.write_json(C.ANALYSIS / "comparisons_D0.json", comps)
+    comps_d1 = comparisons(CONTRASTS_D1)
+    C.write_json(C.ANALYSIS / "comparisons_D1.json", comps_d1)
+    C.write_json(C.ANALYSIS / "gates.json", gate_summary(comps, comps_d1))
     probes = {}
     if args.probe:
         for name in ("b_D0_DIRECT-LIN", "b_D0_DIRECT-RIDGE", "b_D0_SHARED+DIRECT",

@@ -234,7 +234,10 @@ def copy_legacy_state(model: LocalMap, legacy_state: Mapping[str, torch.Tensor],
             model.c.zero_()
             model.reader.load_state_dict(legacy_state["reader"])
         if model.has_direct:
-            model.A.copy_(basis_t @ b_gen[:, :model.out])
+            if model.arm == "SHARED+DIRECT":
+                model.A.zero_()          # residual starts at exactly zero
+            else:
+                model.A.copy_(basis_t @ b_gen[:, :model.out])
             if model.c is not None:
                 model.c.zero_()
             model.reader.load_state_dict(legacy_state["reader"])
