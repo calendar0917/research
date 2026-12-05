@@ -55,9 +55,11 @@ def _load_fold_models(split: str, epochs: dict[int, int], device,
     models: list[Any] = []
     scalers: dict[int, dict[str, float]] = {}
     pred_oof = np.full(int(C.fit_index(split).size), np.nan, np.float64)
+    row_id = np.asarray(C.load_x(split)["row_id"], np.int64)
     for j in range(C.N_FOLDS):
         train_rows = np.concatenate([fold_rows[i] for i in range(C.N_FOLDS) if i != j])
-        eval_rows = fold_rows[j]
+        held_rows = fold_rows[j]
+        eval_rows = np.flatnonzero(np.isin(row_id, held_rows))
         out_dir = C.RESULTS / f"oof_{split}_fold{j}"
         run_path = out_dir / "run.json"
         if reuse and run_path.is_file():
@@ -90,7 +92,7 @@ def _load_fold_models(split: str, epochs: dict[int, int], device,
         idx = np.asarray(pred["eval_index"], np.int64)
         row = np.asarray(pred["eval_row_id"], np.int64)
         raw = np.asarray(pred["eval_pred_raw"], np.float64)
-        expected = np.asarray(C.load_x(split)["row_id"], np.int64)[eval_rows]
+        expected = row_id[eval_rows]
         if not np.array_equal(row, expected):
             raise RuntimeError(f"fold {j}: eval row ids mismatch")
         pred_oof[idx] = raw
