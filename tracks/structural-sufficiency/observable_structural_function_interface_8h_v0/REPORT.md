@@ -210,12 +210,8 @@ carry curves, parameter layouts, mixing statistics and data-cache hashes;
 `analysis/checkpoint_replay.json` reloads every best checkpoint and reproduces its
 frozen predictions to ≤3.9e-6 (tolerance 1e-5).
 
-The first-pass and re-run ZINC arms are *not* bitwise identical: their first
-six epochs match to ~1e-8 and they diverge from ~epoch 7–10 onward, so the two
-runs are different GPU kernel/PyTorch runtime states of the same recipe rather
-than identical arithmetic. The reported coordinates are the re-run; the
-difference in the BIND-minus-MEAN gain is 0.9 % (0.2216 vs 0.2236), which is the
-relevant stability number for this round's conclusion.
+Run-to-run spread is reported in §5b: the two ZINC passes are not bitwise
+identical and differ by 0.9 % on the binding gain and 1.3 %–5.4 % per arm.
 
 ## 3. Branch B: observable function (Q2, Q3)
 
@@ -258,9 +254,9 @@ degrades it.
 
 After all neural predictions were frozen (there were none) the Check split was
 scored once: PAIR_Q 0.2489, PAIR 0.2546, LINEAR 0.2599, QUAD 0.2746, NULL 0.2986
-macro on 531 cells. The decoration SIGN of the LINEAR-vs-PAIR_Q comparison
-reverses with respect to Monitor, which is itself the strongest single piece of
-evidence that the 2.5 % Monitor edge is not a usable functional law.
+macro on 531 cells. The SIGN of the LINEAR-vs-PAIR_Q comparison reverses with
+respect to Monitor, which is itself the strongest single piece of evidence that
+the 2.5 % Monitor edge is not a usable functional law.
 
 ### 3.4 What the panel cannot answer
 
@@ -287,8 +283,10 @@ them.
 
 ## 5. Budget and resources
 
-Six formal units, 1.2144 A100·h total (soft budget 14, hard 16), single seed,
-~35 min of the 16-unit maximum queue. `analysis/timing_preflight.json` holds the
+Six reported formal units, 1.2144 A100·h (soft budget 14, hard 16, single seed).
+Including the invalidated first pass (which also produced the run-to-run spread)
+the round used 2.44 A100·h in total — still far inside budget and still only six
+formal units of the 16-unit maximum queue. `analysis/timing_preflight.json` holds the
 two-epoch probes; `analysis/final_queue.json` the frozen six-unit plan and the
 explicit skip list; `analysis/resource_ledger.json` the ledger. No unit was
 started that could not finish, and no new training was started after the six
