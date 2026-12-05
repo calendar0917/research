@@ -208,7 +208,9 @@ matters (BIND vs MEAN) has *identical* tensors.
 `analysis/main_metrics.csv` carries all numbers; `results/branchA/*/metrics.json`
 carry curves, parameter layouts, mixing statistics and data-cache hashes;
 `analysis/checkpoint_replay.json` reloads every best checkpoint and reproduces its
-frozen predictions to ≤3.9e-6 (tolerance 1e-5).
+frozen predictions to ≤3.9e-6 (tolerance 1e-5); `analysis/checks.json` also
+records that all six arms have matched Fit sample counts, epoch counts, steps per
+epoch and total optimiser steps per dataset.
 
 Run-to-run spread is reported in §5b: the two ZINC passes are not bitwise
 identical and differ by 0.9 % on the binding gain and 1.3 %–5.4 % per arm.
