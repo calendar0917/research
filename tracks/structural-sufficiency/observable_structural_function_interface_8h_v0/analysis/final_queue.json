@@ -1,0 +1,69 @@
+{
+ "basis": "analysis/timing_preflight.json (two-epoch probes; includes warmup overhead, so optimistic-conservative)",
+ "branch_b_neural_stage": "NOT_EXECUTED",
+ "branch_c_status": "NOT_EXECUTED",
+ "frozen_utc": "2026-12-05T17:01:53Z",
+ "gpu_plan": {
+  "res-gpu0": [
+   "mollipo:FULL",
+   "mollipo:CUT-DENSE-BIND",
+   "zinc:CUT-DENSE-MEAN"
+  ],
+  "res-gpu1": [
+   "mollipo:CUT-DENSE-MEAN",
+   "zinc:FULL",
+   "zinc:CUT-DENSE-BIND"
+  ]
+ },
+ "max_units": 16,
+ "planned_units": 6,
+ "projected_gpu_hours": 1.24,
+ "protocol_verdict": "NO_SUPPORTED_OBSERVABLE_FUNCTION_SPACE",
+ "skipped": [
+  {
+   "reason": "oracle Monitor screen failed the frozen promotion rule: relative gain <10% or absolute gain <0.020 eV or context-equal / NULL / q-degeneracy gate failed",
+   "unit": "PCQM B3 six-arm neural interface"
+  },
+  {
+   "reason": "branch B oracle screen did not promote; branch C requires OBSERVABLE_FUNCTION_INTERFACE_FEASIBLE",
+   "unit": "MolLipo branch C (CUT-FREE-BIND, CUT-ANCHOR-BIND)"
+  },
+  {
+   "reason": "same; branch C also requires the small-dataset carrier gate",
+   "unit": "ZINC branch C (CUT-FREE-BIND, CUT-ANCHOR-BIND)"
+  }
+ ],
+ "start_deadline_note": "no new training after T0+6.5h; these six units are ~43 min wall on two A100s",
+ "units": [
+  {
+   "projected_minutes": 4.5,
+   "reason": "branch A executed",
+   "unit": "mollipo:FULL"
+  },
+  {
+   "projected_minutes": 4.75,
+   "reason": "branch A executed",
+   "unit": "mollipo:CUT-DENSE-BIND"
+  },
+  {
+   "projected_minutes": 4.75,
+   "reason": "branch A executed",
+   "unit": "mollipo:CUT-DENSE-MEAN"
+  },
+  {
+   "projected_minutes": 17.6,
+   "reason": "branch A executed",
+   "unit": "zinc:FULL"
+  },
+  {
+   "projected_minutes": 21.3,
+   "reason": "branch A executed",
+   "unit": "zinc:CUT-DENSE-BIND"
+  },
+  {
+   "projected_minutes": 21.5,
+   "reason": "branch A executed",
+   "unit": "zinc:CUT-DENSE-MEAN"
+  }
+ ]
+}
