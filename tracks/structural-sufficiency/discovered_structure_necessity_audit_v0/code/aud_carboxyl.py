@@ -342,12 +342,17 @@ def run(split: str, device=None) -> dict[str, Any]:
         scaf = np.asarray([r["scaffold"] for r in recs], dtype=str)
         uniq = np.unique(scaf)
         means = np.asarray([d[scaf == s].mean() for s in uniq])
+        dc = np.asarray([r["delta_CORE"] for r in recs], np.float64)
+        de = np.asarray([r["delta_EXT"] for r in recs], np.float64)
         body[label]["interaction"] = {
             "n": int(d.size), "mean": float(d.mean()), "median": float(np.median(d)),
             "iqr": [float(np.quantile(d, 0.25)), float(np.quantile(d, 0.75))],
             "sign_positive_fraction": float(np.mean(d > 0)),
             "scaffold_between_sd": float(np.std(means, ddof=1)) if means.size > 1 else 0.0,
             "contrib_mean": float(c.mean()),
+            "core_ext_delta_correlation": float(np.corrcoef(dc, de)[0, 1]),
+            "core_ext_same_sign_fraction": float(np.mean(np.sign(dc) == np.sign(de))),
+            "core_ext_median_increment": float(np.median(de - dc)),
         }
         # patterns and sign agreement
         pats = {}
