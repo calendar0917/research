@@ -32,9 +32,10 @@ class QData:
         if valid:
             with np.load(C.DATA / "TR" / "valid_x.npz", allow_pickle=False) as handle:
                 x = {k: np.asarray(handle[k]) for k in handle.files}
-            self.y_raw = np.zeros(int(x["row_ids"].size), np.float32)
+            n_valid = int(np.asarray(x["row_id"]).size)
+            self.y_raw = np.zeros(n_valid, np.float32)
             self.y_std = self.y_raw.copy()
-            self.is_fit = np.zeros(int(x["row_ids"].size), bool)
+            self.is_fit = np.zeros(n_valid, bool)
         else:
             with np.load(C.DATA / split / "x.npz", allow_pickle=False) as handle:
                 x = {k: np.asarray(handle[k]) for k in handle.files}

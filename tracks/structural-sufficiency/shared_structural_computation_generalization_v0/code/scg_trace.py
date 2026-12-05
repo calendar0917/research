@@ -96,9 +96,9 @@ def first_layer(split: str, run_name: str) -> dict[str, Any]:
     counts = val[v0:v1]
     keep = mask[cols]
     cols, counts = cols[keep], counts[keep]
-    delta = occurrence_delta(counts, transform, scale[cols])
+    value = transform_value(counts, transform, scale[cols])
     wnorm = np.linalg.norm(W[cols], axis=1)
-    local_mass = delta * wnorm
+    local_mass = value * wnorm
     # decomposition check on one Fit graph batch: sum of increments + b == pre
     q = A.combined_q(split, transform,
                      "core" if variant.startswith("core")
@@ -114,8 +114,8 @@ def first_layer(split: str, run_name: str) -> dict[str, Any]:
     for a in range(200):
         s0, s1 = int(ptr[a]), int(ptr[a + 1])
         cs, xs = idx[s0:s1], val[s0:s1]
-        dl = occurrence_delta(xs.astype(np.float64), transform, scale[cs])
-        pre_sparse[a] = dl @ W[cs] + arm["b"]
+        fv = transform_value(xs.astype(np.float64), transform, scale[cs])
+        pre_sparse[a] = fv @ W[cs] + arm["b"]
     max_diff = float(np.max(np.abs(pre_sparse - pre_q.numpy().astype(np.float64))))
     sizes = {int(k): float(local_mass[role_k[cols] == k].sum())
              for k in C.DICT_SIZES}
