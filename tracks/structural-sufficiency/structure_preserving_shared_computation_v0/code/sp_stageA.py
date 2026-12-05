@@ -50,6 +50,8 @@ def _weighted_counts(split: str, transform: str) -> sp.csr_matrix:
 
 def design(split: str, repr_name: str, transform: str) -> Any:
     u = _weighted_counts(split, transform)
+    if repr_name == "EXACT":
+        return u
     d = C.basis(split, repr_name)
     if d.shape[1] == u.shape[1]:          # EXACT is the identity representation
         return u
@@ -123,9 +125,12 @@ def _select_alpha(x: Any, y: np.ndarray, design_info: Mapping[str, Any]) -> dict
                         design_info["inner_val"])
     x_tr, y_tr = x[m_tr], y[m_tr]
     x_va, y_va = x[m_va], y[m_va]
+    # dense high-dimensional designs use a reduced inner iteration budget
+    # (documented in ERRATA); shared and sparse designs keep the frozen 1500
+    inner_maxiter = 1500 if int(x.shape[1]) <= 256 else 600
     records = []
     for alpha in ALPHAS:
-        fit = ridge_solve(x_tr, y_tr, alpha, maxiter=1500, atol=1e-6)
+        fit = ridge_solve(x_tr, y_tr, alpha, maxiter=inner_maxiter, atol=1e-6)
         pred = _predict(x_va, fit["coef"], np.ones(x_va.shape[0], bool))
         sse = float(np.sum((y_va - pred) ** 2))
         records.append({"alpha": float(alpha), "inner_val_sse": sse,
@@ -156,7 +161,9 @@ def _spectrum(x: Any, dim_limit: int = 1200) -> dict[str, Any]:
 
 
 def fit_eval(x: Any, y: np.ndarray, info: Mapping[str, Any], alpha: float) -> dict[str, Any]:
-    fit = ridge_solve(x[info["fit_mask"]], y[info["fit_mask"]], alpha)
+    full_maxiter = 4000 if int(x.shape[1]) <= 256 else 2000
+    fit = ridge_solve(x[info["fit_mask"]], y[info["fit_mask"]], alpha,
+                      maxiter=full_maxiter)
     pf = _predict(x, fit["coef"], info["fit_mask"])
     pd = _predict(x, fit["coef"], info["dev_mask"])
     yf, yd = y[info["fit_mask"]], y[info["dev_mask"]]
@@ -260,7 +267,7 @@ def main() -> None:
     args = parser.parse_args()
     cases = CASES
     if args.only:
-        wanted = set(args.only.split(","))
+        wanted = [k for k in args.only.split(",") if k]
         cases = {}
         for key in wanted:
             name, transform = key.split("|")

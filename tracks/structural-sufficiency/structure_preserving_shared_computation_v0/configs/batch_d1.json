@@ -1,0 +1,18 @@
+{
+ "tag": "d1",
+ "gpu_pool": "res-gpu0",
+ "runs": [
+  {"name": "b_D1_SHARED-LIN", "split": "D1", "arm": "SHARED-LIN", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D1_DIRECT-RIDGE", "split": "D1", "arm": "DIRECT-RIDGE", "repr": "GLOBAL-128",
+   "transform": "LOG", "init": "copy_legacy", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D1_RAW-SHARED-LIN", "split": "D1", "arm": "SHARED-LIN", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D1_RAW-DIRECT-RIDGE", "split": "D1", "arm": "DIRECT-RIDGE", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.01},
+  {"name": "b_D1_RAW-SHARED-NL", "split": "D1", "arm": "SHARED-NL", "repr": "GLOBAL-128",
+   "transform": "RAW", "init": "preact", "local_dropout": 0.0, "ridge": 0.0},
+  {"name": "c_D1_OCC-128", "split": "D1", "arm": "SHARED-NL", "repr": "OCC-128",
+   "transform": "LOG", "init": "rms", "local_dropout": 0.2, "ridge": 0.0}
+ ]
+}
