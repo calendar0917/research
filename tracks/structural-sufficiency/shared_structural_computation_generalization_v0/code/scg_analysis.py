@@ -424,7 +424,10 @@ def figure_contribution_case(trace: Mapping[str, Any]) -> None:
 
 
 def collect_names() -> list[str]:
-    return sorted(p.name for p in C.RESULTS.iterdir() if (p / "run.json").is_file())
+    """Dev-comparable runs only: OOF helpers and full-Train finals are excluded."""
+    return sorted(p.name for p in C.RESULTS.iterdir()
+                  if (p / "run.json").is_file()
+                  and not p.name.startswith("_") and not p.name.startswith("f_TR_"))
 
 
 def compare_pairs(names: Sequence[str],
