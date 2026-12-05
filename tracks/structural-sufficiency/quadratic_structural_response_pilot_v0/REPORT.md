@@ -92,6 +92,10 @@ Dev-Dev 编辑。`Train RMSE@best` 是 best-Dev checkpoint 上的 Fit 误差。
 record（只填 `g8`）。逐分子在 float64 下计算 `C_i = w·r_i + r_iᵀQr_i`、
 `C_ij = 2r_iᵀQr_j (i<j)`，`y = β + Σ C_i + Σ C_ij`。
 
+训练路径**不**构造任何 N×N 的结构对矩阵：二次型直接在 440 维状态上通过 440×440 的
+参数矩阵 `B_sym` 计算（`(U B) ⊙ U` 求和）；`R×R` 的 record Gram 矩阵只出现在 eval 的
+账目代码里（每个分子 R ≈ 58 条 record）。
+
 | 核对项 | 实测 |
 | --- | --- |
 | `U = Σ records`（float64） | 最大相对误差 `4.8e-16`，最大绝对误差 `1.4e-14` |
