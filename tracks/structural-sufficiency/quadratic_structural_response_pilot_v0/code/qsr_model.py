@@ -414,6 +414,9 @@ def molecule_accounting(model: QsrModel, batch: Mapping[str, torch.Tensor],
     counts_bond = np.bincount(batch["bond_mol"].cpu().numpy(), minlength=n_mol)
     meta = record_metadata(batch, structs, rows) if structs is not None else None
 
+    # NOTE: ``y_*`` in this function is the model prediction for the molecule
+    # (passed in by the caller); the accounting residual is therefore
+    # ``sum(records) - prediction``.  Labels are attached by the response code.
     results: list[dict[str, Any]] = []
     details: dict[int, dict[str, Any]] = {}
     atom_off = 0
@@ -464,11 +467,11 @@ def molecule_accounting(model: QsrModel, batch: Mapping[str, torch.Tensor],
 
         entry = {
             "row": int(row), "n_atoms": n, "n_bonds": m, "n_records": int(rec.shape[0]),
-            "y_std_forward": y_here, "y_raw_forward": y_here * std + mean,
-            "y_std_from_records": total, "y_raw_from_records": total * std + mean,
-            "residual_std_fp32_forward": float(total - y_here),
-            "residual_raw_fp32_forward": float((total - y_here) * std),
-            "residual_std_float64_state": float(total - float(u_eval[mi])),
+            "pred_std_forward": y_here, "pred_raw_forward": y_here * std + mean,
+            "pred_std_from_records": total, "pred_raw_from_records": total * std + mean,
+            "residual_pred_std_fp32": float(total - y_here),
+            "residual_pred_raw_fp32": float((total - y_here) * std),
+            "residual_pred_std_float64": float(total - float(u_eval[mi])),
             "U_sum_rel_error_float64": C.relative_error(u_direct, u_sum),
             "U_sum_abs_error_float64": float(np.max(np.abs(u_direct - u_sum))),
             "U_fp32_vs_float64_rel_error": C.relative_error(u_direct, u_fp32),

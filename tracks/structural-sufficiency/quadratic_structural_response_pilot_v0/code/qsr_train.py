@@ -426,8 +426,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         C.write_csv(out_dir / "accounting_dev.csv", flat)
         C.write_json(out_dir / "accounting_details.json", detail_payload)
         log(f"accounting done in {time.time() - t_acc:.1f}s "
-            f"max|res64|={max(abs(r['residual_std_float64_state']) for r in accounting_rows):.2e} "
-            f"max|res32|={max(abs(r['residual_std_fp32_forward']) for r in accounting_rows):.2e}")
+            f"max|res64|={max(abs(r['residual_pred_std_float64']) for r in accounting_rows):.2e} "
+            f"max|res32|={max(abs(r['residual_pred_std_fp32']) for r in accounting_rows):.2e}")
 
     # -- real-edit response (both arms) ---------------------------------
     t_resp = time.time()

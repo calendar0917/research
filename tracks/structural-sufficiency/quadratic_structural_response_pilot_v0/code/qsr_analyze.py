@@ -49,6 +49,24 @@ def _hash_case_keys(items: Sequence[str], seed: int, tag: str, k: int) -> list[s
     return sorted(items, key=key)[: int(k)]
 
 
+def _labels_and_smiles(run_dir: Path) -> dict[int, dict[str, Any]]:
+    z = np.load(run_dir / "predictions_best_dev.npz", allow_pickle=False)
+    ids = np.asarray(z["row_id"], np.int64)
+    lab = np.asarray(z["label"], np.float64)
+    smiles = {}
+    if (run_dir / "predictions_best_dev.csv").is_file():
+        with (run_dir / "predictions_best_dev.csv").open(newline="", encoding="utf-8") as h:
+            for rec in csv.DictReader(h):
+                smiles[int(rec["row_id"])] = rec["smiles"]
+    return {int(r): {"label": float(lab[i]), "smiles": smiles.get(int(r), "")}
+            for i, r in enumerate(ids.tolist())}
+
+
+def _catalogue_rows() -> dict[str, dict[str, str]]:
+    with C.CATALOGUE.open(newline="", encoding="utf-8") as handle:
+        return {rec["pair_id"]: rec for rec in csv.DictReader(handle)}
+
+
 def _curves(run_dir: Path) -> list[dict[str, float]]:
     rows = _read_csv(run_dir / "curves.csv")
     return [{k: (float(v) if k not in ("run_id", "arm", "split") else v)
@@ -161,9 +179,9 @@ def main() -> int:
         acc_summary = {
             "n_molecules": len(accounting),
             "max_abs_residual_float64": float(np.abs(
-                _num("residual_std_float64_state")).max()),
+                _num("residual_pred_std_float64")).max()),
             "max_abs_residual_fp32_forward": float(np.abs(
-                _num("residual_std_fp32_forward")).max()),
+                _num("residual_pred_std_fp32")).max()),
             "max_U_rel_error": float(_num("U_sum_rel_error_float64").max()),
             "max_U_fp32_vs_float64": float(_num("U_fp32_vs_float64_rel_error").max()),
             "mean_sum_Ci_std": float(np.mean(_num("sum_Ci_std"))),
@@ -226,7 +244,7 @@ def main() -> int:
         verdict = "QUADRATIC_RESTRICTION_LOSS"
     if not budget_ok or not trace_ok:
         verdict = "INVALID_OR_RESOURCE_BLOCKED"
-    payload = {
+    verdict_payload = {
         "verdict": verdict,
         "gates": {k: bool(v) for k, v in gates.items()},
         "numbers": {
@@ -253,13 +271,15 @@ def main() -> int:
             "gwic_sentence_base_d0_s0": cfg["pins"]["gwic_v0_sentence_base_d0_s0_dev_rmse"],
             "r2_d0_s1": cfg["pins"]["r2_d0_s1_dev_rmse"]},
     }
-    C.write_json(out / "verdict.json", payload)
+    C.write_json(out / "verdict.json", verdict_payload)
 
     # -- fixed-hash cases --------------------------------------------------
     cases: dict[str, Any] = {"dev_molecules": [], "edit_pairs": []}
     details_path = run_dirs["QUAD"] / "accounting_details.json"
     dev_detail = C.read_json(details_path) if details_path.is_file() else {}
     dev_rows = sorted(int(k) for k in dev_detail.keys())
+    labels_dev = _labels_and_smiles(run_dirs["QUAD"])
+    catalogue = _catalogue_rows()
     for row in [int(x) for x in _hash_case_keys([str(r) for r in dev_rows], seed, "dev", 5)]:
         payload = dev_detail[str(row)]
         summary = payload["summary"]
@@ -272,10 +292,10 @@ def main() -> int:
             "label_raw": summary["y_raw_forward"],
             "pred_MLP": p_mlp, "pred_QUAD": p_quad,
             "n_atoms": summary["n_atoms"], "n_bonds": summary["n_bonds"],
-            "y_std_from_records": summary["y_std_from_records"],
+            "pred_std_from_records": summary["pred_std_from_records"],
             "beta_raw": summary["beta_raw"],
             "sum_Ci_raw": summary["sum_Ci_raw"], "sum_Cij_raw": summary["sum_Cij_raw"],
-            "residual_std_float64": summary["residual_std_float64_state"],
+            "residual_pred_std_float64": summary["residual_pred_std_float64"],
             "U_sum_rel_error": summary["U_sum_rel_error_float64"],
             "r2_atom_mass": summary.get("r2_atom_mass"),
             "r2_overlap_factor": summary.get("r2_overlap_factor"),
@@ -290,10 +310,21 @@ def main() -> int:
         picked = _hash_case_keys(pair_ids, seed, "pair", 5)
         for pid in picked:
             i = pair_ids.index(pid)
+            cat = catalogue[pid]
             cases["edit_pairs"].append({
                 "pair_id": pid,
                 "row_a": int(resp_arrays["QUAD"]["row_a"][i]),
                 "row_b": int(resp_arrays["QUAD"]["row_b"][i]),
+                "smiles_a": labels_dev[int(resp_arrays["QUAD"]["row_a"][i])]["smiles"]
+                if int(resp_arrays["QUAD"]["row_a"][i]) in labels_dev else None,
+                "smiles_b": labels_dev[int(resp_arrays["QUAD"]["row_b"][i])]["smiles"]
+                if int(resp_arrays["QUAD"]["row_b"][i]) in labels_dev else None,
+                "core_size": int(cat["core_size"]),
+                "s_size_a": int(cat["s_size_a"]), "s_size_b": int(cat["s_size_b"]),
+                "cut_bond_type": int(cat["cut_bond_type"]),
+                "cut_bond_stereo": int(cat["cut_bond_stereo"]),
+                "cut_bond_conjugated": int(cat["cut_bond_conjugated"]),
+                "transform_id": cat["transform_id"],
                 "component_id": int(comp[i]),
                 "y_a": float(ref["y_a"][i]), "y_b": float(ref["y_b"][i]),
                 "pred_a": {"MLP": float(resp_arrays["MLP"]["pred_a"][i]),
@@ -332,8 +363,8 @@ def main() -> int:
         "wall_seconds_max": float(max(m["wall_seconds"] for m in manifests.values())),
     }
     C.write_json(out / "budget.json", budget)
-    print(json.dumps({"verdict": verdict, "gates": payload["gates"],
-                      "numbers": payload["numbers"],
+    print(json.dumps({"verdict": verdict, "gates": verdict_payload["gates"],
+                      "numbers": verdict_payload["numbers"],
                       "budget": {k: budget[k] for k in
                                  ("gpu_hours_total_runs", "gpu_hours_ledger_total",
                                   "wall_seconds_max")}},

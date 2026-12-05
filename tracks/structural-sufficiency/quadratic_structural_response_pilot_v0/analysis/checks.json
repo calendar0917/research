@@ -1,0 +1,188 @@
+{
+ "all_pass": true,
+ "checks": {
+  "atom_relabel_endpoint_swap_batch_invariance": {
+   "feature_override_equals_raw": true,
+   "n_atoms": 34,
+   "pass": true,
+   "rel_error_batch_composition": 0.0,
+   "rel_error_endpoint_swap": 2.279462310531407e-08,
+   "rel_error_relabel": 1.2869044963318697e-07,
+   "row": 7
+  },
+  "checkpoint_save_load_predict": {
+   "max_abs_prediction_diff": 0.0,
+   "n_rows": 24,
+   "pass": true,
+   "rmse_diff": 0.0
+  },
+  "data_identity_split_isolation_normalization": {
+   "endpoint_identity": {
+    "all_ok": true,
+    "failures": [],
+    "n_atom_totals_match": 276,
+    "n_cut_bond_attributes_match": 276,
+    "n_failures": 0,
+    "n_fragment_sizes_match": 276,
+    "n_pairs": 276,
+    "n_rooted_core_isomorphic": 276,
+    "n_rooted_substituent_differs": 276
+   },
+   "historical_components": 62,
+   "historical_pairs": 276,
+   "independent_scaler": {
+    "mean": 2.185815826311436,
+    "std": 1.2139664740467941
+   },
+   "mean_fit_atom_count": 26.860294117647058,
+   "n_dev": 504,
+   "n_dev_dev_components": 62,
+   "n_dev_dev_pairs": 276,
+   "n_fit": 2856,
+   "pass": true,
+   "scaffolds": {
+    "n_dev": 231,
+    "n_fit": 1354,
+    "overlap": 0
+   },
+   "scaler": {
+    "mean": 2.185815826311436,
+    "n": 2856,
+    "std": 1.2139664740467941
+   }
+  },
+  "encoder_init_and_batch_plan_identical": {
+   "batch_plan_sha256": "d2207e8fae95c92170d988e9e74d3cfd62c7252ffc347bcef8d0f28a470c2b91",
+   "encoder_hash_digest": "e2eec0c2cf696a995ff1d6a7da5f55bbd0a9c526c75149599ed026abeb38def1",
+   "encoder_params": 312879,
+   "n_encoder_modules": 14,
+   "pass": true
+  },
+  "initial_predictions_zero": {
+   "MLP": {
+    "eval_mode_max_abs": 0.0,
+    "readout_params": 103297,
+    "train_mode_max_abs": 0.0
+   },
+   "QUAD": {
+    "eval_mode_max_abs": 0.0,
+    "readout_params": 97461,
+    "train_mode_max_abs": 0.0
+   },
+   "pass": true
+  },
+  "physical_bonds_counted_once": {
+   "max_r2_bond_occurrences_per_physical_bond": 5.25,
+   "mean_r2_bond_occurrences_per_physical_bond": 4.943303522419051,
+   "n_molecules": 48,
+   "note": "h_v repeats bonds inside each R2(v); records contain one entry per bond",
+   "pass": true
+  },
+  "quadratic_form_matches_pair_enumeration": {
+   "n_parameters_tri": 97020,
+   "n_rows": 48,
+   "pass": true,
+   "relative_error_vs_enumeration": 2.202544526293632e-16,
+   "relative_error_vs_fp32_head": 4.119187060260612e-08
+  },
+  "real_structure_delta_formula_consistent": {
+   "abs_error_vs_float64": 1.6371452804531117e-17,
+   "abs_error_vs_fp32": 6.941582561580464e-10,
+   "delta_float64_independent": -0.0002330921081330345,
+   "delta_formula_float64": -0.00023309210813301812,
+   "delta_forward_fp32": -0.00023309141397476196,
+   "n_a": 34,
+   "n_b": 34,
+   "pair_id": "nt00007_01443",
+   "pair_id_2": "nt00019_01894",
+   "pass": true,
+   "split_terms": {
+    "cross": -3.077180976594262e-05,
+    "first": -0.00020360550733916865,
+    "quadratic_delta": 1.2852089720931676e-06
+   }
+  },
+  "record_sum_closure_float64": {
+   "max_abs_error": 3.552713678800501e-15,
+   "max_relative_error": 2.4962318778288544e-16,
+   "n_molecules": 48,
+   "pass": true
+  },
+  "std_vs_moment_information_equivalence": {
+   "epsilon": 1e-08,
+   "max_abs_moment_reconstruction_minus_original": 5.960464477539063e-08,
+   "max_abs_original_std_minus_recomputed": 0.0,
+   "n_single_atom_molecules": 0,
+   "note": "original std = sqrt(max(0, m2-m1^2)+1e-8), zeroed when count<=1",
+   "pass": true
+  },
+  "symmetric_quadratic_gradient_correct": {
+   "finite_difference_max_abs_error": 3.1628437932931797e-13,
+   "finite_difference_max_rel_error": 2.3183322062196372e-08,
+   "finite_difference_step": 0.0001,
+   "gradient_summary": [
+    {
+     "all_finite": true,
+     "arm": "MLP",
+     "fraction_tensors_nonzero": 1.0,
+     "group_tensors_nonzero": {
+      "encoder": 33,
+      "head": 6
+     },
+     "group_tensors_total": {
+      "encoder": 33,
+      "head": 6
+     },
+     "loss_after_4_steps": 1.7953835725784302,
+     "min_element_nonzero_fraction": 0.007731092628091574,
+     "n_parameters": 39,
+     "n_tensors_nonzero": 39,
+     "n_with_grad": 39,
+     "zero_grad_tensors_at_step1": 37
+    },
+    {
+     "all_finite": true,
+     "arm": "QUAD",
+     "fraction_tensors_nonzero": 1.0,
+     "group_tensors_nonzero": {
+      "encoder": 33,
+      "head": 3
+     },
+     "group_tensors_total": {
+      "encoder": 33,
+      "head": 3
+     },
+     "loss_after_4_steps": 1.668202519416809,
+     "min_element_nonzero_fraction": 0.007731092628091574,
+     "n_parameters": 36,
+     "n_tensors_nonzero": 36,
+     "n_with_grad": 36,
+     "zero_grad_tensors_at_step1": 0
+    }
+   ],
+   "n_fd_points": 24,
+   "pass": true
+  }
+ },
+ "commit": "86c3604955bd927197620dc02430b65511279ee4",
+ "config_sha256": "8e9ec729921910ac0fe2e36bb40e50055c569238f6183cfda279453264948ddc",
+ "dirty": false,
+ "environment": {
+  "commit": "86c3604955bd927197620dc02430b65511279ee4",
+  "cuda": "12.4",
+  "cuda_available": true,
+  "cuda_visible_devices": null,
+  "device_name": "NVIDIA A100-SXM4-40GB",
+  "dirty": false,
+  "hostname": "a100-2",
+  "python": "3.12.14",
+  "torch": "2.5.1+cu124"
+ },
+ "generated_at": "2026-12-05T10:26:18Z",
+ "round_id": "quadratic-structural-response-pilot-v0",
+ "subset": {
+  "n_dev": 48,
+  "n_fit": 96,
+  "n_struct_rows": 146
+ }
+}
