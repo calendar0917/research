@@ -86,14 +86,15 @@ def audit_identity(*, verbose: bool = True) -> dict:
     train = S.load_lcrc_train()
     out: dict = {"key_semantics": KEY_SEMANTICS, "checks": {}, "assets": {}}
 
-    out["assets"]["keys_npz"] = S.require_file(S.ZCT_KEYS, S.ZCT_KEYS_SHA)
-    out["assets"]["support_npz"] = S.require_file(S.ZCT_SUPPORT, S.ZCT_SUPPORT_SHA)
-    out["assets"]["lcrc_train"] = S.require_file(S.LCRC_TRAIN, S.LCRC_TRAIN_SHA)
+    out["assets"]["keys_npz"] = S.require_file(S.ZCT_KEYS)
+    out["assets"]["support_npz"] = S.require_file(S.ZCT_SUPPORT)
+    out["assets"]["lcrc_train"] = S.require_file(S.LCRC_TRAIN)
     out["assets"]["zct_manifest_sha256"] = S.sha256_file(S.ZCT_MANIFEST)
     manifest = S.read_json(S.ZCT_MANIFEST)
     out["zct_manifest_sizes"] = manifest["sizes"]
     out["zct_manifest_n_target_keys"] = manifest["n_target_keys"]
 
+    out["assets"]["observed"] = dict(S.OBSERVED)   # content fingerprints + expected values
     if verbose:
         S.log("[audit] recomputing rooted keys from the LCRC graph")
     k1_t, k2_t = recompute_keys(train)

@@ -100,6 +100,13 @@ def train(*, device: str = "cuda:0", epochs: int | None = None, tag: str | None 
     pos_in_B = {int(r): i for i, r in enumerate(rows_B.tolist())}
 
     model, info = SM.build_carrier(seed, norm, device)
+    frozen = S.frozen_config()
+    init_expected = frozen["carrier"]["initial_state_sha256"]
+    if info["initial_state_sha256"] != init_expected:
+        raise RuntimeError(f"carrier initial state {info['initial_state_sha256']} != frozen "
+                           f"{init_expected}: the initialisation is not the frozen one")
+    if S.ssl_state_hash(S.L.P3_SSL[0]) != S.SSL_STATE_HASH:
+        raise RuntimeError("SSL encoder state does not match the frozen hash")
     counts = SM.param_counts(model)
     initial_state = SM.snapshot(model)
     torch.save({"state_dict": initial_state, "info": info}, out / "initial_state.pt")

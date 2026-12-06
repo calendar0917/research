@@ -37,9 +37,10 @@ def build() -> dict:
             "ssl_loaded_modules": info["ssl"]["loaded_modules"],
         },
         "assets": {
-            "support_sets": S.require_file(S.ZCT_SUPPORT, S.ZCT_SUPPORT_SHA),
-            "keys": S.require_file(S.ZCT_KEYS, S.ZCT_KEYS_SHA),
-            "lcrc_train": S.require_file(S.LCRC_TRAIN, S.LCRC_TRAIN_SHA),
+            "support_sets": {**S.require_file(S.ZCT_SUPPORT), "content": S.ZCT_SUPPORT_CONTENT},
+            "keys": {**S.require_file(S.ZCT_KEYS), "content": S.ZCT_KEYS_CONTENT},
+            "lcrc_train": {**S.require_file(S.LCRC_TRAIN), "content": S.LCRC_TRAIN_CONTENT},
+            "ssl_encoder_state_hash": S.SSL_STATE_HASH,
             "norm_fingerprint": S.LCRC_NORM_FP,
             "support_manifest_sha256": S.sha256_file(S.ZCT_MANIFEST),
         },
