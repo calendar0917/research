@@ -1,0 +1,25 @@
+{
+  "round_id": "task_grounded_structural_coupling_audit_v0",
+  "schema": "tgs-v0",
+  "seed": 0,
+  "max_pendant_atoms": 8,
+  "min_core_atoms": 4,
+  "max_rectangles_per_core": 16,
+  "pcqm_train_context_cap": 100000,
+  "pcqm_valid_context_cap": 30000,
+  "distance_bins": ["1-2", "3-4", "5-6", "7+"],
+  "ridge_lambda": 0.01,
+  "bootstrap_draws": 2000,
+  "b1_shrinkage": 5.0,
+  "direction_floor_fraction_of_scale_I": 0.05,
+  "main_check_subset_requires": {"rectangles": 50, "cores": 20},
+  "null_strata": ["edit_pair", "core_size_bin"],
+  "state_budget": {"rectangles": 2000, "molecules": 8000},
+  "state_replay_tolerance_eV": 1e-05,
+  "gate": {
+    "fit_rectangles": 100, "fit_cores": 30,
+    "check_rectangles": 50, "check_cores": 20,
+    "repeat_types": 10, "repeat_fit_cores": 3, "repeat_check_cores": 2,
+    "repeat_check_rectangles": 50, "distance_bins_with_10_cores": 2
+  }
+}

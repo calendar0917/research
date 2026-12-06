@@ -400,3 +400,27 @@
 **未知**：是否存在其他（未被本轮允许挑选的）结构与响应函数空间能让环境功能接口成立；功能可学习性（B3）与复用（B4）在更充分的支持下是否成立。
 
 **链接**：H-011、H-022。
+
+---
+
+## F-017 严格双位置观测充足，但“同一对编辑跨 exact core 复用”不足；冻结 W3 已表达大部分联合响应
+
+**类型**：事实 + 认识（PCQM Train1M / Official Valid，单 seed，CPU，无训练）
+
+**表述**：按真实单桥切割构造的两位置矩形在 PCQM Train1M 上有 4,933 个（3,425 exact core，19,732 个分子，全部通过三片段重组核验）。这些矩形的双差 `I = y11−y10−y01+y00` 强烈非加性：`mean|I| = 0.229 eV`，约为单次编辑幅度的 0.67，方向反转率约 28–30 %。但同一 `(S0→S1, T0→T1)` 编辑对只在 2 个 edit-pair type 上跨 ≥3 Fit 核心与 ≥2 Check 核心重复（预注册门槛 10 个类型 / 50 个 Check 矩形），因此主分析资格为 `INSUFFICIENT_TWO_SITE_SUPPORT`。零交互、编辑身份查表、LOCAL、REL 与 REL-NULL 在 Check 上的 core-equal MAE 都在 0.223–0.233 eV 之间，没有一个优于零交互；冻结 W3 在 333 个 Official Valid 严格矩形上把 I 预测到 0.133 eV（ZERO 0.274 eV，r = 0.90）。
+
+**最强支持**：
+- [`task_grounded_structural_coupling_audit_v0`](../../tracks/structural-sufficiency/task_grounded_structural_coupling_audit_v0/REPORT.md)：4,933 Train / 333 Valid 矩形；`analysis/checks.json` 20/20 通过；`structure_support.json` 给出 2 个重复 edit-pair type。
+- 状态重放：`H(U,g)` 重建最大误差 8.43e-7 eV；R1（局部根记录精确可加、全局描述符不可加）198/333，R2 120/333，R0 仅 15 个矩形。
+
+**最强反证/边界**：
+- 复用失败是“类型空间过大”的结构性事实，不是采样不足：合格 context 419,290 个，已按 hash 用满 100,000 个上限。
+- REL-NULL 置换覆盖率 1.6–5.6 %（`LOW_RELATION_NULL_POWER`），REL 与 NULL 的比较不能作为关系无效的证据。
+- R0 只有 15 个矩形（14 核心），低于 30 的描述门槛，只能描述。
+- Official Valid 历史上已被研发使用，不是盲测；ZINC 目录 `RESOURCE_BLOCKED`。
+
+**对目标的意义**：不能把“存在非加性”直接翻译成“需要跨结构隐状态传播”。在本轮可审计的集合里，64 % 的矩形在模型输入侧局部记录已经精确可加，非加性来自全局描述符与非线性读出；并且已有冻结模型已经能预测相当一部分联合响应。下一步应优先理解已有有效计算，而不是增加交互模块。
+
+**未知**：更大片段字母表或不同 core 定义下是否出现可复用编辑组合；R2（端口很近、局部记录不可加）是否对应真正需要联合编码的子集。
+
+**链接**：H-007、H-022。
