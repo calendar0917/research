@@ -230,7 +230,8 @@ def train(*, device: str = "cuda:0", epochs: int | None = None, tag: str | None 
         "model": {
             "parameters": counts,
             "param_partition": SM.param_partition(model),
-            "initial_state_sha256": init_sha,
+            "initial_state_file_sha256": init_sha,
+            "initial_state_parameter_hash": info["initial_state_sha256"],
             "config": info["config"],
         },
         "training": {

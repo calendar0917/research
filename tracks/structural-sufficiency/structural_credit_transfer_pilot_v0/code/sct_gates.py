@@ -314,9 +314,15 @@ def run(*, device: str = "cuda:0", n_micro_check: int = 3, run_dir: str | None =
     model.zero_grad(set_to_none=True)
     pred_diff = {a: float(np.max(np.abs(base_out[a] - perm_out[a]))) for a in base_out}
     grad_diff = {a: float((base_g[a] - perm_g[a]).abs().max()) for a in base_g}
+    grad_scale = max(float(base_g[a].abs().max()) for a in base_g)
+    grad_rel = {a: float(grad_diff[a] / max(grad_scale, 1e-30)) for a in grad_diff}
     res["gates"]["G10_renumbering"] = {
-        "ok": bool(max(pred_diff.values()) <= 1e-5 and max(grad_diff.values()) <= 1e-4),
+        # CUDA index_add uses atomics, so a renumbered graph accumulates in a
+        # different order: the comparison is relative (1e-4 of the largest
+        # gradient entry), not bitwise.
+        "ok": bool(max(pred_diff.values()) <= 1e-5 and max(grad_rel.values()) <= 1e-4),
         "prediction_max_abs_diff": pred_diff, "encoder_grad_max_abs_diff": grad_diff,
+        "encoder_grad_relative": grad_rel, "grad_max_abs_scale": grad_scale,
         "n_molecules": int(len(sub10)),
         "note": "random atom permutation per molecule, mask renumbered accordingly",
     }
