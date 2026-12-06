@@ -1,0 +1,163 @@
+{
+  "gates": {
+    "G1_asset_identity": {
+      "ok": true,
+      "checks": {
+        "rooted_key_bijection": true,
+        "k1_is_function_of_k2": true,
+        "atom_counts": true,
+        "per_molecule_key_sets": true,
+        "p3_object_cache_identity": true,
+        "support_sets": true,
+        "target_keys": true,
+        "q_and_m_target_free": true,
+        "duplicate_graphs": false
+      },
+      "detail": "analysis/support_audit.json"
+    },
+    "G2_mask_alignment": {
+      "ok": true,
+      "n_molecules_checked": 24,
+      "n_atoms_checked": 538,
+      "bad_rows": []
+    },
+    "G3_forward_identity": {
+      "ok": true,
+      "max_abs_diff": {
+        "FULL": 2.384185791015625e-07,
+        "TARGET": 2.384185791015625e-07,
+        "NULL0": 2.384185791015625e-07,
+        "NULL1": 4.76837158203125e-07
+      },
+      "tol": 1e-06,
+      "n_molecules": 8
+    },
+    "G4_ones_gradient": {
+      "ok": true,
+      "max_abs_diff": 1.5832483768463135e-08,
+      "grad_norm": 0.858424723148346,
+      "relative_to_grad_max": 2.3248295626421224e-07,
+      "loss_diff": 4.470348358154297e-08
+    },
+    "G5_zero_mask": {
+      "ok": true,
+      "encoder_grad_norm": 0.0,
+      "reader_grad_max_abs_diff": 4.76837158203125e-07,
+      "reader_params_unchanged": true,
+      "note": "with the whole mask zeroed, h_routed is a constant: encoder task gradient must vanish"
+    },
+    "G6_gradient_partition": {
+      "ok": true,
+      "max_abs_diff": 4.0978193283081055e-08,
+      "relative_to_max_abs": 3.305077524499338e-07,
+      "norm_full": 0.866359531879425,
+      "norm_target": 0.2637939453125,
+      "norm_complement": 0.8147745728492737,
+      "dtype": "float32"
+    },
+    "G6_gradient_partition_fp64": {
+      "ok": true,
+      "max_abs_diff": 9.71445146547012e-17,
+      "relative_to_max_abs": 7.835142585600235e-16,
+      "fp32_full_vs_fp64_full_max_abs": 6.361677121202725e-08,
+      "fp32_full_vs_fp64_full_rel": 5.13097908876752e-07
+    },
+    "G7_microbatch": {
+      "ok": true,
+      "max_abs_diff": 1.8277205526828766e-08,
+      "relative": 1.2345079474633676e-06,
+      "n_microbatches": 5,
+      "n_donors": 451
+    },
+    "G8_null_cardinality": {
+      "ok": true,
+      "per_molecule_equal": true,
+      "min_per_molecule": 1,
+      "max_per_molecule": 2,
+      "total_selected": 487,
+      "target_and_null_disjoint": true
+    },
+    "G9_shared_start": {
+      "ok": true,
+      "base_state_sha256": "824d5df64764cee9f4d1b72ba320d1a7a834998c63cc4bd6186ab219a53ef313",
+      "reader_state_sha256": "6068b27be8f3c780aef7cff116ab3d64c1f8de9e215c0bee540ad0e8dec7c428",
+      "encoder_state_sha256": "3c43765dbfbe00830ce3c3ca5adf92cb5b6948a03535dd6e994c49148df3ab0d",
+      "note": "verified again at run time for every arm (intervention_stats.json)"
+    },
+    "G10_renumbering": {
+      "ok": true,
+      "prediction_max_abs_diff": {
+        "FULL": 4.76837158203125e-07,
+        "TARGET": 4.76837158203125e-07,
+        "NULL0": 4.76837158203125e-07
+      },
+      "encoder_grad_max_abs_diff": {
+        "FULL": 1.4901161193847656e-07,
+        "TARGET": 6.984919309616089e-09,
+        "NULL0": 3.3760443329811096e-09
+      },
+      "encoder_grad_relative": {
+        "FULL": 6.106584571372112e-07,
+        "TARGET": 2.8624615178306775e-08,
+        "NULL0": 1.383523066951494e-08
+      },
+      "grad_max_abs_scale": 0.24401792883872986,
+      "n_molecules": 3,
+      "note": "random atom permutation per molecule, mask renumbered accordingly"
+    },
+    "G11_update_and_finiteness": {
+      "ok": null,
+      "detail": "analysis/intervention_stats.json"
+    },
+    "G12_query_isolation": {
+      "ok": true,
+      "query_rows_read_by_gates": "none",
+      "label_gate_summary": {
+        "roles": {
+          "B": 7098,
+          "M": 1000,
+          "D": 451,
+          "Q": 1000,
+          "D_minus": 451
+        },
+        "reads_by_role": {
+          "D": {
+            "n_reads": 1,
+            "n_rows": 451,
+            "purposes": [
+              "engineering_gates"
+            ]
+          }
+        },
+        "query_unlocked": false,
+        "file_contains_all_official_train_labels": true,
+        "isolation_level": "row-level, enforced in code with an append-only access log; the checkpoint file physically holds every official-train label, so this is not file-level isolation"
+      },
+      "official_valid_test_used": false,
+      "detail": "analysis/label_access_log.jsonl + prediction_lock.json"
+    }
+  },
+  "base": {
+    "run_dir": "tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/runs/base_LCRCA_s0",
+    "best_M_sha256": "bc2ea6607e97617d61869e8d1917e303711ab6ea104a065f4ca0add22e9570bc",
+    "epoch": 498,
+    "M_mae": 0.08051831885799765
+  },
+  "all_hard_gates_ok": true,
+  "git_commit": "1d116350861a080ad0433aee706f4184f5d4a16b",
+  "environment": {
+    "python": "3.12.14",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_names": [
+      "NVIDIA A100-SXM4-40GB"
+    ],
+    "git_commit": "1d116350861a080ad0433aee706f4184f5d4a16b",
+    "git_dirty_tracked": true,
+    "round_id": "zinc-arch-discovery-v1",
+    "timestamp": "2026-12-06T14:10:16+0800"
+  }
+}
