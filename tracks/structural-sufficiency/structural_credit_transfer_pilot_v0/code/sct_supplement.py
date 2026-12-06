@@ -39,6 +39,35 @@ def _trim(v: np.ndarray, k: int = 5) -> float:
     return float(v[keep].mean())
 
 
+def g11(stats: dict) -> dict:
+    """G11 re-derived from the committed arm records (the gate file points here)."""
+    arms = {}
+    ok = True
+    for arm, rec in stats.get("arms", {}).items():
+        steps = rec.get("steps", [])
+        finite = all(s.get("finite", False) for s in steps)
+        moved = all((s.get("update_norm") or 0.0) > 0 for s in steps)
+        enc_changed = bool(rec.get("encoder_changed"))
+        reader_frozen = bool(rec.get("reader_frozen"))
+        space = rec.get("updated_space")
+        expected = {"encoder": (True, True), "reader": (False, False), "all": (True, False)}[space]
+        good = bool(finite and moved and enc_changed == expected[0] and reader_frozen == expected[1]
+                    and rec.get("status") == "ok")
+        ok = ok and good
+        arms[arm] = {"status": rec.get("status"), "finite": finite, "moved": moved,
+                     "encoder_changed": enc_changed, "reader_frozen": reader_frozen,
+                     "updated_space": space, "ok": good,
+                     "cumulative_path_length": rec.get("cumulative_path_length"),
+                     "max_relative_update_norm_error": rec.get("max_relative_update_norm_error")}
+    return {
+        "ok": bool(ok), "arms": arms,
+        "criterion": ("every arm completed, every logged step finite, every update moved the "
+                      "parameters, the encoder changed exactly when it was supposed to and the "
+                      "reader stayed bitwise frozen exactly when it was supposed to"),
+        "source": "analysis/intervention_stats.json",
+    }
+
+
 def write_main_table_md(mt: pd.DataFrame, con: dict) -> None:
     order = ["FULL", "TARGET", "NULL0", "NULL1", "RAW_FULL", "RAW_TARGET", "HEAD_ONLY", "JOINT"]
     groups = ["D", "M", "Q_target", "Q_background", "Q_all"]
@@ -154,6 +183,7 @@ def main() -> int:
                               "Q_background": float(arm_ae(qb, a).mean())}
                           for a in ("FULL", "TARGET", "NULL0", "NULL1", "RAW_FULL",
                                     "RAW_TARGET", "HEAD_ONLY", "JOINT")}
+    out["G11_derivation"] = g11(S.read_json(S.ANALYSIS / "intervention_stats.json"))
     S.write_json(S.ANALYSIS / "supplementary.json", out)
     write_main_table_md(mt, S.read_json(S.ANALYSIS / "transfer_contrasts.json"))
     S.log("[supplement] written")

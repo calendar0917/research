@@ -46,7 +46,7 @@ while its background loss is.
 | identity audit | `analysis/support_audit.json` — 8/8 checks pass, 231,664 atoms compared against the frozen P3 object cache with 0 mismatches |
 | routing support | `D` = **451/451** donors, **487** target root occurrences, **90/90** target keys supervised in `D`, **350/350** `Q_target` molecules covered → `SUFFICIENT_ROUTING_SUPPORT` |
 | base model | `LCRC-A` from the frozen SSL init, `B`-only training, 600 epochs × 56 steps = 33,600 updates, selection on `M` only: **M MAE 0.080518 @ epoch 498** → `BASE_READY` |
-| engineering gates | G1–G10 all pass (`analysis/engineering_gates.json`), G11/G12 recorded in the intervention/eval logs |
+| engineering gates | G1–G10 all pass (`analysis/engineering_gates.json`); G11 re-derived from the arm records in `analysis/supplementary.json → G11_derivation` (all eight arms moved the parameters, all steps finite, encoder changed/frozen exactly as designed); G12 evidenced by `analysis/{gates,intervention,eval}_label_access.jsonl` |
 | calibration | donor-only, encoder space: `δ = 0.008` (displacement 0.01284, donor MAE −0.00255), `η = 0.019938`; `HEAD_ONLY`/`JOINT` spaces: `δ = 0.0005` (displacement 0.01214 / 0.01215) |
 | arms | 8 × 10 plain-SGD donor steps from the same base state; predictions/checkpoints at steps 0/1/5/10 frozen and hashed **before** any query label was read |
 | cost | **0.261 A100·h GPU-attached** (base 0.250 + gates/calibration/arms 0.011), 0.274 h of reserved wall time, ≈38 min wall clock, budget 0.7 soft / 1.0 hard |

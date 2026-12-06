@@ -100,7 +100,18 @@ only frozen artefacts, compute no new endpoint, and cannot alter a registered nu
 it was corrected to the paired-by-molecule bootstrap used by the registered contrasts (the
 unpaired value is kept in the file as `ci_unpaired_reference` for transparency).
 
-## E8. Remote checkout housekeeping
+## E8. G11 is recorded as a derivation, not as an inline gate boolean
+
+`analysis/engineering_gates.json` runs before the arms exist, so it can only leave
+`G11_update_and_finiteness` as a pointer. The check is re-derived from the committed arm
+records by `sct_supplement.g11()` and stored as
+`analysis/supplementary.json → G11_derivation` (all eight arms: completed, every logged step
+finite, every update norm equals the calibrated `δ` to ≤ 7.3e-8 relative, encoder changed exactly
+for the arms that update it, reader bitwise frozen exactly for the arms that freeze it).
+`G12` is evidenced by the three append-only label-access logs (only `D` before the lock, `Q`
+only after).
+
+## E9. Remote checkout housekeeping
 
 `rr deploy` refused twice because the compute copy held untracked files that are now tracked
 (`.rr-dirty-backup-20261206/`, and this round's own analysis outputs). They were verified by
