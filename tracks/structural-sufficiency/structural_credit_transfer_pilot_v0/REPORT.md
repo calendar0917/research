@@ -94,18 +94,28 @@ Registered contrasts (step 10; bootstrap 2,000 paired molecule resamples, seed 2
 
 ## 3. The intervention behaved exactly as specified
 
-* Forward identity: `h_routed = h.detach() + m·(h − h.detach())` is bit-identical for every
-  mask; BASE vs `FULL`/`TARGET`/`NULL0`/`NULL1` forward difference `0.0` (G3).
-* Backward selectivity: mask = 1 reproduces the plain encoder gradient to 3e-8 absolute
-  (G4); mask = 0 gives an **exactly zero** encoder task gradient with an unchanged reader
-  gradient (G5); mask = zeros-that-hit-everything recovers the full gradient.
-* Partition: `g_FULL = g_TARGET + g_COMPLEMENT` to `0.0` on the FP32 path and to `≤1e-10`
-  relative with the FP64 model reference (G6).
-* Accumulation: 5 microbatches of 97 donors reproduce the full-batch gradient (rel ≤1e-5, G7).
+* Forward identity (G3): BASE vs `FULL`/`TARGET`/`NULL0`/`NULL1` forward difference
+  **≤ 4.8e-7** on 8 donors, against a 1e-6 tolerance. The identity is exact in the algebra
+  (`h − h.detach() ≡ 0`, so `m = 1` returns `h` and any `m` returns the same numbers); the
+  residual is CUDA `index_add` accumulation order between two separate forward calls, not the
+  mask. Reproducing the *same* forward twice shows the same order of noise.
+* Backward selectivity (G4, G5): mask = all ones reproduces the plain encoder gradient to
+  **1.6e-8 absolute / 2.3e-7 relative** on a gradient norm of 0.858; mask = all zeros gives an
+  **exactly zero** encoder task gradient (`0.0`), with the reader gradient unchanged to 4.8e-7
+  (float32 noise) and the reader parameters bitwise untouched.
+* Partition (G6): `g_FULL = g_TARGET + g_COMPLEMENT` to **4.1e-8 absolute / 3.3e-7 relative** on
+  the FP32 training path (norms 0.866 / 0.264 / 0.815 on the 6-donor gate batch), and to
+  **9.7e-17 absolute / 7.8e-16 relative** with the FP64 model reference. The calibration stage
+  also printed a difference of `0.0`, but that number is tautological there — it defined
+  `COMPLEMENT := FULL − TARGET` itself; the meaningful check is G6, which builds the three masks
+  independently.
+* Accumulation (G7): 5 microbatches of 97 donors reproduce the full-batch gradient to 1.2e-6
+  relative.
 * Every norm-matched arm's ten update norms equal `δ = 0.008` to ≤ 7.3e-8 relative (G9/G11).
 * Reader bitwise frozen in all encoder-only arms; encoder bitwise frozen in `HEAD_ONLY`.
-* Renumbering invariance: random atom permutation with the mask renumbered leaves predictions
-  and encoder gradients unchanged within float32 accumulation noise (G10).
+* Renumbering invariance (G10): a random atom permutation with the mask renumbered leaves the
+  predictions within 4.8e-7 and the encoder gradients within 6.1e-7 relative, i.e. float32
+  accumulation noise.
 
 Directional structure at the base state (mechanism diagnostics — **not** evidence):
 
