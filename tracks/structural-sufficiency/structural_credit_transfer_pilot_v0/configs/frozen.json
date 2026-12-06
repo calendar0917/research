@@ -1,0 +1,358 @@
+{
+  "round": "structural-credit-transfer-pilot-v0",
+  "status": "frozen_before_formal_run",
+  "git_commit_at_freeze": "aaf2a16683c98fa5c19b0ee50cd1b4c97e6c41e9",
+  "seed": 0,
+  "carrier": {
+    "name": "LCRC-A",
+    "source": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/code/lc_models.py",
+    "parameters": {
+      "encoder": 222797,
+      "reader": 14722,
+      "total": 237519,
+      "n_encoder_tensors": 23,
+      "n_reader_tensors": 8
+    },
+    "param_partition": {
+      "encoder": [
+        "atom_encoder.lins.0.weight",
+        "atom_encoder.lins.0.bias",
+        "atom_encoder.lins.1.weight",
+        "atom_encoder.lins.1.bias",
+        "bond_encoder.lins.0.weight",
+        "bond_encoder.lins.0.bias",
+        "bond_encoder.lins.1.weight",
+        "bond_encoder.lins.1.bias",
+        "local.nbr_emb.weight",
+        "local.path_emb.weight",
+        "local.end_emb.weight",
+        "local.path_u.weight",
+        "local.path_v.weight",
+        "local.joint_proj.weight",
+        "local.joint_proj.bias",
+        "local.close_emb.weight",
+        "local.path_gate.weight",
+        "local.mlp.lins.0.weight",
+        "local.mlp.lins.0.bias",
+        "local.mlp.lins.1.weight",
+        "local.mlp.lins.1.bias",
+        "local.norm.weight",
+        "local.norm.bias"
+      ],
+      "reader": [
+        "f.lins.0.weight",
+        "f.lins.0.bias",
+        "f.lins.1.weight",
+        "f.lins.1.bias",
+        "rho.lins.0.weight",
+        "rho.lins.0.bias",
+        "rho.lins.1.weight",
+        "rho.lins.1.bias"
+      ]
+    },
+    "initial_state_sha256": "11c698ae669dbee1bca93ccc13048163e725b29659d54fe6498fa6440a0cfb1e",
+    "ssl_encoder_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+    "ssl_loaded_modules": [
+      "atom_encoder",
+      "bond_encoder"
+    ]
+  },
+  "assets": {
+    "support_sets": {
+      "path": "tracks/structural-sufficiency/zinc_composition_transfer_v1/cache/support_sets.npz",
+      "sha256": "075a89fcdf047a92da9d755b3809c9a73682bd7aff01b508c16f67c11f9bffdd",
+      "size": 42375
+    },
+    "keys": {
+      "path": "tracks/structural-sufficiency/zinc_composition_transfer_v1/cache/keys.npz",
+      "sha256": "5c5e21721e9c397cd379697bfdcbfd7b0feb128e180ae03ae7bd611408b80d9e",
+      "size": 1038965
+    },
+    "lcrc_train": {
+      "path": "tracks/structural-sufficiency/zinc_local_relation_composition_v1/cache/lc_train.pt",
+      "sha256": "8777494f7745ff5a9a8e3d2913cae8102ad84d267e54fb65235d7eff4c3a6cb2",
+      "size": 142379184
+    },
+    "norm_fingerprint": "8c3e88137f18ca6841758b5779b57d7362d9dd57c2c29db2067f822cafd1c89f",
+    "support_manifest_sha256": "6f0ae4073f688290b8e4e7c7e42d3747b4d8d609788938938fbe0316de6b2d82"
+  },
+  "sets": {
+    "H": 801,
+    "b_rows": 7098,
+    "d_plus": 451,
+    "d_minus": 451,
+    "q_target": 350,
+    "q_background": 650,
+    "monitor": 1000
+  },
+  "identity_gates": {
+    "rooted_key_bijection": true,
+    "k1_is_function_of_k2": true,
+    "atom_counts": true,
+    "per_molecule_key_sets": true,
+    "p3_object_cache_identity": true,
+    "support_sets": true,
+    "target_keys": true,
+    "q_and_m_target_free": true
+  },
+  "key_semantics": "k2(v) = (atom_type(v), sorted((bond_type(v,u), k1(u)) for u in N(v))) with k1(u) = (atom_type(u), sorted((bond_type(u,w), atom_type(w)) for w in N(u))); a rooted radius-2 content signature, NOT an exact canonical labelled subgraph identity",
+  "routing": {
+    "n_target_keys": 90,
+    "n_D": 451,
+    "D_rows_sha256": "ff2c153dd7237de4dfa3a740d806ba92fad66d5c67c7e1f705adbdeb298faa1f",
+    "plan_npz_sha256": "111b2c662c24cfde5eae6ba20cdb257a571c024b1f03308bbbe8cdec757d26b5",
+    "n_target_occurrences": 487,
+    "gates": {
+      "donor_fraction": {
+        "value": 1.0,
+        "threshold": 0.8,
+        "ok": true
+      },
+      "target_key_coverage": {
+        "value": 1.0,
+        "threshold": 0.7,
+        "ok": true
+      },
+      "q_target_coverage": {
+        "value": 1.0,
+        "threshold": 0.8,
+        "ok": true
+      },
+      "all_ok": true
+    },
+    "verdict": "SUFFICIENT_ROUTING_SUPPORT",
+    "null_rule": {
+      "weights": {
+        "k1": 8.0,
+        "atom_type": 4.0,
+        "degree": 2.0
+      },
+      "support_band": 1.0,
+      "support_term": "floor(|log1p(sup_t) - log1p(sup_c)| / band)",
+      "jitter": 0.9,
+      "seeds": {
+        "NULL0": 20261206,
+        "NULL1": 20261207
+      },
+      "assignment": "rectangular linear-sum (exact), no replacement",
+      "blind": "label-blind, prediction-blind, error-blind"
+    },
+    "null_stats": {
+      "NULL0": {
+        "seed": 20261206,
+        "n_pairs": 487,
+        "k1_parent_match_rate": 0.22176591375770022,
+        "atom_type_match_rate": 0.8747433264887063,
+        "degree_match_rate": 0.8151950718685832,
+        "mean_matched_log1p_support_distance": 1.1244895080784358
+      },
+      "NULL1": {
+        "seed": 20261207,
+        "n_pairs": 487,
+        "k1_parent_match_rate": 0.22176591375770022,
+        "atom_type_match_rate": 0.8788501026694046,
+        "degree_match_rate": 0.8193018480492813,
+        "mean_matched_log1p_support_distance": 1.139318256597799
+      },
+      "NULL0_vs_NULL1": {
+        "n_molecules_with_any_difference": 132,
+        "mean_symmetric_difference_fraction": 0.2875092387287509,
+        "max_symmetric_difference_fraction": 1.0
+      }
+    },
+    "support_profile": {
+      "TARGET": {
+        "n_occurrences": 487,
+        "n_distinct_keys": 90,
+        "molecule_support_quantiles": {
+          "5": 4.0,
+          "10": 5.0,
+          "25": 8.0,
+          "50": 12.0,
+          "75": 16.0,
+          "90": 18.0,
+          "95": 25.0
+        },
+        "molecule_support_mean": 12.371663244353183,
+        "molecule_support_max": 25.0
+      },
+      "NULL0": {
+        "n_occurrences": 487,
+        "n_distinct_keys": 370,
+        "molecule_support_quantiles": {
+          "5": 2.0,
+          "10": 3.6000000000000014,
+          "25": 8.0,
+          "50": 18.0,
+          "75": 55.0,
+          "90": 179.0000000000005,
+          "95": 430.0
+        },
+        "molecule_support_mean": 90.85831622176592,
+        "molecule_support_max": 5296.0
+      },
+      "NULL1": {
+        "n_occurrences": 487,
+        "n_distinct_keys": 370,
+        "molecule_support_quantiles": {
+          "5": 2.0,
+          "10": 4.0,
+          "25": 8.5,
+          "50": 19.0,
+          "75": 61.0,
+          "90": 215.0,
+          "95": 440.49999999999983
+        },
+        "molecule_support_mean": 93.56673511293634,
+        "molecule_support_max": 5296.0
+      }
+    }
+  },
+  "base_training": {
+    "fit_role": "B",
+    "n_fit": 7098,
+    "selection_role": "M",
+    "epochs": 600,
+    "batch_size": 128,
+    "steps_per_epoch": 56,
+    "total_updates": 33600,
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "weight_decay": 1e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "warmup_steps": 500,
+    "loss": "raw_y_l1",
+    "grad_clip": 5.0,
+    "dropout": 0.0,
+    "selection": "strict argmin M MAE, ties -> earlier epoch",
+    "BASE_NOT_READY_if_M_mae_above": 0.15
+  },
+  "intervention": {
+    "h_routed": "h.detach() + mask * (h - h.detach())",
+    "n_updates": 10,
+    "record_steps": [
+      0,
+      1,
+      5,
+      10
+    ],
+    "primary_step": 10,
+    "optimizer": "plain SGD, no momentum, no weight decay, no clipping",
+    "full_donor_batch": true,
+    "arms": [
+      "FULL",
+      "TARGET",
+      "NULL0",
+      "NULL1",
+      "RAW_FULL",
+      "RAW_TARGET",
+      "HEAD_ONLY",
+      "JOINT"
+    ],
+    "main_arms": [
+      "FULL",
+      "TARGET",
+      "NULL0",
+      "NULL1"
+    ],
+    "raw_arms": [
+      "RAW_FULL",
+      "RAW_TARGET"
+    ],
+    "localisation_arms": [
+      "HEAD_ONLY",
+      "JOINT"
+    ],
+    "updated_space": {
+      "FULL": "encoder",
+      "TARGET": "encoder",
+      "NULL0": "encoder",
+      "NULL1": "encoder",
+      "RAW_FULL": "encoder",
+      "RAW_TARGET": "encoder",
+      "HEAD_ONLY": "reader",
+      "JOINT": "all"
+    },
+    "delta_grid": [
+      0.00025,
+      0.0005,
+      0.001,
+      0.002,
+      0.004,
+      0.008,
+      0.016,
+      0.032,
+      0.064
+    ],
+    "delta_grid_refine": [
+      0.00035355339059327376,
+      0.0007071067811865476,
+      0.001414213562373095,
+      0.0028284271247461905,
+      0.005656854249492381,
+      0.01131370849898476,
+      0.02262741699796952,
+      0.04525483399593905
+    ],
+    "displacement_window": [
+      0.005,
+      0.02
+    ],
+    "displacement_target": 0.01,
+    "near_zero_grad": 1e-08,
+    "accept_rule": "donor MAE must not increase and displacement in window; closest to target; ties -> smaller"
+  },
+  "evaluation": {
+    "metric": "raw_y_mae",
+    "bootstrap": {
+      "n": 2000,
+      "seed": 20261208,
+      "unit": "query molecule (paired)",
+      "cluster_view": "cyclic-block skeleton proxy"
+    },
+    "bars": {
+      "A_target": 0.003,
+      "S": 0.003,
+      "B_target": 0.003,
+      "background_tolerance": 0.001,
+      "trim_k": 5,
+      "frac_molecules_min": 0.5,
+      "probe_floor_Q_target": 0.0005,
+      "trajectory_drift_max": 0.02
+    }
+  },
+  "labels": [
+    "ROUTING_PROMISING",
+    "STRUCTURAL_TRANSFER_ONLY",
+    "GENERIC_UPDATE_EFFECT",
+    "AMPLIFICATION_ONLY_OR_UNRESOLVED",
+    "NO_SELECTIVE_TRANSFER_EVIDENCE",
+    "NO_TRANSFER_AT_PROBE_SCALE",
+    "INCONCLUSIVE"
+  ],
+  "budget": {
+    "soft_gpu_hours": 0.7,
+    "hard_gpu_hours": 1.0,
+    "wall_clock_minutes": 90,
+    "host": "res",
+    "gpus": 2
+  },
+  "environment": {
+    "python": "3.12.15",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "gpu_names": [],
+    "git_commit": "aaf2a16683c98fa5c19b0ee50cd1b4c97e6c41e9",
+    "git_dirty_tracked": false,
+    "round_id": "zinc-arch-discovery-v1",
+    "timestamp": "2026-12-06T13:35:15+0800"
+  }
+}
