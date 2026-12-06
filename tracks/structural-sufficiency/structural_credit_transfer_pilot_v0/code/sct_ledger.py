@@ -15,6 +15,30 @@ from pathlib import Path
 import sct_common as S
 
 
+def local_run_metas() -> list[dict]:
+    """``rr`` run metadata pulled into .rr/pulled/*/meta.json (authoritative)."""
+    out = []
+    root = S.REPO / ".rr" / "pulled"
+    if not root.exists():
+        return out
+    for p in sorted(root.glob("*/meta.json")):
+        try:
+            out.append(S.read_json(p))
+        except Exception:
+            continue
+    return out
+
+
+def _split(ts: str | None):
+    import datetime as _dt
+    if not ts:
+        return None
+    try:
+        return _dt.datetime.fromisoformat(ts)
+    except ValueError:
+        return None
+
+
 def rr_jobs() -> list[dict]:
     try:
         out = subprocess.run(["rr", "jobs", "--json"], capture_output=True, text=True, timeout=120)
@@ -35,21 +59,31 @@ def _run_seconds(job: dict) -> float | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--experiments", nargs="*", default=["sct-v0-base", "sct-v0-gates", "sct-v0-cal", "sct-v0-arms"])
+    ap.add_argument("--experiments", nargs="*", default=["sct-v0"])
     a = ap.parse_args()
-    jobs = rr_jobs()
-    mine = [j for j in jobs if str(j.get("experiment", "")).startswith(tuple(a.experiments))]
+    mine = [j for j in local_run_metas() if str(j.get("experiment", "")).startswith(tuple(a.experiments))]
     job_rows = []
     total = 0.0
     for j in mine:
-        secs = _run_seconds(j)
+        rt = j.get("runtime") or {}
+        t0, t1 = _split(rt.get("started_at")), _split(rt.get("completed_at"))
+        secs = (t1 - t0).total_seconds() if (t0 and t1) else None
         gh = (secs / 3600.0) if secs else None
         if gh:
             total += gh
-        job_rows.append({k: j.get(k) for k in
-                         ("experiment", "run_id", "host", "pool", "backend", "state", "node", "gpu",
-                          "commit", "created", "started", "completed", "driver", "torch")}
-                        | {"wall_seconds": secs, "gpu_hours": gh})
+        gpus = rt.get("gpu_count") or 0
+        job_rows.append({
+            "experiment": j.get("experiment"), "run_id": j.get("run_id"), "host": j.get("host"),
+            "pool": j.get("pool"), "backend": j.get("backend"), "state": j.get("state"),
+            "node": rt.get("node"), "gpu_count": gpus, "gpu_names": (rt.get("gpus") or {}).get("names"),
+            "commit": j.get("git_commit"), "created_at": j.get("created_at"),
+            "started_at": rt.get("started_at"), "completed_at": rt.get("completed_at"),
+            "driver": rt.get("driver_version"), "torch": rt.get("torch_version"),
+            "command": j.get("command"),
+            "wall_seconds": secs, "gpu_hours": gh,
+            "used_gpu": bool(str(j.get("pool", "")).startswith("res-gpu")),
+            "gpu_hours_note": "exclusive A100 wall time; the process saw one card unless stated",
+        })
     base = S.read_json(S.RUNS / "base_LCRCA_s0" / "train.json") if (S.RUNS / "base_LCRCA_s0" / "train.json").exists() else {}
     inter = S.read_json(S.ANALYSIS / "intervention_stats.json") if (S.ANALYSIS / "intervention_stats.json").exists() else {}
     cal = S.read_json(S.ANALYSIS / "step_calibration.json") if (S.ANALYSIS / "step_calibration.json").exists() else {}
@@ -97,7 +131,11 @@ def main() -> int:
         "base_training_gpu_hours": base.get("cost", {}).get("gpu_hours"),
         "intervention_wall_seconds": sum(v.get("wall_seconds", 0.0)
                                          for v in (inter.get("arms") or {}).values()),
+        "total_reserved_wall_hours": float(total),
         "total_gpu_hours_from_rr": float(total),
+        "gpu_attached_hours": float(sum(r["gpu_hours"] or 0.0 for r in job_rows if r.get("used_gpu"))),
+        "rr_jobs_snapshot": [{"experiment": j.get("experiment"), "run_id": j.get("run_id"),
+                              "state": j.get("state")} for j in rr_jobs()][:40],
         "note": ("wall time on an exclusive A100-SXM4-40GB; torch/CUDA/driver are recorded per run "
                  "and the regime is one machine, so the numbers are internally comparable only"),
     }

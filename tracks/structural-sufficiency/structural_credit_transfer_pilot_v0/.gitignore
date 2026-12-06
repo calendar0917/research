@@ -1,7 +1,12 @@
 # Remote/GPU artefacts of this round are reproduced by the committed code; the
-# base checkpoint, intervention checkpoints, prediction archive and local plan
-# cache stay out of Git.  Hashes and recovery paths live in analysis/provenance.json.
+# base checkpoint, intervention checkpoints and the local plan cache stay out of
+# Git.  Hashes and recovery paths live in analysis/provenance.json.
 runs/
 cache/
-predictions/
+predictions/*
 __pycache__/
+
+# The sealed prediction archive IS the evidence the lock hashes: 324 KB, so it is
+# committed.  Checkpoints (0.96 MB x 24 + the base run) stay local/remote and are
+# identified by the sha256 values in analysis/prediction_lock.json.
+!predictions/all_arms_predictions.npz

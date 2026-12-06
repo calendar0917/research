@@ -27,7 +27,8 @@ def _mt() -> pd.DataFrame:
 
 def fig1(mt: pd.DataFrame, con: dict) -> str:
     step = 10
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.2), sharey=True)
+    lo_all, hi_all = 0.0, 0.0
     for ax, group, title in zip(axes, ("Q_target", "Q_background"),
                                 ("Q_target (350 held-out molecules)", "Q_background (650 molecules)")):
         sel = mt[(mt.step == step) & (mt.group == group)]
@@ -39,14 +40,18 @@ def fig1(mt: pd.DataFrame, con: dict) -> str:
         ax.axhline(0.003, color="0.4", ls="--", lw=0.8)
         ax.axhline(-0.003, color="0.4", ls="--", lw=0.8)
         g = con["H1_groups"][group]
-        if group == "Q_target":
-            lo, hi = g["A_ci"]
-            ax.fill_between([1.68, 2.32], [lo, lo], [hi, hi], color="#c00000", alpha=0.18, lw=0)
-            ax.text(2.0, hi, "A_target 95% CI", ha="center", va="bottom", fontsize=7, color="#c00000")
+        lo, hi = g["A_ci"]
+        lo_all = min([lo_all] + vals)
+        hi_all = max([hi_all] + vals)
+        ax.text(0.02, 0.03, f"A = {g['A']:+.4f}\n95% CI [{lo:+.4f}, {hi:+.4f}]\n"
+                           f"n = {g['n']}, paired by molecule",
+                transform=ax.transAxes, ha="left", va="bottom", fontsize=7.5, color="0.25")
         ax.set_xticks(range(len(arms)))
         ax.set_xticklabels(arms, fontsize=9)
         ax.set_title(f"{title}\nbase MAE {base:.4f} · step {step}", fontsize=9)
         ax.tick_params(labelsize=8)
+    span = max(hi_all - lo_all, 1e-4)
+    axes[0].set_ylim(lo_all - 0.42 * span, hi_all + 0.18 * span)
     axes[0].set_ylabel("MAE improvement vs base (positive = better)", fontsize=9)
     fig.suptitle("Structural credit transfer v0 — donor-update transfer by routing arm", fontsize=10)
     fig.tight_layout()

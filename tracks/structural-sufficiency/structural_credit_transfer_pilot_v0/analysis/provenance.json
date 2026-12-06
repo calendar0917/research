@@ -1,0 +1,352 @@
+{
+  "round": "structural-credit-transfer-pilot-v0",
+  "git_commit": "5733e3556fcae914e986aa649c24d1927aeca747",
+  "assets_observed": {},
+  "asset_expected": {
+    "keys_content": "892a29e3154e9840d9ae3f34059691c772d490df709f06131ea37079a1690114",
+    "support_content": "3105f0ea5e499428857731011a9d99a58bdf0272efa7105197245cf35cc17071",
+    "lcrc_train_content": "ded004e8a0c03af31413b0f8d0e8223d80c6ba424a2cbd34db42e16c9b85459b",
+    "ssl_state_hash": "8f98c5e7f7a2cc83725c4816e3c602b31792366d6fe307c95055625e42e346f5",
+    "norm_fingerprint": "8c3e88137f18ca6841758b5779b57d7362d9dd57c2c29db2067f822cafd1c89f"
+  },
+  "frozen_config_sha256": "497e3ae825998762b5ae237e230966731dcc9fef8922ff742f2db03711bb18c0",
+  "base": {
+    "run": "base_LCRCA_s0",
+    "status": "completed",
+    "git_commit": "54fe196a110c5abddf6396ca3e95dc6b950cc442",
+    "environment": {
+      "python": "3.12.14",
+      "torch": "2.5.1+cu124",
+      "torch_cuda": "12.4",
+      "torch_geometric": "2.6.1",
+      "cuda_available": true,
+      "cuda_device_count": 1,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "git_commit": "54fe196a110c5abddf6396ca3e95dc6b950cc442",
+      "git_dirty_tracked": false,
+      "round_id": "zinc-arch-discovery-v1",
+      "timestamp": "2026-12-06T14:01:33+0800"
+    },
+    "data": {
+      "fit_role": "B",
+      "n_fit": 7098,
+      "selection_role": "M",
+      "n_select": 1000,
+      "B_rows_sha256": "8cae35be0ca499ee8c13174345af933663ad48376e3c506680ce976c94e58e0c",
+      "M_rows_sha256": "e47c45be661a7071edce53c23aad6236c2f63df64da47c39fa8ae697b44072b2",
+      "norm_fingerprint": "8c3e88137f18ca6841758b5779b57d7362d9dd57c2c29db2067f822cafd1c89f",
+      "train_cache_sha256": "1aef7f2135dbf320ee0751a03eae357fe0d6d527b80f6204fab78b02a0450c4e",
+      "fit_label_sha256": "e7ec53bf31874c3e97f596fc0b3dad68b232b9255a7b229018da7e69582e5124",
+      "official_test_loaded": false,
+      "ssl_encoder_sha256": "006fabc11efede091420fc2126ef2ef1c46cb3948ab91648a96843c0352bfa97",
+      "ssl_seen_full_train_structures": true
+    },
+    "model": {
+      "parameters": {
+        "encoder": 222797,
+        "reader": 14722,
+        "total": 237519,
+        "n_encoder_tensors": 23,
+        "n_reader_tensors": 8
+      },
+      "param_partition": {
+        "encoder": [
+          "atom_encoder.lins.0.weight",
+          "atom_encoder.lins.0.bias",
+          "atom_encoder.lins.1.weight",
+          "atom_encoder.lins.1.bias",
+          "bond_encoder.lins.0.weight",
+          "bond_encoder.lins.0.bias",
+          "bond_encoder.lins.1.weight",
+          "bond_encoder.lins.1.bias",
+          "local.nbr_emb.weight",
+          "local.path_emb.weight",
+          "local.end_emb.weight",
+          "local.path_u.weight",
+          "local.path_v.weight",
+          "local.joint_proj.weight",
+          "local.joint_proj.bias",
+          "local.close_emb.weight",
+          "local.path_gate.weight",
+          "local.mlp.lins.0.weight",
+          "local.mlp.lins.0.bias",
+          "local.mlp.lins.1.weight",
+          "local.mlp.lins.1.bias",
+          "local.norm.weight",
+          "local.norm.bias"
+        ],
+        "reader": [
+          "f.lins.0.weight",
+          "f.lins.0.bias",
+          "f.lins.1.weight",
+          "f.lins.1.bias",
+          "rho.lins.0.weight",
+          "rho.lins.0.bias",
+          "rho.lins.1.weight",
+          "rho.lins.1.bias"
+        ]
+      },
+      "initial_state_sha256": "220ceb17fb9043a11d050938d98ed6409c18aaa713bf41fb5034f88088b6fa1a",
+      "config": {
+        "width": 64,
+        "stat_rank": 32,
+        "local_hidden": 192,
+        "atom_hidden": 128,
+        "atom_out": 96,
+        "bond_hidden": 160,
+        "bond_out": 96,
+        "rho_hidden": 64,
+        "rel_z": 32,
+        "rel_hidden": 128,
+        "rel_out": 24,
+        "rel_mlp_hidden": 48,
+        "rel_cat_dim": 8,
+        "n_rel_categories": 6
+      }
+    },
+    "training": {
+      "epochs": 600,
+      "steps_per_epoch": 56,
+      "total_updates": 33600,
+      "warmup_steps": 500,
+      "best_M": {
+        "M_mae": 0.08051831885799765,
+        "epoch": 498
+      },
+      "best_M_replay_mae": 0.08051832269504666,
+      "fit_mae_at_best": 0.005542519583232191,
+      "final_M_mae": 0.08082648249715567,
+      "first_batch": {
+        "n_grad_tensors": 31,
+        "all_finite": true,
+        "loss_finite": true
+      },
+      "epoch_seconds_first": 1.9806392211467028,
+      "epoch_seconds_median": 1.4765458633191884
+    },
+    "gates": {
+      "finite_everywhere": true,
+      "M_mae_ready_max": 0.15,
+      "M_mae_at_best": 0.08051832269504666,
+      "BASE_READY": true,
+      "label_access": {
+        "roles": {
+          "B": 7098,
+          "M": 1000,
+          "D": 451,
+          "Q": 1000,
+          "D_minus": 451
+        },
+        "reads_by_role": {
+          "B": {
+            "n_reads": 1,
+            "n_rows": 7098,
+            "purposes": [
+              "base_training_targets"
+            ]
+          },
+          "M": {
+            "n_reads": 1,
+            "n_rows": 1000,
+            "purposes": [
+              "base_checkpoint_selection"
+            ]
+          }
+        },
+        "query_unlocked": false,
+        "file_contains_all_official_train_labels": true,
+        "isolation_level": "row-level, enforced in code with an append-only access log; the checkpoint file physically holds every official-train label, so this is not file-level isolation"
+      }
+    },
+    "artefacts": {
+      "initial_state": "tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/runs/base_LCRCA_s0/initial_state.pt",
+      "best_M": "tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/runs/base_LCRCA_s0/best_M.pt",
+      "best_M_sha256": "bc2ea6607e97617d61869e8d1917e303711ab6ea104a065f4ca0add22e9570bc",
+      "final": "tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/runs/base_LCRCA_s0/final.pt",
+      "final_sha256": "b9e0cd460640d8f952a8aa983ba70083aef78899d8d5f0b4986c5c6e647b0ff2",
+      "curve": "tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/runs/base_LCRCA_s0/curve.csv"
+    },
+    "cost": {
+      "wall_seconds": 893.2252076598816,
+      "gpu_hours": 0.248118113238856,
+      "device": "cuda:0",
+      "gpu_name": "NVIDIA A100-SXM4-40GB"
+    }
+  },
+  "calibration": {
+    "verdict": "CALIBRATED",
+    "grid": [
+      0.00025,
+      0.0005,
+      0.001,
+      0.002,
+      0.004,
+      0.008,
+      0.016,
+      0.032,
+      0.064
+    ],
+    "grid_refine": [
+      0.00035355339059327376,
+      0.0007071067811865476,
+      0.001414213562373095,
+      0.0028284271247461905,
+      0.005656854249492381,
+      0.01131370849898476,
+      0.02262741699796952,
+      0.04525483399593905
+    ],
+    "displacement_window": [
+      0.005,
+      0.02
+    ],
+    "encoder_grad_norms": {
+      "FULL": 0.4012475907802582,
+      "TARGET": 0.09702667593955994,
+      "NULL0": 0.05207078531384468,
+      "NULL1": 0.05085652321577072
+    },
+    "encoder_grad_cosines": {
+      "FULL_vs_FULL": 0.9999998807907104,
+      "FULL_vs_TARGET": 0.44080600142478943,
+      "FULL_vs_NULL0": 0.27994096279144287,
+      "FULL_vs_NULL1": 0.26174208521842957,
+      "TARGET_vs_FULL": 0.44080600142478943,
+      "TARGET_vs_TARGET": 1.0,
+      "TARGET_vs_NULL0": 0.25867876410484314,
+      "TARGET_vs_NULL1": 0.23606711626052856,
+      "NULL0_vs_FULL": 0.27994096279144287,
+      "NULL0_vs_TARGET": 0.25867876410484314,
+      "NULL0_vs_NULL0": 1.0,
+      "NULL0_vs_NULL1": 0.9153406620025635,
+      "NULL1_vs_FULL": 0.26174208521842957,
+      "NULL1_vs_TARGET": 0.23606711626052856,
+      "NULL1_vs_NULL0": 0.9153406620025635,
+      "NULL1_vs_NULL1": 1.0
+    },
+    "complement_gradient": {
+      "norm_full_minus_target": 0.36890527606010437,
+      "check_FULL_equals_TARGET_plus_COMPLEMENT": 3.725290298461914e-09,
+      "cos_target_complement": 0.21643953025341034,
+      "norm_ratio_target_over_full": 0.24181248247623444
+    },
+    "eta_same_gradient_coefficient": 0.019937814416389036,
+    "first_step_finite_difference": {
+      "RAW_FULL": {
+        "loss_at_base": 0.15869891722820814,
+        "loss_after_h": 0.1586948910732227,
+        "finite_difference_slope": -0.4026154985431462,
+        "true_directional_derivative": -0.4012475609779358,
+        "masked_gradient_implied_derivative": -0.4012475907802582,
+        "relative_error_vs_true": 0.0034092109167627844,
+        "cos_full_vs_masked_gradient": 0.9999998807907104
+      },
+      "RAW_TARGET": {
+        "loss_at_base": 0.15869891722820814,
+        "loss_after_h": 0.15869712406674405,
+        "finite_difference_slope": -0.179316146409203,
+        "true_directional_derivative": -0.1768723428249359,
+        "masked_gradient_implied_derivative": -0.09702667593955994,
+        "relative_error_vs_true": 0.013816764934729749,
+        "cos_full_vs_masked_gradient": 0.44080600142478943
+      }
+    }
+  },
+  "spaces": {
+    "encoder": {
+      "status": "ok",
+      "delta": 0.008
+    },
+    "reader": {
+      "status": "ok",
+      "delta": 0.0005
+    },
+    "all": {
+      "status": "ok",
+      "delta": 0.0005
+    }
+  },
+  "intervention": {
+    "base_state_sha256": "824d5df64764cee9f4d1b72ba320d1a7a834998c63cc4bd6186ab219a53ef313",
+    "reader_state_sha256": "6068b27be8f3c780aef7cff116ab3d64c1f8de9e215c0bee540ad0e8dec7c428",
+    "encoder_state_sha256": "3c43765dbfbe00830ce3c3ca5adf92cb5b6948a03535dd6e994c49148df3ab0d",
+    "arms": {
+      "FULL": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.08000000174546852,
+        "reader_frozen": true
+      },
+      "TARGET": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.07999999964812551,
+        "reader_frozen": true
+      },
+      "NULL0": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.08000000044819164,
+        "reader_frozen": true
+      },
+      "NULL1": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.0800000013401004,
+        "reader_frozen": true
+      },
+      "RAW_FULL": {
+        "status": "ok",
+        "mode": "eta",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.05137506354969512,
+        "reader_frozen": true
+      },
+      "RAW_TARGET": {
+        "status": "ok",
+        "mode": "eta",
+        "updated_space": "encoder",
+        "cumulative_path_length": 0.019995821022329625,
+        "reader_frozen": true
+      },
+      "HEAD_ONLY": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "reader",
+        "cumulative_path_length": 0.004999999957523861,
+        "reader_frozen": false
+      },
+      "JOINT": {
+        "status": "ok",
+        "mode": "norm",
+        "updated_space": "all",
+        "cumulative_path_length": 0.004999999938833739,
+        "reader_frozen": false
+      }
+    }
+  },
+  "prediction_lock_sha256": "c3c153c102d31aa7ce4f6d81f100af68b83da6cfb497a8e54c86f47eee5f1430",
+  "environment": {
+    "python": "3.12.15",
+    "torch": "2.5.1+cu124",
+    "torch_cuda": "12.4",
+    "torch_geometric": "2.6.1",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "gpu_names": [],
+    "git_commit": "5733e3556fcae914e986aa649c24d1927aeca747",
+    "git_dirty_tracked": true,
+    "round_id": "zinc-arch-discovery-v1",
+    "timestamp": "2026-12-06T14:24:37+0800"
+  },
+  "official_valid_test": {
+    "official_valid_used": false,
+    "official_test_used": false
+  }
+}

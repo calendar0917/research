@@ -1,0 +1,320 @@
+{
+  "round": "structural-credit-transfer-pilot-v0",
+  "budget": {
+    "soft_gpu_hours": 0.7,
+    "hard_gpu_hours": 1.0,
+    "wall_clock_minutes": 90,
+    "gpus": 2,
+    "host": "res"
+  },
+  "jobs": [
+    {
+      "experiment": "sct-v0-base",
+      "run_id": "sct-v0-base-20261206-134629-ba1d0129",
+      "host": "res",
+      "pool": "res-gpu0",
+      "backend": "process",
+      "state": "completed",
+      "node": "a100-2",
+      "gpu_count": 2,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "commit": "54fe196a110c5abddf6396ca3e95dc6b950cc442",
+      "created_at": "2026-12-06T13:46:29+08:00",
+      "started_at": "2026-12-06T13:46:33+08:00",
+      "completed_at": "2026-12-06T14:01:34+08:00",
+      "driver": "550.163.01",
+      "torch": "2.5.1+cu124",
+      "command": ".venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_base.py --device cuda:0",
+      "wall_seconds": 901.0,
+      "gpu_hours": 0.25027777777777777,
+      "used_gpu": true,
+      "gpu_hours_note": "exclusive A100 wall time; the process saw one card unless stated"
+    },
+    {
+      "experiment": "sct-v0-eval",
+      "run_id": "sct-v0-eval-20261206-141452-2ea4cc9b",
+      "host": "res",
+      "pool": "res-local",
+      "backend": "process",
+      "state": "completed",
+      "node": "a100-2",
+      "gpu_count": 2,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "commit": "5733e3556fcae914e986aa649c24d1927aeca747",
+      "created_at": "2026-12-06T14:14:52+08:00",
+      "started_at": "2026-12-06T14:14:55+08:00",
+      "completed_at": "2026-12-06T14:15:32+08:00",
+      "driver": "550.163.01",
+      "torch": "2.5.1+cu124",
+      "command": "bash -c '.venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_eval.py && .venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_figure.py'",
+      "wall_seconds": 37.0,
+      "gpu_hours": 0.010277777777777778,
+      "used_gpu": false,
+      "gpu_hours_note": "exclusive A100 wall time; the process saw one card unless stated"
+    },
+    {
+      "experiment": "sct-v0-fp",
+      "run_id": "sct-v0-fp-20261206-134222-bfefda81",
+      "host": "res",
+      "pool": "res-local",
+      "backend": "process",
+      "state": "completed",
+      "node": "a100-2",
+      "gpu_count": 2,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "commit": "b85c34b613c98e9025c686af44e175fe8882297c",
+      "created_at": "2026-12-06T13:42:22+08:00",
+      "started_at": "2026-12-06T13:42:24+08:00",
+      "completed_at": "2026-12-06T13:42:32+08:00",
+      "driver": "550.163.01",
+      "torch": "2.5.1+cu124",
+      "command": ".venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_assets.py --stage fingerprint",
+      "wall_seconds": 8.0,
+      "gpu_hours": 0.0022222222222222222,
+      "used_gpu": false,
+      "gpu_hours_note": "exclusive A100 wall time; the process saw one card unless stated"
+    },
+    {
+      "experiment": "sct-v0-mech",
+      "run_id": "sct-v0-mech-20261206-140952-6a6df273",
+      "host": "res",
+      "pool": "res-gpu0",
+      "backend": "process",
+      "state": "completed",
+      "node": "a100-2",
+      "gpu_count": 2,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB",
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "commit": "1d116350861a080ad0433aee706f4184f5d4a16b",
+      "created_at": "2026-12-06T14:09:52+08:00",
+      "started_at": "2026-12-06T14:09:55+08:00",
+      "completed_at": "2026-12-06T14:10:35+08:00",
+      "driver": "550.163.01",
+      "torch": "2.5.1+cu124",
+      "command": "bash -c '.venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_assets.py --stage all && .venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_gates.py --device cuda:0 && .venv/bin/python tracks/structural-sufficiency/structural_credit_transfer_pilot_v0/code/sct_intervene.py --stage all --device cuda:0'",
+      "wall_seconds": 40.0,
+      "gpu_hours": 0.011111111111111112,
+      "used_gpu": true,
+      "gpu_hours_note": "exclusive A100 wall time; the process saw one card unless stated"
+    }
+  ],
+  "base_training_gpu_hours": 0.248118113238856,
+  "intervention_wall_seconds": 11.414024947211146,
+  "total_reserved_wall_hours": 0.2738888888888889,
+  "total_gpu_hours_from_rr": 0.2738888888888889,
+  "gpu_attached_hours": 0.2613888888888889,
+  "rr_jobs_snapshot": [
+    {
+      "experiment": "sct-v0-eval",
+      "run_id": "sct-v0-eval-20261206-141452-2ea4cc9b",
+      "state": "completed"
+    },
+    {
+      "experiment": "sct-v0-mech",
+      "run_id": "sct-v0-mech-20261206-140952-6a6df273",
+      "state": "completed"
+    },
+    {
+      "experiment": "sct-v0-mech",
+      "run_id": "sct-v0-mech-20261206-140641-94f6b20c",
+      "state": "failed"
+    },
+    {
+      "experiment": "sct-v0-base",
+      "run_id": "sct-v0-base-20261206-134629-ba1d0129",
+      "state": "completed"
+    },
+    {
+      "experiment": "sct-v0-fp",
+      "run_id": "sct-v0-fp-20261206-134222-bfefda81",
+      "state": "completed"
+    },
+    {
+      "experiment": "sct-v0-chkcache",
+      "run_id": "sct-v0-chkcache-20261206-134056-0badd187",
+      "state": "failed"
+    },
+    {
+      "experiment": "sct-v0-base",
+      "run_id": "sct-v0-base-20261206-133740-67650616",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi3-zA-BIND",
+      "run_id": "osfi3-zA-BIND-20261206-015032-9957252d",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi3-zA-MEAN",
+      "run_id": "osfi3-zA-MEAN-20261206-015025-38d11020",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi3-zA-FULL",
+      "run_id": "osfi3-zA-FULL-20261206-015019-94822494",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi3-mA-MEAN",
+      "run_id": "osfi3-mA-MEAN-20261206-015012-b6341b09",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi3-mA-BIND",
+      "run_id": "osfi3-mA-BIND-20261206-015005-01fe622a",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi3-mA-FULL",
+      "run_id": "osfi3-mA-FULL-20261206-014957-116752b4",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi2-zA-BIND",
+      "run_id": "osfi2-zA-BIND-20261206-013744-f9b6828e",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi2-zA-MEAN",
+      "run_id": "osfi2-zA-MEAN-20261206-013738-2d6f72f7",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi2-zA-FULL",
+      "run_id": "osfi2-zA-FULL-20261206-013731-cc8faf65",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi2-mA-MEAN",
+      "run_id": "osfi2-mA-MEAN-20261206-013724-ffb160ee",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi2-mA-BIND",
+      "run_id": "osfi2-mA-BIND-20261206-013718-33125190",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi2-mA-FULL",
+      "run_id": "osfi2-mA-FULL-20261206-013711-d6004b36",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi-oracle-check",
+      "run_id": "osfi-oracle-check-20261206-012752-028bab1a",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-zA-BIND",
+      "run_id": "osfi-zA-BIND-20261206-010308-a6bd39be",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-zA-MEAN",
+      "run_id": "osfi-zA-MEAN-20261206-010302-d73ac9b7",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-zA-FULL",
+      "run_id": "osfi-zA-FULL-20261206-010256-e80d096d",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-mA-MEAN",
+      "run_id": "osfi-mA-MEAN-20261206-010249-9d9e6122",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-mA-BIND",
+      "run_id": "osfi-mA-BIND-20261206-010243-bd5ef0ef",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-mA-FULL",
+      "run_id": "osfi-mA-FULL-20261206-010237-eab3a63c",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-preflight",
+      "run_id": "osfi-preflight-20261206-010016-ec1b0aa8",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-bootstrap3",
+      "run_id": "osfi-bootstrap3-20261206-005836-d317d3f7",
+      "state": "completed"
+    },
+    {
+      "experiment": "osfi-bootstrap2",
+      "run_id": "osfi-bootstrap2-20261206-005601-f0bb331a",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi-bootstrap",
+      "run_id": "osfi-bootstrap-20261206-005347-27f5a05d",
+      "state": "failed"
+    },
+    {
+      "experiment": "osfi-probe-data",
+      "run_id": "osfi-probe-data-20261206-003030-753d8af8",
+      "state": "completed"
+    },
+    {
+      "experiment": "r2m-pcba-s0",
+      "run_id": "r2m-pcba-s0-20261205-203622-5c72cb0c",
+      "state": "completed"
+    },
+    {
+      "experiment": "r2m-zinc-s0",
+      "run_id": "r2m-zinc-s0-20261205-203607-a3a07170",
+      "state": "completed"
+    },
+    {
+      "experiment": "r2m-timing-pcba",
+      "run_id": "r2m-timing-pcba-20261205-202743-d4d23ac7",
+      "state": "failed"
+    },
+    {
+      "experiment": "r2m-timing-zinc",
+      "run_id": "r2m-timing-zinc-20261205-202729-0a7d10cf",
+      "state": "failed"
+    },
+    {
+      "experiment": "qsr-final-status",
+      "run_id": "qsr-final-status-20261205-192008-eba6fa91",
+      "state": "completed"
+    },
+    {
+      "experiment": "qsr-replay4",
+      "run_id": "qsr-replay4-20261205-190929-d1d24ade",
+      "state": "completed"
+    },
+    {
+      "experiment": "qsr-replay3",
+      "run_id": "qsr-replay3-20261205-190545-77cd0de3",
+      "state": "failed"
+    },
+    {
+      "experiment": "qsr-housekeeping8",
+      "run_id": "qsr-housekeeping8-20261205-190449-4c279f0c",
+      "state": "completed"
+    },
+    {
+      "experiment": "qsr-housekeeping7",
+      "run_id": "qsr-housekeeping7-20261205-190353-1d6be6fa",
+      "state": "completed"
+    }
+  ],
+  "note": "wall time on an exclusive A100-SXM4-40GB; torch/CUDA/driver are recorded per run and the regime is one machine, so the numbers are internally comparable only"
+}
