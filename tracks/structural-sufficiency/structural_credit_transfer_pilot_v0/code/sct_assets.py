@@ -594,11 +594,47 @@ def _assign(cost: np.ndarray):
     return np.asarray(ri)[order], np.asarray(ci)[order]
 
 
+def fingerprint() -> dict:
+    """Report asset fingerprints without asserting them (diagnostic only).
+
+    The round's gates compare *content*, not serialisation: a cache file that was
+    re-saved by another torch build has a different file sha256 but the same
+    content fingerprint, and the identity audit re-derives every key from the
+    graph anyway.
+    """
+    import lc_data as LD
+
+    out = {"lcrc_train": {"file_sha256": S.sha256_file(S.LCRC_TRAIN),
+                          "expected_file_sha256": S.LCRC_TRAIN_SHA}}
+    cache = LD.load_cache("train")
+    out["lcrc_train"]["content_fingerprint"] = LD.content_fingerprint(cache)
+    out["lcrc_train"]["expected_content_fingerprint"] = (
+        "ded004e8a0c03af31413b0f8d0e8223d80c6ba424a2cbd34db42e16c9b85459b")
+    out["lcrc_train"]["content_matches_frozen"] = bool(
+        out["lcrc_train"]["content_fingerprint"] == out["lcrc_train"]["expected_content_fingerprint"])
+    out["lcrc_train"]["meta"] = {k: cache["meta"].get(k) for k in
+                                 ("feature_version", "n_molecules", "created", "object_source",
+                                  "labels_sha256")}
+    out["lcrc_train"]["labels_sha256_observed"] = S.sha256_array(np.asarray(cache["labels"]))
+    out["lcrc_train"]["expected_labels_sha256"] = "f0222d20f99c63e54c182a772824f34a570665e9d774eab5cf3407824435d30e"
+    out["norm_fingerprint"] = LD.norm_fingerprint(S.load_norm())
+    out["keys_file_sha256"] = S.sha256_file(S.ZCT_KEYS)
+    out["support_file_sha256"] = S.sha256_file(S.ZCT_SUPPORT)
+    out["environment"] = S.environment()
+    out["git_commit"] = S.git_commit()
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="all", choices=["identity", "plan", "all"])
+    ap.add_argument("--stage", default="all", choices=["identity", "plan", "all", "fingerprint"])
     args = ap.parse_args()
     S.ensure_dir(S.ANALYSIS)
+    if args.stage == "fingerprint":
+        out = fingerprint()
+        S.write_json(S.ANALYSIS / "asset_fingerprint.json", out)
+        S.log(out["lcrc_train"]["content_fingerprint"])
+        return 0
     if args.stage in ("identity", "all"):
         ident = audit_identity()
         S.write_json(S.ANALYSIS / "support_audit.json", ident)
